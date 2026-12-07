@@ -21,8 +21,8 @@ import { ComputerProcessor } from '../value-object/ComputerProcessor'
 import { MemoryRamCapacity } from '../value-object/MemoryRamCapacity'
 import { CategoryOptions } from '@/entities/category/domain/entity/CategoryOptions'
 import { InvalidArgumentError } from '@/entities/shared/domain/value-objects/InvalidArgumentError'
-import { type DeviceComputerParams, type DeviceComputerPrimitives } from '../dto/DeviceComputer.dto'
-import { type Primitives } from '@/entities/shared/domain/value-objects/Primitives'
+import type { DeviceComputerParams, DeviceComputerPrimitives } from '../dto/DeviceComputer.dto'
+import type { Primitives } from '@/entities/shared/domain/value-objects/Primitives'
 
 /**
  * @class DeviceComputer

@@ -3,6 +3,7 @@ import { useGetAllOperatingSystem } from '@/entities/devices/features/operatingS
 import { useFilterOptions } from '@/shared/lib/hooks/useFilterOptions'
 import { Combobox } from '@/shared/ui/Input/Combobox'
 import type { OperatingSystemFilters } from '../../application/createOperatingSystemQueryParams'
+import { OrderTypes } from '@/entities/shared/domain/criteria/OrderType'
 
 /**
  * `OperatingSystemCombobox`
@@ -41,7 +42,7 @@ export const OperatingSystemCombobox = memo(function ({
 	const [inputValue, setInputValue] = useState('')
 
 	const query: OperatingSystemFilters = useMemo(
-		() => ({ operatingSystemFamilyId }),
+		() => ({ operatingSystemFamilyId, orderBy: 'name', orderType: OrderTypes.DESC }),
 		[operatingSystemFamilyId]
 	)
 	const { data, isLoading: loading } = useGetAllOperatingSystem(query)
