@@ -2,6 +2,7 @@ import { memo, useMemo, useState } from 'react'
 import { useGetAllOperatingSystem } from '@/entities/devices/features/operatingSystem/operatingSystem/infra/hook/useGetAllOperatingSystem'
 import { useFilterOptions } from '@/shared/lib/hooks/useFilterOptions'
 import { Combobox } from '@/shared/ui/Input/Combobox'
+import type { OperatingSystemFilters } from '../../application/createOperatingSystemQueryParams'
 
 /**
  * `OperatingSystemCombobox`
@@ -19,6 +20,7 @@ import { Combobox } from '@/shared/ui/Input/Combobox'
 export const OperatingSystemCombobox = memo(function ({
 	value = '',
 	name,
+	operatingSystemFamilyId,
 	error = '',
 	required = false,
 	disabled = false,
@@ -28,6 +30,7 @@ export const OperatingSystemCombobox = memo(function ({
 }: {
 	value?: string
 	name: string
+	operatingSystemFamilyId?: string
 	error?: string
 	required?: boolean
 	disabled?: boolean
@@ -36,7 +39,12 @@ export const OperatingSystemCombobox = memo(function ({
 	handleChange: (name: string, value: string | number) => void
 }) {
 	const [inputValue, setInputValue] = useState('')
-	const { data, isLoading: loading } = useGetAllOperatingSystem({})
+
+	const query: OperatingSystemFilters = useMemo(
+		() => ({ operatingSystemFamilyId }),
+		[operatingSystemFamilyId]
+	)
+	const { data, isLoading: loading } = useGetAllOperatingSystem(query)
 
 	const options = useMemo(() => data?.data ?? [], [data])
 
@@ -46,7 +54,7 @@ export const OperatingSystemCombobox = memo(function ({
 		<>
 			<Combobox
 				id="operatingSystem"
-				label="Sistema Operativo"
+				label="Versión Sistema Operativo"
 				value={value}
 				inputValue={inputValue}
 				name={name}

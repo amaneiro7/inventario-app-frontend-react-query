@@ -22,6 +22,7 @@ import { HardDriveHealth } from '../../domain/value-object/HardDriveHealth'
 import { CategoryOptions } from '@/entities/category/domain/entity/CategoryOptions'
 import { MainCategoryOptions } from '@/entities/mainCategory/domain/entity/MainCategoryOptions'
 import { IPAddressMFP } from '../../domain/value-object/IPAddressMFP'
+import { ComputerOsFamily } from '../../domain/value-object/ComputerOsFamily'
 
 export interface DefaultDevice {
 	id?: DeviceDto['id']
@@ -42,11 +43,11 @@ export interface DefaultDevice {
 	processorId: DeviceComputerDto['processorId']
 	memoryRamCapacity: DeviceComputerDto['memoryRamCapacity']
 	hardDriveCapacityId?:
-		| DeviceComputerDto['hardDriveCapacityId']
-		| DeviceHardDriveDto['hardDriveCapacityId']
+		DeviceComputerDto['hardDriveCapacityId'] | DeviceHardDriveDto['hardDriveCapacityId']
 	hardDriveTypeId: DeviceComputerDto['hardDriveTypeId'] | DeviceHardDriveDto['hardDriveTypeId']
 	operatingSystemArqId: DeviceComputerDto['operatingSystemArqId']
 	operatingSystemId: DeviceComputerDto['operatingSystemId']
+	operatingSystemFamilyId: DeviceComputerDto['operatingSystem']['operatingSystemFamilyId']
 	ipAddress: DeviceComputerDto['ipAddress'] | DevicePrinterDto['ipAddress']
 	macAddress: DeviceComputerDto['macAddress']
 	health: DeviceHardDriveDto['health']
@@ -77,6 +78,7 @@ export interface DevicesErrors extends Record<string, string> {
 	hardDriveTypeId: string
 	operatingSystemArqId: string
 	operatingSystemId: string
+	operatingSystemFamilyId: string
 	ipAddress: string
 	macAddress: string
 	health: string
@@ -101,6 +103,7 @@ export interface DevicesDisabled extends Record<string, boolean> {
 	hardDriveCapacityId: boolean
 	hardDriveTypeId: boolean
 	operatingSystemArqId: boolean
+	operatingSystemFamilyId: boolean
 	operatingSystemId: boolean
 	ipAddress: boolean
 	macAddress: boolean
@@ -126,6 +129,7 @@ export interface DeviceRequired extends Record<string, boolean> {
 	hardDriveCapacityId: boolean
 	hardDriveTypeId: boolean
 	operatingSystemArqId: boolean
+	operatingSystemFamilyId: boolean
 	operatingSystemId: boolean
 	ipAddress: boolean
 	macAddress: boolean
@@ -160,6 +164,7 @@ export const initialDeviceState: State = {
 		hardDriveCapacityId: '',
 		hardDriveTypeId: '',
 		operatingSystemArqId: '',
+		operatingSystemFamilyId: '',
 		operatingSystemId: '',
 		macAddress: '',
 		ipAddress: '',
@@ -189,6 +194,7 @@ export const initialDeviceState: State = {
 		hardDriveCapacityId: '',
 		hardDriveTypeId: '',
 		operatingSystemArqId: '',
+		operatingSystemFamilyId: '',
 		operatingSystemId: '',
 		ipAddress: '',
 		macAddress: '',
@@ -213,6 +219,7 @@ export const initialDeviceState: State = {
 		hardDriveCapacityId: false,
 		hardDriveTypeId: false,
 		operatingSystemArqId: false,
+		operatingSystemFamilyId: false,
 		operatingSystemId: false,
 		ipAddress: false,
 		macAddress: false,
@@ -237,6 +244,7 @@ export const initialDeviceState: State = {
 		hardDriveCapacityId: false,
 		hardDriveTypeId: false,
 		operatingSystemArqId: false,
+		operatingSystemFamilyId: false,
 		operatingSystemId: false,
 		ipAddress: false,
 		macAddress: false,
@@ -275,6 +283,7 @@ export type Action =
 	| { type: 'hardDriveCapacityId'; payload: { value: string } }
 	| { type: 'hardDriveTypeId'; payload: { value: string } }
 	| { type: 'operatingSystemArqId'; payload: { value: string } }
+	| { type: 'operatingSystemFamilyId'; payload: { value: string } }
 	| { type: 'operatingSystemId'; payload: { value: string } }
 	| { type: 'ipAddress'; payload: { value: string } }
 	| { type: 'macAddress'; payload: { value: string } }
@@ -285,6 +294,8 @@ export const devicesFormReducer = (state: State, action: Action): State => {
 		case 'init':
 		case 'reset': {
 			const status = action.payload.formData.statusId
+			const hasOsFamily = !!action.payload.formData.operatingSystemFamilyId
+			const hasOs = !!action.payload.formData.operatingSystemId
 			return {
 				...state,
 				formData: {
@@ -324,12 +335,13 @@ export const devicesFormReducer = (state: State, action: Action): State => {
 						status === StatusOptions.CONTINGENCIA ||
 						status === StatusOptions.GUARDIA,
 					hardDriveTypeId: !!action.payload.formData.hardDriveCapacityId,
-					operatingSystemId:
+					operatingSystemFamilyId:
 						status === StatusOptions.INUSE ||
 						status === StatusOptions.PRESTAMO ||
 						status === StatusOptions.CONTINGENCIA ||
 						status === StatusOptions.GUARDIA,
-					operatingSystemArqId: !!action.payload.formData.operatingSystemId
+					operatingSystemId: hasOsFamily,
+					operatingSystemArqId: hasOs
 				},
 				disabled: {
 					...state.disabled,
@@ -360,54 +372,62 @@ export const devicesFormReducer = (state: State, action: Action): State => {
 						status === StatusOptions.PORDESINCORPORAR ||
 						status === StatusOptions.DESINCORPORADO,
 					hardDriveTypeId: !action.payload.formData.hardDriveCapacityId,
-					operatingSystemId:
+					operatingSystemFamilyId:
 						status === StatusOptions.INALMACEN ||
 						status === StatusOptions.PORDESINCORPORAR ||
 						status === StatusOptions.DESINCORPORADO ||
 						!action.payload.formData.hardDriveCapacityId,
+					operatingSystemId:
+						status === StatusOptions.INALMACEN ||
+						status === StatusOptions.PORDESINCORPORAR ||
+						status === StatusOptions.DESINCORPORADO ||
+						!action.payload.formData.operatingSystemFamilyId,
 					operatingSystemArqId: !action.payload.formData.operatingSystemId
 				}
 			}
 		}
 		case 'statusId': {
-			const statusId = action.payload.value
+			const newStatusId = action.payload.value
+			const oldStatusId = state.formData.statusId
+
+			const isNewInactive = newStatusId === StatusOptions.DESINCORPORADO
+			const isNewInStorage = newStatusId === StatusOptions.INALMACEN
+			const isOldInStorage = oldStatusId === StatusOptions.INALMACEN
+
+			// Lógica de limpieza de Ubicación basada en transiciones
+			let locationId = state.formData.locationId
+
+			if (isNewInactive || isNewInStorage) {
+				// Si pasa a Desincorporado o a Almacén, se limpia la ubicación previa
+				locationId = ''
+			} else if (isOldInStorage && !isNewInactive) {
+				// Si venía de Almacén y cambia a cualquier estado operativo, se limpia
+				// porque la ubicación de almacén no es válida en agencias/sedes
+				locationId = ''
+			}
+			// Si la transición es entre estados operativos (ej. INUSE -> PRESTAMO), conserva locationId
+
+			// Lógica de Tipo de Sitio / Validación
+			const typeOfSiteId = locationId ? state.formData.typeOfSiteId : ''
+
+			const isInactive =
+				newStatusId === StatusOptions.INALMACEN ||
+				newStatusId === StatusOptions.PORDESINCORPORAR ||
+				newStatusId === StatusOptions.DESINCORPORADO
+
 			const employeeId =
-				statusId === StatusOptions.INALMACEN ||
-				statusId === StatusOptions.PORDESINCORPORAR ||
-				statusId === StatusOptions.DESINCORPORADO ||
-				statusId === StatusOptions.JORNADA ||
-				statusId === StatusOptions.DISPONIBLE
+				isInactive ||
+				newStatusId === StatusOptions.JORNADA ||
+				newStatusId === StatusOptions.DISPONIBLE
 					? ''
 					: state.formData.employeeId
-			const locationId =
-				statusId === StatusOptions.INALMACEN || statusId === StatusOptions.DESINCORPORADO
-					? ''
-					: state.formData.locationId
-			const computerName =
-				statusId === StatusOptions.INALMACEN ||
-				statusId === StatusOptions.PORDESINCORPORAR ||
-				statusId === StatusOptions.DESINCORPORADO
-					? ''
-					: state.formData.computerName
-			const operatingSystemId =
-				statusId === StatusOptions.INALMACEN ||
-				statusId === StatusOptions.PORDESINCORPORAR ||
-				statusId === StatusOptions.DESINCORPORADO
-					? ''
-					: state.formData.operatingSystemId
-			const operatingSystemArqId =
-				statusId === StatusOptions.INALMACEN ||
-				statusId === StatusOptions.PORDESINCORPORAR ||
-				statusId === StatusOptions.DESINCORPORADO
-					? ''
-					: state.formData.operatingSystemArqId
+
+			const computerName = isInactive ? '' : state.formData.computerName
+			const operatingSystemFamilyId = isInactive ? '' : state.formData.operatingSystemFamilyId
+			const operatingSystemId = isInactive ? '' : state.formData.operatingSystemId
+			const operatingSystemArqId = isInactive ? '' : state.formData.operatingSystemArqId
 			const ipAddress =
-				statusId === StatusOptions.INALMACEN ||
-				statusId === StatusOptions.PORDESINCORPORAR ||
-				statusId === StatusOptions.JORNADA ||
-				statusId === StatusOptions.DESINCORPORADO
-					? ''
-					: state.formData.ipAddress
+				isInactive || newStatusId === StatusOptions.JORNADA ? '' : state.formData.ipAddress
 			const stockNumber = ''
 
 			const additionalErrors = updateAddionalErrors({
@@ -415,20 +435,23 @@ export const devicesFormReducer = (state: State, action: Action): State => {
 				categoryId: state.formData.categoryId,
 				mainCategoryId: state.formData.mainCategoryId,
 				computerName,
+				operatingSystemFamilyId,
 				operatingSystemId,
 				operatingSystemArqId,
 				ipAddress,
-				statusId
+				statusId: newStatusId
 			})
 
 			return {
 				...state,
 				formData: {
 					...state.formData,
-					statusId,
+					statusId: newStatusId,
 					employeeId,
 					locationId,
+					typeOfSiteId,
 					computerName,
+					operatingSystemFamilyId,
 					operatingSystemId,
 					operatingSystemArqId,
 					ipAddress,
@@ -436,95 +459,80 @@ export const devicesFormReducer = (state: State, action: Action): State => {
 				},
 				disabled: {
 					...state.disabled,
-					locationId: !statusId || statusId === StatusOptions.DESINCORPORADO,
+					locationId: !newStatusId || isNewInactive,
 					stockNumber:
-						!statusId ||
+						!newStatusId ||
 						!(
-							statusId === StatusOptions.INALMACEN ||
-							statusId === StatusOptions.PORDESINCORPORAR
+							newStatusId === StatusOptions.INALMACEN ||
+							newStatusId === StatusOptions.PORDESINCORPORAR
 						),
 					employeeId:
-						!statusId ||
-						statusId === StatusOptions.INALMACEN ||
-						statusId === StatusOptions.PORDESINCORPORAR ||
-						statusId === StatusOptions.DESINCORPORADO ||
-						statusId === StatusOptions.JORNADA ||
-						statusId === StatusOptions.DISPONIBLE,
+						!newStatusId ||
+						isInactive ||
+						newStatusId === StatusOptions.JORNADA ||
+						newStatusId === StatusOptions.DISPONIBLE,
 
-					computerName:
-						statusId === StatusOptions.INALMACEN ||
-						statusId === StatusOptions.PORDESINCORPORAR ||
-						statusId === StatusOptions.DESINCORPORADO,
-					ipAddress:
-						statusId === StatusOptions.INALMACEN ||
-						statusId === StatusOptions.PORDESINCORPORAR ||
-						statusId === StatusOptions.JORNADA ||
-						statusId === StatusOptions.DESINCORPORADO,
-					operatingSystemId:
-						statusId === StatusOptions.INALMACEN ||
-						statusId === StatusOptions.PORDESINCORPORAR ||
-						statusId === StatusOptions.DESINCORPORADO ||
-						!state.formData.hardDriveCapacityId,
-					operatingSystemArqId: !operatingSystemId
+					computerName: isInactive,
+					ipAddress: isInactive || newStatusId === StatusOptions.JORNADA,
+					operatingSystemFamilyId: isInactive || !state.formData.hardDriveCapacityId,
+					operatingSystemId: isInactive || !operatingSystemFamilyId,
+					operatingSystemArqId: isInactive || !operatingSystemId
 				},
 				required: {
 					...state.required,
 					employeeId:
-						statusId === StatusOptions.PRESTAMO ||
-						statusId === StatusOptions.CONTINGENCIA ||
-						statusId === StatusOptions.GUARDIA,
-					locationId: statusId !== StatusOptions.DESINCORPORADO,
-					computerName: !(
-						statusId === StatusOptions.INALMACEN ||
-						statusId === StatusOptions.PORDESINCORPORAR ||
-						statusId === StatusOptions.DESINCORPORADO
-					),
-					ipAddress: statusId === StatusOptions.INUSE,
+						newStatusId === StatusOptions.PRESTAMO ||
+						newStatusId === StatusOptions.CONTINGENCIA ||
+						newStatusId === StatusOptions.GUARDIA,
+					locationId: !isNewInactive,
+					computerName: !isInactive,
+					ipAddress: newStatusId === StatusOptions.INUSE,
 					memoryRamCapacity:
-						statusId === StatusOptions.INUSE ||
-						statusId === StatusOptions.PRESTAMO ||
-						statusId === StatusOptions.CONTINGENCIA ||
-						statusId === StatusOptions.JORNADA ||
-						statusId === StatusOptions.GUARDIA,
+						newStatusId === StatusOptions.INUSE ||
+						newStatusId === StatusOptions.PRESTAMO ||
+						newStatusId === StatusOptions.CONTINGENCIA ||
+						newStatusId === StatusOptions.JORNADA ||
+						newStatusId === StatusOptions.GUARDIA,
 					processorId:
-						statusId === StatusOptions.INUSE ||
-						statusId === StatusOptions.INALMACEN ||
-						statusId === StatusOptions.PRESTAMO ||
-						statusId === StatusOptions.JORNADA ||
-						statusId === StatusOptions.GUARDIA ||
-						statusId === StatusOptions.CONTINGENCIA,
+						newStatusId === StatusOptions.INUSE ||
+						newStatusId === StatusOptions.INALMACEN ||
+						newStatusId === StatusOptions.PRESTAMO ||
+						newStatusId === StatusOptions.JORNADA ||
+						newStatusId === StatusOptions.GUARDIA ||
+						newStatusId === StatusOptions.CONTINGENCIA,
 					hardDriveCapacityId:
-						statusId === StatusOptions.INUSE ||
-						statusId === StatusOptions.PRESTAMO ||
-						statusId === StatusOptions.JORNADA ||
-						statusId === StatusOptions.CONTINGENCIA ||
-						statusId === StatusOptions.GUARDIA,
-					operatingSystemId:
-						statusId === StatusOptions.INUSE ||
-						statusId === StatusOptions.PRESTAMO ||
-						statusId === StatusOptions.JORNADA ||
-						statusId === StatusOptions.CONTINGENCIA ||
-						statusId === StatusOptions.GUARDIA,
+						newStatusId === StatusOptions.INUSE ||
+						newStatusId === StatusOptions.PRESTAMO ||
+						newStatusId === StatusOptions.JORNADA ||
+						newStatusId === StatusOptions.CONTINGENCIA ||
+						newStatusId === StatusOptions.GUARDIA,
+					operatingSystemFamilyId:
+						newStatusId === StatusOptions.INUSE ||
+						newStatusId === StatusOptions.PRESTAMO ||
+						newStatusId === StatusOptions.JORNADA ||
+						newStatusId === StatusOptions.CONTINGENCIA ||
+						newStatusId === StatusOptions.GUARDIA,
+					operatingSystemId: Boolean(operatingSystemFamilyId),
 					operatingSystemArqId: Boolean(operatingSystemId)
 				},
 				errors: {
 					...state.errors,
 					...additionalErrors,
 					locationId: DeviceLocation.isValid({
-						typeOfSite: state.formData.typeOfSiteId,
-						status: statusId
+						typeOfSite: typeOfSiteId,
+						status: newStatusId
 					})
 						? ''
 						: DeviceLocation.invalidMessage(),
 					employeeId: DeviceEmployee.isValid({
 						value: employeeId,
-						status: statusId
+						status: newStatusId
 					})
 						? ''
 						: DeviceEmployee.invalidMessage(),
 					stockNumber: DeviceStockNumber.isValid({
 						value: stockNumber,
-						status: statusId
+						status: newStatusId
 					})
 						? ''
 						: DeviceStockNumber.invalidMessage()
@@ -539,6 +547,7 @@ export const devicesFormReducer = (state: State, action: Action): State => {
 				categoryId,
 				mainCategoryId: state.formData.mainCategoryId,
 				computerName: state.formData.computerName,
+				operatingSystemFamilyId: state.formData.operatingSystemFamilyId,
 				operatingSystemId: state.formData.operatingSystemId,
 				operatingSystemArqId: state.formData.operatingSystemArqId,
 				ipAddress: state.formData.ipAddress,
@@ -560,6 +569,7 @@ export const devicesFormReducer = (state: State, action: Action): State => {
 					hardDriveCapacityId: '',
 					hardDriveTypeId: '',
 					operatingSystemArqId: '',
+					operatingSystemFamilyId: '',
 					operatingSystemId: '',
 					ipAddress: '',
 					macAddress: '',
@@ -582,6 +592,7 @@ export const devicesFormReducer = (state: State, action: Action): State => {
 				mainCategoryId,
 				categoryId: state.formData.categoryId,
 				computerName: state.formData.computerName,
+				operatingSystemFamilyId: state.formData.operatingSystemFamilyId,
 				operatingSystemId: state.formData.operatingSystemId,
 				operatingSystemArqId: state.formData.operatingSystemArqId,
 				ipAddress: state.formData.ipAddress,
@@ -728,29 +739,31 @@ export const devicesFormReducer = (state: State, action: Action): State => {
 		}
 		case 'hardDriveCapacityId': {
 			const hardDriveCapacityId = action.payload.value
+			const hasHDD = Boolean(hardDriveCapacityId)
 			return {
 				...state,
 				formData: {
 					...state.formData,
 					hardDriveCapacityId,
-					hardDriveTypeId: !hardDriveCapacityId ? '' : state.formData.hardDriveTypeId,
-					operatingSystemId: !hardDriveCapacityId ? '' : state.formData.operatingSystemId,
-					operatingSystemArqId: !hardDriveCapacityId
-						? ''
-						: state.formData.operatingSystemArqId
+					hardDriveTypeId: !hasHDD ? '' : state.formData.hardDriveTypeId,
+					operatingSystemFamilyId: !hasHDD ? '' : state.formData.operatingSystemFamilyId,
+					operatingSystemId: !hasHDD ? '' : state.formData.operatingSystemId,
+					operatingSystemArqId: !hasHDD ? '' : state.formData.operatingSystemArqId
 				},
 				required: {
 					...state.required,
-					hardDriveTypeId: Boolean(hardDriveCapacityId)
+					hardDriveTypeId: hasHDD
 				},
 				disabled: {
 					...state.disabled,
-					hardDriveTypeId: !hardDriveCapacityId,
-					operatingSystemId:
+					hardDriveTypeId: !hasHDD,
+					operatingSystemFamilyId:
 						state.formData.statusId === StatusOptions.INALMACEN ||
 						state.formData.statusId === StatusOptions.PORDESINCORPORAR ||
 						state.formData.statusId === StatusOptions.DESINCORPORADO ||
-						!hardDriveCapacityId
+						!hasHDD,
+					operatingSystemId: !hasHDD || !state.formData.operatingSystemFamilyId,
+					operatingSystemArqId: !hasHDD || !state.formData.operatingSystemId
 				},
 				errors: {
 					...state.errors,
@@ -761,26 +774,64 @@ export const devicesFormReducer = (state: State, action: Action): State => {
 						? ''
 						: ComputerHDDCapacity.invalidMessage(),
 					hardDriveTypeId: ComputerHDDType.isValid({
-						value: !hardDriveCapacityId ? '' : state.formData.hardDriveTypeId,
+						value: !hasHDD ? '' : state.formData.hardDriveTypeId,
 						hardDriveCapacity: hardDriveCapacityId
 					})
 						? ''
 						: ComputerHDDType.invalidMessage(),
-					operatingSystemId: ComputerOs.isValid({
-						value: !hardDriveCapacityId ? '' : state.formData.operatingSystemId,
+					operatingSystemFamilyId: ComputerOsFamily.isValid({
+						value: !hasHDD ? '' : state.formData.operatingSystemFamilyId,
 						status: state.formData.statusId,
 						hardDriveCapacity: hardDriveCapacityId
 					})
 						? ''
+						: ComputerOsFamily.invalidMessage(),
+					operatingSystemId: ComputerOs.isValid({
+						value: !hasHDD ? '' : state.formData.operatingSystemId,
+						operatingSystemFamilyId: state.formData.operatingSystemFamilyId
+					})
+						? ''
 						: ComputerOs.invalidMessage(),
 					operatingSystemArqId: ComputerOsArq.isValid({
-						value: !hardDriveCapacityId ? '' : state.formData.operatingSystemArqId,
-						operatingSystem: !hardDriveCapacityId
-							? ''
-							: state.formData.operatingSystemId
+						value: !hasHDD ? '' : state.formData.operatingSystemArqId,
+						operatingSystem: !hasHDD ? '' : state.formData.operatingSystemId
 					})
 						? ''
 						: ComputerOsArq.invalidMessage()
+				}
+			}
+		}
+		case 'operatingSystemFamilyId': {
+			const operatingSystemFamilyId = action.payload.value
+			return {
+				...state,
+				formData: {
+					...state.formData,
+					operatingSystemFamilyId,
+					operatingSystemId: '',
+					operatingSystemArqId: ''
+				},
+				disabled: {
+					...state.disabled,
+					operatingSystemId: !operatingSystemFamilyId,
+					operatingSystemArqId: !operatingSystemFamilyId
+				},
+				required: {
+					...state.required,
+					operatingSystemId: Boolean(operatingSystemFamilyId),
+					operatingSystemArqId: Boolean(operatingSystemFamilyId)
+				},
+				errors: {
+					...state.errors,
+					operatingSystemFamilyId: ComputerOsFamily.isValid({
+						value: operatingSystemFamilyId,
+						status: state.formData.statusId,
+						hardDriveCapacity: state.formData.hardDriveCapacityId
+					})
+						? ''
+						: ComputerOs.invalidMessage(),
+					operatingSystemId: '',
+					operatingSystemArqId: ''
 				}
 			}
 		}
@@ -807,14 +858,32 @@ export const devicesFormReducer = (state: State, action: Action): State => {
 					...state.errors,
 					operatingSystemId: ComputerOs.isValid({
 						value: operatingSystemId,
-						status: state.formData.statusId,
-						hardDriveCapacity: state.formData.hardDriveCapacityId
+						operatingSystemFamilyId: state.formData.operatingSystemFamilyId
 					})
 						? ''
 						: ComputerOs.invalidMessage(),
 					operatingSystemArqId: ComputerOsArq.isValid({
 						value: !operatingSystemId ? '' : state.formData.operatingSystemArqId,
 						operatingSystem: operatingSystemId
+					})
+						? ''
+						: ComputerOsArq.invalidMessage()
+				}
+			}
+		}
+		case 'operatingSystemArqId': {
+			const operatingSystemArqId = action.payload.value
+			return {
+				...state,
+				formData: {
+					...state.formData,
+					operatingSystemArqId
+				},
+				errors: {
+					...state.errors,
+					operatingSystemArqId: ComputerOsArq.isValid({
+						value: operatingSystemArqId,
+						operatingSystem: state.formData.operatingSystemId
 					})
 						? ''
 						: ComputerOsArq.invalidMessage()
@@ -964,25 +1033,7 @@ export const devicesFormReducer = (state: State, action: Action): State => {
 				}
 			}
 		}
-		case 'operatingSystemArqId': {
-			const operatingSystemArqId = action.payload.value
-			return {
-				...state,
-				formData: {
-					...state.formData,
-					operatingSystemArqId
-				},
-				errors: {
-					...state.errors,
-					operatingSystemArqId: ComputerOsArq.isValid({
-						value: operatingSystemArqId,
-						operatingSystem: state.formData.operatingSystemId
-					})
-						? ''
-						: ComputerOsArq.invalidMessage()
-				}
-			}
-		}
+
 		case 'ipAddress': {
 			const ipAddress = action.payload.value
 			return {
@@ -1048,6 +1099,7 @@ const updateAddionalErrors = ({
 	state,
 	statusId,
 	computerName,
+	operatingSystemFamilyId,
 	operatingSystemId,
 	operatingSystemArqId,
 	ipAddress,
@@ -1060,6 +1112,7 @@ const updateAddionalErrors = ({
 	mainCategoryId: DefaultDevice['mainCategoryId']
 	computerName: DefaultDevice['computerName']
 	operatingSystemId: DefaultDevice['operatingSystemId']
+	operatingSystemFamilyId: DefaultDevice['operatingSystemFamilyId']
 	operatingSystemArqId: DefaultDevice['operatingSystemArqId']
 	ipAddress: DefaultDevice['ipAddress']
 }) => {
@@ -1072,6 +1125,7 @@ const updateAddionalErrors = ({
 		| 'memoryRamCapacity'
 		| 'processorId'
 		| 'ipAddress'
+		| 'operatingSystemFamilyId'
 		| 'operatingSystemId'
 		| 'operatingSystemArqId'
 		| 'hardDriveCapacityId'
@@ -1108,12 +1162,20 @@ const updateAddionalErrors = ({
 			})
 				? ComputerHDDCapacity.invalidMessage()
 				: '',
+		operatingSystemFamilyId:
+			isComputer &&
+			!ComputerOsFamily.isValid({
+				value: operatingSystemFamilyId,
+				status: statusId,
+				hardDriveCapacity: state.formData.hardDriveCapacityId
+			})
+				? ComputerOs.invalidMessage()
+				: '',
 		operatingSystemId:
 			isComputer &&
 			!ComputerOs.isValid({
 				value: operatingSystemId,
-				status: statusId,
-				hardDriveCapacity: state.formData.hardDriveCapacityId
+				operatingSystemFamilyId: operatingSystemFamilyId
 			})
 				? ComputerOs.invalidMessage()
 				: '',

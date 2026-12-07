@@ -3,35 +3,12 @@ import { useGetAllMainCategory } from '@/entities/mainCategory/infra/hook/useGet
 import { Combobox } from '@/shared/ui/Input/Combobox'
 
 interface MainCategoryComboboxProps {
-	/**
-	 * The currently selected main category ID.
-	 */
 	value?: string
-	/**
-	 * The name of the input field.
-	 */
 	name: string
-	/**
-	 * Error message to display, if any.
-	 */
 	error?: string
-	/**
-	 * Whether the input is required.
-	 */
 	required?: boolean
-	/**
-	 * Whether the input is disabled.
-	 */
 	disabled?: boolean
-	/**
-	 * Whether the input is read-only.
-	 */
 	readonly?: boolean
-	/**
-	 * Callback function triggered when the selected value changes.
-	 * @param name - The name of the input field.
-	 * @param value - The new selected value (main category ID).
-	 */
 	handleChange: (name: string, value: string | number) => void
 	isLoading?: boolean
 }

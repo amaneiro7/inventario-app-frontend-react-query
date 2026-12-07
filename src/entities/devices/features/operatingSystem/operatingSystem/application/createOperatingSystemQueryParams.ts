@@ -19,6 +19,7 @@ import { type OperatingSystemDto } from '../domain/dto/OperatingSystem.dto'
 export interface OperatingSystemFilters {
 	id?: OperatingSystemDto['id']
 	name?: OperatingSystemDto['name']
+	operatingSystemFamilyId?: OperatingSystemDto['operatingSystemFamilyId']
 	pageNumber?: number
 	pageSize?: number
 	orderBy?: Primitives<OrderBy>

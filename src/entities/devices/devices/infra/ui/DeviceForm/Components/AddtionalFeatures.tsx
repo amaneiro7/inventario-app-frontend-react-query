@@ -65,6 +65,7 @@ export function AddtionalFeatures({
 							hardDriveTypeId={formData.hardDriveTypeId}
 							operatingSystemArqId={formData.operatingSystemArqId}
 							operatingSystemId={formData.operatingSystemId}
+							operatingSystemFamilyId={formData.operatingSystemFamilyId}
 							ipAddress={formData.ipAddress}
 							macAddress={formData.macAddress}
 							errorsComputerName={errors.computerName}
@@ -75,6 +76,7 @@ export function AddtionalFeatures({
 							errorsHardDriveTypeId={errors.hardDriveTypeId}
 							errorsOperatingSystemArqId={errors.operatingSystemArqId}
 							errorsOperatingSystemId={errors.operatingSystemId}
+							errorsOperatingSystemFamilyId={errors.operatingSystemFamilyId}
 							errorsIpAddress={errors.ipAddress}
 							errorsMacAddress={errors.macAddress}
 							disabledComputerName={disabled.computerName}
@@ -85,6 +87,7 @@ export function AddtionalFeatures({
 							disabledHardDriveTypeId={disabled.hardDriveTypeId}
 							disabledOperatingSystemArqId={disabled.operatingSystemArqId}
 							disabledOperatingSystemId={disabled.operatingSystemId}
+							disabledOperatingSystemFamilyId={disabled.operatingSystemFamilyId}
 							disabledIpAddress={disabled.ipAddress}
 							disabledMacAddress={disabled.macAddress}
 							requiredComputerName={required.computerName}
@@ -95,6 +98,7 @@ export function AddtionalFeatures({
 							requiredHardDriveTypeId={required.hardDriveTypeId}
 							requiredOperatingSystemArqId={required.operatingSystemArqId}
 							requiredOperatingSystemId={required.operatingSystemId}
+							requiredOperatingSystemFamilyId={required.operatingSystemFamilyId}
 							requiredIpAddress={required.ipAddress}
 							requiredMacAddress={required.macAddress}
 							handleMemory={handleMemory}

@@ -45,6 +45,7 @@ export const mapDeviceToState = (
 		hardDriveCapacityId: computer?.hardDriveCapacityId || hardDrive?.hardDriveCapacityId || '',
 		hardDriveTypeId: computer?.hardDriveTypeId || hardDrive?.hardDriveTypeId || '',
 		operatingSystemArqId: computer?.operatingSystemArqId ?? '',
+		operatingSystemFamilyId: computer?.operatingSystem?.operatingSystemFamilyId ?? '',
 		operatingSystemId: computer?.operatingSystemId ?? '',
 		ipAddress: computer?.ipAddress || printer?.ipAddress || '',
 		macAddress: computer?.macAddress ?? '',

@@ -26,19 +26,17 @@ interface BaseProps {
 interface SearchProps extends BaseProps {
 	method: 'search'
 	handleChange: (name: string, value: string | number) => void
+	handleFormChange?: never
 }
 
 interface FormProps extends BaseProps {
 	method: 'form'
-	handleFormChange: ({
-		value,
-		ipAddress,
-		typeOfSiteId
-	}: {
+	handleFormChange: (params: {
 		value: string
 		typeOfSiteId?: string
 		ipAddress?: string | null
 	}) => void
+	handleChange?: never
 }
 
 type Props = SearchProps | FormProps
@@ -47,13 +45,9 @@ function getTypeOfSiteFilter(
 	typeOfSiteId?: string,
 	statusId?: string
 ): string | string[] | undefined {
-	if (typeOfSiteId) {
-		return typeOfSiteId
-	}
-	switch (statusId) {
-		case undefined:
-			return undefined
+	if (typeOfSiteId) return typeOfSiteId
 
+	switch (statusId) {
 		case StatusOptions.INUSE:
 		case StatusOptions.PRESTAMO:
 		case StatusOptions.CONTINGENCIA:
@@ -86,15 +80,21 @@ export const LocationCombobox = memo(function ({
 	stateId,
 	regionId,
 	administrativeRegionId,
-	...props
+	handleChange,
+	handleFormChange
 }: Props) {
 	const [inputValue, setInputValue] = useState('')
 	const [debouncedSearch] = useDebounce(inputValue)
+	const typeOfSiteFilter = useMemo(
+		() => getTypeOfSiteFilter(typeOfSiteId, statusId),
+		[typeOfSiteId, statusId]
+	)
 	const query: LocationFilters = useMemo(() => {
-		const typeOfSiteFilter = getTypeOfSiteFilter(typeOfSiteId, statusId)
+		const isSearching = Boolean(debouncedSearch)
 		return {
-			...(value ? { id: value } : { id: undefined }),
-			...(debouncedSearch ? { id: undefined, name: debouncedSearch } : { pageSize: 10 }),
+			id: isSearching ? undefined : value || undefined,
+			name: isSearching ? debouncedSearch : undefined,
+			pageSize: isSearching ? undefined : 10,
 			typeOfSiteId: typeOfSiteFilter,
 			siteId,
 			cityId,
@@ -105,33 +105,32 @@ export const LocationCombobox = memo(function ({
 	}, [
 		debouncedSearch,
 		value,
-		name,
-		typeOfSiteId,
+		typeOfSiteFilter,
 		siteId,
-		statusId,
 		cityId,
 		stateId,
 		regionId,
 		administrativeRegionId
 	])
 
-	const { data, isLoading: loading } = useGetAllLocations(query)
+	const { data, isLoading: isFetchingLocations } = useGetAllLocations(query)
 	const options = useMemo(() => data?.data ?? [], [data])
 
 	const handleChangeValue = useCallback(
-		(name: string, value: string | number) => {
-			if (method === 'form' && 'handleFormChange' in props) {
-				const data = options.find(location => location.id === value) // Optional chaining
-				props.handleFormChange({
-					value: `${value}`,
-					ipAddress: data?.subnet,
-					typeOfSiteId: data?.typeOfSiteId
+		(inputName: string, selectedValue: string | number) => {
+			const stringValue = String(selectedValue)
+			if (method === 'form' && handleFormChange) {
+				const selectedLocation = options.find(location => location.id === stringValue) // Optional chaining
+				handleFormChange({
+					value: stringValue,
+					ipAddress: selectedLocation?.subnet,
+					typeOfSiteId: selectedLocation?.typeOfSiteId
 				})
-			} else if (method === 'search' && 'handleChange' in props) {
-				props.handleChange(name, value)
+			} else if (method === 'search' && handleChange) {
+				handleChange(inputName, selectedValue)
 			}
 		},
-		[method, options, props]
+		[method, options, handleChange, handleFormChange]
 	)
 	return (
 		<>
@@ -145,7 +144,7 @@ export const LocationCombobox = memo(function ({
 				disabled={disabled}
 				error={!!error}
 				errorMessage={error}
-				loading={loading}
+				loading={isFetchingLocations}
 				isLoading={isLoading}
 				options={options}
 				onChangeValue={handleChangeValue}

@@ -17,6 +17,11 @@ const OperatingSystemCombobox = lazy(() =>
 		m => ({ default: m.OperatingSystemCombobox })
 	)
 )
+const OperatingSystemFamilyCombobox = lazy(() =>
+	import('@/entities/devices/features/operatingSystem/operatingSystemFamily/infra/ui/OperatingSystemFamilyComboBox').then(
+		m => ({ default: m.OperatingSystemFamilyCombobox })
+	)
+)
 const HardDriveTypeCombobox = lazy(() =>
 	import('@/entities/devices/features/hardDrive/hardDriveType/infra/ui/HardDriveTypeComboBox').then(
 		m => ({ default: m.HardDriveTypeCombobox })
@@ -46,6 +51,7 @@ interface AddComputerFeaturesProps {
 	hardDriveCapacityId: DefaultDevice['hardDriveCapacityId']
 	hardDriveTypeId: DefaultDevice['hardDriveTypeId']
 	operatingSystemArqId: DefaultDevice['operatingSystemArqId']
+	operatingSystemFamilyId: DefaultDevice['operatingSystemFamilyId']
 	operatingSystemId: DefaultDevice['operatingSystemId']
 	ipAddress: DefaultDevice['ipAddress']
 	macAddress: DefaultDevice['macAddress']
@@ -56,6 +62,7 @@ interface AddComputerFeaturesProps {
 	errorsHardDriveCapacityId: DevicesErrors['hardDriveCapacityId']
 	errorsHardDriveTypeId: DevicesErrors['hardDriveTypeId']
 	errorsOperatingSystemArqId: DevicesErrors['operatingSystemArqId']
+	errorsOperatingSystemFamilyId: DevicesErrors['operatingSystemFamilyId']
 	errorsOperatingSystemId: DevicesErrors['operatingSystemId']
 	errorsIpAddress: DevicesErrors['ipAddress']
 	errorsMacAddress: DevicesErrors['macAddress']
@@ -66,6 +73,7 @@ interface AddComputerFeaturesProps {
 	disabledHardDriveCapacityId: DevicesDisabled['hardDriveCapacityId']
 	disabledHardDriveTypeId: DevicesDisabled['hardDriveTypeId']
 	disabledOperatingSystemArqId: DevicesDisabled['operatingSystemArqId']
+	disabledOperatingSystemFamilyId: DevicesDisabled['operatingSystemFamilyId']
 	disabledOperatingSystemId: DevicesDisabled['operatingSystemId']
 	disabledIpAddress: DevicesDisabled['ipAddress']
 	disabledMacAddress: DevicesDisabled['macAddress']
@@ -76,6 +84,7 @@ interface AddComputerFeaturesProps {
 	requiredHardDriveCapacityId: DeviceRequired['hardDriveCapacityId']
 	requiredHardDriveTypeId: DeviceRequired['hardDriveTypeId']
 	requiredOperatingSystemArqId: DeviceRequired['operatingSystemArqId']
+	requiredOperatingSystemFamilyId: DeviceRequired['operatingSystemFamilyId']
 	requiredOperatingSystemId: DeviceRequired['operatingSystemId']
 	requiredIpAddress: DeviceRequired['ipAddress']
 	requiredMacAddress: DeviceRequired['macAddress']
@@ -218,20 +227,30 @@ export const AddComputerFeatures = memo(
 					</div>
 				</div>
 				<div className="grid gap-4 md:grid-cols-3">
-					<div className="col-span-2">
-						<OperatingSystemCombobox
-							value={props.operatingSystemId ?? ''}
-							handleChange={(_name, value) =>
-								handleChange('operatingSystemId', value)
-							}
-							name="operatingSystemId"
-							isLoading={isLoading}
-							readonly={!canEdit}
-							error={props.errorsOperatingSystemId}
-							required={props.requiredOperatingSystemId}
-							disabled={props.disabledOperatingSystemId}
-						/>
-					</div>
+					<OperatingSystemFamilyCombobox
+						value={props.operatingSystemFamilyId ?? ''}
+						handleChange={(_name, value) =>
+							handleChange('operatingSystemFamilyId', value)
+						}
+						name="operatingSystemFamilyId"
+						isLoading={isLoading}
+						readonly={!canEdit}
+						error={props.errorsOperatingSystemFamilyId}
+						required={props.requiredOperatingSystemFamilyId}
+						disabled={props.disabledOperatingSystemFamilyId}
+					/>
+					<OperatingSystemCombobox
+						value={props.operatingSystemId ?? ''}
+						handleChange={(_name, value) => handleChange('operatingSystemId', value)}
+						name="operatingSystemId"
+						operatingSystemFamilyId={props.operatingSystemFamilyId}
+						isLoading={isLoading}
+						readonly={!canEdit}
+						error={props.errorsOperatingSystemId}
+						required={props.requiredOperatingSystemId}
+						disabled={props.disabledOperatingSystemId}
+					/>
+
 					<div>
 						<OperatingSystemArqCombobox
 							value={props.operatingSystemArqId ?? ''}
