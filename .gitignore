@@ -24,5 +24,6 @@ dist-ssr
 *.sln
 *.sw?
 .qodo
-# bun.lockb
-# bun.*
+bun.lockb
+bun.lock
+bun.*
