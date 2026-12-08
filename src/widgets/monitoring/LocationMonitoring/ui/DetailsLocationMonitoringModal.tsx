@@ -1,8 +1,19 @@
-import { lazy, memo } from 'react'
+import { lazy, memo, Suspense, useCallback, useMemo, useState } from 'react'
 import { getRelativeTime } from '@/shared/lib/utils/getRelativeTime'
-import { type LocationMonitoringDto } from '@/entities/locations/locationMonitoring/domain/dto/LocationMonitoring.dto'
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/shared/ui/Tabs'
+import type { LocationMonitoringDto } from '@/entities/locations/locationMonitoring/domain/dto/LocationMonitoring.dto'
 
-const Icon = lazy(() => import('@/shared/ui/icon/Icon').then(m => ({ default: m.Icon })))
+const MonitoringUptimePanel = lazy(() =>
+	import('@/widgets/monitoring/Shared/ui/MonitoringUptimePanel').then(m => ({
+		default: m.MonitoringUptimePanel
+	}))
+)
+const DetailsLocationMonitoringModalContent = lazy(() =>
+	import('./DetailsLocationMonitoringModalContent').then(m => ({
+		default: m.DetailsLocationMonitoringModalContent
+	}))
+)
+
 const LocationMonitoringModalTitle = lazy(() =>
 	import('./LocationMonitoringModalTitle').then(m => ({
 		default: m.LocationMonitoringModalTitle
@@ -19,74 +30,92 @@ const DetailModalHeader = lazy(() =>
 		default: m.DetailModalHeader
 	}))
 )
-const DetailModalContent = lazy(() =>
-	import('@/shared/ui/DescriptionList/DetailModalContent').then(m => ({
-		default: m.DetailModalContent
-	}))
-)
-const DetailItem = lazy(() =>
-	import('@/shared/ui/DescriptionList/DetailItem').then(m => ({ default: m.DetailItem }))
-)
-const CardDetail = lazy(() =>
-	import('@/shared/ui/DescriptionList/CardDetail').then(m => ({ default: m.CardDetail }))
-)
+
+export type LocationMonitoringTab = 'uptime' | 'details'
 
 interface DetailsLocationMonitoringModalProps {
 	location: LocationMonitoringDto
 	onClose: () => void
+	/** Controla el tab activo desde el componente padre */
+	tab?: LocationMonitoringTab
+	/** Tab inicial cuando se usa en modo no controlado */
+	defaultTab?: LocationMonitoringTab
+	/** Callback disparado al cambiar de tab */
+	onTabChange?: (tab: LocationMonitoringTab) => void
 }
 
 export const DetailsLocationMonitoringModal = memo(
-	({ location, onClose }: DetailsLocationMonitoringModalProps) => {
+	({
+		location,
+		onClose,
+		tab,
+		defaultTab = 'details',
+		onTabChange
+	}: DetailsLocationMonitoringModalProps) => {
+		const [internalTab, setInternalTab] = useState<LocationMonitoringTab>(defaultTab)
+		const isControlled = tab !== undefined
+		const activeTab = isControlled ? tab : internalTab
+
+		const handleTabChange = useCallback(
+			(value: string) => {
+				const nextTab = value as LocationMonitoringTab
+				if (!isControlled) {
+					setInternalTab(nextTab)
+				}
+				onTabChange?.(nextTab)
+			},
+			[isControlled, onTabChange]
+		)
 		const { lastFailed, lastScan, lastSuccess, locationId, name, site, status, subnet } =
 			location
 
+		const timeline = useMemo(
+			() => ({
+				lastSuccessLabel: lastSuccess ? getRelativeTime(lastSuccess) : 'Nunca en línea',
+				lastFailedLabel: lastFailed ? getRelativeTime(lastFailed) : 'Nunca offline',
+				lastScanLabel: lastScan ? getRelativeTime(lastScan) : 'Pendiente'
+			}),
+			[lastSuccess, lastFailed, lastScan]
+		)
+
+		const editUrl = `/form/location/edit/${locationId}`
+
 		return (
 			<DetailModalWrapper>
-				<DetailModalHeader onClose={onClose} url={`/form/location/edit/${locationId}`}>
+				{/* Header */}
+				<DetailModalHeader onClose={onClose} url={editUrl}>
 					<LocationMonitoringModalTitle locationName={name} status={status} />
 				</DetailModalHeader>
-				<DetailModalContent>
-					{/* --- Tarjeta de Resumen --- */}
-					<CardDetail
-						title="Resumen del Monitoreo"
-						icon={<Icon name="info" className="h-5 w-5" />}
-					>
-						<DetailItem label="Nombre de Sitio" value={name} />
-						<DetailItem label="Subnet" value={subnet} />
-					</CardDetail>
-					{/* --- Tarjeta de Cronología --- */}
-					<CardDetail
-						title="Cronología de Conexión"
-						icon={<Icon name="history" className="h-5 w-5" />}
-					>
-						<DetailItem
-							label="Última Conexión Exitosa"
-							value={lastSuccess ? getRelativeTime(lastSuccess) : 'Nunca en línea'}
-						/>
-						<DetailItem
-							label="Último Fallo de Conexión"
-							value={lastFailed ? getRelativeTime(lastFailed) : 'Nunca offline'}
-						/>
-						<DetailItem
-							label="Último Escaneo de Red"
-							value={lastScan ? getRelativeTime(lastScan) : 'Pendiente'}
-						/>
-					</CardDetail>
-					{/* --- Tarjeta de Ubicación --- */}
-					{location && (
-						<CardDetail
-							title="Ubicación"
-							icon={<Icon name="mapPin" className="h-5 w-5" />}
+				<Tabs value={activeTab} onValueChange={handleTabChange}>
+					<TabsList className="px-2 pt-2">
+						<TabsTrigger value="details">Detalles</TabsTrigger>
+						<TabsTrigger value="uptime">Uptime</TabsTrigger>
+					</TabsList>
+
+					<TabsContent value="details">
+						<Suspense
+							fallback={<div className="h-48 animate-pulse rounded-md bg-gray-100" />}
 						>
-							<DetailItem label="Región" value={site?.city?.state?.region?.name} />
-							<DetailItem label="Estado" value={site?.city?.state?.name} />
-							<DetailItem label="Ciudad" value={site?.city?.name} />
-							<DetailItem label="Sitio" value={site?.name} />
-							<DetailItem label="Ubicación Detallada" value={name} />
-						</CardDetail>
-					)}
-				</DetailModalContent>
+							<DetailsLocationMonitoringModalContent
+								name={name}
+								site={site}
+								subnet={subnet}
+								timeline={timeline}
+							/>
+						</Suspense>
+					</TabsContent>
+					<TabsContent value="uptime">
+						<Suspense
+							fallback={<div className="h-48 animate-pulse rounded-md bg-gray-100" />}
+						>
+							<MonitoringUptimePanel
+								kind="location"
+								targetId={locationId}
+								enabled={activeTab === 'uptime'}
+							/>
+						</Suspense>
+					</TabsContent>
+				</Tabs>
 			</DetailModalWrapper>
 		)
 	}
