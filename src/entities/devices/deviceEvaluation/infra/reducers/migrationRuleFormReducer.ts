@@ -57,6 +57,7 @@ export const initialMigrationRuleState: State = {
 		minDiskGb: 1,
 		isActive: true,
 		approvedProcessors: [],
+		approvedOperatingSystems: [],
 		updatedAt: undefined
 	},
 	errors: {
@@ -85,6 +86,8 @@ export const initialMigrationRuleState: State = {
  *   { type: 'isActive'; payload: { value: MigrationRuleParams['isActive'] } } |
  *   { type: 'addPermission'; payload: { value: string } } |
  *   { type: 'removePermission'; payload: { value: string } }
+ *   { type: 'addOperatingSystem'; payload: { value: string } } |
+ *   { type: 'removeOperatingSystem'; payload: { value: string } }
  * )} Action
  * @description Tipos de acciones que puede manejar el reducer del formulario de `Permission`.
  */
@@ -96,6 +99,8 @@ export type Action =
 	| { type: 'isActive'; payload: { value: MigrationRuleParams['isActive'] } }
 	| { type: 'addProcessor'; payload: { value: string } }
 	| { type: 'removeProcessor'; payload: { value: string } }
+	| { type: 'addOperatingSystem'; payload: { value: string } }
+	| { type: 'removeOperatingSystem'; payload: { value: string } }
 
 /**
  * `PermissionFormReducer`
@@ -176,6 +181,29 @@ export const migrationRuleFormReducer = (state: State, action: Action): State =>
 				}
 			}
 		}
+		case 'addOperatingSystem': {
+			const operatingSystems = action.payload.value
+			return {
+				...state,
+				formData: {
+					...state.formData,
+					approvedOperatingSystems: [...state.formData.approvedOperatingSystems, operatingSystems]
+				}
+			}
+		}
+		case 'removeOperatingSystem': {
+			const operatingSystems = action.payload.value
+			return {
+				...state,
+				formData: {
+					...state.formData,
+					approvedOperatingSystems: state.formData.approvedOperatingSystems.filter(
+						os => os !== operatingSystems
+					)
+				}
+			}
+		}
+
 		default:
 			return state
 	}

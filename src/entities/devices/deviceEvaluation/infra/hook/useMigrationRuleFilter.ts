@@ -14,6 +14,7 @@ export function useMigrationRuleFilter() {
 			'minDiskGb',
 			'minRamGb',
 			'processorId',
+			'operatingSystemId',
 			'isActive',
 			'minRamGbOperator',
 			'minDiskGbOperator',

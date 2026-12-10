@@ -24,9 +24,11 @@ export interface EvaluationHardwareDashboardFilters {
 	isRamApto?: 'true' | 'false'
 	isDiskApto?: 'true' | 'false'
 	isProcessorApto?: 'true' | 'false'
+	isOperatingSystemApto?: 'true' | 'false'
 	modelName?: string
 	mainCategoryId?: string
 	categoryId?: string
+	operatingSystemId?: string
 	memoryRamCapacity?: string
 	brandId?: string
 	statusId?: string

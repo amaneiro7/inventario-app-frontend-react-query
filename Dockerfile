@@ -1,5 +1,4 @@
 # --- Etapa 1: Build ---
-# Usamos la imagen oficial de Bun. Especificar versión :1 es más seguro que :latest
 FROM oven/bun:1 AS builder
 
 WORKDIR /app
@@ -8,6 +7,7 @@ WORKDIR /app
 COPY package.json bun.* ./
 
 # Instalamos dependencias. --frozen-lockfile asegura que se use el lockfile exacto.
+RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
 RUN bun install --frozen-lockfile || bun install
 
 # Copiamos el resto del código fuente de la aplicación

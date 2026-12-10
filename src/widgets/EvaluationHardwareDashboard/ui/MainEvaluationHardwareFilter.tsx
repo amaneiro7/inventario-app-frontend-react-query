@@ -128,6 +128,7 @@ export const MainEvaluationHardwareFilter = memo(
 					handleChange={handleChange}
 					value={isProcessorApto}
 				/>
+
 			</>
 		)
 	}

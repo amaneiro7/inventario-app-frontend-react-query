@@ -1,5 +1,7 @@
 # Ignorar dependencias locales
 node_modules
+.agents
+.github
 
 # Ignorar artefactos de build
 dist

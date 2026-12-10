@@ -7,12 +7,14 @@ import type { DefaultMigrationRule } from '../reducers/migrationRuleFormReducer'
  */
 export const mapMigrationRuleToState = (data: MigrationRuleDto): DefaultMigrationRule => {
 	const approvedProcessors = data?.approvedProcessors.map(p => p.id)
+	const approvedOperatingSystems = data?.approvedOperatingSystems.map(os => os.id)
 	return {
 		id: data.id,
 		minRamGb: data.minRamGb,
 		minDiskGb: data.minDiskGb,
 		isActive: data.isActive,
 		approvedProcessors,
+		approvedOperatingSystems,
 		updatedAt: data?.updatedAt
 	}
 }

@@ -24,6 +24,7 @@ export interface MigrationRuleFilters {
 	minDiskGbOperator?: Operator
 	isActive?: boolean
 	processorId?: string
+	operatingSystemId?: string
 	pageNumber?: number
 	pageSize?: number
 	orderBy?: Primitives<OrderBy>

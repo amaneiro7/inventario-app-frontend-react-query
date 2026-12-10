@@ -26,6 +26,7 @@ export interface EvaluationHardwareDeviceDto {
 		ram: string
 		disk: string
 		computerName: string
+		operatingSystem: string
 		ipAddress: string
 	}
 	status: EvaluationHardwareStatus

@@ -116,7 +116,7 @@ export default function DashboardDeviceEvaluationHardware() {
 									isApto={query.isApto}
 									isDiskApto={query.isDiskApto}
 									isRamApto={query.isRamApto}
-									isProcessorApto={query.isProcessorApto}
+									isProcessorApto={query.isProcessorApto}									
 									administrativeRegionId={query.administrativeRegionId}
 									handleChange={handleChange}
 								/>
