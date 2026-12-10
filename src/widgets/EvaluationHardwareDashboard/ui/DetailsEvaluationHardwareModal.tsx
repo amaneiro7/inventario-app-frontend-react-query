@@ -40,7 +40,7 @@ export const DetailsEvaluationHardwareModal = memo(
 		const {
 			deviceId,
 			employee: { name, lastName, userName },
-			hardware: { computerName, disk, ipAddress, processor, ram },
+			hardware: { computerName, disk, ipAddress, processor, ram, operatingSystem },
 			location: { administrativeRegion, city, location, region, site, state },
 			reasons,
 			serial,
@@ -72,6 +72,7 @@ export const DetailsEvaluationHardwareModal = memo(
 					>
 						<DetailItem label="Disco Duro" value={disk} />
 						<DetailItem label="Memoria RAM" value={ram} />
+						<DetailItem label="Sistema Operativo" value={operatingSystem} />
 
 						<DetailItem label="Procesador" value={processor} />
 						{reasons && reasons.length > 0 && (
