@@ -16,6 +16,11 @@ const ModalSummaryApprovedProcessors = lazy(() =>
 		default: m.ModalSummaryApprovedProcessors
 	}))
 )
+const ModalSummaryOperatingSysemApproved = lazy(() =>
+	import('./ModalSummaryOperatingSysemApproved').then(m => ({
+		default: m.ModalSummaryOperatingSysemApproved
+	}))
+)
 
 export function EvaluationHardwareDashboardSummary({
 	summary,
@@ -34,7 +39,8 @@ export function EvaluationHardwareDashboardSummary({
 	isError: boolean
 	error: Error | null
 }) {
-	const dialogRef = useRef<ModalRef>(null)
+	const dialogCPUListRef = useRef<ModalRef>(null)
+	const dialogOSRef = useRef<ModalRef>(null)
 	const hasUpdatePermission = useHasPermission(PERMISSIONS.MIGRATION_RULES.UPDATE)
 	// Si hay un error, mostramos un estado de error dentro de las tarjetas para no romper la UI.
 	if (isError) {
@@ -224,7 +230,7 @@ export function EvaluationHardwareDashboardSummary({
 							variant="h4"
 							className="text-[10px] font-bold tracking-widest text-slate-500 uppercase"
 						>
-							Reglas Activas (W10/11)
+							Reglas Activas
 						</Typography>
 						<div className="mt-3 space-y-2">
 							<div className="flex items-center justify-between text-sm">
@@ -246,7 +252,14 @@ export function EvaluationHardwareDashboardSummary({
 								color="blanco"
 								size="full"
 								text="Lista de CPUs"
-								onClick={() => dialogRef.current?.handleOpen()}
+								onClick={() => dialogCPUListRef.current?.handleOpen()}
+							/>
+							<Button
+								buttonSize="small"
+								color="blanco"
+								size="full"
+								text="Sistemas operativos evaluados"
+								onClick={() => dialogOSRef.current?.handleOpen()}
 							/>
 							{hasUpdatePermission && (
 								<LinkAsButton
@@ -261,11 +274,16 @@ export function EvaluationHardwareDashboardSummary({
 					</div>
 				</section>
 			</div>
-			{hasUpdatePermission && (
-				<Suspense fallback={null}>
-					<ModalSummaryApprovedProcessors dialogRef={dialogRef} rules={rules} />
-				</Suspense>
-			)}
+
+			<Suspense fallback={null}>
+				<ModalSummaryApprovedProcessors dialogRef={dialogCPUListRef} rules={rules} />
+			</Suspense>
+
+
+			<Suspense fallback={null}>
+				<ModalSummaryOperatingSysemApproved dialogRef={dialogOSRef} rules={rules} />
+			</Suspense>
+
 		</div>
 	)
 }
