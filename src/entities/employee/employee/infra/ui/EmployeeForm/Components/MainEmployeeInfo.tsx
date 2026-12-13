@@ -21,6 +21,9 @@ const EmployeeTypeCombobox = lazy(() =>
 		default: m.EmployeeTypeCombobox
 	}))
 )
+const HelpTooltip = lazy(() =>
+	import('@/shared/ui/HelpTooltip').then(m => ({ default: m.HelpTooltip }))
+)
 
 interface MainEmployeeInfoProps {
 	userName: DefaultEmployee['userName']
@@ -139,42 +142,51 @@ export const MainEmployeeInfo = memo(
 				<Typography color="azul" variant="h5">
 					Información principal del usuario
 				</Typography>
-				<Input
-					id="employee-userName"
-					value={userName ?? ''}
-					name="userName"
-					label="Usuario"
-					onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-						handleChange('userName', e.target.value)
-					}
-					isLoading={isLoading}
-					readOnly={isModeEdit || !canEdit}
-					error={!!userNameError}
-					errorMessage={userNameError}
-					required={userNameRequired}
-					disabled={userNameDisabled}
-				/>
-				<EmployeeTypeCombobox
-					value={type}
-					handleChange={(_name, value) => handleChange('type', value)}
-					name="type"
-					mode="form"
-					formMode={mode}
-					required={typeRequired}
-					disabled={typeDisabled}
-					error={typeError}
-					readonly={isModeEdit || !canEdit}
-					isLoading={isLoading}
-				/>
-				<Checkbox
-					value={isStillWorking}
-					name="isStillWorking"
-					disabled={mode === 'add' || !canEdit}
-					text="¿Esta trabajando actualmente?"
-					onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-						handleChange('isStillWorking', e.target.checked)
-					}
-				/>
+				<div className="flex items-start gap-2">
+					<Input
+						id="employee-userName"
+						value={userName ?? ''}
+						name="userName"
+						label="Usuario"
+						onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+							handleChange('userName', e.target.value)
+						}
+						isLoading={isLoading}
+						readOnly={isModeEdit || !canEdit}
+						error={!!userNameError}
+						errorMessage={userNameError}
+						required={userNameRequired}
+						disabled={userNameDisabled}
+					/>
+					<HelpTooltip text="Nombre de usuario único en el dominio corporativo (no editable tras la creación)." />
+				</div>
+				<div className="flex items-start gap-2">
+					<EmployeeTypeCombobox
+						value={type}
+						handleChange={(_name, value) => handleChange('type', value)}
+						name="type"
+						mode="form"
+						formMode={mode}
+						required={typeRequired}
+						disabled={typeDisabled}
+						error={typeError}
+						readonly={isModeEdit || !canEdit}
+						isLoading={isLoading}
+					/>
+					<HelpTooltip text="Tipo de relación o perfil del usuario (Empleado, Servicio, Genérico, etc.)." />
+				</div>
+				<div className="flex items-center gap-2">
+					<Checkbox
+						value={isStillWorking}
+						name="isStillWorking"
+						disabled={mode === 'add' || !canEdit}
+						text="¿Esta trabajando actualmente?"
+						onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+							handleChange('isStillWorking', e.target.checked)
+						}
+					/>
+					<HelpTooltip text="Indica si el colaborador continúa activo en la empresa; desmarcarlo cuando egrese." />
+				</div>
 				<Typography color="azul" variant="h5">
 					Datos del usuario
 				</Typography>
@@ -241,59 +253,65 @@ export const MainEmployeeInfo = memo(
 					/>
 				)}
 				<div className="gap-4 md:grid md:grid-cols-2">
-					<Input
-						id="employeeCode"
-						value={employeeCode ?? ''}
-						name="employeeCode"
-						label="Código de empleado"
-						isLoading={isLoading}
-						type="number"
-						onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-							handleChange('employeeCode', e.target.value)
-						}
-						min={1}
-						readOnly={isEmployeeCodeReadonly}
-						error={!!employeeCodeError}
-						errorMessage={employeeCodeError}
-						required={employeeCodeRequired}
-						disabled={employeeCodeDisabled}
-					/>
+					<div className="flex items-start gap-2">
+						<Input
+							id="employeeCode"
+							value={employeeCode ?? ''}
+							name="employeeCode"
+							label="Código de empleado"
+							isLoading={isLoading}
+							type="number"
+							onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+								handleChange('employeeCode', e.target.value)
+							}
+							min={1}
+							readOnly={isEmployeeCodeReadonly}
+							error={!!employeeCodeError}
+							errorMessage={employeeCodeError}
+							required={employeeCodeRequired}
+							disabled={employeeCodeDisabled}
+						/>
+						<HelpTooltip text="Número de ficha o código interno asignado por Talento Humano." />
+					</div>
 
-					<Input
-						id="cedula"
-						value={cedula ?? ''}
-						name="cedula"
-						label="Cédula de Identidad"
-						isLoading={isLoading}
-						type="number"
-						onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-							handleChange('cedula', e.target.value)
-						}
-						error={!!cedulaError}
-						errorMessage={cedulaError}
-						required={cedulaRequired}
-						disabled={cedulaDisabled}
-						min={EmployeeCedula.MIN}
-						max={EmployeeCedula.MAX}
-						readOnly={isCedulaReadonly}
-						selectInput={
-							<select
-								value={nationality ?? ''}
-								onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
-									handleChange('nationality', e.target.value)
-								}
-								className="leftIcon appearance-none focus:outline-hidden"
-								disabled={isNationalityReadonly}
-							>
-								<option hidden value="default" />
-								{nacionalities.map(op => (
-									<option key={op.id} value={op.id}>
-										{op.id}
-									</option>
-								))}
-							</select>
-						}
-					/>
+					<div className="flex items-start gap-2">
+						<Input
+							id="cedula"
+							value={cedula ?? ''}
+							name="cedula"
+							label="Cédula de Identidad"
+							isLoading={isLoading}
+							type="number"
+							onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+								handleChange('cedula', e.target.value)
+							}
+							error={!!cedulaError}
+							errorMessage={cedulaError}
+							required={cedulaRequired}
+							disabled={cedulaDisabled}
+							min={EmployeeCedula.MIN}
+							max={EmployeeCedula.MAX}
+							readOnly={isCedulaReadonly}
+							selectInput={
+								<select
+									value={nationality ?? ''}
+									onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+										handleChange('nationality', e.target.value)
+									}
+									className="leftIcon appearance-none focus:outline-hidden"
+									disabled={isNationalityReadonly}
+								>
+									<option hidden value="default" />
+									{nacionalities.map(op => (
+										<option key={op.id} value={op.id}>
+											{op.id}
+										</option>
+									))}
+								</select>
+							}
+						/>
+						<HelpTooltip text="Selecciona la nacionalidad (V/E) e ingresa el número de documento sin puntos ni guiones." />
+					</div>
 				</div>
 			</div>
 		)

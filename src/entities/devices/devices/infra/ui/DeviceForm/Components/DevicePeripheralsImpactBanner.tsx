@@ -1,0 +1,61 @@
+import { memo } from 'react'
+import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/Alert'
+import { Icon } from '@/shared/ui/icon/Icon'
+import { DeviceParentDevice } from '@/entities/devices/devices/domain/value-object/DeviceParentDevice'
+import { type DefaultDevice } from '@/entities/devices/devices/infra/reducers/devicesFormReducer'
+import { type DeviceDto } from '@/entities/devices/devices/domain/dto/Device.dto'
+import { type FormMode } from '@/shared/lib/hooks/useGetFormMode'
+
+interface DevicePeripheralsImpactBannerProps {
+	mode: FormMode
+	formData: DefaultDevice
+	initialData?: DefaultDevice
+	deviceData?: DeviceDto
+}
+
+export const DevicePeripheralsImpactBanner = memo(
+	({ mode, formData, initialData, deviceData }: DevicePeripheralsImpactBannerProps) => {
+		if (mode !== 'edit') return null
+
+		const initialPeripherals = deviceData?.peripherals ?? []
+		const currentPeripheralCount = formData.peripheralIds?.length ?? 0
+		const isBlockedStatus = DeviceParentDevice.isBlockedStatus(formData.statusId)
+
+		if (initialPeripherals.length > 0 && isBlockedStatus) {
+			const serialList = initialPeripherals.map(item => item.serial || item.id).join(', ')
+			return (
+				<Alert className="border-amber-300 bg-amber-50 text-amber-900">
+					<Icon name="alertTriangle" className="h-4 w-4 text-amber-700!" />
+					<AlertTitle>Los periféricos vinculados quedarán desconectados</AlertTitle>
+					<AlertDescription>
+						Al cambiar el estatus de este equipo, se desvincularán{' '}
+						<strong>{initialPeripherals.length}</strong> periférico(s) ({serialList}) y
+						conservarán su estatus y ubicación actuales. Si también deben retirarse,
+						recuerda actualizar cada uno.
+					</AlertDescription>
+				</Alert>
+			)
+		}
+
+		const employeeChanged = formData.employeeId !== (initialData?.employeeId ?? '')
+		const locationChanged = formData.locationId !== (initialData?.locationId ?? '')
+
+		if (currentPeripheralCount > 0 && (employeeChanged || locationChanged)) {
+			return (
+				<Alert className="border-sky-300 bg-sky-50 text-sky-900">
+					<Icon name="info" className="h-4 w-4 text-sky-700!" />
+					<AlertTitle>Reasignación en cascada de periféricos</AlertTitle>
+					<AlertDescription>
+						Este equipo tiene <strong>{currentPeripheralCount}</strong> periférico(s)
+						vinculado(s). Al guardar, también se actualizará automáticamente su empleado
+						y/o ubicación para coincidir con este equipo.
+					</AlertDescription>
+				</Alert>
+			)
+		}
+
+		return null
+	}
+)
+
+DevicePeripheralsImpactBanner.displayName = 'DevicePeripheralsImpactBanner'

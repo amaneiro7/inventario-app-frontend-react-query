@@ -1,5 +1,6 @@
 import { type Primitives } from '@/entities/shared/domain/value-objects/Primitives'
 import { type DeviceId } from '../value-object/DeviceId'
+import { type DeviceParentDevice } from '../value-object/DeviceParentDevice'
 import { type DeviceSerial } from '../value-object/DeviceSerial'
 import { type DeviceActivo } from '../value-object/DeviceActivo'
 import { type CategoryId } from '@/entities/category/domain/value-object/CategoryId'
@@ -40,6 +41,19 @@ export interface Device {
 	locationId: Primitives<DeviceLocation>
 	observation: Primitives<DeviceObservation>
 	stockNumber: Primitives<DeviceStockNumber>
+	parentDeviceId?: Primitives<DeviceParentDevice>
+	peripheralIds?: Primitives<DeviceId>[]
+}
+
+export type DeviceRelationSummary = Pick<
+	Device,
+	'id' | 'serial' | 'activo' | 'categoryId' | 'statusId'
+> & {
+	parentDeviceId?: Primitives<DeviceParentDevice>
+	category?: CategoryDto
+	brand?: BrandDto
+	model?: ModelDto
+	status?: StatusDto
 }
 
 /**
@@ -62,6 +76,8 @@ export type DeviceParams = DevicePrimitives & {
 	id?: Primitives<DeviceId>
 	typeOfSiteId?: Primitives<TypeOfSiteId>
 	genericModel?: Primitives<GenericModel>
+	parentDeviceId?: Primitives<DeviceParentDevice> // (para cuando el dispositivo es un monitor/periférico y apunta a su computadora).
+	peripheralIds?: Primitives<DeviceId>[] // (para enviar el array de periféricos cuando el dispositivo es una computadora).
 }
 
 /**
@@ -100,6 +116,8 @@ export type DeviceDto = Device & {
 	hardDrive: DeviceHardDriveDto | null
 	printer: DevicePrinterDto | null
 	history: HistoryDto[] | null
+	parentDevice?: DeviceRelationSummary | null
+	peripherals?: DeviceRelationSummary[] | null // (para mostrar los periféricos ya vinculados al editar).
 	createdAt: string
 	updatedAt: string
 }

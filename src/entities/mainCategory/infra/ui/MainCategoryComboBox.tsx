@@ -17,7 +17,7 @@ interface MainCategoryComboboxProps {
  * `MainCategoryCombobox` is a memoized functional component that provides a searchable combobox for selecting main categories.
  * It fetches main category data and displays it in a dropdown.
  */
-export const MainCategoryCombobox = memo(function ({
+export const MainCategoryCombobox = memo(({
 	value = '',
 	name,
 	error = '',
@@ -26,7 +26,7 @@ export const MainCategoryCombobox = memo(function ({
 	readonly = false,
 	isLoading = false,
 	handleChange
-}: MainCategoryComboboxProps) {
+}: MainCategoryComboboxProps) => {
 	const { data: mainCategories, isLoading: loading } = useGetAllMainCategory({})
 
 	const options = useMemo(() => mainCategories?.data ?? [], [mainCategories])
@@ -52,3 +52,6 @@ export const MainCategoryCombobox = memo(function ({
 		</>
 	)
 })
+
+
+MainCategoryCombobox.displayName = 'MainCategoryCombobox'

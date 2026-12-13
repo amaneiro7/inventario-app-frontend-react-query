@@ -11,6 +11,9 @@ const CategoryTransferList = lazy(() =>
 		default: m.CategoryTransferList
 	}))
 )
+const HelpTooltip = lazy(() =>
+	import('@/shared/ui/HelpTooltip').then(m => ({ default: m.HelpTooltip }))
+)
 interface BrandInputsProps {
 	formData: DefaultBrand
 	errors?: BrandErrors
@@ -33,20 +36,23 @@ export const BrandInputs = memo(
 	({ errors, isLoading, canEdit, formData, handleChange }: BrandInputsProps) => {
 		return (
 			<>
-				<Input
-					id="brand-name"
-					value={formData.name}
-					name="name"
-					label="Nombre de la marca"
-					isLoading={isLoading}
-					onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-						handleChange('name', e.target.value)
-					}
-					error={!!errors?.name}
-					errorMessage={errors?.name}
-					readOnly={!canEdit}
-					required
-				/>
+				<div className="flex items-start gap-2">
+					<Input
+						id="brand-name"
+						value={formData.name}
+						name="name"
+						label="Nombre de la marca"
+						isLoading={isLoading}
+						onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+							handleChange('name', e.target.value)
+						}
+						error={!!errors?.name}
+						errorMessage={errors?.name}
+						readOnly={!canEdit}
+						required
+					/>
+					<HelpTooltip text="Nombre comercial de la marca o fabricante (ej. Dell, HP, Lenovo)." />
+				</div>
 				<CategoryTransferList
 					isLoading={isLoading}
 					value={formData.categories}

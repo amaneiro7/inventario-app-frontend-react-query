@@ -17,10 +17,14 @@ const getAll = new DeviceGetByCriteria(repository)
  * @property {boolean} isError - Indica si la consulta ha resultado en un error.
  * @property {import('@/entities/shared/domain/methods/Response').Response<import('../../domain/dto/Device.dto').DeviceDto> | undefined} data - Los datos de los dispositivos obtenidos de la consulta.
  */
-export const useGetAllDevicesInputSearch = (query: DeviceBaseFilters) => {
+export const useGetAllDevicesInputSearch = (
+	query: DeviceBaseFilters,
+	options?: { enabled?: boolean }
+) => {
 	const { isLoading, refetch, isError, data } = useQuery({
 		queryKey: ['devices', 'serialInputSearch', query],
-		queryFn: () => getAll.search(query)
+		queryFn: () => getAll.search(query),
+		enabled: options?.enabled ?? true
 	})
 
 	return {

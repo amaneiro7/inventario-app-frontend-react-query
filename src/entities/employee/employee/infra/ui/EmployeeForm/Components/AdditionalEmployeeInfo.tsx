@@ -29,6 +29,9 @@ const PhoneSection = lazy(() => import('./PhoneSection').then(m => ({ default: m
 const ExtensionSection = lazy(() =>
 	import('./ExtensionSection').then(m => ({ default: m.ExtensionSection }))
 )
+const HelpTooltip = lazy(() =>
+	import('@/shared/ui/HelpTooltip').then(m => ({ default: m.HelpTooltip }))
+)
 interface AdditionalEmployeeInfoProps {
 	isLoading: boolean
 	canEdit: boolean
@@ -102,38 +105,47 @@ export const AdditionalEmployeeInfo = memo(
 					Información adicional del usuario
 				</Typography>
 
-				<LocationCombobox
-					value={locationId ?? ''}
-					handleChange={(_name, value) => handleChange('locationId', value)}
-					name="locationId"
-					method="search"
-					isLoading={isLoading}
-					statusId={StatusOptions.INUSE} // se coloca asi para que solo aparaceran las ubicaciones de agencia y torres
-					required={locationIdRequired}
-					disabled={locationIdDisabled}
-					readonly={!canEdit}
-				/>
-				<UnidadCombobox
-					value={unidadId ?? ''}
-					handleChange={(_name, value) => handleChange('unidadId', value)}
-					method="search"
-					name="unidadId"
-					isUnitActive={true}
-					isLoading={isLoading}
-					required={unidadIdRequired}
-					disabled={unidadIdDisabled}
-					readonly={!canEdit}
-				/>
-				<CargoCombobox
-					value={cargoId ?? ''}
-					handleChange={(_name, value) => handleChange('cargoId', value)}
-					name="cargoId"
-					unidadId={unidadId ?? ''}
-					required={cargoIdRequired}
-					disabled={cargoIdDisabled}
-					isLoading={isLoading}
-					readonly={!canEdit}
-				/>
+				<div className="flex items-start gap-2">
+					<LocationCombobox
+						value={locationId ?? ''}
+						handleChange={(_name, value) => handleChange('locationId', value)}
+						name="locationId"
+						method="search"
+						isLoading={isLoading}
+						statusId={StatusOptions.INUSE} // se coloca asi para que solo aparaceran las ubicaciones de agencia y torres
+						required={locationIdRequired}
+						disabled={locationIdDisabled}
+						readonly={!canEdit}
+					/>
+					<HelpTooltip text="Sede o agencia física habitual donde labora el empleado." />
+				</div>
+				<div className="flex items-start gap-2">
+					<UnidadCombobox
+						value={unidadId ?? ''}
+						handleChange={(_name, value) => handleChange('unidadId', value)}
+						method="search"
+						name="unidadId"
+						isUnitActive={true}
+						isLoading={isLoading}
+						required={unidadIdRequired}
+						disabled={unidadIdDisabled}
+						readonly={!canEdit}
+					/>
+					<HelpTooltip text="Gerencia, dirección o unidad organizativa a la que pertenece." />
+				</div>
+				<div className="flex items-start gap-2">
+					<CargoCombobox
+						value={cargoId ?? ''}
+						handleChange={(_name, value) => handleChange('cargoId', value)}
+						name="cargoId"
+						unidadId={unidadId ?? ''}
+						required={cargoIdRequired}
+						disabled={cargoIdDisabled}
+						isLoading={isLoading}
+						readonly={!canEdit}
+					/>
+					<HelpTooltip text="Cargo o puesto de trabajo (filtrado según la unidad organizativa seleccionada)." />
+				</div>
 
 				<PhoneSection
 					handleAddPhones={handleAddPhones}

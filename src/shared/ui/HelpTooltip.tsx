@@ -13,7 +13,8 @@ export const HelpTooltip = ({ text }: { text: string }) => {
 		<Tooltip>
 			<TooltipTrigger
 				type="button"
-				className="mt-1 cursor-help rounded-full border border-gray-400 bg-gray-200 px-2 py-0.5 text-sm text-gray-600"
+				tabIndex={-1}
+				className="mt-1 shrink-0 cursor-help rounded-full border border-gray-400 bg-gray-200 px-2 py-0.5 text-sm text-gray-600"
 			>
 				?
 			</TooltipTrigger>

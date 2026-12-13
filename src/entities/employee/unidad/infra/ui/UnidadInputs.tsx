@@ -23,6 +23,9 @@ const UnidadComboBox = lazy(() =>
 		default: m.UnidadCombobox
 	}))
 )
+const HelpTooltip = lazy(() =>
+	import('@/shared/ui/HelpTooltip').then(m => ({ default: m.HelpTooltip }))
+)
 
 interface UnidadInputsProps {
 	formData: DefaultUnidad
@@ -73,7 +76,7 @@ export const UnidadInputs = memo(
 						</div>
 					)}
 
-					<div className="md:col-span-2">
+					<div className="flex items-start gap-2 md:col-span-2">
 						<Input
 							id="unidad-name"
 							value={formData.name}
@@ -88,9 +91,10 @@ export const UnidadInputs = memo(
 							errorMessage={errors?.name}
 							required={required.name}
 						/>
+						<HelpTooltip text="Nombre oficial de la gerencia, dirección o coordinación dentro del organigrama." />
 					</div>
 
-					<div className="md:col-span-2">
+					<div className="flex items-start gap-2 md:col-span-2">
 						<UnidadComboBox
 							value={formData.parentId ?? ''}
 							handleFormChange={handleParentChange}
@@ -104,58 +108,68 @@ export const UnidadInputs = memo(
 							readonly={!canEdit}
 							isLoading={isLoading}
 						/>
+						<HelpTooltip text="Unidad superior de la que depende jerárquicamente esta área." />
 					</div>
 
-					<Input
-						id="unidad-level"
-						value={formData.level}
-						name="level"
-						label="Nivel Jerárquico"
-						type="number"
-						transform
-						max={Level.MAX_LEVEL}
-						min={Level.MIN_LEVEL}
-						isLoading={isLoading}
-						onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-							handleChange('level', e.target.value)
-						}
-						error={!!errors?.level}
-						readOnly={!canEdit}
-						errorMessage={errors?.level}
-						required={required.level}
-					/>
+					<div className="flex items-start gap-2">
+						<Input
+							id="unidad-level"
+							value={formData.level}
+							name="level"
+							label="Nivel Jerárquico"
+							type="number"
+							transform
+							max={Level.MAX_LEVEL}
+							min={Level.MIN_LEVEL}
+							isLoading={isLoading}
+							onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+								handleChange('level', e.target.value)
+							}
+							error={!!errors?.level}
+							readOnly={!canEdit}
+							errorMessage={errors?.level}
+							required={required.level}
+						/>
+						<HelpTooltip text="Nivel en el organigrama (determina qué unidades superiores pueden seleccionarse)." />
+					</div>
 
-					<Input
-						id="unidad-codigo-interno"
-						value={formData.codigoInterno ?? ''}
-						name="codigoInterno"
-						label="Código Interno"
-						isLoading={isLoading}
-						onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-							handleChange('codigoInterno', e.target.value)
-						}
-						error={!!errors?.codigoInterno}
-						readOnly={!canEdit}
-						errorMessage={errors?.codigoInterno}
-						required={required.codigoInterno}
-					/>
+					<div className="flex items-start gap-2">
+						<Input
+							id="unidad-codigo-interno"
+							value={formData.codigoInterno ?? ''}
+							name="codigoInterno"
+							label="Código Interno"
+							isLoading={isLoading}
+							onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+								handleChange('codigoInterno', e.target.value)
+							}
+							error={!!errors?.codigoInterno}
+							readOnly={!canEdit}
+							errorMessage={errors?.codigoInterno}
+							required={required.codigoInterno}
+						/>
+						<HelpTooltip text="Código identificador interno asignado a la unidad organizativa." />
+					</div>
 
-					<Input
-						id="unidad-centro-de-costo"
-						value={formData.centroDeCosto ?? ''}
-						name="centroDeCosto"
-						label="Centro de Costo"
-						isLoading={isLoading}
-						onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-							handleChange('centroDeCosto', e.target.value)
-						}
-						error={!!errors?.centroDeCosto}
-						readOnly={!canEdit}
-						errorMessage={errors?.centroDeCosto}
-						required={required.centroDeCosto}
-					/>
+					<div className="flex items-start gap-2">
+						<Input
+							id="unidad-centro-de-costo"
+							value={formData.centroDeCosto ?? ''}
+							name="centroDeCosto"
+							label="Centro de Costo"
+							isLoading={isLoading}
+							onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+								handleChange('centroDeCosto', e.target.value)
+							}
+							error={!!errors?.centroDeCosto}
+							readOnly={!canEdit}
+							errorMessage={errors?.centroDeCosto}
+							required={required.centroDeCosto}
+						/>
+						<HelpTooltip text="Código contable del centro de costos asociado a esta unidad." />
+					</div>
 
-					<div className="flex h-full items-center pb-4">
+					<div className="flex h-full items-center gap-2 pb-4">
 						<Checkbox
 							value={formData.isUnitActive}
 							name="isUnitActive"
@@ -165,6 +179,7 @@ export const UnidadInputs = memo(
 								handleChange('isUnitActive', e.target.checked)
 							}
 						/>
+						<HelpTooltip text="Si está desmarcada, la unidad no estará disponible para nuevas asignaciones de empleados." />
 					</div>
 				</div>
 

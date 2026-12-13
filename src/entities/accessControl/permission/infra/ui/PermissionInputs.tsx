@@ -1,4 +1,4 @@
-import { memo } from 'react'
+import { lazy, memo } from 'react'
 import { Input } from '@/shared/ui/Input/Input'
 import {
 	type PermissionErrors,
@@ -7,6 +7,10 @@ import {
 	type PermissionRequired,
 	type PermissionDisaled
 } from '@/entities/accessControl/permission/infra/reducers/permissionFormReducer'
+
+const HelpTooltip = lazy(() =>
+	import('@/shared/ui/HelpTooltip').then(m => ({ default: m.HelpTooltip }))
+)
 
 interface PermissionInputsProps {
 	formData: DefaultPermission
@@ -40,38 +44,44 @@ export const PermissionInputs = memo(
 	}: PermissionInputsProps) => {
 		return (
 			<>
-				<Input
-					id="permission-name"
-					value={formData.name}
-					name="name"
-					label="Nombre del permiso"
-					isLoading={isLoading}
-					onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-						handleChange('name', e.target.value)
-					}
-					placeholder="resource:action (e.g. posts:edit)"
-					error={!!errors?.name}
-					errorMessage={errors?.name}
-					required={required?.name}
-					disabled={disabled?.name || !canEdit}
-					readOnly={!canEdit}
-					transform
-				/>
-				<Input
-					id="permission-description"
-					value={formData.description}
-					name="description"
-					label="Descripción del permiso"
-					isLoading={isLoading}
-					onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-						handleChange('description', e.target.value)
-					}
-					error={!!errors?.description}
-					errorMessage={errors?.description}
-					required={required?.description}
-					disabled={disabled?.description || !canEdit}
-					readOnly={!canEdit}
-				/>
+				<div className="flex items-start gap-2">
+					<Input
+						id="permission-name"
+						value={formData.name}
+						name="name"
+						label="Nombre del permiso"
+						isLoading={isLoading}
+						onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+							handleChange('name', e.target.value)
+						}
+						placeholder="resource:action (e.g. posts:edit)"
+						error={!!errors?.name}
+						errorMessage={errors?.name}
+						required={required?.name}
+						disabled={disabled?.name || !canEdit}
+						readOnly={!canEdit}
+						transform
+					/>
+					<HelpTooltip text="Clave única del permiso en formato recurso:acción (ej. devices:read, users:update)." />
+				</div>
+				<div className="flex items-start gap-2">
+					<Input
+						id="permission-description"
+						value={formData.description}
+						name="description"
+						label="Descripción del permiso"
+						isLoading={isLoading}
+						onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+							handleChange('description', e.target.value)
+						}
+						error={!!errors?.description}
+						errorMessage={errors?.description}
+						required={required?.description}
+						disabled={disabled?.description || !canEdit}
+						readOnly={!canEdit}
+					/>
+					<HelpTooltip text="Descripción legible de la acción o módulo que habilita este permiso." />
+				</div>
 			</>
 		)
 	}

@@ -9,6 +9,8 @@ import {
 	type DevicesErrors
 } from '@/entities/devices/devices/infra/reducers/devicesFormReducer'
 import { type FormMode } from '@/shared/lib/hooks/useGetFormMode'
+import { type DeviceDto } from '@/entities/devices/devices/domain/dto/Device.dto'
+import { type ParentDeviceValidationContext } from '@/entities/devices/devices/domain/value-object/DeviceParentDevice'
 
 const AddtionalFeatures = lazy(async () =>
 	import('./Components/AddtionalFeatures').then(m => ({ default: m.AddtionalFeatures }))
@@ -21,9 +23,16 @@ const ClasifyMainDeviceInputs = lazy(() =>
 const InfoMainDeviceInputs = lazy(() =>
 	import('./Components/InfoMainDeviceInputs').then(m => ({ default: m.InfoMainDeviceInputs }))
 )
+const DevicePeripheralsImpactBanner = lazy(() =>
+	import('./Components/DevicePeripheralsImpactBanner').then(m => ({
+		default: m.DevicePeripheralsImpactBanner
+	}))
+)
 
 interface DeviceInputsProps {
 	formData: DefaultDevice
+	initialData?: DefaultDevice
+	deviceData?: DeviceDto
 	errors: DevicesErrors
 	required: DeviceRequired
 	disabled: DevicesDisabled
@@ -31,6 +40,10 @@ interface DeviceInputsProps {
 	isLoading: boolean
 	canEdit: boolean
 	handleChange: (name: Action['type'], value: any) => Promise<void>
+	handleParentDevice: (params: {
+		value: string
+		parentDevice?: (ParentDeviceValidationContext & { typeOfSiteId?: string }) | null
+	}) => Promise<void>
 	handleLocation: ({
 		value,
 		typeOfSiteId,
@@ -56,6 +69,8 @@ interface DeviceInputsProps {
 
 export function DeviceInputs({
 	formData,
+	initialData,
+	deviceData,
 	errors,
 	disabled,
 	required,
@@ -65,10 +80,17 @@ export function DeviceInputs({
 	handleChange,
 	handleLocation,
 	handleMemory,
-	handleModel
+	handleModel,
+	handleParentDevice
 }: DeviceInputsProps) {
 	return (
 		<div className="flex flex-col gap-4">
+			<DevicePeripheralsImpactBanner
+				mode={mode}
+				formData={formData}
+				initialData={initialData}
+				deviceData={deviceData}
+			/>
 			{/* Informacion Principal */}
 			<div className="grid grid-cols-2 gap-5">
 				<div className="flex flex-col gap-4 rounded-lg border border-gray-400 p-8 pt-4">
@@ -102,6 +124,7 @@ export function DeviceInputs({
 						disabledLocationId={disabled.locationId}
 						disabledStockNumber={disabled.stockNumber}
 						disabledObservation={disabled.observation}
+						hasParentDevice={Boolean(formData.parentDeviceId)}
 						requiredSerial={required.serial}
 						requiredActivo={required.activo}
 						requiredEmployeeId={required.employeeId}
@@ -149,12 +172,14 @@ export function DeviceInputs({
 
 			<AddtionalFeatures
 				formData={formData}
+				deviceData={deviceData}
 				errors={errors}
 				canEdit={canEdit}
 				required={required}
 				disabled={disabled}
 				handleChange={handleChange}
 				handleMemory={handleMemory}
+				handleParentDevice={handleParentDevice}
 				isLoading={isLoading}
 			/>
 		</div>

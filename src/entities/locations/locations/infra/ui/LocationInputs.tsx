@@ -50,6 +50,9 @@ const ISPLinkTransferList = lazy(() =>
 		default: m.ISPLinkTransferList
 	}))
 )
+const HelpTooltip = lazy(() =>
+	import('@/shared/ui/HelpTooltip').then(m => ({ default: m.HelpTooltip }))
+)
 
 interface LocationInputsProps {
 	formData: DefaultLocation
@@ -78,24 +81,30 @@ export const LocationInputs = memo(
 		return (
 			<div className="grid grid-cols-1 gap-6 md:grid-cols-2">
 				{/* Sección 1: Clasificación Principal */}
-				<TypeOfSiteCombobox
-					value={formData.typeOfSiteId}
-					handleChange={(_name, value) => handleChange('typeOfSiteId', value)}
-					name="typeOfSiteId"
-					isLoading={isLoading}
-					required={required.typeOfSiteId}
-					disabled={disabled.typeOfSiteId}
-					readonly={mode === 'edit' || !canEdit}
-				/>
-				<LocationStatusCombobox
-					value={formData.locationStatusId}
-					handleChange={(_name, value) => handleChange('locationStatusId', value)}
-					name="locationStatusId"
-					isLoading={isLoading}
-					required={required.locationStatusId}
-					disabled={disabled.locationStatusId}
-					readonly={!canEdit}
-				/>
+				<div className="flex items-start gap-2">
+					<TypeOfSiteCombobox
+						value={formData.typeOfSiteId}
+						handleChange={(_name, value) => handleChange('typeOfSiteId', value)}
+						name="typeOfSiteId"
+						isLoading={isLoading}
+						required={required.typeOfSiteId}
+						disabled={disabled.typeOfSiteId}
+						readonly={mode === 'edit' || !canEdit}
+					/>
+					<HelpTooltip text="Tipo de sede (Agencia, Sede Administrativa o Almacén). Habilita campos específicos como código de agencia o enlaces ISP." />
+				</div>
+				<div className="flex items-start gap-2">
+					<LocationStatusCombobox
+						value={formData.locationStatusId}
+						handleChange={(_name, value) => handleChange('locationStatusId', value)}
+						name="locationStatusId"
+						isLoading={isLoading}
+						required={required.locationStatusId}
+						disabled={disabled.locationStatusId}
+						readonly={!canEdit}
+					/>
+					<HelpTooltip text="Estado operativo actual de la ubicación (Activa, Inactiva, etc.)." />
+				</div>
 
 				{/* Sección 2: Jerarquía Geográfica */}
 				<RegionCombobox
@@ -128,84 +137,97 @@ export const LocationInputs = memo(
 					disabled={disabled.cityId}
 					readonly={mode === 'edit' || !canEdit}
 				/>
-				<SiteCombobox
-					value={formData.siteId}
-					handleFormChange={handleSite}
-					name="siteId"
-					isLoading={isLoading}
-					method="form"
-					regionId={formData.regionId}
-					stateId={formData.stateId}
-					cityId={formData.cityId}
-					required={required.siteId}
-					disabled={disabled.siteId}
-					readonly={mode === 'edit' || !canEdit}
-				/>
+				<div className="flex items-start gap-2">
+					<SiteCombobox
+						value={formData.siteId}
+						handleFormChange={handleSite}
+						name="siteId"
+						isLoading={isLoading}
+						method="form"
+						regionId={formData.regionId}
+						stateId={formData.stateId}
+						cityId={formData.cityId}
+						required={required.siteId}
+						disabled={disabled.siteId}
+						readonly={mode === 'edit' || !canEdit}
+					/>
+					<HelpTooltip text="Edificio o sede física asociada a esta ubicación (no editable tras la creación)." />
+				</div>
 				{/* Sección 3: Identificación (Aquí usamos col-span para balancear) */}
-				<Input
-					id="location-name"
-					className="md:col-span-2"
-					value={formData.name}
-					name="name"
-					isLoading={isLoading}
-					label="Nombre de la ubicación"
-					readOnly={!canEdit}
-					onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-						handleChange('name', e.target.value)
-					}
-					error={!!errors?.name}
-					errorMessage={errors?.name}
-					disabled={disabled.name}
-					required={required.name}
-				/>
+				<div className="flex items-start gap-2 md:col-span-2">
+					<Input
+						id="location-name"
+						value={formData.name}
+						name="name"
+						isLoading={isLoading}
+						label="Nombre de la ubicación"
+						readOnly={!canEdit}
+						onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+							handleChange('name', e.target.value)
+						}
+						error={!!errors?.name}
+						errorMessage={errors?.name}
+						disabled={disabled.name}
+						required={required.name}
+					/>
+					<HelpTooltip text="Nombre descriptivo de la ubicación, piso o área dentro del sitio." />
+				</div>
 				{/* Condicionales que se adaptan al grid */}
 				{mode === 'add' && formData.typeOfSiteId === TypeOfSiteOptions.AGENCY && (
-					<Input
-						id="codeAgency"
-						value={formData.codeAgency ?? 1}
-						name="codeAgency"
-						isLoading={isLoading}
-						label="Código de agencia"
-						onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-							handleChange('codeAgency', e.target.value)
-						}
-						type="number"
-						readOnly={!canEdit}
-						max={599}
-						min={1}
-						error={!!errors?.codeAgency}
-						errorMessage={errors?.codeAgency}
-						required={required.codeAgency}
-					/>
+					<div className="flex items-start gap-2">
+						<Input
+							id="codeAgency"
+							value={formData.codeAgency ?? 1}
+							name="codeAgency"
+							isLoading={isLoading}
+							label="Código de agencia"
+							onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+								handleChange('codeAgency', e.target.value)
+							}
+							type="number"
+							readOnly={!canEdit}
+							max={599}
+							min={1}
+							error={!!errors?.codeAgency}
+							errorMessage={errors?.codeAgency}
+							required={required.codeAgency}
+						/>
+						<HelpTooltip text="Código numérico identificador único de la agencia (rango 1 a 599)." />
+					</div>
 				)}
 				{formData.typeOfSiteId === TypeOfSiteOptions.AGENCY && (
-					<AgencyClassificationCombobox
-						value={formData.agencyClassification ?? ''}
-						handleChange={(_name, value) => handleChange('agencyClassification', value)}
-						name="agencyClassification"
-						error={errors?.agencyClassification}
-						required={required.agencyClassification}
-						disabled={disabled.agencyClassification}
-						readonly={!canEdit}
-					/>
+					<div className="flex items-start gap-2">
+						<AgencyClassificationCombobox
+							value={formData.agencyClassification ?? ''}
+							handleChange={(_name, value) => handleChange('agencyClassification', value)}
+							name="agencyClassification"
+							error={errors?.agencyClassification}
+							required={required.agencyClassification}
+							disabled={disabled.agencyClassification}
+							readonly={!canEdit}
+						/>
+						<HelpTooltip text="Clasificación operativa o nivel asignado a la agencia." />
+					</div>
 				)}
 
-				<Input
-					id="location-subnet"
-					className="md:col-span-2"
-					value={formData.subnet ?? ''}
-					name="subnet"
-					isLoading={isLoading}
-					label="Subnet"
-					readOnly={!canEdit}
-					onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-						handleChange('subnet', e.target.value)
-					}
-					error={!!errors?.subnet}
-					errorMessage={errors?.subnet}
-					required={required.subnet}
-					disabled={disabled.subnet}
-				/>
+				<div className="flex items-start gap-2 md:col-span-2">
+					<Input
+						id="location-subnet"
+						value={formData.subnet ?? ''}
+						name="subnet"
+						isLoading={isLoading}
+						label="Subnet"
+						readOnly={!canEdit}
+						onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+							handleChange('subnet', e.target.value)
+						}
+						error={!!errors?.subnet}
+						errorMessage={errors?.subnet}
+						required={required.subnet}
+						disabled={disabled.subnet}
+					/>
+					<HelpTooltip text="Subred IP asociada (ej. 10.10.20.0/24); se usa para el monitoreo de disponibilidad y prellenar el prefijo IP de equipos." />
+				</div>
 				{/* Sección 4: Listas complejas al final */}
 				{formData.typeOfSiteId === TypeOfSiteOptions.AGENCY && (
 					<div className="md:col-span-2">

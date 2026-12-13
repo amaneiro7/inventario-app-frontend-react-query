@@ -22,6 +22,9 @@ const OperatingSystemTransferList = lazy(() =>
 		default: m.OperatingSystemTransferList
 	}))
 )
+const HelpTooltip = lazy(() =>
+	import('@/shared/ui/HelpTooltip').then(m => ({ default: m.HelpTooltip }))
+)
 
 interface MigrationRuleInputsProps {
 	formData: DefaultMigrationRule
@@ -63,49 +66,58 @@ export const MigrationRuleInputs = memo(function ({
 					</Typography>
 				</div>
 				<div className="grid grid-cols-1 items-center gap-5 sm:grid-cols-2 lg:grid-cols-3">
-					<Input
-						id="min-ram-gb"
-						value={formData.minRamGb}
-						type="number"
-						name="minRamGb"
-						isLoading={isLoading}
-						label="Memoria RAM Mínima (GB)"
-						onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-							handleChange('minRamGb', e.target.value)
-						}
-						error={!!errors?.minRamGb}
-						errorMessage={errors?.minRamGb}
-						required={required.minRamGb}
-						disabled={disabled.minRamGb}
-						readOnly={!canEdit}
-					/>
-					<Input
-						id="min-disk-gb"
-						value={formData.minDiskGb}
-						type="number"
-						name="minDiskGb"
-						isLoading={isLoading}
-						label="Disco Duro Mínimo (GB)"
-						onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-							handleChange('minDiskGb', e.target.value)
-						}
-						error={!!errors?.minDiskGb}
-						errorMessage={errors?.minDiskGb}
-						required={required.minDiskGb}
-						disabled={disabled.minDiskGb}
-						readOnly={!canEdit}
-					/>
-					<Checkbox
-						text="Regla activa"
-						name="isActive"
-						id="is-active"
-						value={formData.isActive}
-						readOnly={!canEdit}
-						disabled={disabled.isActive}
-						onChange={e => {
-							handleChange('isActive', e.target.checked)
-						}}
-					/>
+					<div className="flex items-start gap-2">
+						<Input
+							id="min-ram-gb"
+							value={formData.minRamGb}
+							type="number"
+							name="minRamGb"
+							isLoading={isLoading}
+							label="Memoria RAM Mínima (GB)"
+							onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+								handleChange('minRamGb', e.target.value)
+							}
+							error={!!errors?.minRamGb}
+							errorMessage={errors?.minRamGb}
+							required={required.minRamGb}
+							disabled={disabled.minRamGb}
+							readOnly={!canEdit}
+						/>
+						<HelpTooltip text="Cantidad mínima de memoria RAM (en GB) requerida para aprobar la evaluación de hardware." />
+					</div>
+					<div className="flex items-start gap-2">
+						<Input
+							id="min-disk-gb"
+							value={formData.minDiskGb}
+							type="number"
+							name="minDiskGb"
+							isLoading={isLoading}
+							label="Disco Duro Mínimo (GB)"
+							onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+								handleChange('minDiskGb', e.target.value)
+							}
+							error={!!errors?.minDiskGb}
+							errorMessage={errors?.minDiskGb}
+							required={required.minDiskGb}
+							disabled={disabled.minDiskGb}
+							readOnly={!canEdit}
+						/>
+						<HelpTooltip text="Capacidad mínima de almacenamiento (en GB) exigida en el disco duro principal." />
+					</div>
+					<div className="flex items-center gap-2">
+						<Checkbox
+							text="Regla activa"
+							name="isActive"
+							id="is-active"
+							value={formData.isActive}
+							readOnly={!canEdit}
+							disabled={disabled.isActive}
+							onChange={e => {
+								handleChange('isActive', e.target.checked)
+							}}
+						/>
+						<HelpTooltip text="Indica si esta regla está habilitada para usarse en las evaluaciones de migración." />
+					</div>
 				</div>
 			</section>
 

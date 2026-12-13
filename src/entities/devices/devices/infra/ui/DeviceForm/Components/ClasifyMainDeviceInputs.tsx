@@ -31,6 +31,9 @@ const ModelCombobox = lazy(() =>
 		default: m.ModelCombobox
 	}))
 )
+const HelpTooltip = lazy(() =>
+	import('@/shared/ui/HelpTooltip').then(m => ({ default: m.HelpTooltip }))
+)
 interface ClasifyMainDeviceInputsProps {
 	mode: FormMode
 	isLoading: boolean
@@ -99,65 +102,80 @@ export const ClasifyMainDeviceInputs = memo(
 	}: ClasifyMainDeviceInputsProps) => {
 		return (
 			<>
-				<StatusCombobox
-					value={statusId}
-					handleChange={(_name, value) => handleChange('statusId', value)}
-					name="statusId"
-					isLoading={isLoading}
-					error={errorStatusId}
-					required={requiredStatusId}
-					disabled={disabledStatusId}
-					readonly={!canEdit}
-				/>
+				<div className="flex items-start gap-2">
+					<StatusCombobox
+						value={statusId}
+						handleChange={(_name, value) => handleChange('statusId', value)}
+						name="statusId"
+						isLoading={isLoading}
+						error={errorStatusId}
+						required={requiredStatusId}
+						disabled={disabledStatusId}
+						readonly={!canEdit}
+					/>
+					<HelpTooltip text="Estado operativo o administrativo actual del dispositivo. Define qué campos adicionales son requeridos o permitidos." />
+				</div>
 
-				<MainCategoryCombobox
-					value={mainCategoryId}
-					handleChange={(_name, value) => handleChange('mainCategoryId', value)}
-					name="mainCategoryId"
-					isLoading={isLoading}
-					error={errorMainCategoryId}
-					required={requiredMainCategoryId}
-					disabled={disabledMainCategoryId}
-					readonly={mode === 'edit' || !canEdit}
-				/>
+				<div className="flex items-start gap-2">
+					<MainCategoryCombobox
+						value={mainCategoryId}
+						handleChange={(_name, value) => handleChange('mainCategoryId', value)}
+						name="mainCategoryId"
+						isLoading={isLoading}
+						error={errorMainCategoryId}
+						required={requiredMainCategoryId}
+						disabled={disabledMainCategoryId}
+						readonly={mode === 'edit' || !canEdit}
+					/>
+					<HelpTooltip text="Agrupación principal del equipo (Computadoras, Monitores, Impresoras, etc.). Determina la sección de características adicionales." />
+				</div>
 
-				<CategoryCombobox
-					value={categoryId}
-					handleChange={(_name, value) => handleChange('categoryId', value)}
-					mainCategoryId={mainCategoryId}
-					name="categoryId"
-					isLoading={isLoading}
-					error={errorCategoryId}
-					required={requiredCategoryId}
-					disabled={disabledCategoryId}
-					readonly={mode === 'edit' || !canEdit}
-				/>
+				<div className="flex items-start gap-2">
+					<CategoryCombobox
+						value={categoryId}
+						handleChange={(_name, value) => handleChange('categoryId', value)}
+						mainCategoryId={mainCategoryId}
+						name="categoryId"
+						isLoading={isLoading}
+						error={errorCategoryId}
+						required={requiredCategoryId}
+						disabled={disabledCategoryId}
+						readonly={mode === 'edit' || !canEdit}
+					/>
+					<HelpTooltip text="Tipo específico de dispositivo dentro de la categoría principal seleccionada." />
+				</div>
 
-				<BrandCombobox
-					value={brandId}
-					handleChange={(_name, value) => handleChange('brandId', value)}
-					name="brandId"
-					isLoading={isLoading}
-					error={errorBrandId}
-					required={requiredBrandId}
-					disabled={disabledBrandId}
-					categoryId={categoryId}
-					readonly={mode === 'edit' || !canEdit}
-				/>
+				<div className="flex items-start gap-2">
+					<BrandCombobox
+						value={brandId}
+						handleChange={(_name, value) => handleChange('brandId', value)}
+						name="brandId"
+						isLoading={isLoading}
+						error={errorBrandId}
+						required={requiredBrandId}
+						disabled={disabledBrandId}
+						categoryId={categoryId}
+						readonly={mode === 'edit' || !canEdit}
+					/>
+					<HelpTooltip text="Fabricante del equipo, filtrado según la categoría elegida." />
+				</div>
 
-				<ModelCombobox
-					value={modelId}
-					handleFormChange={handleModel}
-					brandId={brandId}
-					categoryId={categoryId}
-					name="modelId"
-					isLoading={isLoading}
-					method="form"
-					readonly={mode === 'edit' || !canEdit}
-					error={errorModelId}
-					required={requiredModelId}
-					disabled={disabledModelId}
-				/>
+				<div className="flex items-start gap-2">
+					<ModelCombobox
+						value={modelId}
+						handleFormChange={handleModel}
+						brandId={brandId}
+						categoryId={categoryId}
+						name="modelId"
+						isLoading={isLoading}
+						method="form"
+						readonly={mode === 'edit' || !canEdit}
+						error={errorModelId}
+						required={requiredModelId}
+						disabled={disabledModelId}
+					/>
+					<HelpTooltip text="Modelo del fabricante. Determina si el serial es obligatorio (modelo genérico) y la configuración de slots de memoria RAM." />
+				</div>
 			</>
 		)
 	}

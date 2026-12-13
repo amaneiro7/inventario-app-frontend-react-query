@@ -24,6 +24,9 @@ const ProcessorTransferList = lazy(() =>
 		default: m.ProcessorTransferList
 	}))
 )
+const HelpTooltip = lazy(() =>
+	import('@/shared/ui/HelpTooltip').then(m => ({ default: m.HelpTooltip }))
+)
 
 interface AddModelComputerFeaturesProps {
 	formData: DefaultModel
@@ -54,35 +57,41 @@ export const AddModelComputerFeatures = memo(
 	}: AddModelComputerFeaturesProps) => {
 		return (
 			<>
-				<div className="flex gap-4">
-					<MemoryRamTypeCombobox
-						value={formData.memoryRamTypeId}
-						handleChange={(_name, value) => handleChange('memoryRamTypeId', value)}
-						name="memoryRamTypeId"
-						error={errors.memoryRamTypeId}
-						required={required.memoryRamTypeId}
-						disabled={disabled.memoryRamTypeId}
-						isLoading={isLoading}
-						readonly={!canEdit}
-					/>
+				<div className="grid gap-4 md:grid-cols-2">
+					<div className="flex items-start gap-2">
+						<MemoryRamTypeCombobox
+							value={formData.memoryRamTypeId}
+							handleChange={(_name, value) => handleChange('memoryRamTypeId', value)}
+							name="memoryRamTypeId"
+							error={errors.memoryRamTypeId}
+							required={required.memoryRamTypeId}
+							disabled={disabled.memoryRamTypeId}
+							isLoading={isLoading}
+							readonly={!canEdit}
+						/>
+						<HelpTooltip text="Tecnología de memoria RAM que soporta este modelo (DDR3, DDR4, DDR5, etc.)." />
+					</div>
 
-					<Input
-						id="memoryRamSlotQuantity"
-						value={formData.memoryRamSlotQuantity}
-						name="memoryRamSlotQuantity"
-						isLoading={isLoading}
-						type="number"
-						label="Cantidad de ranuras"
-						readOnly={!canEdit}
-						onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-							handleChange('memoryRamSlotQuantity', Number(e.target.value))
-						}
-						error={!!errors?.memoryRamSlotQuantity}
-						errorMessage={errors?.memoryRamSlotQuantity}
-						required={required.memoryRamSlotQuantity}
-						min={MemoryRamSlotQuantity.MIN}
-						max={MemoryRamSlotQuantity.MAX}
-					/>
+					<div className="flex items-start gap-2">
+						<Input
+							id="memoryRamSlotQuantity"
+							value={formData.memoryRamSlotQuantity}
+							name="memoryRamSlotQuantity"
+							isLoading={isLoading}
+							type="number"
+							label="Cantidad de ranuras"
+							readOnly={!canEdit}
+							onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+								handleChange('memoryRamSlotQuantity', Number(e.target.value))
+							}
+							error={!!errors?.memoryRamSlotQuantity}
+							errorMessage={errors?.memoryRamSlotQuantity}
+							required={required.memoryRamSlotQuantity}
+							min={MemoryRamSlotQuantity.MIN}
+							max={MemoryRamSlotQuantity.MAX}
+						/>
+						<HelpTooltip text="Cantidad física de slots de memoria RAM disponibles; define cuántas casillas de RAM aparecerán al registrar un equipo." />
+					</div>
 				</div>
 				<div className="grid grid-flow-row gap-4 md:grid-cols-3">
 					<Checkbox
@@ -132,21 +141,24 @@ export const AddModelComputerFeatures = memo(
 					/>
 				</div>
 				{formData.categoryId === CategoryOptions.LAPTOP ? (
-					<Input
-						id="batteryModel"
-						value={formData.batteryModel}
-						name="batteryModel"
-						isLoading={isLoading}
-						label="Número de modelo de bateria"
-						onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-							handleChange('batteryModel', e.target.value)
-						}
-						error={!!errors?.batteryModel}
-						readOnly={!canEdit}
-						errorMessage={errors?.batteryModel}
-						required={required.batteryModel}
-						disabled={disabled.batteryModel}
-					/>
+					<div className="flex items-start gap-2">
+						<Input
+							id="batteryModel"
+							value={formData.batteryModel}
+							name="batteryModel"
+							isLoading={isLoading}
+							label="Número de modelo de bateria"
+							onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+								handleChange('batteryModel', e.target.value)
+							}
+							error={!!errors?.batteryModel}
+							readOnly={!canEdit}
+							errorMessage={errors?.batteryModel}
+							required={required.batteryModel}
+							disabled={disabled.batteryModel}
+						/>
+						<HelpTooltip text="Código o número de parte de la batería de repuesto compatible con esta laptop." />
+					</div>
 				) : null}
 				<ProcessorTransferList
 					value={formData.processors}

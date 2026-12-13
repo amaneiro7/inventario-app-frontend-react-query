@@ -28,6 +28,9 @@ const UnidadCombobox = lazy(() =>
 		default: m.UnidadCombobox
 	}))
 )
+const HelpTooltip = lazy(() =>
+	import('@/shared/ui/HelpTooltip').then(m => ({ default: m.HelpTooltip }))
+)
 
 interface AccessPolicyInputsProps {
 	formData: DefaultAccessPolicy
@@ -41,64 +44,79 @@ export const AccessPolicyInputs = memo(
 	({ errors, canEdit, isLoading, formData, handleChange }: AccessPolicyInputsProps) => {
 		return (
 			<>
-				<div className="gap-4 md:flex md:flex-row">
-					<Input
-						id="access-policy-name"
-						value={formData.name}
-						name="name"
-						label="Nombre de la política de acceso"
-						isLoading={isLoading}
-						onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-							handleChange('name', e.target.value)
-						}
-						error={!!errors?.name}
-						errorMessage={errors?.name}
-						required
-						readOnly={!canEdit}
-					/>
-					<Input
-						id="access-policy-priority"
-						value={formData.priority}
-						name="priority"
-						label="Prioridad"
-						type="number"
-						isLoading={isLoading}
-						onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-							handleChange('priority', Number(e.target.value))
-						}
-						error={!!errors?.priority}
-						errorMessage={errors?.priority}
-						required
-						readOnly={!canEdit}
-					/>
+				<div className="grid gap-4 md:grid-cols-2">
+					<div className="flex items-start gap-2">
+						<Input
+							id="access-policy-name"
+							value={formData.name}
+							name="name"
+							label="Nombre de la política de acceso"
+							isLoading={isLoading}
+							onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+								handleChange('name', e.target.value)
+							}
+							error={!!errors?.name}
+							errorMessage={errors?.name}
+							required
+							readOnly={!canEdit}
+						/>
+						<HelpTooltip text="Nombre descriptivo para identificar esta regla de acceso." />
+					</div>
+					<div className="flex items-start gap-2">
+						<Input
+							id="access-policy-priority"
+							value={formData.priority}
+							name="priority"
+							label="Prioridad"
+							type="number"
+							isLoading={isLoading}
+							onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+								handleChange('priority', Number(e.target.value))
+							}
+							error={!!errors?.priority}
+							errorMessage={errors?.priority}
+							required
+							readOnly={!canEdit}
+						/>
+						<HelpTooltip text="Orden de evaluación de la política cuando un usuario coincide con múltiples reglas." />
+					</div>
 				</div>
-				<div className="gap-4 md:flex md:flex-row">
-					<RoleCombobox
-						value={formData.roleId ?? ''}
-						handleChange={(_name, value) => handleChange('roleId', value as string)}
-						name="roleId"
-						isLoading={isLoading}
-						readonly={!canEdit}
-					/>
-					<UnidadCombobox
-						value={formData.unidadId ?? ''}
-						handleChange={(_name, value) => handleChange('unidadId', value as string)}
-						name="unidadId"
-						method="search"
-						isLoading={isLoading}
-						readonly={!canEdit}
-					/>
+				<div className="grid gap-4 md:grid-cols-2">
+					<div className="flex items-start gap-2">
+						<RoleCombobox
+							value={formData.roleId ?? ''}
+							handleChange={(_name, value) => handleChange('roleId', value as string)}
+							name="roleId"
+							isLoading={isLoading}
+							readonly={!canEdit}
+						/>
+						<HelpTooltip text="Rol base de usuario al que se aplicará esta política." />
+					</div>
+					<div className="flex items-start gap-2">
+						<UnidadCombobox
+							value={formData.unidadId ?? ''}
+							handleChange={(_name, value) => handleChange('unidadId', value as string)}
+							name="unidadId"
+							method="search"
+							isLoading={isLoading}
+							readonly={!canEdit}
+						/>
+						<HelpTooltip text="Unidad organizativa objetivo de la política." />
+					</div>
 				</div>
 
-				<div className="gap-4 md:flex md:flex-row">
-					<CargoCombobox
-						value={formData.cargoId ?? ''}
-						handleChange={(_name, value) => handleChange('cargoId', value as string)}
-						name="cargoId"
-						unidadId={formData.unidadId ?? ''}
-						isLoading={isLoading}
-						readonly={!canEdit}
-					/>
+				<div className="grid gap-4 md:grid-cols-2">
+					<div className="flex items-start gap-2">
+						<CargoCombobox
+							value={formData.cargoId ?? ''}
+							handleChange={(_name, value) => handleChange('cargoId', value as string)}
+							name="cargoId"
+							unidadId={formData.unidadId ?? ''}
+							isLoading={isLoading}
+							readonly={!canEdit}
+						/>
+						<HelpTooltip text="Cargo específico dentro de la unidad seleccionada." />
+					</div>
 				</div>
 
 				<PermissionGroupTrasnferList

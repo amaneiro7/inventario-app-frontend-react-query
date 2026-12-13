@@ -215,7 +215,7 @@ export const Combobox = memo(function <
 
 			<div className="flex items-center justify-center pr-1">
 				{loading && <CircleSpinningIcon width={16} height={16} color="gray" />}
-				{value && clearButton && (
+				{!disabled && value && clearButton && (
 					<ButtonClear
 						tabIndex={-1}
 						onClick={() => {

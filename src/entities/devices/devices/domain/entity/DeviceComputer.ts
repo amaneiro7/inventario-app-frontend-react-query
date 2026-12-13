@@ -21,6 +21,8 @@ import { ComputerProcessor } from '../value-object/ComputerProcessor'
 import { MemoryRamCapacity } from '../value-object/MemoryRamCapacity'
 import { CategoryOptions } from '@/entities/category/domain/entity/CategoryOptions'
 import { InvalidArgumentError } from '@/entities/shared/domain/value-objects/InvalidArgumentError'
+import { DeviceParentDevice } from '../value-object/DeviceParentDevice'
+import { type DeviceId } from '../value-object/DeviceId'
 import type { DeviceComputerParams, DeviceComputerPrimitives } from '../dto/DeviceComputer.dto'
 import type { Primitives } from '@/entities/shared/domain/value-objects/Primitives'
 
@@ -53,6 +55,8 @@ export class DeviceComputer extends Device {
 	 * @param {ComputerOsArq} operatingSystemArqId - El ID de la arquitectura del sistema operativo.
 	 * @param {MACAddress} macAddress - La dirección MAC.
 	 * @param {IPAddress} ipAddress - La dirección IP.
+	 * @param {DeviceParentDevice} [parentDeviceId] - El ID del dispositivo padre (debe ser nulo para computadoras).
+	 * @param {Primitives<DeviceId>[]} [peripheralIds] - Lista de IDs de periféricos vinculados a la computadora.
 	 */
 	constructor(
 		serial: DeviceSerial,
@@ -74,7 +78,9 @@ export class DeviceComputer extends Device {
 		private readonly operatingSystemId: ComputerOs,
 		private readonly operatingSystemArqId: ComputerOsArq,
 		private readonly macAddress: MACAddress,
-		private readonly ipAddress: IPAddress
+		private readonly ipAddress: IPAddress,
+		parentDeviceId?: DeviceParentDevice,
+		peripheralIds?: Primitives<DeviceId>[]
 	) {
 		super(
 			serial,
@@ -86,7 +92,9 @@ export class DeviceComputer extends Device {
 			employeeId,
 			locationId,
 			observation,
-			stockNumber
+			stockNumber,
+			parentDeviceId,
+			peripheralIds
 		)
 	}
 
@@ -136,75 +144,92 @@ export class DeviceComputer extends Device {
 			new ComputerOs(params.operatingSystemId, params.statusId, params.hardDriveCapacityId),
 			new ComputerOsArq(params.operatingSystemArqId, params.operatingSystemId),
 			new MACAddress(params.macAddress),
-			new IPAddress(params.ipAddress, params.statusId)
+			new IPAddress(params.ipAddress, params.statusId),
+			new DeviceParentDevice(params.parentDeviceId ?? null, {
+				deviceId: params.id,
+				categoryId: params.categoryId,
+				statusId: params.statusId
+			}),
+			params.peripheralIds
 		)
 	}
 
 	/**
 	 * Obtiene el valor primitivo del nombre del equipo.
 	 * @type {Primitives<ComputerName>}
-	 */ get computerNameValue(): Primitives<ComputerName> {
+	 */ 
+	get computerNameValue(): Primitives<ComputerName> {
 		return this.computerName.value
 	}
 	/**
 	 * Obtiene el valor primitivo de la capacidad de memoria RAM.
 	 * @type {Primitives<MemoryRamCapacity>}
-	 */ get memoryRamCapacityValue(): Primitives<MemoryRamCapacity> {
+	 */ 
+	get memoryRamCapacityValue(): Primitives<MemoryRamCapacity> {
 		return this.memoryRamCapacity.value
 	}
 	/**
 	 * Obtiene los valores primitivos de los módulos de memoria RAM.
 	 * @type {number[]}
-	 */ get memoryRamValue(): number[] {
+	 */ 
+	get memoryRamValue(): number[] {
 		return this.memoryRam.toPrimitives()
 	}
 	/**
 	 * Obtiene el valor primitivo del ID del procesador.
 	 * @type {Primitives<ComputerProcessor>}
-	 */ get processorValue(): Primitives<ComputerProcessor> {
+	 */ 
+	get processorValue(): Primitives<ComputerProcessor> {
 		return this.processorId.value
 	}
 	/**
 	 * Obtiene el valor primitivo del ID de la capacidad del disco duro.
 	 * @type {Primitives<ComputerHDDCapacity>}
-	 */ get hardDriveCapacityValue(): Primitives<ComputerHDDCapacity> {
+	 */ 
+	get hardDriveCapacityValue(): Primitives<ComputerHDDCapacity> {
 		return this.hardDriveCapacityId.value
 	}
 	/**
 	 * Obtiene el valor primitivo del ID del tipo de disco duro.
 	 * @type {Primitives<ComputerHDDType>}
-	 */ get hardDriveTypeValue(): Primitives<ComputerHDDType> {
+	 */ 
+	get hardDriveTypeValue(): Primitives<ComputerHDDType> {
 		return this.hardDriveTypeId.value
 	}
 	/**
 	 * Obtiene el valor primitivo del ID del sistema operativo.
 	 * @type {Primitives<ComputerOs>}
-	 */ get operatingSystemValue(): Primitives<ComputerOs> {
+	 */ 
+	get operatingSystemValue(): Primitives<ComputerOs> {
 		return this.operatingSystemId.value
 	}
 	/**
 	 * Obtiene el valor primitivo del ID de la arquitectura del sistema operativo.
 	 * @type {Primitives<ComputerOsArq>}
-	 */ get operatingSystemArqValue(): Primitives<ComputerOsArq> {
+	 */ 
+	get operatingSystemArqValue(): Primitives<ComputerOsArq> {
 		return this.operatingSystemArqId.value
 	}
 	/**
 	 * Obtiene el valor primitivo de la dirección MAC.
 	 * @type {Primitives<MACAddress>}
-	 */ get macAddressValue(): Primitives<MACAddress> {
+	 */ 
+	get macAddressValue(): Primitives<MACAddress> {
 		return this.macAddress.value
 	}
 	/**
 	 * Obtiene el valor primitivo de la dirección IP.
 	 * @type {Primitives<IPAddress>}
-	 */ get ipAddressValue(): Primitives<IPAddress> {
+	 */ 
+	get ipAddressValue(): Primitives<IPAddress> {
 		return this.ipAddress.value
 	}
 
 	/**
 	 * Convierte la entidad `DeviceComputer` a su representación primitiva.
 	 * @returns {DeviceComputerPrimitives} La representación primitiva del dispositivo de computadora.
-	 */ toPrimitives(): DeviceComputerPrimitives {
+	 */ 
+	toPrimitives(): DeviceComputerPrimitives {
 		return {
 			serial: this.serialValue,
 			activo: this.activoValue,
@@ -225,7 +250,11 @@ export class DeviceComputer extends Device {
 			operatingSystemId: this.operatingSystemValue,
 			operatingSystemArqId: this.operatingSystemArqValue,
 			macAddress: this.macAddressValue,
-			ipAddress: this.ipAddressValue
+			ipAddress: this.ipAddressValue,
+			parentDeviceId: this.parentDeviceValue,
+			...(this.peripheralIdsValue !== undefined
+				? { peripheralIds: this.peripheralIdsValue }
+				: {})
 		}
 	}
 }

@@ -8,8 +8,10 @@ import { DeviceLocation } from '../value-object/DeviceLocation'
 import { DeviceEmployee } from '../value-object/DeviceEmployee'
 import { DeviceObservation } from '../value-object/DeviceObservation'
 import { DeviceStockNumber } from '../value-object/DeviceStockNumber'
-import { type Primitives } from '@/entities/shared/domain/value-objects/Primitives'
-import { type DeviceParams, type DevicePrimitives } from '../dto/Device.dto'
+import { DeviceParentDevice } from '../value-object/DeviceParentDevice'
+import type {  Primitives } from '@/entities/shared/domain/value-objects/Primitives'
+import type {  DeviceParams,  DevicePrimitives } from '../dto/Device.dto'
+import type { DeviceId } from '../value-object/DeviceId'
 
 /**
  * @class Device
@@ -29,6 +31,8 @@ export class Device {
 	 * @param {DeviceLocation} locationId - El ID de la ubicación del dispositivo.
 	 * @param {DeviceObservation} observation - Observaciones sobre el dispositivo.
 	 * @param {DeviceStockNumber} stockNumber - El número de stock del dispositivo.
+	 * @param {DeviceParentDevice} [parentDeviceId] - El ID del dispositivo padre (computadora) asociado.
+	 * @param {Primitives<DeviceId>[]} [peripheralIds] - Lista de IDs de periféricos vinculados.
 	 */
 	constructor(
 		private readonly serial: DeviceSerial,
@@ -40,7 +44,9 @@ export class Device {
 		private readonly employeeId: DeviceEmployee,
 		private readonly locationId: DeviceLocation,
 		private readonly observation: DeviceObservation,
-		private readonly stockNumber: DeviceStockNumber
+		private readonly stockNumber: DeviceStockNumber,
+		private readonly parentDeviceId: DeviceParentDevice = new DeviceParentDevice(null),
+		private readonly peripheralIds?: Primitives<DeviceId>[]
 	) {}
 
 	/**
@@ -59,7 +65,13 @@ export class Device {
 			new DeviceEmployee(params.employeeId, params.statusId),
 			new DeviceLocation(params.locationId, params.statusId, params.typeOfSiteId),
 			new DeviceObservation(params.observation),
-			new DeviceStockNumber(params.stockNumber, params.statusId)
+			new DeviceStockNumber(params.stockNumber, params.statusId),
+			new DeviceParentDevice(params.parentDeviceId ?? null, {
+				deviceId: params.id,
+				categoryId: params.categoryId,
+				statusId: params.statusId
+			}),
+			params.peripheralIds
 		)
 	}
 
@@ -142,6 +154,21 @@ export class Device {
 	get stockNumberValue(): Primitives<DeviceStockNumber> {
 		return this.stockNumber.value
 	}
+	/**
+	 * Obtiene el valor primitivo del ID del dispositivo padre.
+	 * @type {Primitives<DeviceParentDevice>}
+	 */
+	get parentDeviceValue(): Primitives<DeviceParentDevice> {
+		return this.parentDeviceId.value
+	}
+
+	/**
+	 * Obtiene los IDs de los periféricos vinculados.
+	 * @type {Primitives<DeviceId>[] | undefined}
+	 */
+	get peripheralIdsValue(): Primitives<DeviceId>[] | undefined {
+		return this.peripheralIds
+	}
 
 	/**
 	 * Convierte la entidad `Device` a su representación primitiva.
@@ -158,7 +185,11 @@ export class Device {
 			employeeId: this.employeeValue,
 			locationId: this.locationValue,
 			observation: this.observationValue,
-			stockNumber: this.stockNumberValue
+			stockNumber: this.stockNumberValue,
+			parentDeviceId: this.parentDeviceValue,
+			...(this.peripheralIdsValue !== undefined
+				? { peripheralIds: this.peripheralIdsValue }
+				: {})
 		}
 	}
 }

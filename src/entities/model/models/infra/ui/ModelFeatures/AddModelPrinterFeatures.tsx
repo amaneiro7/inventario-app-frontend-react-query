@@ -1,6 +1,10 @@
 /* eslint_disable @typescript-eslint/no-explicit-any */
-import { memo } from 'react'
+import { lazy, memo } from 'react'
 import { Input } from '@/shared/ui/Input/Input'
+
+const HelpTooltip = lazy(() =>
+	import('@/shared/ui/HelpTooltip').then(m => ({ default: m.HelpTooltip }))
+)
 // Types
 import {
 	type Action,
@@ -38,7 +42,7 @@ export const AddModelPrinterFeatures = memo(
 	}: AddModelPrinterFeaturesProps) => {
 		return (
 			<>
-				<div className="flex gap-4">
+				<div className="flex items-start gap-2">
 					<Input
 						id="cartridgeModel"
 						value={formData.cartridgeModel}
@@ -54,6 +58,7 @@ export const AddModelPrinterFeatures = memo(
 						required={required.cartridgeModel}
 						disabled={disabled.cartridgeModel}
 					/>
+					<HelpTooltip text="Código del tóner o cartucho de tinta consumible compatible con este modelo." />
 				</div>
 			</>
 		)

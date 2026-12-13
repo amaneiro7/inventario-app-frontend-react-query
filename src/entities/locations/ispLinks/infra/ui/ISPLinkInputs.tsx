@@ -1,5 +1,9 @@
-import { memo } from 'react'
+import { lazy, memo } from 'react'
 import { Input } from '@/shared/ui/Input/Input'
+
+const HelpTooltip = lazy(() =>
+	import('@/shared/ui/HelpTooltip').then(m => ({ default: m.HelpTooltip }))
+)
 import type {
 	Action,
 	DefaultISPLink,
@@ -26,7 +30,7 @@ export const ISPLinkInputs = memo(
 		isLoading = false
 	}: ISPLinkInputsProps) => {
 		return (
-			<>
+			<div className="flex items-start gap-2">
 				<Input
 					id="isp-link-name"
 					value={formData.name}
@@ -41,7 +45,8 @@ export const ISPLinkInputs = memo(
 					required={required.name}
 					readOnly={!canEdit}
 				/>
-			</>
+				<HelpTooltip text="Nombre del proveedor o enlace de comunicaciones ISP (ej. CANTV, Inter, Fibex)." />
+			</div>
 		)
 	}
 )

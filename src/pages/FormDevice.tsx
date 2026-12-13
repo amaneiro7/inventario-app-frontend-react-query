@@ -43,6 +43,7 @@ const DeviceHistoryTimeline = lazy(() =>
 export default function FormDevice() {
 	const {
 		formData,
+		initialData,
 		key,
 		mode,
 		errors,
@@ -60,6 +61,7 @@ export default function FormDevice() {
 		handleLocation,
 		handleMemory,
 		handleModel,
+		handleParentDevice,
 		handleSubmit,
 		discardChanges
 	} = useCreateDevice()
@@ -124,6 +126,8 @@ export default function FormDevice() {
 								<DeviceInputs
 									canEdit={canEdit}
 									formData={formData}
+									initialData={initialData}
+									deviceData={deviceData}
 									errors={errors}
 									required={required}
 									disabled={disabled}
@@ -133,6 +137,7 @@ export default function FormDevice() {
 									handleLocation={handleLocation}
 									handleMemory={handleMemory}
 									handleModel={handleModel}
+									handleParentDevice={handleParentDevice}
 								/>
 							</Suspense>
 						</FormLayout>

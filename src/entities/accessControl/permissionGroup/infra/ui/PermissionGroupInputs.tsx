@@ -11,6 +11,9 @@ const PermissionTransferList = lazy(() =>
 		default: m.PermissionTransferList
 	}))
 )
+const HelpTooltip = lazy(() =>
+	import('@/shared/ui/HelpTooltip').then(m => ({ default: m.HelpTooltip }))
+)
 
 interface PermissionGroupInputsProps {
 	formData: DefaultPermissionGroup
@@ -34,34 +37,40 @@ export const PermissionGroupInputs = memo(
 	({ errors, isLoading, formData, canEdit, handleChange }: PermissionGroupInputsProps) => {
 		return (
 			<>
-				<Input
-					id="permission-group-name"
-					value={formData.name}
-					name="name"
-					label="Nombre del grupo de permisos"
-					isLoading={isLoading}
-					onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-						handleChange('name', e.target.value)
-					}
-					error={!!errors?.name}
-					errorMessage={errors?.name}
-					required
-					readOnly={!canEdit}
-				/>
-				<Input
-					id="permission-group-description"
-					value={formData.description}
-					name="description"
-					label="Descripción del grupo de permisos"
-					isLoading={isLoading}
-					onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-						handleChange('description', e.target.value)
-					}
-					error={!!errors?.description}
-					errorMessage={errors?.description}
-					required
-					readOnly={!canEdit}
-				/>
+				<div className="flex items-start gap-2">
+					<Input
+						id="permission-group-name"
+						value={formData.name}
+						name="name"
+						label="Nombre del grupo de permisos"
+						isLoading={isLoading}
+						onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+							handleChange('name', e.target.value)
+						}
+						error={!!errors?.name}
+						errorMessage={errors?.name}
+						required
+						readOnly={!canEdit}
+					/>
+					<HelpTooltip text="Nombre identificador del conjunto de permisos (ej. Gestión de Inventario)." />
+				</div>
+				<div className="flex items-start gap-2">
+					<Input
+						id="permission-group-description"
+						value={formData.description}
+						name="description"
+						label="Descripción del grupo de permisos"
+						isLoading={isLoading}
+						onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+							handleChange('description', e.target.value)
+						}
+						error={!!errors?.description}
+						errorMessage={errors?.description}
+						required
+						readOnly={!canEdit}
+					/>
+					<HelpTooltip text="Resumen de las operaciones que agrupa este paquete de permisos." />
+				</div>
 				<PermissionTransferList
 					isLoading={isLoading}
 					value={formData.permissions}

@@ -1,4 +1,4 @@
-import { memo } from 'react'
+import { lazy, memo } from 'react'
 import { Input } from '@/shared/ui/Input/Input'
 import {
 	type Action,
@@ -7,6 +7,10 @@ import {
 	type CargoRequired,
 	type CargoDisabled
 } from '@/entities/employee/cargo/infra/reducers/cargoFormReducer'
+
+const HelpTooltip = lazy(() =>
+	import('@/shared/ui/HelpTooltip').then(m => ({ default: m.HelpTooltip }))
+)
 
 interface CargoInputsProps {
 	formData: DefaultCargo
@@ -34,7 +38,7 @@ export const CargoInputs = memo(
 		handleChange
 	}: CargoInputsProps) => {
 		return (
-			<>
+			<div className="flex items-start gap-2">
 				<Input
 					id="cargo-name"
 					value={formData.name}
@@ -50,7 +54,8 @@ export const CargoInputs = memo(
 					disabled={disabled.name}
 					readOnly={!canEdit}
 				/>
-			</>
+				<HelpTooltip text="Nombre oficial del cargo o puesto dentro de la estructura organizativa." />
+			</div>
 		)
 	}
 )

@@ -17,6 +17,9 @@ const InputTypeCombobox = lazy(() =>
 		default: m.InputTypeCombobox
 	}))
 )
+const HelpTooltip = lazy(() =>
+	import('@/shared/ui/HelpTooltip').then(m => ({ default: m.HelpTooltip }))
+)
 
 interface AddModelKeyboardFeaturesProps {
 	formData: DefaultModel
@@ -45,17 +48,20 @@ export const AddModelKeyboardFeatures = memo(
 	}: AddModelKeyboardFeaturesProps) => {
 		return (
 			<>
-				<div className="flex gap-4">
-					<InputTypeCombobox
-						value={formData.inputTypeId}
-						handleChange={(_name, value) => handleChange('inputTypeId', value)}
-						name="inputTypeId"
-						isLoading={isLoading}
-						readonly={!canEdit}
-						error={errors.inputTypeId}
-						required={required.inputTypeId}
-						disabled={disabled.inputTypeId}
-					/>
+				<div className="flex items-center gap-4">
+					<div className="flex flex-1 items-start gap-2">
+						<InputTypeCombobox
+							value={formData.inputTypeId}
+							handleChange={(_name, value) => handleChange('inputTypeId', value)}
+							name="inputTypeId"
+							isLoading={isLoading}
+							readonly={!canEdit}
+							error={errors.inputTypeId}
+							required={required.inputTypeId}
+							disabled={disabled.inputTypeId}
+						/>
+						<HelpTooltip text="Tipo de interfaz o conexión del periférico (USB, PS/2, Inalámbrico, Bluetooth, etc.)." />
+					</div>
 
 					<Checkbox
 						text="¿Tiene lector de huella?"

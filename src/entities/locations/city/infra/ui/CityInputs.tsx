@@ -22,6 +22,9 @@ const AdministrativeRegionCombobox = lazy(() =>
 		m => ({ default: m.AdministrativeRegionCombobox })
 	)
 )
+const HelpTooltip = lazy(() =>
+	import('@/shared/ui/HelpTooltip').then(m => ({ default: m.HelpTooltip }))
+)
 
 interface CityInputsProps {
 	formData: DefaultCity
@@ -36,14 +39,17 @@ export const CityInputs = memo(
 	({ errors, required, formData, canEdit, handleChange, isLoading = false }: CityInputsProps) => {
 		return (
 			<>
-				<AdministrativeRegionCombobox
-					value={formData.administrativeRegionId}
-					handleChange={(_name, value) => handleChange('administrativeRegionId', value)}
-					name="administrativeRegionId"
-					isLoading={isLoading}
-					required={required.administrativeRegionId}
-					readonly={!canEdit}
-				/>
+				<div className="flex items-start gap-2">
+					<AdministrativeRegionCombobox
+						value={formData.administrativeRegionId}
+						handleChange={(_name, value) => handleChange('administrativeRegionId', value)}
+						name="administrativeRegionId"
+						isLoading={isLoading}
+						required={required.administrativeRegionId}
+						readonly={!canEdit}
+					/>
+					<HelpTooltip text="Región administrativa interna bajo la cual se agrupan las ubicaciones de esta ciudad." />
+				</div>
 
 				<RegionCombobox
 					value={formData.regionId}

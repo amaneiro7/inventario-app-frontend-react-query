@@ -13,6 +13,9 @@ const AdministrativeRegionCombobox = lazy(() =>
 		m => ({ default: m.AdministrativeRegionCombobox })
 	)
 )
+const HelpTooltip = lazy(() =>
+	import('@/shared/ui/HelpTooltip').then(m => ({ default: m.HelpTooltip }))
+)
 
 interface RegionInputsProps {
 	formData: DefaultRegion
@@ -36,15 +39,18 @@ export const RegionInputs = memo(
 	}: RegionInputsProps) => {
 		return (
 			<>
-				<AdministrativeRegionCombobox
-					value={formData.administrativeRegionId}
-					handleChange={(_name, value) => handleChange('administrativeRegionId', value)}
-					name="administrativeRegionId"
-					isLoading={isLoading}
-					readonly={!canEdit}
-					required={required.administrativeRegionId}
-					disabled={disabled.administrativeRegionId}
-				/>
+				<div className="flex items-start gap-2">
+					<AdministrativeRegionCombobox
+						value={formData.administrativeRegionId}
+						handleChange={(_name, value) => handleChange('administrativeRegionId', value)}
+						name="administrativeRegionId"
+						isLoading={isLoading}
+						readonly={!canEdit}
+						required={required.administrativeRegionId}
+						disabled={disabled.administrativeRegionId}
+					/>
+					<HelpTooltip text="Región administrativa superior a la que pertenece esta región geográfica." />
+				</div>
 				<Input
 					id="region-name"
 					value={formData.name}

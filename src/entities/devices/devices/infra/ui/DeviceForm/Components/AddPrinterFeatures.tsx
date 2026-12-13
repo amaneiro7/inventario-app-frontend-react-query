@@ -1,10 +1,14 @@
-import { memo } from 'react'
+import { lazy, memo } from 'react'
 import { Input } from '@/shared/ui/Input/Input'
 import {
 	type Action,
 	type DefaultDevice,
 	type DevicesErrors
 } from '@/entities/devices/devices/infra/reducers/devicesFormReducer'
+
+const HelpTooltip = lazy(() =>
+	import('@/shared/ui/HelpTooltip').then(m => ({ default: m.HelpTooltip }))
+)
 
 interface AddPrinterFeaturesProps {
 	error: DevicesErrors['ipAddress']
@@ -17,20 +21,23 @@ interface AddPrinterFeaturesProps {
 export const AddPrinterFeatures = memo(
 	({ ipAddress, error, isLoading, canEdit, handleChange }: AddPrinterFeaturesProps) => {
 		return (
-			<Input
-				id="mfp-ipaddress"
-				value={ipAddress ?? ''}
-				name="ipAddress"
-				isLoading={isLoading}
-				label="Dirección IP"
-				readOnly={!canEdit}
-				type="text"
-				onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-					handleChange('ipAddress', e.target.value)
-				}
-				error={!!error}
-				errorMessage={error}
-			/>
+			<div className="flex items-start gap-2">
+				<Input
+					id="mfp-ipaddress"
+					value={ipAddress ?? ''}
+					name="ipAddress"
+					isLoading={isLoading}
+					label="Dirección IP"
+					readOnly={!canEdit}
+					type="text"
+					onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+						handleChange('ipAddress', e.target.value)
+					}
+					error={!!error}
+					errorMessage={error}
+				/>
+				<HelpTooltip text="Dirección IP fija asignada a la impresora en la red." />
+			</div>
 		)
 	}
 )

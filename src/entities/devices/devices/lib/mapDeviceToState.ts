@@ -36,6 +36,8 @@ export const mapDeviceToState = (
 		genericModel: model?.generic,
 		employeeId: device.employeeId ?? '',
 		locationId: device.locationId ?? '',
+		parentDeviceId: device.parentDeviceId ?? '',
+		peripheralIds: device.peripherals?.map(peripheral => peripheral.id) ?? [],
 		typeOfSiteId: device.location?.typeOfSiteId ?? '',
 		observation: device.observation ?? '',
 		stockNumber: device.stockNumber ?? '',

@@ -23,6 +23,11 @@ import { CategoryOptions } from '@/entities/category/domain/entity/CategoryOptio
 import { MainCategoryOptions } from '@/entities/mainCategory/domain/entity/MainCategoryOptions'
 import { IPAddressMFP } from '../../domain/value-object/IPAddressMFP'
 import { ComputerOsFamily } from '../../domain/value-object/ComputerOsFamily'
+import { DeviceComputer } from '../../domain/entity/DeviceComputer'
+import {
+	DeviceParentDevice,
+	type ParentDeviceValidationContext
+} from '../../domain/value-object/DeviceParentDevice'
 
 export interface DefaultDevice {
 	id?: DeviceDto['id']
@@ -36,6 +41,8 @@ export interface DefaultDevice {
 	genericModel?: DeviceDto['model']['generic']
 	employeeId: DeviceDto['employeeId']
 	locationId: DeviceDto['locationId']
+	parentDeviceId?: DeviceDto['parentDeviceId']
+	peripheralIds?: DeviceDto['peripheralIds']
 	typeOfSiteId: DeviceDto['location']['typeOfSiteId']
 	observation: DeviceDto['observation']
 	stockNumber: DeviceDto['stockNumber']
@@ -68,6 +75,7 @@ export interface DevicesErrors extends Record<string, string> {
 	activo: string
 	employeeId: string
 	locationId: string
+	parentDeviceId: string
 	stockNumber: string
 	observation: string
 	computerName: string
@@ -94,6 +102,8 @@ export interface DevicesDisabled extends Record<string, boolean> {
 	activo: boolean
 	employeeId: boolean
 	locationId: boolean
+	parentDeviceId: boolean
+	peripheralIds: boolean
 	stockNumber: boolean
 	observation: boolean
 	computerName: boolean
@@ -120,6 +130,8 @@ export interface DeviceRequired extends Record<string, boolean> {
 	activo: boolean
 	employeeId: boolean
 	locationId: boolean
+	parentDeviceId: boolean
+	peripheralIds: boolean
 	stockNumber: boolean
 	observation: boolean
 	computerName: boolean
@@ -155,6 +167,8 @@ export const initialDeviceState: State = {
 		brandId: '',
 		employeeId: '',
 		locationId: '',
+		parentDeviceId: '',
+		peripheralIds: [],
 		typeOfSiteId: '',
 		observation: '',
 		stockNumber: '',
@@ -185,6 +199,7 @@ export const initialDeviceState: State = {
 		activo: '',
 		employeeId: '',
 		locationId: '',
+		parentDeviceId: '',
 		stockNumber: '',
 		observation: '',
 		computerName: '',
@@ -210,6 +225,8 @@ export const initialDeviceState: State = {
 		activo: false,
 		employeeId: true,
 		locationId: true,
+		parentDeviceId: true,
+		peripheralIds: true,
 		stockNumber: true,
 		observation: false,
 		computerName: true,
@@ -235,6 +252,8 @@ export const initialDeviceState: State = {
 		activo: false,
 		employeeId: false,
 		locationId: false,
+		parentDeviceId: false,
+		peripheralIds: false,
 		stockNumber: false,
 		observation: false,
 		computerName: false,
@@ -272,6 +291,14 @@ export type Action =
 	| { type: 'activo'; payload: { value: string } }
 	| { type: 'employeeId'; payload: { value: string } }
 	| {
+			type: 'parentDeviceId'
+			payload: {
+				value: string
+				parentDevice?: (ParentDeviceValidationContext & { typeOfSiteId?: string }) | null
+			}
+	  }
+	| { type: 'peripheralIds'; payload: { value: string[] } }
+	| {
 			type: 'locationId'
 			payload: { value: string; typeOfSiteId?: string; ipAddress?: string | null }
 	  }
@@ -288,6 +315,51 @@ export type Action =
 	| { type: 'ipAddress'; payload: { value: string } }
 	| { type: 'macAddress'; payload: { value: string } }
 	| { type: 'health'; payload: { value: number } }
+
+const isEmployeeFieldDisabled = (statusId?: DefaultDevice['statusId']): boolean => {
+	return (
+		!statusId ||
+		statusId === StatusOptions.INALMACEN ||
+		statusId === StatusOptions.PORDESINCORPORAR ||
+		statusId === StatusOptions.DESINCORPORADO ||
+		statusId === StatusOptions.JORNADA ||
+		statusId === StatusOptions.DISPONIBLE
+	)
+}
+
+const isLocationFieldDisabled = (statusId?: DefaultDevice['statusId']): boolean => {
+	return !statusId || statusId === StatusOptions.DESINCORPORADO
+}
+
+const isParentDeviceDisabled = ({
+	categoryId,
+	statusId
+}: {
+	categoryId?: DefaultDevice['categoryId']
+	statusId?: DefaultDevice['statusId']
+}): boolean => {
+	const isInactiveStatus = !statusId || DeviceParentDevice.isBlockedStatus(statusId)
+
+	return isInactiveStatus || !DeviceParentDevice.isPeripheralCategory(categoryId)
+}
+
+const isPeripheralsDisabled = ({
+	categoryId,
+	statusId
+}: {
+	categoryId?: DefaultDevice['categoryId']
+	statusId?: DefaultDevice['statusId']
+}): boolean => {
+	const isInactiveStatus = !statusId || DeviceParentDevice.isBlockedStatus(statusId)
+
+	return (
+		isInactiveStatus ||
+		!categoryId ||
+		!DeviceComputer.isComputerCategory(
+			categoryId as (typeof CategoryOptions)[keyof typeof CategoryOptions]
+		)
+	)
+}
 
 export const devicesFormReducer = (state: State, action: Action): State => {
 	switch (action.type) {
@@ -348,20 +420,22 @@ export const devicesFormReducer = (state: State, action: Action): State => {
 					categoryId: !action.payload.formData.mainCategoryId,
 					brandId: !action.payload.formData.categoryId,
 					modelId: !action.payload.formData.brandId,
-					locationId: !status || status === StatusOptions.DESINCORPORADO,
+					locationId: isLocationFieldDisabled(status),
 					stockNumber:
 						!status ||
 						!(
 							status === StatusOptions.INALMACEN ||
 							status === StatusOptions.PORDESINCORPORAR
 						),
-					employeeId:
-						!status ||
-						status === StatusOptions.INALMACEN ||
-						status === StatusOptions.PORDESINCORPORAR ||
-						status === StatusOptions.DESINCORPORADO ||
-						status === StatusOptions.JORNADA ||
-						status === StatusOptions.DISPONIBLE,
+					employeeId: isEmployeeFieldDisabled(status),
+					parentDeviceId: isParentDeviceDisabled({
+						categoryId: action.payload.formData.categoryId,
+						statusId: status
+					}),
+					peripheralIds: isPeripheralsDisabled({
+						categoryId: action.payload.formData.categoryId,
+						statusId: status
+					}),
 
 					computerName:
 						status === StatusOptions.INALMACEN ||
@@ -393,32 +467,37 @@ export const devicesFormReducer = (state: State, action: Action): State => {
 			const isNewInactive = newStatusId === StatusOptions.DESINCORPORADO
 			const isNewInStorage = newStatusId === StatusOptions.INALMACEN
 			const isOldInStorage = oldStatusId === StatusOptions.INALMACEN
-
-			// Lógica de limpieza de Ubicación basada en transiciones
-			let locationId = state.formData.locationId
-
-			if (isNewInactive || isNewInStorage) {
-				// Si pasa a Desincorporado o a Almacén, se limpia la ubicación previa
-				locationId = ''
-			} else if (isOldInStorage && !isNewInactive) {
-				// Si venía de Almacén y cambia a cualquier estado operativo, se limpia
-				// porque la ubicación de almacén no es válida en agencias/sedes
-				locationId = ''
-			}
-			// Si la transición es entre estados operativos (ej. INUSE -> PRESTAMO), conserva locationId
-
-			// Lógica de Tipo de Sitio / Validación
-			const typeOfSiteId = locationId ? state.formData.typeOfSiteId : ''
-
 			const isInactive =
 				newStatusId === StatusOptions.INALMACEN ||
 				newStatusId === StatusOptions.PORDESINCORPORAR ||
 				newStatusId === StatusOptions.DESINCORPORADO
 
-			const employeeId =
-				isInactive ||
-				newStatusId === StatusOptions.JORNADA ||
-				newStatusId === StatusOptions.DISPONIBLE
+			const parentDeviceId = isInactive ? '' : (state.formData.parentDeviceId ?? '')
+			const peripheralIds = isInactive ? [] : (state.formData.peripheralIds ?? [])
+
+			// Lógica de limpieza de Ubicación basada en transiciones
+			let locationId = state.formData.locationId
+
+			if (!parentDeviceId) {
+				if (isNewInactive || isNewInStorage) {
+					// Si pasa a Desincorporado o a Almacén, se limpia la ubicación previa
+					locationId = ''
+				} else if (isOldInStorage && !isNewInactive) {
+					// Si venía de Almacén y cambia a cualquier estado operativo, se limpia
+					// porque la ubicación de almacén no es válida en agencias/sedes
+					locationId = ''
+				}
+			}
+			// Si la transición es entre estados operativos o tiene parentDevice, conserva locationId
+
+			// Lógica de Tipo de Sitio / Validación
+			const typeOfSiteId = locationId ? state.formData.typeOfSiteId : ''
+
+			const employeeId = parentDeviceId
+				? state.formData.employeeId
+				: isInactive ||
+					  newStatusId === StatusOptions.JORNADA ||
+					  newStatusId === StatusOptions.DISPONIBLE
 					? ''
 					: state.formData.employeeId
 
@@ -449,6 +528,8 @@ export const devicesFormReducer = (state: State, action: Action): State => {
 					statusId: newStatusId,
 					employeeId,
 					locationId,
+					parentDeviceId,
+					peripheralIds,
 					typeOfSiteId,
 					computerName,
 					operatingSystemFamilyId,
@@ -459,18 +540,22 @@ export const devicesFormReducer = (state: State, action: Action): State => {
 				},
 				disabled: {
 					...state.disabled,
-					locationId: !newStatusId || isNewInactive,
+					locationId: isLocationFieldDisabled(newStatusId),
 					stockNumber:
 						!newStatusId ||
 						!(
 							newStatusId === StatusOptions.INALMACEN ||
 							newStatusId === StatusOptions.PORDESINCORPORAR
 						),
-					employeeId:
-						!newStatusId ||
-						isInactive ||
-						newStatusId === StatusOptions.JORNADA ||
-						newStatusId === StatusOptions.DISPONIBLE,
+					employeeId: isEmployeeFieldDisabled(newStatusId),
+					parentDeviceId: isParentDeviceDisabled({
+						categoryId: state.formData.categoryId,
+						statusId: newStatusId
+					}),
+					peripheralIds: isPeripheralsDisabled({
+						categoryId: state.formData.categoryId,
+						statusId: newStatusId
+					}),
 
 					computerName: isInactive,
 					ipAddress: isInactive || newStatusId === StatusOptions.JORNADA,
@@ -530,6 +615,14 @@ export const devicesFormReducer = (state: State, action: Action): State => {
 					})
 						? ''
 						: DeviceEmployee.invalidMessage(),
+					parentDeviceId: DeviceParentDevice.isValid({
+						value: parentDeviceId || null,
+						deviceId: state.formData.id,
+						categoryId: state.formData.categoryId,
+						statusId: newStatusId
+					})
+						? ''
+						: DeviceParentDevice.invalidMessage(),
 					stockNumber: DeviceStockNumber.isValid({
 						value: stockNumber,
 						status: newStatusId
@@ -542,6 +635,14 @@ export const devicesFormReducer = (state: State, action: Action): State => {
 
 		case 'categoryId': {
 			const categoryId = action.payload.value
+			const parentDeviceId = DeviceParentDevice.isPeripheralCategory(categoryId)
+				? (state.formData.parentDeviceId ?? '')
+				: ''
+			const peripheralIds = DeviceComputer.isComputerCategory(
+				categoryId as (typeof CategoryOptions)[keyof typeof CategoryOptions]
+			)
+				? (state.formData.peripheralIds ?? [])
+				: []
 			const additionalErrors = updateAddionalErrors({
 				state,
 				categoryId,
@@ -558,6 +659,8 @@ export const devicesFormReducer = (state: State, action: Action): State => {
 				formData: {
 					...state.formData,
 					categoryId,
+					parentDeviceId,
+					peripheralIds,
 					brandId: '',
 					modelId: '',
 					computerName: '',
@@ -577,11 +680,29 @@ export const devicesFormReducer = (state: State, action: Action): State => {
 				},
 				disabled: {
 					...state.disabled,
-					brandId: !categoryId
+					brandId: !categoryId,
+					employeeId: isEmployeeFieldDisabled(state.formData.statusId),
+					locationId: isLocationFieldDisabled(state.formData.statusId),
+					parentDeviceId: isParentDeviceDisabled({
+						categoryId,
+						statusId: state.formData.statusId
+					}),
+					peripheralIds: isPeripheralsDisabled({
+						categoryId,
+						statusId: state.formData.statusId
+					})
 				},
 				errors: {
 					...state.errors,
-					...additionalErrors
+					...additionalErrors,
+					parentDeviceId: DeviceParentDevice.isValid({
+						value: parentDeviceId || null,
+						deviceId: state.formData.id,
+						categoryId,
+						statusId: state.formData.statusId
+					})
+						? ''
+						: DeviceParentDevice.invalidMessage()
 				}
 			}
 		}
@@ -604,6 +725,8 @@ export const devicesFormReducer = (state: State, action: Action): State => {
 					...state.formData,
 					mainCategoryId,
 					categoryId: '',
+					parentDeviceId: '',
+					peripheralIds: [],
 					brandId: '',
 					modelId: '',
 					computerName: '',
@@ -622,11 +745,16 @@ export const devicesFormReducer = (state: State, action: Action): State => {
 				},
 				disabled: {
 					...state.disabled,
-					categoryId: !mainCategoryId
+					categoryId: !mainCategoryId,
+					employeeId: isEmployeeFieldDisabled(state.formData.statusId),
+					locationId: isLocationFieldDisabled(state.formData.statusId),
+					parentDeviceId: true,
+					peripheralIds: true
 				},
 				errors: {
 					...state.errors,
-					...additionalErrors
+					...additionalErrors,
+					parentDeviceId: ''
 				}
 			}
 		}
@@ -698,6 +826,9 @@ export const devicesFormReducer = (state: State, action: Action): State => {
 			}
 		}
 		case 'locationId': {
+			if (state.formData.parentDeviceId) {
+				return state
+			}
 			const { value: locationId, typeOfSiteId, ipAddress } = action.payload
 			const isComputer = state.formData.mainCategoryId === MainCategoryOptions.COMPUTER
 			const isMFP = state.formData.categoryId === CategoryOptions.MFP
@@ -928,6 +1059,9 @@ export const devicesFormReducer = (state: State, action: Action): State => {
 			}
 		}
 		case 'employeeId': {
+			if (state.formData.parentDeviceId) {
+				return state
+			}
 			const employeeId = action.payload.value
 
 			return {
@@ -944,6 +1078,69 @@ export const devicesFormReducer = (state: State, action: Action): State => {
 					})
 						? ''
 						: DeviceEmployee.invalidMessage()
+				}
+			}
+		}
+		case 'parentDeviceId': {
+			const { value: parentDeviceId, parentDevice } = action.payload
+			const nextEmployeeId =
+				parentDevice && parentDevice.employeeId !== undefined
+					? (parentDevice.employeeId ?? '')
+					: state.formData.employeeId
+			const nextLocationId =
+				parentDevice && parentDevice.locationId !== undefined
+					? (parentDevice.locationId ?? '')
+					: state.formData.locationId
+			const nextTypeOfSiteId =
+				parentDevice && parentDevice.locationId !== undefined
+					? parentDevice.locationId
+						? (parentDevice.typeOfSiteId ?? state.formData.typeOfSiteId)
+						: ''
+					: state.formData.typeOfSiteId
+
+			return {
+				...state,
+				formData: {
+					...state.formData,
+					parentDeviceId,
+					employeeId: nextEmployeeId,
+					locationId: nextLocationId,
+					typeOfSiteId: nextTypeOfSiteId
+				},
+				errors: {
+					...state.errors,
+					employeeId: DeviceEmployee.isValid({
+						value: nextEmployeeId,
+						status: state.formData.statusId
+					})
+						? ''
+						: DeviceEmployee.invalidMessage(),
+					locationId: DeviceLocation.isValid({
+						typeOfSite: nextTypeOfSiteId,
+						status: state.formData.statusId
+					})
+						? ''
+						: DeviceLocation.invalidMessage(),
+					parentDeviceId: DeviceParentDevice.isValid({
+						value: parentDeviceId || null,
+						deviceId: state.formData.id,
+						categoryId: state.formData.categoryId,
+						statusId: state.formData.statusId,
+						employeeId: nextEmployeeId || null,
+						locationId: nextLocationId || null,
+						parentDevice
+					})
+						? ''
+						: DeviceParentDevice.invalidMessage()
+				}
+			}
+		}
+		case 'peripheralIds': {
+			return {
+				...state,
+				formData: {
+					...state.formData,
+					peripheralIds: action.payload.value
 				}
 			}
 		}

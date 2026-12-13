@@ -12,6 +12,7 @@ import {
 import { DeviceCreator } from '../../application/DeviceCreator'
 import { DeviceSaveService } from '../service/deviceSave.service'
 import { useDeviceInitialData } from './useDeviceInitialData'
+import { type ParentDeviceValidationContext } from '../../domain/value-object/DeviceParentDevice'
 
 const repository = new DeviceSaveService()
 const deviceCreator = new DeviceCreator(repository, useAuthStore.getState().events)
@@ -94,6 +95,22 @@ export function useCreateDevice(defaultState?: DefaultDevice) {
 		dispatch({ type: name, payload: { value } })
 	}, [])
 
+	const handleParentDevice = useCallback(
+		async ({
+			value,
+			parentDevice
+		}: {
+			value: string
+			parentDevice?: (ParentDeviceValidationContext & { typeOfSiteId?: string }) | null
+		}) => {
+			dispatch({
+				type: 'parentDeviceId',
+				payload: { value, parentDevice }
+			})
+		},
+		[]
+	)
+
 	const handleModel = useCallback(
 		async ({
 			value,
@@ -158,6 +175,7 @@ export function useCreateDevice(defaultState?: DefaultDevice) {
 			try {
 				await deviceCreator.create(formData as never)
 				queryClient.invalidateQueries({ queryKey: ['devices'] })
+				queryClient.invalidateQueries({ queryKey: ['device'] })
 				refreshInitialData()
 			} catch (error) {
 				const message =
@@ -173,6 +191,7 @@ export function useCreateDevice(defaultState?: DefaultDevice) {
 	return {
 		key,
 		formData,
+		initialData,
 		deviceData,
 		mode,
 		errors,
@@ -190,6 +209,7 @@ export function useCreateDevice(defaultState?: DefaultDevice) {
 		handleChange,
 		handleModel,
 		handleLocation,
-		handleMemory
+		handleMemory,
+		handleParentDevice
 	}
 }

@@ -9,6 +9,7 @@ import {
 	type DevicesErrors
 } from '@/entities/devices/devices/infra/reducers/devicesFormReducer'
 import { type FormMode } from '@/shared/lib/hooks/useGetFormMode'
+import Typography from '@/shared/ui/Typography'
 
 const EmployeeCombobox = lazy(() =>
 	import('@/entities/employee/employee/infra/ui/EmployeeComboBox').then(m => ({
@@ -47,6 +48,7 @@ interface InfoMainDeviceInputsProps {
 	disabledStockNumber: DevicesDisabled['stockNumber']
 	disabledLocationId: DevicesDisabled['locationId']
 	disabledObservation: DevicesDisabled['observation']
+	hasParentDevice?: boolean
 	requiredSerial: DeviceRequired['serial']
 	requiredActivo: DeviceRequired['activo']
 	requiredEmployeeId: DeviceRequired['employeeId']
@@ -87,6 +89,7 @@ export const InfoMainDeviceInputs = memo(
 		disabledStockNumber,
 		disabledLocationId,
 		disabledObservation,
+		hasParentDevice = false,
 		requiredSerial,
 		requiredActivo,
 		requiredEmployeeId,
@@ -138,34 +141,48 @@ export const InfoMainDeviceInputs = memo(
 					<HelpTooltip text="Número de activo fijo asignado por la empresa para el seguimiento del equipo." />
 				</div>
 
-				<div className="flex items-start gap-2">
-					<EmployeeCombobox
-						value={employeeId ?? ''}
-						handleChange={(_name, value) => handleChange('employeeId', value)}
-						name="employeeId"
-						isLoading={isLoading}
-						readonly={!canEdit}
-						error={errorEmployeeId}
-						required={requiredEmployeeId}
-						disabled={disabledEmployeeId}
-					/>
-					<HelpTooltip text="Empleado al que se le asigna el dispositivo. Si no se asigna, el equipo se considera en stock." />
+				<div className="space-y-1">
+					<div className="flex items-start gap-2">
+						<EmployeeCombobox
+							value={employeeId ?? ''}
+							handleChange={(_name, value) => handleChange('employeeId', value)}
+							name="employeeId"
+							isLoading={isLoading}
+							readonly={!canEdit || hasParentDevice}
+							error={errorEmployeeId}
+							required={requiredEmployeeId}
+							disabled={disabledEmployeeId}
+						/>
+						<HelpTooltip text="Empleado al que se le asigna el dispositivo. Si no se asigna, el equipo se considera en stock." />
+					</div>
+					{hasParentDevice && (
+						<Typography variant="p" option="tiny" color="gris">
+							Heredado del equipo principal. Desvincúlalo para editar manualmente.
+						</Typography>
+					)}
 				</div>
 
-				<div className="flex items-start gap-2">
-					<LocationCombobox
-						value={locationId ?? ''}
-						statusId={statusId}
-						handleFormChange={handleLocation}
-						name="locationId"
-						readonly={!canEdit}
-						isLoading={isLoading}
-						method="form"
-						error={errorLocationId}
-						required={requiredLocationId}
-						disabled={disabledLocationId}
-					/>
-					<HelpTooltip text="Ubicación física donde se encuentra el dispositivo (oficina, almacén, etc.)." />
+				<div className="space-y-1">
+					<div className="flex items-start gap-2">
+						<LocationCombobox
+							value={locationId ?? ''}
+							statusId={statusId}
+							handleFormChange={handleLocation}
+							name="locationId"
+							readonly={!canEdit || hasParentDevice}
+							isLoading={isLoading}
+							method="form"
+							error={errorLocationId}
+							required={requiredLocationId}
+							disabled={disabledLocationId}
+						/>
+						<HelpTooltip text="Ubicación física donde se encuentra el dispositivo (oficina, almacén, etc.)." />
+					</div>
+					{hasParentDevice && (
+						<Typography variant="p" option="tiny" color="gris">
+							Heredada del equipo principal. Desvincúlalo para editar manualmente.
+						</Typography>
+					)}
 				</div>
 
 				{typeOfSiteId === TypeOfSiteOptions.ALMACEN ? (

@@ -1,6 +1,9 @@
 import { lazy, Suspense, useMemo } from 'react'
 import Typography from '@/shared/ui/Typography'
 import { CategoryOptions } from '@/entities/category/domain/entity/CategoryOptions'
+import { DeviceParentDevice } from '@/entities/devices/devices/domain/value-object/DeviceParentDevice'
+import { type DeviceDto } from '@/entities/devices/devices/domain/dto/Device.dto'
+import { type ParentDeviceValidationContext } from '@/entities/devices/devices/domain/value-object/DeviceParentDevice'
 import {
 	type Action,
 	type DefaultDevice,
@@ -21,9 +24,16 @@ const AddPrinterFeatures = lazy(() =>
 const AddHardDriveFeatures = lazy(() =>
 	import('./AddHardDriveFeatures').then(m => ({ default: m.AddHardDriveFeatures }))
 )
+const DeviceParentSection = lazy(() =>
+	import('./DeviceParentSection').then(m => ({ default: m.DeviceParentSection }))
+)
+const DevicePeripheralsSection = lazy(() =>
+	import('./DevicePeripheralsSection').then(m => ({ default: m.DevicePeripheralsSection }))
+)
 
 interface AddtionalFeaturesProps {
 	formData: DefaultDevice
+	deviceData?: DeviceDto
 	errors: DevicesErrors
 	required: DeviceRequired
 	disabled: DevicesDisabled
@@ -32,17 +42,23 @@ interface AddtionalFeaturesProps {
 	// eslint_disable-next-line @typescript-eslint/no-explicit-any
 	handleChange: (name: Action['type'], value: any) => Promise<void>
 	handleMemory: (value: string, index: number) => Promise<void>
+	handleParentDevice: (params: {
+		value: string
+		parentDevice?: (ParentDeviceValidationContext & { typeOfSiteId?: string }) | null
+	}) => Promise<void>
 }
 
 export function AddtionalFeatures({
 	formData,
+	deviceData,
 	disabled,
 	errors,
 	canEdit,
 	required,
 	isLoading,
 	handleChange,
-	handleMemory
+	handleMemory,
+	handleParentDevice
 }: AddtionalFeaturesProps) {
 	const additionalFeatures = useMemo(() => {
 		switch (formData.categoryId) {
@@ -104,6 +120,15 @@ export function AddtionalFeatures({
 							handleMemory={handleMemory}
 							handleChange={handleChange}
 						/>
+						<DevicePeripheralsSection
+							currentDeviceId={formData.id}
+							peripheralIds={formData.peripheralIds ?? []}
+							disabled={disabled.peripheralIds}
+							canEdit={canEdit}
+							isLoading={isLoading}
+							initialPeripherals={deviceData?.peripherals}
+							onChangePeripherals={ids => void handleChange('peripheralIds', ids)}
+						/>
 					</Suspense>
 				)
 			case CategoryOptions.MFP:
@@ -135,9 +160,37 @@ export function AddtionalFeatures({
 					</Suspense>
 				)
 			default:
-				return null
+				if (!DeviceParentDevice.isPeripheralCategory(formData.categoryId)) {
+					return null
+				}
+
+				return (
+					<Suspense fallback={<div className="h-20 animate-pulse rounded-md bg-slate-100" />}>
+						<DeviceParentSection
+							currentDeviceId={formData.id}
+							value={formData.parentDeviceId ?? ''}
+							error={errors.parentDeviceId}
+							disabled={disabled.parentDeviceId}
+							canEdit={canEdit}
+							isLoading={isLoading}
+							initialParentDevice={deviceData?.parentDevice}
+							onSelectParent={handleParentDevice}
+						/>
+					</Suspense>
+				)
 		}
-	}, [formData, errors, disabled, isLoading, required, canEdit, handleChange, handleMemory])
+	}, [
+		formData,
+		deviceData,
+		errors,
+		disabled,
+		isLoading,
+		required,
+		canEdit,
+		handleChange,
+		handleMemory,
+		handleParentDevice
+	])
 	return (
 		<>
 			{additionalFeatures !== null && (

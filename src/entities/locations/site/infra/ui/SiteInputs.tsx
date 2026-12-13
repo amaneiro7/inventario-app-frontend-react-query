@@ -23,6 +23,9 @@ const CityCombobox = lazy(() =>
 		default: m.CityCombobox
 	}))
 )
+const HelpTooltip = lazy(() =>
+	import('@/shared/ui/HelpTooltip').then(m => ({ default: m.HelpTooltip }))
+)
 
 interface SiteInputsProps {
 	formData: DefaultSite
@@ -65,34 +68,40 @@ export const SiteInputs = memo(
 					required={required.stateId}
 					readonly={mode === 'edit' || !canEdit}
 				/>
-				<Input
-					id="site-address"
-					value={formData.address}
-					name="address"
-					isLoading={isLoading}
-					label="Dirección del sitio"
-					onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-						handleChange('address', e.target.value)
-					}
-					error={!!errors?.address}
-					errorMessage={errors?.address}
-					required={required.address}
-					readOnly={!canEdit}
-				/>
-				<Input
-					id="site-name"
-					value={formData.name}
-					name="name"
-					isLoading={isLoading}
-					label="Nombre de la sitio"
-					onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-						handleChange('name', e.target.value)
-					}
-					error={!!errors?.name}
-					errorMessage={errors?.name}
-					required={required.name}
-					readOnly={!canEdit}
-				/>
+				<div className="flex items-start gap-2">
+					<Input
+						id="site-address"
+						value={formData.address}
+						name="address"
+						isLoading={isLoading}
+						label="Dirección del sitio"
+						onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+							handleChange('address', e.target.value)
+						}
+						error={!!errors?.address}
+						errorMessage={errors?.address}
+						required={required.address}
+						readOnly={!canEdit}
+					/>
+					<HelpTooltip text="Dirección física completa donde se ubica el inmueble o edificio." />
+				</div>
+				<div className="flex items-start gap-2">
+					<Input
+						id="site-name"
+						value={formData.name}
+						name="name"
+						isLoading={isLoading}
+						label="Nombre de la sitio"
+						onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+							handleChange('name', e.target.value)
+						}
+						error={!!errors?.name}
+						errorMessage={errors?.name}
+						required={required.name}
+						readOnly={!canEdit}
+					/>
+					<HelpTooltip text="Nombre identificador del edificio, torre o sede principal." />
+				</div>
 			</>
 		)
 	}
