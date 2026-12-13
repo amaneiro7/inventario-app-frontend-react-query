@@ -1,16 +1,27 @@
-# Ignorar dependencias locales
+# Ignorar dependencias locales y herramientas de editor/agentes
 node_modules
 .agents
 .github
+.qodo
+.vscode
 
 # Ignorar artefactos de build
 dist
 
-# Ignorar archivos de Git y Docker
+# Ignorar archivos de Git, Docker y documentación
 .git
 .gitignore
 Dockerfile
 .dockerignore
+docker-compose.yml
+*.md
+skills-lock.json
+refactor-structure-folder
+
+# Ignorar configuración de linters y formatters
+eslint.config.*
+.prettierrc*
+.stylelintrc*
 
 # Ignorar archivos de entorno y logs
 .env*

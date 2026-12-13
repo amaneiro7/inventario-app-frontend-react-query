@@ -17,7 +17,7 @@ export default defineConfig({
 		include: ['recharts', 'd3-scale', 'd3-interpolate', 'd3-shape']
 	},
 	build: {
-		sourcemap: true,
+		sourcemap: false,
 		commonjsOptions: {
 			include: [/recharts/, /node_modules/]
 		}
