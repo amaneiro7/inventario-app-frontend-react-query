@@ -1,4 +1,6 @@
 import { lazy, memo, useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ExternalLink } from 'lucide-react'
 import { useDebounce } from '@/shared/lib/hooks/useDebounce'
 import { Combobox } from '@/shared/ui/Input/Combobox'
 import { DeviceRenderOption } from '@/shared/ui/Input/Combobox/RenderOption/DeviceRenderOption'
@@ -171,16 +173,25 @@ export const DeviceParentSection = memo(
 							</div>
 						</div>
 
-						{canEdit && !disabled && (
-							<button
-								type="button"
-								onClick={() => handleComboboxChange('parentDeviceId', '')}
-								title="Desvincular equipo principal"
-								className="cursor-pointer rounded-full p-1 text-gray-500 transition-colors hover:bg-slate-200 hover:text-gray-800"
+						<div className="flex items-center gap-1">
+							<Link
+								to={`/form/device/edit/${selectedDevice.id}`}
+								title="Abrir equipo principal"
+								className="text-azul rounded-full p-1 transition-colors hover:bg-slate-200"
 							>
-								<CloseIcon className="h-4 w-4" />
-							</button>
-						)}
+								<ExternalLink className="h-4 w-4" />
+							</Link>
+							{canEdit && !disabled && (
+								<button
+									type="button"
+									onClick={() => handleComboboxChange('parentDeviceId', '')}
+									title="Desvincular equipo principal"
+									className="cursor-pointer rounded-full p-1 text-gray-500 transition-colors hover:bg-slate-200 hover:text-gray-800"
+								>
+									<CloseIcon className="h-4 w-4" />
+								</button>
+							)}
+						</div>
 					</div>
 				)}
 			</div>

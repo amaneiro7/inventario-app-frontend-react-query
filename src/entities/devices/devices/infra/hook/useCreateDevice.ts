@@ -176,6 +176,8 @@ export function useCreateDevice(defaultState?: DefaultDevice) {
 				await deviceCreator.create(formData as never)
 				queryClient.invalidateQueries({ queryKey: ['devices'] })
 				queryClient.invalidateQueries({ queryKey: ['device'] })
+				queryClient.invalidateQueries({ queryKey: ['employee'] })
+				queryClient.invalidateQueries({ queryKey: ['employees'] })
 				refreshInitialData()
 			} catch (error) {
 				const message =

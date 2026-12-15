@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useState } from 'react'
+import { memo, Suspense, useEffect, useMemo, useState } from 'react'
 import { useDebounce } from '@/shared/lib/hooks/useDebounce'
 import {
 	Accordion,
@@ -11,14 +11,57 @@ import { Combobox } from '@/shared/ui/Input/Combobox'
 import { DeviceRenderOption } from '@/shared/ui/Input/Combobox/RenderOption/DeviceRenderOption'
 import { TransferListItem } from '@/shared/ui/TransferList/TransferListItem'
 import Typography from '@/shared/ui/Typography'
+import { cn } from '@/shared/lib/utils'
 import { useGetAllDevicesInputSearch } from '@/entities/devices/devices/infra/hook/useGetAllDevicesInputSearch'
 import { DeviceParentDevice } from '@/entities/devices/devices/domain/value-object/DeviceParentDevice'
 import { StatusOptions } from '@/entities/status/status/domain/entity/StatusOptions'
+import { OrderTypes } from '@/entities/shared/domain/criteria/OrderType'
+import type { Highlight } from '@/shared/ui/Input/Combobox/RenderOption/RenderComboboxOption'
 import type { DeviceBaseFilters } from '@/entities/devices/devices/application/createDeviceQueryParams'
-import type { DeviceRelationSummary } from '@/entities/devices/devices/domain/dto/Device.dto'
+import type {
+	DeviceDto,
+	DeviceRelationSummary
+} from '@/entities/devices/devices/domain/dto/Device.dto'
 import { HelpTooltip } from '@/shared/ui/HelpTooltip';
 
+type PeripheralFilterType = 'all' | 'monitor' | 'parts'
 
+type CachedPeripheral = DeviceRelationSummary & {
+	parentDevice?: DeviceRelationSummary | null
+}
+
+const PERIPHERAL_FILTER_OPTIONS: { value: PeripheralFilterType; label: string }[] = [
+	{ value: 'all', label: 'Todos' },
+	{ value: 'monitor', label: 'Monitores' },
+	{ value: 'parts', label: 'Accesorios' }
+]
+
+const createPeripheralRenderOption = (currentDeviceId?: string) =>
+	function PeripheralRenderOption<O>({
+		option,
+		inputValue,
+		highlight
+	}: {
+		option: O
+		inputValue?: string
+		highlight: Highlight<O>
+	}) {
+		const opt = option as unknown as DeviceDto
+		const isAssignedElsewhere = Boolean(
+			opt.parentDeviceId && opt.parentDeviceId !== currentDeviceId
+		)
+
+		return (
+			<div className="space-y-0.5">
+				<DeviceRenderOption option={option} inputValue={inputValue} highlight={highlight} />
+				{isAssignedElsewhere && (
+					<p className="text-[11px] font-medium text-amber-700">
+						Vinculado a: {opt.parentDevice?.serial ?? 'otra PC'} (se reasignará)
+					</p>
+				)}
+			</div>
+		)
+	}
 
 interface DevicePeripheralsSectionProps {
 	currentDeviceId?: string
@@ -41,35 +84,43 @@ export const DevicePeripheralsSection = memo(
 		onChangePeripherals
 	}: DevicePeripheralsSectionProps) => {
 		const [isOpen, setIsOpen] = useState(false)
+		const [peripheralFilter, setPeripheralFilter] = useState<PeripheralFilterType>('all')
 		const [inputValue, setInputValue] = useState('')
 		const [debouncedSearch] = useDebounce(inputValue, 250)
-		const [itemsCache, setItemsCache] = useState<Record<string, DeviceRelationSummary>>({})
+		const [itemsCache, setItemsCache] = useState<Record<string, CachedPeripheral>>({})
 
 		useEffect(() => {
 			if (!initialPeripherals?.length) return
 			setItemsCache(prev => {
 				const next = { ...prev }
 				for (const item of initialPeripherals) {
-					next[item.id] = item
+					next[item.id] = { ...prev[item.id], ...item }
 				}
 				return next
 			})
-			console.log(initialPeripherals)
 		}, [initialPeripherals])
 
 		const query: DeviceBaseFilters = useMemo(() => {
+			const defaultQuery =
+				peripheralFilter === 'monitor' || peripheralFilter === 'parts'
+					? peripheralFilter
+					: undefined
+
 			if (debouncedSearch) {
 				return {
+					...(defaultQuery ? { defaultQuery } : {}),
 					serial: debouncedSearch,
-					pageSize: 25,
-					orderBy: 'categoryId'
+					pageSize: 25
 				}
 			}
+
 			return {
+				...(defaultQuery ? { defaultQuery } : {}),
 				pageSize: 30,
-				orderBy: 'categoryId'
+				orderBy: 'categoryId',
+				orderType: peripheralFilter === 'all' ? OrderTypes.DESC : OrderTypes.ASC
 			}
-		}, [debouncedSearch])
+		}, [debouncedSearch, peripheralFilter])
 
 		const { data: devices, isLoading: isSearching } = useGetAllDevicesInputSearch(query, {
 			enabled: isOpen && !disabled
@@ -90,11 +141,15 @@ export const DevicePeripheralsSection = memo(
 			})
 		}, [devices, currentDeviceId, peripheralIds])
 
+		const renderOption = useMemo(
+			() => createPeripheralRenderOption(currentDeviceId),
+			[currentDeviceId]
+		)
+
 		const handleAddPeripheral = (_name: string, selectedId: string) => {
 			if (!selectedId || peripheralIds.includes(selectedId)) return
 
 			const matched = options.find(opt => opt.id === selectedId)
-			
 			if (matched) {
 				setItemsCache(prev => ({ ...prev, [matched.id]: matched }))
 			}
@@ -124,6 +179,28 @@ export const DevicePeripheralsSection = memo(
 						</div>
 					</AccordionTrigger>
 					<AccordionContent className="space-y-3 pt-1">
+						<div className="flex flex-wrap items-center gap-1.5">
+							{PERIPHERAL_FILTER_OPTIONS.map(option => {
+								const isActive = peripheralFilter === option.value
+								return (
+									<button
+										key={option.value}
+										type="button"
+										disabled={disabled || !canEdit}
+										onClick={() => setPeripheralFilter(option.value)}
+										className={cn(
+											'cursor-pointer rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+											isActive
+												? 'border-azul bg-azul text-white'
+												: 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'
+										)}
+									>
+										{option.label}
+									</button>
+								)
+							})}
+						</div>
+
 						<div className="flex items-start gap-2">
 							<Combobox
 								id="device-peripheralIds"
@@ -140,7 +217,7 @@ export const DevicePeripheralsSection = memo(
 								onInputChange={setInputValue}
 								onChangeValue={handleAddPeripheral}
 								displayAccessor="serial"
-								renderOption={DeviceRenderOption}
+								renderOption={renderOption}
 							/>
 							<HelpTooltip text="Busca monitores, teclados, mouses o accesorios por serial para vincularlos a esta computadora. Heredarán su usuario y ubicación." />
 						</div>
@@ -158,26 +235,32 @@ export const DevicePeripheralsSection = memo(
 						) : (
 							<ul className="max-h-48 divide-y divide-slate-200 overflow-y-auto rounded-md border border-slate-200">
 								{peripheralIds.map(id => {
-									
 									const item = itemsCache[id]
 									const title = item?.serial ?? id
-	
 									const details = [
 										item?.category?.name,
-										item?.activo ? `Activo: ${item.activo}`: undefined
+										item?.activo ? `Activo: ${item.activo}` : undefined
 									]
 										.filter(Boolean)
 										.join(' · ')
+									const reassignmentBadge =
+										item?.parentDeviceId && item.parentDeviceId !== currentDeviceId
+											? `Se reasignará de ${item.parentDevice?.serial ?? 'otra PC'}`
+											: undefined
 
 									return (
-										<TransferListItem
-											key={id}
-											id={id}
-											name={title}
-											description={details || undefined}
-											readOnly={!canEdit || disabled}
-											onRemove={handleRemovePeripheral}
-										/>
+										<Suspense fallback={null}>
+											<TransferListItem
+												key={id}
+												id={id}
+												name={title}
+												url={`/form/device/edit/${id}`}
+												badge={reassignmentBadge}
+												description={details || undefined}
+												readOnly={!canEdit || disabled}
+												onRemove={handleRemovePeripheral}
+											/>
+										</Suspense>
 									)
 								})}
 							</ul>

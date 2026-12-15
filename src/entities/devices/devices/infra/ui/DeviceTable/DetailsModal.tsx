@@ -29,6 +29,9 @@ const PrinterInformation = lazy(() =>
 const HardDriveInformation = lazy(() =>
 	import('./HardDriveInformation').then(m => ({ default: m.HardDriveInformation }))
 )
+const DeviceRelationsInformation = lazy(() =>
+	import('./DeviceRelationsInformation').then(m => ({ default: m.DeviceRelationsInformation }))
+)
 
 interface DetailsModalProps {
 	device: DeviceDto
@@ -38,7 +41,9 @@ interface DetailsModalProps {
 export const DetailsModal = ({ device, onCLose }: DetailsModalProps) => {
 	if (!device) return null
 
-	const { computer, employee, location, model, printer, hardDrive } = device
+	const { computer, employee, location, model, printer, hardDrive, parentDevice, peripherals } =
+		device
+	const hasRelations = Boolean(parentDevice || (peripherals && peripherals.length > 0))
 
 	return (
 		<DetailModalWrapper>
@@ -76,6 +81,8 @@ export const DetailsModal = ({ device, onCLose }: DetailsModalProps) => {
 				{hardDrive && <HardDriveInformation hardDrive={hardDrive} />}
 				{/* --- Employee --- */}
 				{employee && <EmployeeInformation employee={employee} />}
+				{/* --- Relación Padre / Periféricos --- */}
+				{hasRelations && <DeviceRelationsInformation device={device} onClose={onCLose} />}
 			</DetailModalContent>
 		</DetailModalWrapper>
 	)
