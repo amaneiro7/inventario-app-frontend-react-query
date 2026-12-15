@@ -18,6 +18,7 @@ export const ASSET_FIELD_LABELS: Record<string, string> = {
 	observation: 'Observaciones',
 	operatingSystemArqId: 'Arquitectura OS',
 	operatingSystemId: 'Sistema Operativo',
+	parentDeviceId: 'Equipo principal',
 	processorId: 'Procesador',
 	serial: 'Serial / Service Tag',
 	statusId: 'Estado del equipo',

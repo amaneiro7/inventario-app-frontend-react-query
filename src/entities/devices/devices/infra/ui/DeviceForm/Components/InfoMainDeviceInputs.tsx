@@ -141,7 +141,12 @@ export const InfoMainDeviceInputs = memo(
 					<HelpTooltip text="Número de activo fijo asignado por la empresa para el seguimiento del equipo." />
 				</div>
 
-				<div className="space-y-1">
+				<div className="space-y-3">
+					{hasParentDevice && (
+						<Typography variant="p" option="tiny" color="gris">
+							Heredado del equipo principal. Desvincúlalo para editar manualmente.
+						</Typography>
+					)}
 					<div className="flex items-start gap-2">
 						<EmployeeCombobox
 							value={employeeId ?? ''}
@@ -155,14 +160,14 @@ export const InfoMainDeviceInputs = memo(
 						/>
 						<HelpTooltip text="Empleado al que se le asigna el dispositivo. Si no se asigna, el equipo se considera en stock." />
 					</div>
-					{hasParentDevice && (
-						<Typography variant="p" option="tiny" color="gris">
-							Heredado del equipo principal. Desvincúlalo para editar manualmente.
-						</Typography>
-					)}
 				</div>
 
-				<div className="space-y-1">
+				<div className="space-y-3">
+					{hasParentDevice && (
+						<Typography variant="p" option="tiny" color="gris">
+							Heredada del equipo principal. Desvincúlalo para editar manualmente.
+						</Typography>
+					)}
 					<div className="flex items-start gap-2">
 						<LocationCombobox
 							value={locationId ?? ''}
@@ -178,11 +183,6 @@ export const InfoMainDeviceInputs = memo(
 						/>
 						<HelpTooltip text="Ubicación física donde se encuentra el dispositivo (oficina, almacén, etc.)." />
 					</div>
-					{hasParentDevice && (
-						<Typography variant="p" option="tiny" color="gris">
-							Heredada del equipo principal. Desvincúlalo para editar manualmente.
-						</Typography>
-					)}
 				</div>
 
 				{typeOfSiteId === TypeOfSiteOptions.ALMACEN ? (

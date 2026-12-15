@@ -1,4 +1,4 @@
-import { lazy, memo, useEffect, useMemo, useState } from 'react'
+import { memo, useEffect, useMemo, useState } from 'react'
 import { useDebounce } from '@/shared/lib/hooks/useDebounce'
 import {
 	Accordion,
@@ -14,12 +14,11 @@ import Typography from '@/shared/ui/Typography'
 import { useGetAllDevicesInputSearch } from '@/entities/devices/devices/infra/hook/useGetAllDevicesInputSearch'
 import { DeviceParentDevice } from '@/entities/devices/devices/domain/value-object/DeviceParentDevice'
 import { StatusOptions } from '@/entities/status/status/domain/entity/StatusOptions'
-import { type DeviceBaseFilters } from '@/entities/devices/devices/application/createDeviceQueryParams'
-import { type DeviceRelationSummary } from '@/entities/devices/devices/domain/dto/Device.dto'
+import type { DeviceBaseFilters } from '@/entities/devices/devices/application/createDeviceQueryParams'
+import type { DeviceRelationSummary } from '@/entities/devices/devices/domain/dto/Device.dto'
+import { HelpTooltip } from '@/shared/ui/HelpTooltip';
 
-const HelpTooltip = lazy(() =>
-	import('@/shared/ui/HelpTooltip').then(m => ({ default: m.HelpTooltip }))
-)
+
 
 interface DevicePeripheralsSectionProps {
 	currentDeviceId?: string
@@ -55,6 +54,7 @@ export const DevicePeripheralsSection = memo(
 				}
 				return next
 			})
+			console.log(initialPeripherals)
 		}, [initialPeripherals])
 
 		const query: DeviceBaseFilters = useMemo(() => {
@@ -94,6 +94,7 @@ export const DevicePeripheralsSection = memo(
 			if (!selectedId || peripheralIds.includes(selectedId)) return
 
 			const matched = options.find(opt => opt.id === selectedId)
+			
 			if (matched) {
 				setItemsCache(prev => ({ ...prev, [matched.id]: matched }))
 			}
@@ -157,11 +158,13 @@ export const DevicePeripheralsSection = memo(
 						) : (
 							<ul className="max-h-48 divide-y divide-slate-200 overflow-y-auto rounded-md border border-slate-200">
 								{peripheralIds.map(id => {
+									
 									const item = itemsCache[id]
 									const title = item?.serial ?? id
+	
 									const details = [
 										item?.category?.name,
-										item?.activo ? `Activo: ${item.activo}` : undefined
+										item?.activo ? `Activo: ${item.activo}`: undefined
 									]
 										.filter(Boolean)
 										.join(' · ')

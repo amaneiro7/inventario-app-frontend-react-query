@@ -2,18 +2,18 @@ import { lazy, Suspense, useMemo } from 'react'
 import Typography from '@/shared/ui/Typography'
 import { CategoryOptions } from '@/entities/category/domain/entity/CategoryOptions'
 import { DeviceParentDevice } from '@/entities/devices/devices/domain/value-object/DeviceParentDevice'
-import { type DeviceDto } from '@/entities/devices/devices/domain/dto/Device.dto'
-import { type ParentDeviceValidationContext } from '@/entities/devices/devices/domain/value-object/DeviceParentDevice'
-import {
-	type Action,
-	type DefaultDevice,
-	type DeviceRequired,
-	type DevicesDisabled,
-	type DevicesErrors
-} from '@/entities/devices/devices/infra/reducers/devicesFormReducer'
 import { AddPrinterFeaturesSkeleton } from '../AddPrinterFeaturesSkeleton'
 import { AddHardDriveFeaturesSkeleton } from '../AddHardDriveFeaturesSkeleton'
 import { AddComputerFeaturesSkeleton } from '../AddComputerFeaturesSkeleton'
+import type { DeviceDto } from '@/entities/devices/devices/domain/dto/Device.dto'
+import type { ParentDeviceValidationContext } from '@/entities/devices/devices/domain/value-object/DeviceParentDevice'
+import type {
+	Action,
+	DefaultDevice,
+	DeviceRequired,
+	DevicesDisabled,
+	DevicesErrors
+} from '@/entities/devices/devices/infra/reducers/devicesFormReducer'
 
 const AddComputerFeatures = lazy(() =>
 	import('./AddComputerFeatures').then(m => ({ default: m.AddComputerFeatures }))
