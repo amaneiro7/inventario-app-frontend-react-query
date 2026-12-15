@@ -163,18 +163,18 @@ export type UseSignatureDataInput = WithEmployeeDto | WithSignatureDto
  * ```
  */
 export const useSignatureData = (input: UseSignatureDataInput) => {
+	const { employeeData, signatureData: signatureDto } = input
 	/**
 	 * Deriva los datos mapeados desde la fuente externa.
 	 * Al ser una función pura que solo depende de los props, `useMemo`
 	 * garantiza que el mapeo costoso solo se ejecuta cuando la fuente cambia.
 	 */
 	const mappedData = useMemo<SignatureData>(() => {
-		if ('signatureData' in input && input.signatureData !== undefined) {
-			return mapSignatureDtoToSignature(input.signatureData)
+		if (signatureDto !== undefined) {
+			return mapSignatureDtoToSignature(signatureDto)
 		}
-		return mapEmployeeDtoToSignature(input.employeeData)
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [input.employeeData, input.signatureData])
+		return mapEmployeeDtoToSignature(employeeData)
+	}, [employeeData, signatureDto])
 
 	/**
 	 * El estado local permite al usuario editar los campos manualmente.
@@ -185,13 +185,18 @@ export const useSignatureData = (input: UseSignatureDataInput) => {
 	 * para evitar el render extra (setear en render es seguro en React cuando
 	 * está condicionado a un cambio de referencia del estado previo).
 	 */
+	const hasExternalData = Boolean(employeeData || signatureDto)
+
 	const [signatureData, setSignatureData] = useState<SignatureData>(mappedData)
 	const [prevMappedData, setPrevMappedData] = useState<SignatureData>(mappedData)
-	const [isTouched, setIsTouched] = useState(false)
+	const [isTouched, setIsTouched] = useState(hasExternalData)
 
 	if (prevMappedData !== mappedData) {
 		setPrevMappedData(mappedData)
 		setSignatureData(mappedData)
+		if (hasExternalData) {
+			setIsTouched(true)
+		}
 	}
 
 	const handleChange = useCallback(
@@ -228,6 +233,7 @@ export const useSignatureData = (input: UseSignatureDataInput) => {
 		placeHolder: SIGNATURE_PLACEHOLDERS,
 		handleChange,
 		errors: isTouched ? errors : {},
+		showErrors: isTouched,
 		isFormValid
 	}
 }

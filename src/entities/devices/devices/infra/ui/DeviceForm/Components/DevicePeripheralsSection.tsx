@@ -1,4 +1,4 @@
-import { memo, Suspense, useEffect, useMemo, useState } from 'react'
+import { memo, useMemo, useState } from 'react'
 import { useDebounce } from '@/shared/lib/hooks/useDebounce'
 import {
 	Accordion,
@@ -87,18 +87,17 @@ export const DevicePeripheralsSection = memo(
 		const [peripheralFilter, setPeripheralFilter] = useState<PeripheralFilterType>('all')
 		const [inputValue, setInputValue] = useState('')
 		const [debouncedSearch] = useDebounce(inputValue, 250)
-		const [itemsCache, setItemsCache] = useState<Record<string, CachedPeripheral>>({})
+		const [addedItemsCache, setAddedItemsCache] = useState<Record<string, CachedPeripheral>>({})
 
-		useEffect(() => {
-			if (!initialPeripherals?.length) return
-			setItemsCache(prev => {
-				const next = { ...prev }
+		const itemsCache = useMemo(() => {
+			const next: Record<string, CachedPeripheral> = { ...addedItemsCache }
+			if (initialPeripherals?.length) {
 				for (const item of initialPeripherals) {
-					next[item.id] = { ...prev[item.id], ...item }
+					next[item.id] = { ...item, ...next[item.id] }
 				}
-				return next
-			})
-		}, [initialPeripherals])
+			}
+			return next
+		}, [addedItemsCache, initialPeripherals])
 
 		const query: DeviceBaseFilters = useMemo(() => {
 			const defaultQuery =
@@ -151,7 +150,7 @@ export const DevicePeripheralsSection = memo(
 
 			const matched = options.find(opt => opt.id === selectedId)
 			if (matched) {
-				setItemsCache(prev => ({ ...prev, [matched.id]: matched }))
+				setAddedItemsCache(prev => ({ ...prev, [matched.id]: matched }))
 			}
 			setInputValue('')
 			onChangePeripherals([...peripheralIds, selectedId])
@@ -249,18 +248,16 @@ export const DevicePeripheralsSection = memo(
 											: undefined
 
 									return (
-										<Suspense fallback={null}>
-											<TransferListItem
-												key={id}
-												id={id}
-												name={title}
-												url={`/form/device/edit/${id}`}
-												badge={reassignmentBadge}
-												description={details || undefined}
-												readOnly={!canEdit || disabled}
-												onRemove={handleRemovePeripheral}
-											/>
-										</Suspense>
+										<TransferListItem
+											key={id}
+											id={id}
+											name={title}
+											url={`/form/device/edit/${id}`}
+											badge={reassignmentBadge}
+											description={details || undefined}
+											readOnly={!canEdit || disabled}
+											onRemove={handleRemovePeripheral}
+										/>
 									)
 								})}
 							</ul>

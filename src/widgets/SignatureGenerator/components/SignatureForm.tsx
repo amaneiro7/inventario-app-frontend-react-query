@@ -16,11 +16,19 @@ interface SignatureFormProps {
 	errors: SignatureErrors
 	placeHolder: SignaturePlaceHolders
 	isFormValid: boolean
+	showErrors?: boolean
 	onChange: (field: keyof SignatureData, value: string | boolean) => void
 }
 
 export const SignatureForm = memo(
-	({ data, isFormValid, placeHolder, errors, onChange }: SignatureFormProps) => {
+	({
+		data,
+		isFormValid,
+		showErrors = true,
+		placeHolder,
+		errors,
+		onChange
+	}: SignatureFormProps) => {
 		const isAgencySite = data.typeOfSite === TypeOfSiteOptions.AGENCY
 		return (
 			<DetailsBoxWrapper>
@@ -177,7 +185,7 @@ export const SignatureForm = memo(
 				</div>
 				{/* Contenedor para el mensaje de error con altura fija para evitar layout shift */}
 				<div className="flex min-h-1.5 justify-center" role="alert" aria-live="polite">
-					{!isFormValid && (
+					{!isFormValid && showErrors && (
 						<div className="flex items-center gap-2">
 							<AlertCircle className="text-rojo h-5 w-5" />
 							<Typography variant="p" option="small" color="rojo">

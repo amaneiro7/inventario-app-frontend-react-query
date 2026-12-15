@@ -1,29 +1,25 @@
-import { useState, useEffect } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import type { GeoJsonObject } from 'geojson'
 
+const fetchVenezuelaTopoJson = async (): Promise<GeoJsonObject> => {
+	const response = await fetch('/maps/venezuelaState.json')
+	if (!response.ok) {
+		throw new Error(`Error al cargar el mapa de Venezuela (${response.status})`)
+	}
+	return response.json() as Promise<GeoJsonObject>
+}
+
 export function useVenezuelaTopoJson() {
-	const [data, setData] = useState<null | GeoJsonObject>(null)
-	const [loading, setLoading] = useState(true)
-	const [error, setError] = useState<null | Error>(null)
+	const { data, isLoading, error } = useQuery({
+		queryKey: ['maps', 'venezuela-state'],
+		queryFn: fetchVenezuelaTopoJson,
+		staleTime: Infinity,
+		gcTime: Infinity
+	})
 
-	useEffect(() => {
-		const loadData = async () => {
-			try {
-				// Dynamic import
-				const topoJson =
-					(await import('@/widgets/monitoring/MapChart/Assets/venezuelaState.json')) as {
-						default: GeoJsonObject
-					}
-				setData(topoJson.default) // .default for JSON imports
-			} catch (err) {
-				setError(err as Error)
-			} finally {
-				setLoading(false)
-			}
-		}
-
-		void loadData()
-	}, [])
-
-	return { data, loading, error }
+	return {
+		data: data ?? null,
+		loading: isLoading,
+		error: (error as Error | null) ?? null
+	}
 }

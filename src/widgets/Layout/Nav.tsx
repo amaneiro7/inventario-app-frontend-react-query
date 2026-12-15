@@ -8,8 +8,24 @@ import { ArrowRightBadgeIcon } from '@/shared/ui/icon/ArrowRightBadge'
 import { Icon } from '@/shared/ui/icon/Icon'
 import { Switch } from '@/shared/ui/Switch'
 
+type NavViewMode = 'Categoría' | 'Tipo'
+
+const NAV_VIEW_MODE_KEY = 'nav-view-mode'
+
+const getInitialViewMode = (): NavViewMode => {
+	try {
+		const saved = localStorage.getItem(NAV_VIEW_MODE_KEY)
+		if (saved === 'Categoría' || saved === 'Tipo') {
+			return saved
+		}
+	} catch {
+		// Ignorar errores de acceso a localStorage
+	}
+	return 'Categoría'
+}
+
 export function Nav() {
-	const [viewMode, setViewMode] = useState<'Categoría' | 'Tipo'>('Categoría')
+	const [viewMode, setViewMode] = useState<NavViewMode>(getInitialViewMode)
 	const currentNav = viewMode === 'Categoría' ? navigationByCategory : navigationByType
 
 	const { hasPermission } = usePermissionCheck()
@@ -69,8 +85,13 @@ export function Nav() {
 					<Switch
 						checked={viewMode === 'Tipo'}
 						onCheckedChange={checked => {
-							setViewMode(checked ? 'Tipo' : 'Categoría')
-							// Aquí podrías guardar la preferencia en localStorage
+							const nextMode: NavViewMode = checked ? 'Tipo' : 'Categoría'
+							setViewMode(nextMode)
+							try {
+								localStorage.setItem(NAV_VIEW_MODE_KEY, nextMode)
+							} catch {
+								// Ignorar errores de acceso a localStorage
+							}
 						}}
 						aria-label="Alternar vista del menú por categoría o por tipo"
 					/>

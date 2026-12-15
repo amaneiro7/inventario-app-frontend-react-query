@@ -5,6 +5,7 @@ import path from 'path'
 
 export default defineConfig({
 	resolve: {
+		dedupe: ['@tanstack/react-query'],
 		alias: [
 			{
 				find: '@',
@@ -24,6 +25,7 @@ export default defineConfig({
 		rolldownOptions: {
 			output: {
 				codeSplitting: {
+					minSize: 10000,
 					groups: [
 						{
 							name: 'vendor-react',

@@ -1,4 +1,4 @@
-import { lazy, memo, useEffect, useMemo, useState } from 'react'
+import { lazy, memo, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ExternalLink } from 'lucide-react'
 import { useDebounce } from '@/shared/lib/hooks/useDebounce'
@@ -47,7 +47,7 @@ export const DeviceParentSection = memo(
 	}: DeviceParentSectionProps) => {
 		const [inputValue, setInputValue] = useState('')
 		const [debouncedSearch] = useDebounce(inputValue, 250)
-		const [selectedDevice, setSelectedDevice] = useState<
+		const [lastMatchedDevice, setLastMatchedDevice] = useState<
 			DeviceDto | DeviceRelationSummary | null
 		>(initialParentDevice ?? null)
 
@@ -86,29 +86,30 @@ export const DeviceParentSection = memo(
 			)
 		}, [devices, currentDeviceId])
 
-		useEffect(() => {
-			if (!value) {
-				setSelectedDevice(null)
-				return
-			}
-			const foundInOptions = options.find(opt => opt.id === value)
-			if (foundInOptions) {
-				setSelectedDevice(foundInOptions)
-			} else if (initialParentDevice && initialParentDevice.id === value) {
-				setSelectedDevice(initialParentDevice)
-			}
-		}, [value, options, initialParentDevice])
+		const selectedDevice = useMemo<DeviceDto | DeviceRelationSummary | null>(() => {
+			if (!value) return null
+			return (
+				options.find(opt => opt.id === value) ??
+				(lastMatchedDevice?.id === value ? lastMatchedDevice : null) ??
+				(initialParentDevice?.id === value ? initialParentDevice : null)
+			)
+		}, [value, options, lastMatchedDevice, initialParentDevice])
+
+		const selectedComputerName =
+			selectedDevice && 'computer' in selectedDevice
+				? (selectedDevice as DeviceDto).computer?.computerName
+				: undefined
 
 		const handleComboboxChange = (_name: string, selectedId: string) => {
 			if (!selectedId) {
-				setSelectedDevice(null)
+				setLastMatchedDevice(null)
 				void onSelectParent({ value: '', parentDevice: null })
 				return
 			}
 
 			const matched = options.find(opt => opt.id === selectedId)
 			if (matched) {
-				setSelectedDevice(matched)
+				setLastMatchedDevice(matched)
 				void onSelectParent({
 					value: matched.id,
 					parentDevice: {
@@ -162,9 +163,7 @@ export const DeviceParentSection = memo(
 							<div className="text-xs">
 								<p className="font-semibold text-gray-900">
 									{selectedDevice.serial ?? 'Sin serial'}
-									{'computer' in selectedDevice && selectedDevice.computer?.computerName
-										? ` · ${selectedDevice.computer.computerName}`
-										: ''}
+									{selectedComputerName ? ` · ${selectedComputerName}` : ''}
 								</p>
 								<p className="text-gray-500">
 									{selectedDevice.activo ? `Activo: ${selectedDevice.activo}` : 'Sin activo'}

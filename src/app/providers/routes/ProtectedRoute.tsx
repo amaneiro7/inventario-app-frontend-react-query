@@ -2,6 +2,7 @@ import { lazy, Suspense, use } from 'react'
 import { Navigate } from 'react-router-dom'
 import { AuthContext } from '@/app/providers/AuthContext'
 import { useUserPermissions } from '@/features/auth/hook/useUserPermissions'
+import { queryClient } from '@/shared/lib/queryClient'
 import { Loading } from '@/shared/ui/Loading'
 
 const ReactQueryDevtools = import.meta.env.DEV
@@ -52,7 +53,7 @@ export function ProtectedRoute(Component: React.ComponentType): React.ComponentT
 				<Component />
 				{ReactQueryDevtools && (
 					<Suspense fallback={null}>
-						<ReactQueryDevtools />
+						<ReactQueryDevtools client={queryClient} />
 					</Suspense>
 				)}
 			</>

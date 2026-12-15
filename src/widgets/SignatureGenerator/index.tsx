@@ -6,11 +6,13 @@ import { useSignatureData, type UseSignatureDataInput } from './model/useSignatu
 
 export const SignatureGenerator = (input: UseSignatureDataInput) => {
 	const ref = useRef<HTMLDivElement>(null)
-	const { data, handleChange, isFormValid, placeHolder, errors } = useSignatureData(input)
+	const { data, handleChange, isFormValid, showErrors, placeHolder, errors } =
+		useSignatureData(input)
 	return (
 		<div className="grid gap-4 md:grid-cols-2">
 			<SignatureForm
 				isFormValid={isFormValid}
+				showErrors={showErrors}
 				data={data}
 				placeHolder={placeHolder}
 				errors={errors}
