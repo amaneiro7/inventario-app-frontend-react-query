@@ -28,10 +28,12 @@ export const ProcessorInputs = memo(
 
 		const productOptions = useMemo(() => {
 			const productCollectionList = new Set<string>()
-			processor?.data?.forEach(processor => {
-				productCollectionList.add(processor.productCollection)
+			processor?.data?.forEach(item => {
+				if (item.productCollection) {
+					productCollectionList.add(item.productCollection)
+				}
 			})
-			return Array.from(productCollectionList)
+			return Array.from(productCollectionList).sort()
 		}, [processor])
 
 		return (
@@ -41,7 +43,7 @@ export const ProcessorInputs = memo(
 						id="productCollection"
 						value={formData.productCollection}
 						name="productCollection"
-						label="Collección de Productos"
+						label="Colección de Productos"
 						isLoading={isLoading}
 						onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
 							handleChange('productCollection', e.target.value)
@@ -49,15 +51,14 @@ export const ProcessorInputs = memo(
 						error={!!errors?.productCollection}
 						errorMessage={errors?.productCollection}
 						required
-						autoComplete="off"
 						readOnly={!canEdit}
-						list="productCollection"
+						list="productCollectionList"
 					/>
 					<HelpTooltip text="Familia o serie del procesador (ej. Intel Core i5, AMD Ryzen 7, Xeon)." />
 				</div>
-				<datalist id="productCollection">
+				<datalist id="productCollectionList">
 					{productOptions.map(option => (
-						<option key={option} value={option}></option>
+						<option key={option} value={option} />
 					))}
 				</datalist>
 				<div className="flex items-start gap-2">
