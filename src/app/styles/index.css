@@ -8,14 +8,14 @@
 }
 
 ::view-transition-group(*) {
-	animation-duration: 0.5s;
+	animation-duration: 0.2s;
 }
 
 ::view-transition-old(root) {
-	animation: slide-out-to-left 0.5s forwards;
+	animation: slide-out-to-left 0.2s forwards;
 }
 ::view-transition-new(root) {
-	animation: slide-out-to-right 0.5s forwards;
+	animation: slide-out-to-right 0.2s forwards;
 }
 
 @keyframes slide-out-to-left {

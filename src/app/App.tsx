@@ -4,12 +4,9 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClient } from '@/shared/lib/queryClient'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
 import { AuthContextProvider } from './providers/AuthContextProvider'
-import { Loading } from '@/shared/ui/Loading'
+import { AppRoutes } from './providers/routes/AppRoutes'
 import { TooltipProvider } from '@/shared/ui/Tooltip'
 
-const AppRoutes = lazy(async () =>
-	import('./providers/routes/AppRoutes').then(m => ({ default: m.AppRoutes }))
-)
 const Notification = lazy(() =>
 	import('@/shared/ui/Notification').then(m => ({ default: m.Notifacation }))
 )
@@ -26,10 +23,8 @@ function App() {
 						}}
 					>
 						<AuthContextProvider>
-							<Suspense fallback={<Loading />}>
-								<AppRoutes />
-							</Suspense>
-							<Suspense>
+							<AppRoutes />
+							<Suspense fallback={null}>
 								<Notification />
 							</Suspense>
 						</AuthContextProvider>

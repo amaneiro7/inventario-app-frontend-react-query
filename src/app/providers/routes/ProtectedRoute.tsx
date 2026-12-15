@@ -1,9 +1,16 @@
-import { use } from 'react'
+import { lazy, Suspense, use } from 'react'
 import { Navigate } from 'react-router-dom'
-import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { AuthContext } from '@/app/providers/AuthContext'
 import { useUserPermissions } from '@/features/auth/hook/useUserPermissions'
 import { Loading } from '@/shared/ui/Loading'
+
+const ReactQueryDevtools = import.meta.env.DEV
+	? lazy(() =>
+			import('@tanstack/react-query-devtools').then(m => ({
+				default: m.ReactQueryDevtools
+			}))
+		)
+	: null
 
 /**
  * `ProtectedRoute`
@@ -43,7 +50,11 @@ export function ProtectedRoute(Component: React.ComponentType): React.ComponentT
 		return (
 			<>
 				<Component />
-				<ReactQueryDevtools />
+				{ReactQueryDevtools && (
+					<Suspense fallback={null}>
+						<ReactQueryDevtools />
+					</Suspense>
+				)}
 			</>
 		)
 	}
