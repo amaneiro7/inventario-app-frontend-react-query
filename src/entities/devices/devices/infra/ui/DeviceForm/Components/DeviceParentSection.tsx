@@ -1,4 +1,4 @@
-import { lazy, memo, useMemo, useState } from 'react'
+import {  memo, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ExternalLink } from 'lucide-react'
 import { useDebounce } from '@/shared/lib/hooks/useDebounce'
@@ -9,6 +9,7 @@ import { DeviceParentDevice } from '@/entities/devices/devices/domain/value-obje
 import Typography from '@/shared/ui/Typography'
 import { Icon } from '@/shared/ui/icon/Icon'
 import { CloseIcon } from '@/shared/ui/icon/CloseIcon'
+import { HelpTooltip } from '@/shared/ui/HelpTooltip';
 import type { DeviceBaseFilters } from '@/entities/devices/devices/application/createDeviceQueryParams'
 import type {
 	DeviceDto,
@@ -16,9 +17,7 @@ import type {
 } from '@/entities/devices/devices/domain/dto/Device.dto'
 import type { ParentDeviceValidationContext } from '@/entities/devices/devices/domain/value-object/DeviceParentDevice'
 
-const HelpTooltip = lazy(() =>
-	import('@/shared/ui/HelpTooltip').then(m => ({ default: m.HelpTooltip }))
-)
+
 
 interface DeviceParentSectionProps {
 	currentDeviceId?: string

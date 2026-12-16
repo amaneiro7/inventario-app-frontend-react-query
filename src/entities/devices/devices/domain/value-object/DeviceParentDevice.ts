@@ -32,8 +32,16 @@ const COMPUTER_CATEGORIES: readonly string[] = [
 	CategoryOptions.ALLINONE
 ]
 
-const PERIPHERAL_CATEGORIES: readonly string[] = [
+const PERIPHERAL_CATEGORIES: readonly string[] = [	
+	// Pantallas
 	CategoryOptions.MONITOR,
+	// Impresora Financiera
+	CategoryOptions.FINANTIALPRINTER,
+	// Impresoras
+	CategoryOptions.INKPRINTER,
+	CategoryOptions.LASERPRINTER,
+	CategoryOptions.MFP,
+	// Partes y Piezas
 	CategoryOptions.KEYBOARD,
 	CategoryOptions.MOUSE,
 	CategoryOptions.WEBCAM,

@@ -16,15 +16,15 @@ import { useGetAllDevicesInputSearch } from '@/entities/devices/devices/infra/ho
 import { DeviceParentDevice } from '@/entities/devices/devices/domain/value-object/DeviceParentDevice'
 import { StatusOptions } from '@/entities/status/status/domain/entity/StatusOptions'
 import { OrderTypes } from '@/entities/shared/domain/criteria/OrderType'
+import { HelpTooltip } from '@/shared/ui/HelpTooltip';
 import type { Highlight } from '@/shared/ui/Input/Combobox/RenderOption/RenderComboboxOption'
 import type { DeviceBaseFilters } from '@/entities/devices/devices/application/createDeviceQueryParams'
 import type {
 	DeviceDto,
 	DeviceRelationSummary
 } from '@/entities/devices/devices/domain/dto/Device.dto'
-import { HelpTooltip } from '@/shared/ui/HelpTooltip';
 
-type PeripheralFilterType = 'all' | 'monitor' | 'parts'
+type PeripheralFilterType = 'all' | 'monitor' | 'printer' | 'finantialPrinter' | 'parts'
 
 type CachedPeripheral = DeviceRelationSummary & {
 	parentDevice?: DeviceRelationSummary | null
@@ -33,6 +33,8 @@ type CachedPeripheral = DeviceRelationSummary & {
 const PERIPHERAL_FILTER_OPTIONS: { value: PeripheralFilterType; label: string }[] = [
 	{ value: 'all', label: 'Todos' },
 	{ value: 'monitor', label: 'Monitores' },
+	{ value: 'printer', label: 'Impresoras' },
+	{ value: 'finantialPrinter', label: 'Impresoras Financieras' },
 	{ value: 'parts', label: 'Accesorios' }
 ]
 
@@ -101,7 +103,7 @@ export const DevicePeripheralsSection = memo(
 
 		const query: DeviceBaseFilters = useMemo(() => {
 			const defaultQuery =
-				peripheralFilter === 'monitor' || peripheralFilter === 'parts'
+				peripheralFilter === 'monitor' || peripheralFilter === 'parts' || peripheralFilter === 'finantialPrinter' || peripheralFilter === 'printer'
 					? peripheralFilter
 					: undefined
 
