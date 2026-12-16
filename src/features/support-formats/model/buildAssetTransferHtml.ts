@@ -2,8 +2,10 @@ import bncLogo from '@/shared/assets/bnclogo.png'
 import {
 	escapeHtml,
 	formatCedulaNumber,
-	formatTodayDDMMYYYY
+	formatTodayDDMMYYYY,
+	resolveAssetUrl
 } from '@/features/delivery-act/lib/escapeHtml'
+import printFormatsCssUrl from '@/features/delivery-act/lib/printFormats.css?url'
 
 export interface AssetTransferItem {
 	numeroInventario: string
@@ -138,196 +140,11 @@ export function buildAssetTransferHtml(data: AssetTransferData): string {
 <head>
 	<meta charset="UTF-8" />
 	<title>${escapeHtml(`Traslado de Activos - ${data.fecha}`)}</title>
-	<style>
-		@page {
-			size: letter;
-			margin: 12mm 14mm;
-		}
-		* {
-			box-sizing: border-box;
-		}
-		body {
-			font-family: Verdana, Arial, sans-serif;
-			color: #000000;
-			margin: 0;
-			padding: 0;
-			font-size: 9.5px;
-			line-height: 1.3;
-			-webkit-print-color-adjust: exact;
-			print-color-adjust: exact;
-		}
-		.logo-row {
-			margin-bottom: 4px;
-		}
-		.logo-row img {
-			height: 36px;
-			width: auto;
-			object-fit: contain;
-		}
-		.title {
-			text-align: center;
-			font-size: 14px;
-			font-weight: 700;
-			margin: 0 0 8px;
-			letter-spacing: 0.03em;
-		}
-		.date-row {
-			display: flex;
-			justify-content: flex-end;
-			align-items: center;
-			gap: 8px;
-			margin-bottom: 8px;
-		}
-		.date-label {
-			font-size: 9.5px;
-			font-weight: 400;
-		}
-		.date-boxes {
-			display: inline-grid;
-			grid-template-columns: 32px 32px 52px;
-			border: 1.5px solid #000000;
-		}
-		.date-boxes span {
-			text-align: center;
-			font-weight: 700;
-			font-size: 10px;
-			padding: 2px 4px;
-		}
-		.date-boxes span + span {
-			border-left: 1px solid #000000;
-		}
-		.cost-center-grid {
-			display: grid;
-			grid-template-columns: 1fr 1fr;
-			gap: 10px;
-			margin-bottom: 8px;
-		}
-		.box-frame {
-			border: 1.5px solid #000000;
-		}
-		.box-header {
-			border-bottom: 1.5px solid #000000;
-			text-align: center;
-			font-weight: 700;
-			font-size: 9.5px;
-			padding: 3px 6px;
-			text-transform: uppercase;
-		}
-		.cc-body {
-			display: grid;
-			grid-template-columns: 1.1fr 2fr;
-			min-height: 30px;
-		}
-		.cc-cell {
-			padding: 2px 5px;
-			font-size: 9px;
-		}
-		.cc-cell + .cc-cell {
-			border-left: 1px solid #000000;
-		}
-		.mini-label {
-			display: block;
-			font-size: 7.5px;
-			margin-bottom: 2px;
-			text-transform: uppercase;
-		}
-		.cell-value {
-			font-size: 10px;
-			word-break: break-word;
-		}
-		.obs-frame {
-			border: 1.5px solid #000000;
-			padding: 3px 6px 5px;
-			min-height: 44px;
-			margin-bottom: 8px;
-		}
-		.obs-text {
-			margin-top: 6px;
-			font-size: 10px;
-			white-space: pre-wrap;
-		}
-		.transport-table {
-			width: 100%;
-			border-collapse: collapse;
-			border: 1.5px solid #000000;
-			margin-bottom: 8px;
-		}
-		.transport-table th {
-			border-bottom: 1.5px solid #000000;
-			padding: 3px 6px;
-			font-size: 9.5px;
-			font-weight: 700;
-			text-align: center;
-			text-transform: uppercase;
-		}
-		.transport-table td {
-			border: 1px solid #000000;
-			padding: 2px 5px;
-			vertical-align: top;
-			min-height: 24px;
-		}
-		.items-table {
-			width: 100%;
-			border-collapse: collapse;
-			border: 1.5px solid #000000;
-			margin-bottom: 10px;
-		}
-		.items-table th {
-			border: 1.5px solid #000000;
-			padding: 4px 5px;
-			font-size: 9.5px;
-			font-weight: 700;
-			text-align: center;
-			text-transform: uppercase;
-		}
-		.items-table td {
-			border: 1px solid #000000;
-			padding: 2px 6px;
-			height: 18px;
-			text-align: center;
-			font-size: 9.5px;
-		}
-		.items-table tr {
-			break-inside: avoid;
-		}
-		.signatures-table {
-			width: 100%;
-			border-collapse: collapse;
-			border: 1.5px solid #000000;
-			margin-bottom: 6px;
-			break-inside: avoid;
-		}
-		.signatures-table th {
-			border: 1.5px solid #000000;
-			padding: 3px 6px;
-			font-size: 9px;
-			font-weight: 700;
-			text-align: center;
-			text-transform: uppercase;
-			width: 33.33%;
-		}
-		.signatures-table td {
-			border: 1.5px solid #000000;
-			padding: 3px 6px;
-			vertical-align: top;
-			height: 52px;
-			font-size: 8.5px;
-		}
-		.sig-field {
-			margin-bottom: 10px;
-		}
-		.sig-field-last {
-			margin-bottom: 0;
-		}
-		.copies-note {
-			font-size: 8.5px;
-			color: #111827;
-		}
-	</style>
+	<link rel="stylesheet" href="${escapeHtml(resolveAssetUrl(printFormatsCssUrl))}" />
 </head>
-<body>
+<body class="print-transfer">
 	<div class="logo-row">
-		<img src="${escapeHtml(bncLogo)}" alt="Banco Nacional de Crédito" />
+		<img src="${escapeHtml(resolveAssetUrl(bncLogo))}" alt="Banco Nacional de Crédito" />
 	</div>
 
 	<h1 class="title">TRASLADO DE ACTIVOS</h1>
@@ -383,15 +200,15 @@ export function buildAssetTransferHtml(data: AssetTransferData): string {
 		</thead>
 		<tbody>
 			<tr>
-				<td style="width: 22%;">
+				<td class="w-22">
 					<span class="mini-label">Nº C.I. RESPONSABLE:</span>
 					<div class="cell-value">${escapeHtml(data.transporte.ciResponsable)}</div>
 				</td>
-				<td style="width: 40%;">
+				<td class="w-40">
 					<span class="mini-label">NOMBRE RESPONSABLE:</span>
 					<div class="cell-value">${escapeHtml(data.transporte.nombreResponsable)}</div>
 				</td>
-				<td style="width: 38%;">
+				<td class="w-38">
 					<span class="mini-label">FECHA/HORA DE RECEPCIÓN:</span>
 					<div class="cell-value">${escapeHtml(data.transporte.fechaHoraRecepcion)}</div>
 				</td>
@@ -412,11 +229,11 @@ export function buildAssetTransferHtml(data: AssetTransferData): string {
 	<table class="items-table">
 		<thead>
 			<tr>
-				<th style="width: 14%;">Nº INVENTARIO</th>
-				<th style="width: 30%;">DESCRIPCION</th>
-				<th style="width: 18%;">MARCA</th>
-				<th style="width: 18%;">MODELO</th>
-				<th style="width: 20%;">SERIAL</th>
+				<th class="col-inv">Nº INVENTARIO</th>
+				<th class="col-desc">DESCRIPCION</th>
+				<th class="col-brand">MARCA</th>
+				<th class="col-model">MODELO</th>
+				<th class="col-serial">SERIAL</th>
 			</tr>
 		</thead>
 		<tbody>

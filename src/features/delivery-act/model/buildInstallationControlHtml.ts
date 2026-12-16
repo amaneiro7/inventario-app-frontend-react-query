@@ -1,7 +1,13 @@
 import bncLogo from '@/shared/assets/bnclogo.png'
 import { type DeviceDto } from '@/entities/devices/devices/domain/dto/Device.dto'
 import { type EmployeeDto } from '@/entities/employee/employee/domain/dto/Employee.dto'
-import { escapeHtml, formatCedulaNumber, formatTodayDDMMYYYY } from '../lib/escapeHtml'
+import {
+	escapeHtml,
+	formatCedulaNumber,
+	formatTodayDDMMYYYY,
+	resolveAssetUrl
+} from '../lib/escapeHtml'
+import printFormatsCssUrl from '../lib/printFormats.css?url'
 
 export interface InstallationControlDeviceRow {
 	descripcion: string
@@ -322,173 +328,12 @@ export function buildInstallationControlHtml(data: InstallationControlData): str
 <head>
 	<meta charset="UTF-8" />
 	<title>${escapeHtml(`Control de Instalación de Equipos - ${data.usuarioNombreCorto || 'BNC'}`)}</title>
-	<style>
-		@page {
-			size: letter;
-			margin: 14mm 16mm;
-		}
-		* {
-			box-sizing: border-box;
-		}
-		body {
-			font-family: Calibri, 'Segoe UI', Arial, sans-serif;
-			color: #111827;
-			margin: 0;
-			padding: 0;
-			font-size: 11px;
-			line-height: 1.35;
-			-webkit-print-color-adjust: exact;
-			print-color-adjust: exact;
-		}
-		.top-header {
-			display: grid;
-			grid-template-columns: 150px 1fr 150px;
-			align-items: center;
-			gap: 12px;
-			margin-bottom: 16px;
-		}
-		.logo-box img {
-			height: 46px;
-			width: auto;
-			object-fit: contain;
-		}
-		.doc-title {
-			margin: 0;
-			text-align: center;
-			font-size: 16px;
-			font-weight: 700;
-			color: #000000;
-		}
-		.date-box {
-			border: 1px solid #9ca3af;
-			padding: 6px 10px;
-			text-align: center;
-			font-size: 11px;
-			justify-self: end;
-			min-width: 142px;
-		}
-		.declaration-box {
-			border: 1px solid #e5e7eb;
-			background: #fafafa;
-			padding: 10px 14px;
-			margin-bottom: 22px;
-			font-size: 11.5px;
-			line-height: 1.5;
-			text-align: justify;
-		}
-		.equip-table {
-			width: 100%;
-			border-collapse: collapse;
-			margin-bottom: 22px;
-			font-size: 11px;
-		}
-		.equip-table thead th {
-			text-align: center;
-			font-weight: 400;
-			font-size: 10.5px;
-			letter-spacing: 0.02em;
-			color: #111827;
-			padding: 4px 6px 6px;
-			border: none;
-			text-transform: uppercase;
-		}
-		.equip-table tbody tr {
-			height: 21px;
-			break-inside: avoid;
-		}
-		.equip-table tbody tr:nth-child(odd) td {
-			background: #d9edf7;
-		}
-		.equip-table tbody tr:nth-child(even) td {
-			background: #ffffff;
-		}
-		.equip-table tbody td {
-			padding: 3px 6px;
-			text-align: center;
-			border: none;
-			font-size: 11px;
-		}
-		.equip-table tbody td.col-desc {
-			font-weight: 700;
-		}
-		.two-col-grid {
-			display: grid;
-			grid-template-columns: 1fr 1fr;
-			gap: 28px;
-			align-items: start;
-			margin-bottom: 26px;
-		}
-		.sub-title {
-			font-size: 11.5px;
-			font-weight: 700;
-			font-style: italic;
-			margin: 0 0 6px;
-			color: #000000;
-		}
-		.kv-table {
-			width: 100%;
-			border-collapse: collapse;
-			margin-bottom: 20px;
-			font-size: 10.5px;
-		}
-		.kv-table tr {
-			break-inside: avoid;
-		}
-		.kv-table td {
-			border: 1px solid #374151;
-			padding: 3px 6px;
-			vertical-align: middle;
-			min-height: 20px;
-		}
-		.kv-table td.kv-label {
-			width: 36%;
-			color: #111827;
-		}
-		.kv-table td.kv-value {
-			width: 64%;
-			color: #000000;
-			word-break: break-word;
-		}
-		.obs-box {
-			border: 1px dotted #4b5563;
-			min-height: 62px;
-			padding: 6px 8px;
-			font-size: 10.5px;
-			white-space: pre-wrap;
-		}
-		.signatures-grid {
-			display: grid;
-			grid-template-columns: 1fr 1fr;
-			gap: 36px;
-			margin-top: 16px;
-			break-inside: avoid;
-		}
-		.sig-card-title {
-			font-size: 11.5px;
-			font-weight: 700;
-			font-style: italic;
-			margin: 0 0 6px;
-		}
-		.sig-card {
-			border: 1px dotted #4b5563;
-			padding: 8px 12px 10px;
-			font-size: 11px;
-		}
-		.sig-line-row {
-			margin-bottom: 18px;
-		}
-		.sig-line-row.firma-row {
-			margin-bottom: 24px;
-		}
-		.sig-line-row.fecha-row {
-			margin-bottom: 0;
-		}
-	</style>
+	<link rel="stylesheet" href="${escapeHtml(resolveAssetUrl(printFormatsCssUrl))}" />
 </head>
-<body>
+<body class="print-installation">
 	<header class="top-header">
 		<div class="logo-box">
-			<img src="${escapeHtml(bncLogo)}" alt="Banco Nacional de Crédito" />
+			<img src="${escapeHtml(resolveAssetUrl(bncLogo))}" alt="Banco Nacional de Crédito" />
 		</div>
 		<h1 class="doc-title">Control de Instalación de Equipos</h1>
 		<div class="date-box">Fecha: ${escapeHtml(data.fecha)}</div>
@@ -546,7 +391,7 @@ export function buildInstallationControlHtml(data: InstallationControlData): str
 			</table>
 
 			<h2 class="sub-title">Datos del Usuario</h2>
-			<table class="kv-table" style="margin-bottom: 0;">
+			<table class="kv-table kv-table-last">
 				<tbody>
 					<tr>
 						<td class="kv-label">Nombre:</td>

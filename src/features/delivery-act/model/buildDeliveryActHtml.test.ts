@@ -85,6 +85,9 @@ describe('buildDeliveryActHtml', () => {
 		expect(html).toContain('APEREZ')
 		expect(html).not.toContain('<script>alert(1)</script>')
 		expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;')
+		expect(html).toContain('<link rel="stylesheet"')
+		expect(html).not.toContain('<style')
+		expect(html).not.toMatch(/\sstyle=/)
 	})
 
 	it('genera acta de envío con tracking, ubicaciones, snapshots y escapado HTML', () => {
@@ -132,5 +135,8 @@ describe('buildDeliveryActHtml', () => {
 		expect(html).toContain('LNV-123')
 		expect(html).toContain('RAM: 16 GB')
 		expect(html).toContain('Caja sellada &amp; verificada')
+		expect(html).toContain('<link rel="stylesheet"')
+		expect(html).not.toContain('<style')
+		expect(html).not.toMatch(/\sstyle=/)
 	})
 })

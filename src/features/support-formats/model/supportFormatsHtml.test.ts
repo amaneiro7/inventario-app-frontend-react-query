@@ -60,6 +60,9 @@ describe('supportFormatsHtml', () => {
 		expect(html).toContain('R9WHD38')
 		expect(html).not.toContain('MON-02')
 		expect(html).toContain('Andres Maneiro')
+		expect(html).toContain('<link rel="stylesheet"')
+		expect(html).not.toContain('<style')
+		expect(html).not.toMatch(/\sstyle=/)
 	})
 
 	it('genera Traslado de Activos con filas rellenadas a 18, datos de transporte y escapado HTML', () => {
@@ -111,6 +114,9 @@ describe('supportFormatsHtml', () => {
 		)
 		const rowCount = tbodyMatch?.[1].match(/<tr>/g)?.length ?? 0
 		expect(rowCount).toBe(18)
+		expect(html).toContain('<link rel="stylesheet"')
+		expect(html).not.toContain('<style')
+		expect(html).not.toMatch(/\sstyle=/)
 	})
 
 	it('genera Informe de Análisis de Capacidad con checkboxes, hardware, nota institucional y escapado HTML', () => {
@@ -148,5 +154,8 @@ describe('supportFormatsHtml', () => {
 		expect(html).toContain('notificar al coordinador o al gerente de soporte')
 		expect(html).not.toContain('<script>bad()</script>')
 		expect(html).toContain('&lt;script&gt;bad()&lt;/script&gt;')
+		expect(html).toContain('<link rel="stylesheet"')
+		expect(html).not.toContain('<style')
+		expect(html).not.toMatch(/\sstyle=/)
 	})
 })

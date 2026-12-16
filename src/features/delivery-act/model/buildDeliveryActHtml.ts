@@ -2,7 +2,8 @@ import bncLogo from '@/shared/assets/bnclogo.png'
 import { formatDateToUTC } from '@/shared/lib/utils/formatDateToUTC'
 import { type EmployeeDto } from '@/entities/employee/employee/domain/dto/Employee.dto'
 import { type ShipmentDto } from '@/entities/shipment/domain/dto/Shipment.dto'
-import { escapeHtml } from '../lib/escapeHtml'
+import { escapeHtml, resolveAssetUrl } from '../lib/escapeHtml'
+import printFormatsCssUrl from '../lib/printFormats.css?url'
 import {
 	buildInstallationControlHtml,
 	mapEmployeeToInstallationControlData
@@ -15,176 +16,14 @@ const formatIssueDate = (): string => {
 	}).format(new Date())
 }
 
-const BASE_PRINT_STYLES = `
-	@page {
-		size: letter;
-		margin: 14mm;
-	}
-	* {
-		box-sizing: border-box;
-	}
-	body {
-		font-family: 'Segoe UI', Roboto, Arial, sans-serif;
-		color: #1e293b;
-		margin: 0;
-		padding: 0;
-		font-size: 11px;
-		line-height: 1.45;
-		-webkit-print-color-adjust: exact;
-		print-color-adjust: exact;
-	}
-	.header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 16px;
-		border-bottom: 3px solid #fe5101;
-		padding-bottom: 12px;
-		margin-bottom: 16px;
-	}
-	.brand {
-		display: flex;
-		align-items: center;
-		gap: 12px;
-	}
-	.brand img {
-		height: 44px;
-		width: auto;
-		object-fit: contain;
-	}
-	.brand-title {
-		margin: 0;
-		font-size: 16px;
-		font-weight: 700;
-		color: #002c61;
-	}
-	.brand-subtitle {
-		margin: 2px 0 0;
-		font-size: 11px;
-		color: #475569;
-	}
-	.meta {
-		text-align: right;
-		font-size: 10px;
-		color: #475569;
-	}
-	.meta strong {
-		color: #002c61;
-		font-size: 11px;
-	}
-	.section-title {
-		margin: 14px 0 8px;
-		font-size: 12px;
-		font-weight: 700;
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
-		color: #002c61;
-		border-left: 3px solid #fe5101;
-		padding-left: 8px;
-	}
-	.info-grid {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 8px 16px;
-		background: #f8fafc;
-		border: 1px solid #cbd5e1;
-		border-radius: 6px;
-		padding: 10px 12px;
-		margin-bottom: 14px;
-	}
-	.info-item {
-		font-size: 10.5px;
-	}
-	.info-label {
-		font-weight: 700;
-		color: #334155;
-		display: block;
-		font-size: 9.5px;
-		text-transform: uppercase;
-	}
-	table {
-		width: 100%;
-		border-collapse: collapse;
-		margin-bottom: 14px;
-		font-size: 10px;
-	}
-	thead {
-		display: table-header-group;
-	}
-	th {
-		background: #002c61;
-		color: #ffffff;
-		text-align: left;
-		padding: 6px 8px;
-		font-weight: 600;
-		border: 1px solid #002c61;
-	}
-	td {
-		padding: 6px 8px;
-		border: 1px solid #cbd5e1;
-		vertical-align: top;
-	}
-	tr {
-		break-inside: avoid;
-	}
-	tr.child-row td {
-		background: #f8fafc;
-		color: #334155;
-	}
-	.child-indent {
-		padding-left: 18px;
-		font-weight: 600;
-		color: #002c61;
-	}
-	.clause {
-		background: #fff7ed;
-		border: 1px solid #fed7aa;
-		border-radius: 6px;
-		padding: 9px 12px;
-		font-size: 10px;
-		color: #431407;
-		margin: 12px 0 22px;
-	}
-	.signatures {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 32px;
-		margin-top: 34px;
-		break-inside: avoid;
-	}
-	.sig-box {
-		text-align: center;
-		padding-top: 8px;
-	}
-	.sig-line {
-		border-top: 1px solid #334155;
-		margin: 34px 12px 6px;
-	}
-	.sig-role {
-		font-weight: 700;
-		color: #002c61;
-		font-size: 10.5px;
-	}
-	.sig-name {
-		color: #475569;
-		font-size: 10px;
-	}
-	.footer-note {
-		margin-top: 18px;
-		text-align: center;
-		font-size: 9px;
-		color: #64748b;
-	}
-`
-
 const wrapDocument = (title: string, body: string): string => `<!doctype html>
 <html lang="es">
 <head>
 	<meta charset="UTF-8" />
 	<title>${escapeHtml(title)}</title>
-	<style>${BASE_PRINT_STYLES}</style>
+	<link rel="stylesheet" href="${escapeHtml(resolveAssetUrl(printFormatsCssUrl))}" />
 </head>
-<body>
+<body class="print-shipment">
 	${body}
 </body>
 </html>`
@@ -241,7 +80,7 @@ export function buildShipmentDeliveryActHtml({ shipment }: { shipment: ShipmentD
 	const body = `
 		<header class="header">
 			<div class="brand">
-				<img src="${escapeHtml(bncLogo)}" alt="Logo BNC" />
+				<img src="${escapeHtml(resolveAssetUrl(bncLogo))}" alt="Logo BNC" />
 				<div>
 					<h1 class="brand-title">Acta de Traslado y Envío de Equipos</h1>
 					<p class="brand-subtitle">Código de envío: ${escapeHtml(shipment.shipmentCode ?? 'N/A')}</p>
@@ -288,7 +127,7 @@ export function buildShipmentDeliveryActHtml({ shipment }: { shipment: ShipmentD
 				<span class="info-label">Recibido por</span>
 				${escapeHtml(receivedByName)}
 			</div>
-			<div class="info-item" style="grid-column: span 2;">
+			<div class="info-item info-item-full">
 				<span class="info-label">Observaciones</span>
 				${escapeHtml(shipment.observation || 'Sin observaciones')}
 			</div>
@@ -298,7 +137,7 @@ export function buildShipmentDeliveryActHtml({ shipment }: { shipment: ShipmentD
 		<table>
 			<thead>
 				<tr>
-					<th style="width: 34px;">N°</th>
+					<th class="col-index">N°</th>
 					<th>Categoría</th>
 					<th>Marca / Modelo</th>
 					<th>Serial</th>
@@ -311,7 +150,7 @@ export function buildShipmentDeliveryActHtml({ shipment }: { shipment: ShipmentD
 				${
 					rowsHtml.length > 0
 						? rowsHtml.join('')
-						: '<tr><td colspan="7" style="text-align:center;color:#64748b;">No hay dispositivos en este envío.</td></tr>'
+						: '<tr><td colspan="7" class="empty-cell">No hay dispositivos en este envío.</td></tr>'
 				}
 			</tbody>
 		</table>

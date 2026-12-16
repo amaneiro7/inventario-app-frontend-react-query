@@ -31,3 +31,17 @@ export function formatCedulaNumber(cedula: string | number | null | undefined): 
 	if (!/^\d+$/.test(raw)) return raw
 	return Number(raw).toLocaleString('es-VE')
 }
+
+/**
+ * Resuelve la URL de un recurso estático relativa al origen actual para documentos `srcdoc`.
+ */
+export function resolveAssetUrl(assetPath: string): string {
+	if (!assetPath) return ''
+	if (/^(https?:|data:|blob:)/i.test(assetPath)) {
+		return assetPath
+	}
+	if (typeof window !== 'undefined' && window.location?.origin) {
+		return new URL(assetPath, window.location.origin).href
+	}
+	return assetPath
+}

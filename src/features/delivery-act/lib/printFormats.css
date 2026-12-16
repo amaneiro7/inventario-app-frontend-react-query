@@ -1,0 +1,884 @@
+@page {
+	size: letter;
+	margin: 14mm;
+}
+
+@page shipment {
+	size: letter;
+	margin: 14mm;
+}
+
+@page installation {
+	size: letter;
+	margin: 14mm 16mm;
+}
+
+@page transfer {
+	size: letter;
+	margin: 12mm 14mm;
+}
+
+@page capacity {
+	size: letter;
+	margin: 14mm 18mm;
+}
+
+body.print-shipment *,
+body.print-installation *,
+body.print-transfer *,
+body.print-capacity * {
+	box-sizing: border-box;
+}
+
+/* =========================================================
+   1. Acta de Traslado y Envío (FormShipment)
+   ========================================================= */
+body.print-shipment {
+	page: shipment;
+	font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+	color: #1e293b;
+	margin: 0;
+	padding: 0;
+	font-size: 11px;
+	line-height: 1.45;
+	-webkit-print-color-adjust: exact;
+	print-color-adjust: exact;
+}
+
+body.print-shipment .header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	border-bottom: 3px solid #fe5101;
+	padding-bottom: 12px;
+	margin-bottom: 16px;
+}
+
+body.print-shipment .brand {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+body.print-shipment .brand img {
+	height: 44px;
+	width: auto;
+	object-fit: contain;
+}
+
+body.print-shipment .brand-title {
+	margin: 0;
+	font-size: 16px;
+	font-weight: 700;
+	color: #002c61;
+}
+
+body.print-shipment .brand-subtitle {
+	margin: 2px 0 0;
+	font-size: 11px;
+	color: #475569;
+}
+
+body.print-shipment .meta {
+	text-align: right;
+	font-size: 10px;
+	color: #475569;
+}
+
+body.print-shipment .meta strong {
+	color: #002c61;
+	font-size: 11px;
+}
+
+body.print-shipment .section-title {
+	margin: 14px 0 8px;
+	font-size: 12px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: #002c61;
+	border-left: 3px solid #fe5101;
+	padding-left: 8px;
+}
+
+body.print-shipment .info-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px 16px;
+	background: #f8fafc;
+	border: 1px solid #cbd5e1;
+	border-radius: 6px;
+	padding: 10px 12px;
+	margin-bottom: 14px;
+}
+
+body.print-shipment .info-item {
+	font-size: 10.5px;
+}
+
+body.print-shipment .info-item-full {
+	grid-column: span 2;
+}
+
+body.print-shipment .info-label {
+	font-weight: 700;
+	color: #334155;
+	display: block;
+	font-size: 9.5px;
+	text-transform: uppercase;
+}
+
+body.print-shipment table {
+	width: 100%;
+	border-collapse: collapse;
+	margin-bottom: 14px;
+	font-size: 10px;
+}
+
+body.print-shipment thead {
+	display: table-header-group;
+}
+
+body.print-shipment th {
+	background: #002c61;
+	color: #ffffff;
+	text-align: left;
+	padding: 6px 8px;
+	font-weight: 600;
+	border: 1px solid #002c61;
+}
+
+body.print-shipment th.col-index {
+	width: 34px;
+}
+
+body.print-shipment td {
+	padding: 6px 8px;
+	border: 1px solid #cbd5e1;
+	vertical-align: top;
+}
+
+body.print-shipment td.empty-cell {
+	text-align: center;
+	color: #64748b;
+}
+
+body.print-shipment tr {
+	break-inside: avoid;
+}
+
+body.print-shipment .clause {
+	background: #fff7ed;
+	border: 1px solid #fed7aa;
+	border-radius: 6px;
+	padding: 9px 12px;
+	font-size: 10px;
+	color: #431407;
+	margin: 12px 0 22px;
+}
+
+body.print-shipment .signatures {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 32px;
+	margin-top: 34px;
+	break-inside: avoid;
+}
+
+body.print-shipment .sig-box {
+	text-align: center;
+	padding-top: 8px;
+}
+
+body.print-shipment .sig-line {
+	border-top: 1px solid #334155;
+	margin: 34px 12px 6px;
+}
+
+body.print-shipment .sig-role {
+	font-weight: 700;
+	color: #002c61;
+	font-size: 10.5px;
+}
+
+body.print-shipment .sig-name {
+	color: #475569;
+	font-size: 10px;
+}
+
+body.print-shipment .footer-note {
+	margin-top: 18px;
+	text-align: center;
+	font-size: 9px;
+	color: #64748b;
+}
+
+/* =========================================================
+   2. Control de Instalación de Equipos (Asignación)
+   ========================================================= */
+body.print-installation {
+	page: installation;
+	font-family: Calibri, 'Segoe UI', Arial, sans-serif;
+	color: #111827;
+	margin: 0;
+	padding: 0;
+	font-size: 11px;
+	line-height: 1.35;
+	-webkit-print-color-adjust: exact;
+	print-color-adjust: exact;
+}
+
+body.print-installation .top-header {
+	display: grid;
+	grid-template-columns: 150px 1fr 150px;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 16px;
+}
+
+body.print-installation .logo-box img {
+	height: 46px;
+	width: auto;
+	object-fit: contain;
+}
+
+body.print-installation .doc-title {
+	margin: 0;
+	text-align: center;
+	font-size: 16px;
+	font-weight: 700;
+	color: #000000;
+}
+
+body.print-installation .date-box {
+	border: 1px solid #9ca3af;
+	padding: 6px 10px;
+	text-align: center;
+	font-size: 11px;
+	justify-self: end;
+	min-width: 142px;
+}
+
+body.print-installation .declaration-box {
+	border: 1px solid #e5e7eb;
+	background: #fafafa;
+	padding: 10px 14px;
+	margin-bottom: 22px;
+	font-size: 11.5px;
+	line-height: 1.5;
+	text-align: justify;
+}
+
+body.print-installation .equip-table {
+	width: 100%;
+	border-collapse: collapse;
+	margin-bottom: 22px;
+	font-size: 11px;
+}
+
+body.print-installation .equip-table thead th {
+	text-align: center;
+	font-weight: 400;
+	font-size: 10.5px;
+	letter-spacing: 0.02em;
+	color: #111827;
+	padding: 4px 6px 6px;
+	border: none;
+	text-transform: uppercase;
+}
+
+body.print-installation .equip-table tbody tr {
+	height: 21px;
+	break-inside: avoid;
+}
+
+body.print-installation .equip-table tbody tr:nth-child(odd) td {
+	background: #d9edf7;
+}
+
+body.print-installation .equip-table tbody tr:nth-child(even) td {
+	background: #ffffff;
+}
+
+body.print-installation .equip-table tbody td {
+	padding: 3px 6px;
+	text-align: center;
+	border: none;
+	font-size: 11px;
+}
+
+body.print-installation .equip-table tbody td.col-desc {
+	font-weight: 700;
+}
+
+body.print-installation .two-col-grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 28px;
+	align-items: start;
+	margin-bottom: 26px;
+}
+
+body.print-installation .sub-title {
+	font-size: 11.5px;
+	font-weight: 700;
+	font-style: italic;
+	margin: 0 0 6px;
+	color: #000000;
+}
+
+body.print-installation .kv-table {
+	width: 100%;
+	border-collapse: collapse;
+	margin-bottom: 20px;
+	font-size: 10.5px;
+}
+
+body.print-installation .kv-table-last {
+	margin-bottom: 0;
+}
+
+body.print-installation .kv-table tr {
+	break-inside: avoid;
+}
+
+body.print-installation .kv-table td {
+	border: 1px solid #374151;
+	padding: 3px 6px;
+	vertical-align: middle;
+	min-height: 20px;
+}
+
+body.print-installation .kv-table td.kv-label {
+	width: 36%;
+	color: #111827;
+}
+
+body.print-installation .kv-table td.kv-value {
+	width: 64%;
+	color: #000000;
+	word-break: break-word;
+}
+
+body.print-installation .obs-box {
+	border: 1px dotted #4b5563;
+	min-height: 62px;
+	padding: 6px 8px;
+	font-size: 10.5px;
+	white-space: pre-wrap;
+}
+
+body.print-installation .signatures-grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 36px;
+	margin-top: 16px;
+	break-inside: avoid;
+}
+
+body.print-installation .sig-card-title {
+	font-size: 11.5px;
+	font-weight: 700;
+	font-style: italic;
+	margin: 0 0 6px;
+}
+
+body.print-installation .sig-card {
+	border: 1px dotted #4b5563;
+	padding: 8px 12px 10px;
+	font-size: 11px;
+}
+
+body.print-installation .sig-line-row {
+	margin-bottom: 18px;
+}
+
+body.print-installation .sig-line-row.firma-row {
+	margin-bottom: 24px;
+}
+
+body.print-installation .sig-line-row.fecha-row {
+	margin-bottom: 0;
+}
+
+/* =========================================================
+   3. Traslado de Activos (Salida de Equipos)
+   ========================================================= */
+body.print-transfer {
+	page: transfer;
+	font-family: Verdana, Arial, sans-serif;
+	color: #000000;
+	margin: 0;
+	padding: 0;
+	font-size: 9.5px;
+	line-height: 1.3;
+	-webkit-print-color-adjust: exact;
+	print-color-adjust: exact;
+}
+
+body.print-transfer .logo-row {
+	margin-bottom: 4px;
+}
+
+body.print-transfer .logo-row img {
+	height: 36px;
+	width: auto;
+	object-fit: contain;
+}
+
+body.print-transfer .title {
+	text-align: center;
+	font-size: 14px;
+	font-weight: 700;
+	margin: 0 0 8px;
+	letter-spacing: 0.03em;
+}
+
+body.print-transfer .date-row {
+	display: flex;
+	justify-content: flex-end;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 8px;
+}
+
+body.print-transfer .date-label {
+	font-size: 9.5px;
+	font-weight: 400;
+}
+
+body.print-transfer .date-boxes {
+	display: inline-grid;
+	grid-template-columns: 32px 32px 52px;
+	border: 1.5px solid #000000;
+}
+
+body.print-transfer .date-boxes span {
+	text-align: center;
+	font-weight: 700;
+	font-size: 10px;
+	padding: 2px 4px;
+}
+
+body.print-transfer .date-boxes span + span {
+	border-left: 1px solid #000000;
+}
+
+body.print-transfer .cost-center-grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 10px;
+	margin-bottom: 8px;
+}
+
+body.print-transfer .box-frame {
+	border: 1.5px solid #000000;
+}
+
+body.print-transfer .box-header {
+	border-bottom: 1.5px solid #000000;
+	text-align: center;
+	font-weight: 700;
+	font-size: 9.5px;
+	padding: 3px 6px;
+	text-transform: uppercase;
+}
+
+body.print-transfer .cc-body {
+	display: grid;
+	grid-template-columns: 1.1fr 2fr;
+	min-height: 30px;
+}
+
+body.print-transfer .cc-cell {
+	padding: 2px 5px;
+	font-size: 9px;
+}
+
+body.print-transfer .cc-cell + .cc-cell {
+	border-left: 1px solid #000000;
+}
+
+body.print-transfer .mini-label {
+	display: block;
+	font-size: 7.5px;
+	margin-bottom: 2px;
+	text-transform: uppercase;
+}
+
+body.print-transfer .cell-value {
+	font-size: 10px;
+	word-break: break-word;
+}
+
+body.print-transfer .obs-frame {
+	border: 1.5px solid #000000;
+	padding: 3px 6px 5px;
+	min-height: 44px;
+	margin-bottom: 8px;
+}
+
+body.print-transfer .obs-text {
+	margin-top: 6px;
+	font-size: 10px;
+	white-space: pre-wrap;
+}
+
+body.print-transfer .transport-table {
+	width: 100%;
+	border-collapse: collapse;
+	border: 1.5px solid #000000;
+	margin-bottom: 8px;
+}
+
+body.print-transfer .transport-table th {
+	border-bottom: 1.5px solid #000000;
+	padding: 3px 6px;
+	font-size: 9.5px;
+	font-weight: 700;
+	text-align: center;
+	text-transform: uppercase;
+}
+
+body.print-transfer .transport-table td {
+	border: 1px solid #000000;
+	padding: 2px 5px;
+	vertical-align: top;
+	min-height: 24px;
+}
+
+body.print-transfer .w-22 {
+	width: 22%;
+}
+
+body.print-transfer .w-40 {
+	width: 40%;
+}
+
+body.print-transfer .w-38 {
+	width: 38%;
+}
+
+body.print-transfer .items-table {
+	width: 100%;
+	border-collapse: collapse;
+	border: 1.5px solid #000000;
+	margin-bottom: 10px;
+}
+
+body.print-transfer .items-table th {
+	border: 1.5px solid #000000;
+	padding: 4px 5px;
+	font-size: 9.5px;
+	font-weight: 700;
+	text-align: center;
+	text-transform: uppercase;
+}
+
+body.print-transfer .col-inv {
+	width: 14%;
+}
+
+body.print-transfer .col-desc {
+	width: 30%;
+}
+
+body.print-transfer .col-brand {
+	width: 18%;
+}
+
+body.print-transfer .col-model {
+	width: 18%;
+}
+
+body.print-transfer .col-serial {
+	width: 20%;
+}
+
+body.print-transfer .items-table td {
+	border: 1px solid #000000;
+	padding: 2px 6px;
+	height: 18px;
+	text-align: center;
+	font-size: 9.5px;
+}
+
+body.print-transfer .items-table tr {
+	break-inside: avoid;
+}
+
+body.print-transfer .signatures-table {
+	width: 100%;
+	border-collapse: collapse;
+	border: 1.5px solid #000000;
+	margin-bottom: 6px;
+	break-inside: avoid;
+}
+
+body.print-transfer .signatures-table th {
+	border: 1.5px solid #000000;
+	padding: 3px 6px;
+	font-size: 9px;
+	font-weight: 700;
+	text-align: center;
+	text-transform: uppercase;
+	width: 33.33%;
+}
+
+body.print-transfer .signatures-table td {
+	border: 1.5px solid #000000;
+	padding: 3px 6px;
+	vertical-align: top;
+	height: 52px;
+	font-size: 8.5px;
+}
+
+body.print-transfer .sig-field {
+	margin-bottom: 10px;
+}
+
+body.print-transfer .sig-field-last {
+	margin-bottom: 0;
+}
+
+body.print-transfer .copies-note {
+	font-size: 8.5px;
+	color: #111827;
+}
+
+/* =========================================================
+   4. Informe de Análisis de Capacidad
+   ========================================================= */
+body.print-capacity {
+	page: capacity;
+	font-family: Calibri, 'Segoe UI', Arial, sans-serif;
+	color: #111827;
+	margin: 0;
+	padding: 0;
+	font-size: 12px;
+	line-height: 1.4;
+	-webkit-print-color-adjust: exact;
+	print-color-adjust: exact;
+}
+
+body.print-capacity .logo-wrap {
+	margin-bottom: 10px;
+}
+
+body.print-capacity .logo-wrap img {
+	height: 36px;
+	width: auto;
+	object-fit: contain;
+}
+
+body.print-capacity .vp-title {
+	font-family: Georgia, 'Times New Roman', serif;
+	font-size: 14px;
+	font-weight: 700;
+	color: #111827;
+	margin: 0 0 4px;
+}
+
+body.print-capacity .banner-bars {
+	margin-bottom: 4px;
+}
+
+body.print-capacity .bar-yellow {
+	height: 3px;
+	background: #facc15;
+}
+
+body.print-capacity .bar-green {
+	height: 3px;
+	background: #16a34a;
+}
+
+body.print-capacity .report-title {
+	font-size: 12.5px;
+	font-weight: 700;
+	margin: 0 0 18px;
+}
+
+body.print-capacity .user-table {
+	width: 78%;
+	margin: 0 auto 18px;
+	border-collapse: collapse;
+}
+
+body.print-capacity .user-table th,
+body.print-capacity .user-table td {
+	border: 1px solid #111827;
+	padding: 4px 8px;
+	font-size: 12px;
+}
+
+body.print-capacity .user-table th {
+	background: #d9d9d9;
+	text-align: center;
+	font-weight: 400;
+}
+
+body.print-capacity .user-table td.label-col {
+	width: 28%;
+}
+
+body.print-capacity .section-heading {
+	text-align: center;
+	font-weight: 700;
+	text-decoration: underline;
+	font-size: 12px;
+	margin: 14px 0 12px;
+}
+
+body.print-capacity .checklist {
+	margin: 0 0 16px;
+	padding-left: 6px;
+}
+
+body.print-capacity .check-row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 9px;
+	font-size: 12px;
+}
+
+body.print-capacity .chk-box {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 15px;
+	height: 15px;
+	border: 1.5px solid #4b5563;
+	background: #f3f4f6;
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 1;
+	flex-shrink: 0;
+}
+
+body.print-capacity .chk-checked {
+	background: #dbeafe;
+	color: #002c61;
+	border-color: #002c61;
+}
+
+body.print-capacity .request-box-table {
+	width: 100%;
+	border-collapse: collapse;
+	margin-bottom: 18px;
+}
+
+body.print-capacity .request-box-table th,
+body.print-capacity .request-box-table td {
+	border: 1px solid #111827;
+	padding: 5px 8px;
+	font-size: 11.5px;
+}
+
+body.print-capacity .request-box-table th {
+	background: #d9d9d9;
+	text-align: center;
+	font-weight: 400;
+}
+
+body.print-capacity .request-box-table td {
+	min-height: 30px;
+	height: 32px;
+	vertical-align: top;
+	white-space: pre-wrap;
+}
+
+body.print-capacity .note-bold {
+	font-weight: 700;
+	font-size: 12px;
+	margin: 0 0 14px;
+}
+
+body.print-capacity .equip-table {
+	width: 100%;
+	border-collapse: collapse;
+	margin-bottom: 18px;
+	font-size: 11.5px;
+}
+
+body.print-capacity .equip-table th,
+body.print-capacity .equip-table td {
+	border: 1px solid #111827;
+	padding: 5px 8px;
+	vertical-align: top;
+}
+
+body.print-capacity .equip-table th {
+	text-align: center;
+	font-weight: 700;
+}
+
+body.print-capacity .equip-labels {
+	width: 19%;
+	line-height: 1.5;
+}
+
+body.print-capacity .equip-values {
+	width: 15%;
+	line-height: 1.5;
+}
+
+body.print-capacity .soft-labels {
+	width: 21%;
+	line-height: 1.5;
+}
+
+body.print-capacity .soft-values {
+	width: 45%;
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+body.print-capacity .rec-block {
+	margin-bottom: 24px;
+	break-inside: avoid;
+}
+
+body.print-capacity .rec-title {
+	font-weight: 700;
+	margin: 0 0 8px;
+}
+
+body.print-capacity .rec-text {
+	padding-left: 24px;
+	white-space: pre-wrap;
+	min-height: 20px;
+}
+
+body.print-capacity .sig-center {
+	text-align: center;
+	font-weight: 700;
+	margin: 22px 0 24px;
+	line-height: 2;
+	break-inside: avoid;
+}
+
+body.print-capacity .sig-name {
+	font-weight: 400;
+}
+
+body.print-capacity .red-note {
+	font-size: 11.5px;
+	line-height: 1.45;
+	break-inside: avoid;
+}
+
+body.print-capacity .red-note strong {
+	color: #b91c1c;
+	display: block;
+	margin-bottom: 2px;
+}
+
+body.print-capacity .red-note p {
+	margin: 0;
+	color: #b91c1c;
+	padding-left: 38px;
+	text-align: justify;
+}
