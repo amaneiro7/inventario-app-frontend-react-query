@@ -14,12 +14,13 @@ interface UseFilterConfig<T> {
 	filterKeys: (keyof T)[]
 }
 
-interface UseGenericFilterOutput {
+interface UseGenericFilterOutput<T> {
 	pageSize: number | undefined
 	pageNumber: number | undefined
 	handleSort: (field: string) => Promise<void>
 	cleanFilters: () => void
 	handleChange: (name: string, value: string | number) => void
+	handleMultipleChange: (updates: Partial<T>) => void
 	handlePageSize: (pageSize: number) => void
 	handlePageClick: ({ selected }: { selected: number }) => void
 }
@@ -36,7 +37,7 @@ interface UseGenericFilterOutput {
  * @property {function(pageSize: number): void} handlePageSize - A function to set the page size in the URL and reset the page number to 1.
  * @property {function({ selected: number }): void} handlePageClick - A function to handle page clicks from a pagination component, updating the page number in the URL.
  */
-export function useGenericFilter<T>(config: UseFilterConfig<T>): T & UseGenericFilterOutput {
+export function useGenericFilter<T>(config: UseFilterConfig<T>): T & UseGenericFilterOutput<T> {
 	const [searchParams, setSearchParams] = useSearchParams()
 	/**
 	 * @function getFilterValue
@@ -155,6 +156,23 @@ export function useGenericFilter<T>(config: UseFilterConfig<T>): T & UseGenericF
 		[setFilters, setPageNumber]
 	)
 
+	const handleMultipleChange = useCallback(
+		(updates: Partial<T>) => {
+			setSearchParams(params => {
+				Object.entries(updates).forEach(([key, value]) => {
+					if (!value) {
+						params.delete(key)
+					} else {
+						params.set(key, String(value))
+					}
+				})
+				params.delete('pageNumber')
+				return params
+			})
+		},
+		[setSearchParams]
+	)
+
 	/**
 	 * @function handlePageSize
 	 * @param {number} pageSize - The new number of items per page. Updates the URL and resets the page number to 1.
@@ -210,6 +228,7 @@ export function useGenericFilter<T>(config: UseFilterConfig<T>): T & UseGenericF
 		handleSort,
 		cleanFilters,
 		handleChange,
+		handleMultipleChange,
 		handlePageSize,
 		handlePageClick
 	}

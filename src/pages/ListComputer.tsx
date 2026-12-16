@@ -64,6 +64,7 @@ export default function ListComputer() {
 		handlePageClick,
 		handleSort,
 		handleChange,
+		handleMultipleChange,
 		mainCategoryId,
 		...query
 	} = useComputerFilter()

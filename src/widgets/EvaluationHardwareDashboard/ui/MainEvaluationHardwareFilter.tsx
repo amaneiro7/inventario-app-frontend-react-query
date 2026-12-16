@@ -26,6 +26,13 @@ const AdministrativeRegionCombobox = lazy(() =>
 		})
 	)
 )
+const OperatingSystemCombobox = lazy(() =>
+	import('@/entities/devices/features/operatingSystem/operatingSystem/infra/ui/OperatingSystemComboBox').then(
+		m => ({
+			default: m.OperatingSystemCombobox
+		})
+	)
+)
 
 export const MainEvaluationHardwareFilter = memo(
 	({
@@ -41,6 +48,7 @@ export const MainEvaluationHardwareFilter = memo(
 		isRamApto,
 		isDiskApto,
 		isProcessorApto,
+		operatingSystemId,
 		serial
 	}: {
 		categoryId?: string
@@ -49,6 +57,7 @@ export const MainEvaluationHardwareFilter = memo(
 		regionId?: string
 		administrativeRegionId?: string
 		locationId?: string
+		operatingSystemId?: string
 		serial?: string
 		isApto?: 'true' | 'false'
 		isNoApto?: 'true' | 'false'
@@ -127,6 +136,11 @@ export const MainEvaluationHardwareFilter = memo(
 					label="Estatus Procesador"
 					handleChange={handleChange}
 					value={isProcessorApto}
+				/>
+				<OperatingSystemCombobox
+					name="operatingSystemId"
+					handleChange={handleChange}
+					value={operatingSystemId}
 				/>
 
 			</>

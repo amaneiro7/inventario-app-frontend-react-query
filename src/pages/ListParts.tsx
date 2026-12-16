@@ -55,6 +55,7 @@ export default function ListParts() {
 		handleSort,
 		handleChange,
 		mainCategoryId,
+		handleMultipleChange,
 		...query
 	} = usePartsFilter()
 

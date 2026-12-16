@@ -1,5 +1,6 @@
 import { lazy } from 'react'
 import { StatusEnum } from '@/entities/shipment/domain/value-object/ShipmentStatus'
+import { PrintDeliveryActButton } from '@/features/delivery-act/ui/PrintDeliveryActButton'
 import Typography from '@/shared/ui/Typography'
 import { DetailItem } from './DetailItem'
 import { GetStatusIndicator } from './GetStatusIndicator'
@@ -20,17 +21,20 @@ export const ShipmentDetails = ({ data }: ShipmentDetailsProps) => {
 	return (
 		<>
 			{/* --- SECCIÓN DE TÍTULO --- */}
-			<div>
-				<Typography color="azul" variant="h5">
-					Información detallada del envío
-				</Typography>
-				<Typography color="gris" option="small" variant="p">
-					Código de envío: <strong>{data?.shipmentCode ?? 'N/A'}</strong>
-				</Typography>
-				<DetailItem
-					label="Número de Tracking"
-					value={data?.trackingNumber ?? 'No suministrado'}
-				/>
+			<div className="flex flex-wrap items-start justify-between gap-4">
+				<div>
+					<Typography color="azul" variant="h5">
+						Información detallada del envío
+					</Typography>
+					<Typography color="gris" option="small" variant="p">
+						Código de envío: <strong>{data?.shipmentCode ?? 'N/A'}</strong>
+					</Typography>
+					<DetailItem
+						label="Número de Tracking"
+						value={data?.trackingNumber ?? 'No suministrado'}
+					/>
+				</div>
+				{data && <PrintDeliveryActButton type="shipment" shipment={data} />}
 			</div>
 
 			{/* --- SECCIÓN DE DETALLES (2 COLUMNAS) --- */}

@@ -42,7 +42,7 @@ const LocationPrimaryFilter = lazy(() =>
 export default function ListSite() {
 	const filterAsideRef = useRef<FilterAsideRef>(null)
 	const navigate = useNavigate()
-	const { cleanFilters, handlePageSize, handlePageClick, handleSort, handleChange, ...query } =
+	const { cleanFilters, handlePageSize, handlePageClick, handleSort, handleChange, handleMultipleChange, ...query } =
 		useLocationFilter()
 
 	return (

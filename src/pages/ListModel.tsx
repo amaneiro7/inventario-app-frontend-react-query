@@ -34,7 +34,7 @@ const ModelPrimaryFilter = lazy(() =>
 
 export default function ListModel() {
 	const navigate = useNavigate()
-	const { cleanFilters, handlePageSize, handlePageClick, handleSort, handleChange, ...query } =
+	const { cleanFilters, handlePageSize, handlePageClick, handleSort, handleChange,handleMultipleChange, ...query } =
 		useModelsFilter()
 
 	const { download, isDownloading } = useDownloadExcelService()

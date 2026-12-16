@@ -6,10 +6,12 @@ import { Icon } from '@/shared/ui/icon/Icon'
 import Button from '@/shared/ui/Button'
 import Typography from '@/shared/ui/Typography'
 import type { EvaluationHardwareDashboardResponse } from '@/entities/devices/deviceEvaluation/domain/dto/EvaluationHardwareDashboard.dto'
+import type { EvaluationHardwareDashboardFilters } from '@/entities/devices/deviceEvaluation/application/createEvaluationHardwareQueryParams'
 import type { ModalRef } from '@/shared/ui/Modal/Modal'
 import { LinkAsButton } from '@/shared/ui/Button/LinkAsButton'
 import { useHasPermission } from '@/features/auth/hook/useHasPermission'
 import { PERMISSIONS } from '@/shared/config/permissions'
+import { UpgradePlanningSection } from './UpgradePlanningSection'
 
 const ModalSummaryApprovedProcessors = lazy(() =>
 	import('./ModalSummaryApprovedProcessors').then(m => ({
@@ -29,7 +31,8 @@ export function EvaluationHardwareDashboardSummary({
 	dataUpdatedAt,
 	isFetching,
 	isError = false,
-	error
+	error,
+	onApplyFilter
 }: {
 	summary?: EvaluationHardwareDashboardResponse['summary']
 	rules?: EvaluationHardwareDashboardResponse['migrationRule']
@@ -38,6 +41,7 @@ export function EvaluationHardwareDashboardSummary({
 	isFetching: boolean
 	isError: boolean
 	error: Error | null
+	onApplyFilter?: (filters: Partial<EvaluationHardwareDashboardFilters>) => void
 }) {
 	const dialogCPUListRef = useRef<ModalRef>(null)
 	const dialogOSRef = useRef<ModalRef>(null)
@@ -274,6 +278,13 @@ export function EvaluationHardwareDashboardSummary({
 					</div>
 				</section>
 			</div>
+
+			<UpgradePlanningSection
+				summary={summary}
+				rules={rules}
+				isLoading={isLoading}
+				onApplyFilter={onApplyFilter}
+			/>
 
 			<Suspense fallback={null}>
 				<ModalSummaryApprovedProcessors dialogRef={dialogCPUListRef} rules={rules} />

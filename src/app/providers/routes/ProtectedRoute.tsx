@@ -1,4 +1,4 @@
-import { lazy, Suspense, use } from 'react'
+import { lazy, Suspense, use, type ComponentProps } from 'react'
 import { Navigate } from 'react-router-dom'
 import { AuthContext } from '@/app/providers/AuthContext'
 import { useUserPermissions } from '@/features/auth/hook/useUserPermissions'
@@ -53,7 +53,13 @@ export function ProtectedRoute(Component: React.ComponentType): React.ComponentT
 				<Component />
 				{ReactQueryDevtools && (
 					<Suspense fallback={null}>
-						<ReactQueryDevtools client={queryClient} />
+						<ReactQueryDevtools
+							client={
+								queryClient as unknown as ComponentProps<
+									typeof ReactQueryDevtools
+								>['client']
+							}
+						/>
 					</Suspense>
 				)}
 			</>

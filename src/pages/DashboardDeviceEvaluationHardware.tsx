@@ -1,6 +1,7 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useCallback, useState } from 'react'
 import { useEvaluationHardwareDashboardFilter } from '@/entities/devices/deviceEvaluation/infra/hook/useEvaluationHardwareDashboardFilters'
 import { useGetEvaluationHardwareDashboard } from '@/entities/devices/deviceEvaluation/infra/hook/useGetEvaluationHardwareDashboard'
+import { type EvaluationHardwareDashboardFilters } from '@/entities/devices/deviceEvaluation/application/createEvaluationHardwareQueryParams'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
 import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
 import { Tabs, TabsTrigger, TabsList } from '@/shared/ui/Tabs'
@@ -46,8 +47,16 @@ const EvaluationHardwareDashboardTabsContent = lazy(() =>
 )
 
 export default function DashboardDeviceEvaluationHardware() {
-	const { cleanFilters, handlePageSize, handlePageClick, handleSort, handleChange, ...query } =
-		useEvaluationHardwareDashboardFilter()
+	const {
+		cleanFilters,
+		handlePageSize,
+		handlePageClick,
+		handleSort,
+		handleChange,
+		handleMultipleChange,
+		...query
+	} = useEvaluationHardwareDashboardFilter()
+	const [activeTab, setActiveTab] = useState('chart')
 	const { dataUpdatedAt, isError, isLoading, error, isFetching, data } =
 		useGetEvaluationHardwareDashboard(query)
 
@@ -60,6 +69,14 @@ export default function DashboardDeviceEvaluationHardware() {
 	const handleDownloadToExcel = async () => {
 		await download({ source: 'evaluationHardware', query })
 	}
+
+	const handleApplyUpgradeFilter = useCallback(
+		(filters: Partial<EvaluationHardwareDashboardFilters>) => {
+			handleMultipleChange(filters)
+			setActiveTab('table')
+		},
+		[handleMultipleChange]
+	)
 	return (
 		<DetailsWrapper>
 			<ErrorBoundary
@@ -79,6 +96,7 @@ export default function DashboardDeviceEvaluationHardware() {
 					isError={isError}
 					summary={data?.summary}
 					rules={data?.migrationRule}
+					onApplyFilter={handleApplyUpgradeFilter}
 				/>
 			</ErrorBoundary>
 			<ErrorBoundary
@@ -95,7 +113,7 @@ export default function DashboardDeviceEvaluationHardware() {
 						<Suspense
 							fallback={
 								<>
-									<PrimaryFilterSkeleton inputQuantity={9} />
+									<PrimaryFilterSkeleton inputQuantity={10} />
 									<ButtonSectionSkeleton
 										hasDownloadButton={hasDownloadPermission}
 										hasAddButton={false}
@@ -116,7 +134,8 @@ export default function DashboardDeviceEvaluationHardware() {
 									isApto={query.isApto}
 									isDiskApto={query.isDiskApto}
 									isRamApto={query.isRamApto}
-									isProcessorApto={query.isProcessorApto}									
+									isProcessorApto={query.isProcessorApto}
+									operatingSystemId={query.operatingSystemId}
 									administrativeRegionId={query.administrativeRegionId}
 									handleChange={handleChange}
 								/>
@@ -132,7 +151,7 @@ export default function DashboardDeviceEvaluationHardware() {
 				</DetailsBoxWrapper>
 			</ErrorBoundary>
 
-			<Tabs defaultValue="chart">
+			<Tabs value={activeTab} onValueChange={setActiveTab}>
 				{/* <DetailsBoxWrapper> */}
 				<TabsList className="grid max-w-fit grid-cols-2">
 					<TabsTrigger bgColor="darkBlue" value="chart">

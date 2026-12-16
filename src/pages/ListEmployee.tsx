@@ -43,7 +43,7 @@ const TableEmployeeWrapper = lazy(() =>
 export default function ListEmployee() {
 	const filterAsideRef = useRef<FilterAsideRef>(null)
 	const navigate = useNavigate()
-	const { handleChange, cleanFilters, handlePageSize, handlePageClick, handleSort, ...query } =
+	const { handleChange, cleanFilters, handlePageSize, handlePageClick,handleMultipleChange, handleSort, ...query } =
 		useEmployeeFilter()
 
 	const { download, isDownloading } = useDownloadExcelService()

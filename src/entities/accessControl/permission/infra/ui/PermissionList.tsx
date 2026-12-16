@@ -26,7 +26,7 @@ const ButtonSection = lazy(() =>
 
 export const PermissionList = () => {
 	const navigate = useNavigate()
-	const { cleanFilters, handlePageSize, handlePageClick, handleSort, handleChange, ...query } =
+	const { cleanFilters, handlePageSize, handlePageClick, handleSort, handleChange,handleMultipleChange, ...query } =
 		usePermissionFilter()
 	return (
 		<>

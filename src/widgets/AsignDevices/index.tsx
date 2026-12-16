@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ExternalLink, Link2, Monitor } from 'lucide-react'
+import { PrintDeliveryActButton } from '@/features/delivery-act/ui/PrintDeliveryActButton'
 import { InfoBox } from '@/shared/ui/InfoBox/InfoBox'
 import { InfoBoxText } from '@/shared/ui/InfoBox/InfoBoxText'
 import { InfoBoxTitle } from '@/shared/ui/InfoBox/InfoBoxTitle'
@@ -30,22 +31,27 @@ export const AsignDevices = ({ data }: AsignDevicesProps) => {
 	return (
 		<div>
 			<div className="rounded-lg border border-gray-400 p-6 pt-4 sm:p-8 sm:pt-4">
-				<div className="mb-4">
-					<Typography color="azul" variant="h5">
-						Información de dispositivos asignados
-					</Typography>
-					<Typography color="gris" option="small" variant="p">
-						Para el usuario: <strong>{data?.userName}</strong>
-					</Typography>
-					<Typography color="gris" option="small" variant="p">
-						Nombre completo:{' '}
-						<strong>
-							{data?.name} {data?.lastName}
-						</strong>
-					</Typography>
-					<Typography color="gris" option="small" variant="p">
-						Unidad Organizativa: <strong>{data?.unidad?.name}</strong>
-					</Typography>
+				<div className="mb-4 flex flex-wrap items-start justify-between gap-4">
+					<div>
+						<Typography color="azul" variant="h5">
+							Información de dispositivos asignados
+						</Typography>
+						<Typography color="gris" option="small" variant="p">
+							Para el usuario: <strong>{data?.userName}</strong>
+						</Typography>
+						<Typography color="gris" option="small" variant="p">
+							Nombre completo:{' '}
+							<strong>
+								{data?.name} {data?.lastName}
+							</strong>
+						</Typography>
+						<Typography color="gris" option="small" variant="p">
+							Unidad Organizativa: <strong>{data?.unidad?.name}</strong>
+						</Typography>
+					</div>
+					{data && devices.length > 0 && (
+						<PrintDeliveryActButton type="employee" employee={data} />
+					)}
 				</div>
 
 				{devices.length === 0 ? (

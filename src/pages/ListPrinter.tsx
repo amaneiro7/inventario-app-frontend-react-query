@@ -54,6 +54,7 @@ export default function ListPrinter() {
 		handleSort,
 		handleChange,
 		mainCategoryId,
+		handleMultipleChange,
 		...query
 	} = usePrinterFilter()
 

@@ -32,7 +32,7 @@ const DeviceMonitoringTabsContent = lazy(() =>
 )
 
 export default function MonitoringDevice() {
-	const { cleanFilters, handlePageSize, handlePageClick, handleSort, handleChange, ...query } =
+	const { cleanFilters, handlePageSize, handlePageClick, handleSort, handleChange,handleMultipleChange, ...query } =
 		useDeviceMonitoringFilter()
 	return (
 		<>

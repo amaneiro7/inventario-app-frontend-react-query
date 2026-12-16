@@ -33,7 +33,7 @@ const MigrationRulesPrimaryFilter = lazy(() =>
 )
 export default function ListMigrationRules() {
 	const navigate = useNavigate()
-	const { cleanFilters, handlePageSize, handlePageClick, handleSort, handleChange, ...query } =
+	const { cleanFilters, handlePageSize, handlePageClick, handleSort, handleChange,handleMultipleChange, ...query } =
 		useMigrationRuleFilter()
 	return (
 		<>

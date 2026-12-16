@@ -7,8 +7,9 @@ import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallba
 import { FilterSection } from '@/shared/ui/FilterSection'
 import { PrimaryFilterSkeleton } from '@/widgets/tables/PrimaryFilterSkeleton'
 import { InventoryBrandContainer } from './InventoryBrandContainer'
+
 export const InventoryBrandTable = memo(() => {
-	const { cleanFilters, handlePageSize, handlePageClick, handleSort, handleChange, ...query } =
+	const { cleanFilters, handlePageSize, handlePageClick, handleSort, handleChange,handleMultipleChange, ...query } =
 		useComputerCountBrandDashboardFilter()
 
 	return (

@@ -1,4 +1,6 @@
+import { Monitor, Plus } from 'lucide-react'
 import { useDeviceTransferList } from '../model/useDeviceTransferList'
+import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/Alert'
 import { Combobox } from '@/shared/ui/Input/Combobox'
 import Typography from '@/shared/ui/Typography'
 import { TransferListItem } from '@/shared/ui/TransferList/TransferListItem'
@@ -35,9 +37,12 @@ export function DeviceTransferList({
 		availableOptions,
 		inputValue,
 		selectedDevicesData,
+		suggestedPeripherals,
 		loading,
 		missingInitialIds,
 		handleAddDevice,
+		handleAddSuggestedPeripheral,
+		handleAddAllSuggestedPeripherals,
 		handleInitialDeviceLoad,
 		handleRemoveDevice,
 		setInputValue
@@ -79,7 +84,7 @@ export function DeviceTransferList({
 						Dispositivos Seleccionados
 					</Typography>
 					{devices.length > 0 ? (
-						<ul role="options" className="flex w-full flex-col rounded">
+						<ul className="flex w-full flex-col rounded">
 							{devices.map(deviceId => {
 								const device = selectedDevicesData.get(deviceId)
 
@@ -94,13 +99,21 @@ export function DeviceTransferList({
 									)
 								}
 
+								const relationDescription = device.parentDevice
+									? `Vinculado a: ${device.parentDevice.serial ?? 'Equipo principal'}`
+									: device.peripherals && device.peripherals.length > 0
+										? `${device.peripherals.length} periférico(s) vinculado(s)`
+										: undefined
+
 								return (
 									<TransferListItem
 										key={deviceId}
 										isLoading={isLoading}
 										id={deviceId}
 										readOnly={readonly}
+										url={`/form/device/edit/${deviceId}`}
 										name={`${device.category.name} - ${device.model.name} - ${device.serial ? device.serial : 'Sin serial'}`}
+										description={relationDescription}
 										onRemove={handleRemoveDevice}
 									/>
 								)
@@ -113,6 +126,54 @@ export function DeviceTransferList({
 					)}
 				</div>
 			</div>
+
+			{!readonly && suggestedPeripherals.length > 0 && (
+				<Alert className="mt-3 border-sky-300 bg-sky-50 text-sky-900">
+					<Monitor className="h-4 w-4 text-sky-700!" />
+					<AlertTitle className="flex flex-wrap items-center justify-between gap-2">
+						<span>Periféricos vinculados detectados</span>
+						{suggestedPeripherals.length > 1 && (
+							<button
+								type="button"
+								onClick={handleAddAllSuggestedPeripherals}
+								className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-sky-700 px-2.5 py-1 text-xs font-medium text-white transition-colors hover:bg-sky-800"
+							>
+								<Plus className="h-3.5 w-3.5" />
+								<span>Agregar todos ({suggestedPeripherals.length})</span>
+							</button>
+						)}
+					</AlertTitle>
+					<AlertDescription className="mt-1.5 space-y-2">
+						<p>
+							Hay periféricos vinculados a uno o más equipos seleccionados que aún no
+							están en este envío:
+						</p>
+						<ul className="space-y-1.5">
+							{suggestedPeripherals.map(item => (
+								<li
+									key={item.id}
+									className="flex flex-wrap items-center justify-between gap-2 rounded border border-sky-200 bg-white/80 px-2.5 py-1.5 text-xs"
+								>
+									<span>
+										<strong>{item.categoryName}</strong> · {item.serial}{' '}
+										<span className="text-sky-700">
+											(vinculado a {item.parentSerial})
+										</span>
+									</span>
+									<button
+										type="button"
+										onClick={() => handleAddSuggestedPeripheral(item.id)}
+										className="inline-flex cursor-pointer items-center gap-1 rounded border border-sky-300 bg-white px-2 py-0.5 font-medium text-sky-800 transition-colors hover:bg-sky-100"
+									>
+										<Plus className="h-3 w-3" />
+										<span>Agregar</span>
+									</button>
+								</li>
+							))}
+						</ul>
+					</AlertDescription>
+				</Alert>
+			)}
 		</>
 	)
 }

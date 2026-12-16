@@ -1,5 +1,6 @@
 import { lazy, memo } from 'react'
 import { TableCellOpenIcon } from '@/shared/ui/Table/TableCellOpenIcon'
+import { DeviceRelationBadge } from './DeviceRelationBadge'
 import { type DeviceDto } from '@/entities/devices/devices/domain/dto/Device.dto'
 
 const TableCell = lazy(() =>
@@ -51,7 +52,10 @@ export const TableDeviceComputer = memo(
 							size="small"
 							value={device.serial ?? ''}
 						>
-							{device.serial ?? ''}
+							<div className="flex items-center gap-1.5">
+								<span className="truncate">{device.serial ?? ''}</span>
+								<DeviceRelationBadge device={device} />
+							</div>
 						</TableCell>
 
 						<TableCell
