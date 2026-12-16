@@ -143,6 +143,16 @@ export function AddtionalFeatures({
 							error={errors.ipAddress}
 							isLoading={isLoading}
 						/>
+						<DeviceParentSection
+							currentDeviceId={formData.id}
+							value={formData.parentDeviceId ?? ''}
+							error={errors.parentDeviceId}
+							disabled={disabled.parentDeviceId}
+							canEdit={canEdit}
+							isLoading={isLoading}
+							initialParentDevice={deviceData?.parentDevice}
+							onSelectParent={handleParentDevice}
+						/>
 					</Suspense>
 				)
 			case CategoryOptions.HARDDRIVE:

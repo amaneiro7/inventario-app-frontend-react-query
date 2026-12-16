@@ -86,7 +86,7 @@ export const DevicePeripheralsSection = memo(
 		onChangePeripherals
 	}: DevicePeripheralsSectionProps) => {
 		const [isOpen, setIsOpen] = useState(false)
-		const [peripheralFilter, setPeripheralFilter] = useState<PeripheralFilterType>('all')
+		const [peripheralFilter, setPeripheralFilter] = useState<PeripheralFilterType>('monitor')
 		const [inputValue, setInputValue] = useState('')
 		const [debouncedSearch] = useDebounce(inputValue, 250)
 		const [addedItemsCache, setAddedItemsCache] = useState<Record<string, CachedPeripheral>>({})
