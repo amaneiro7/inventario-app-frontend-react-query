@@ -3,6 +3,12 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 
 
+## [2.2.0-rc.1](https://github.com/amaneiro7/inventario-app-frontend-react-query/compare/v2.2.0-rc.0...v2.2.0-rc.1) (2026-12-16)
+
+### Correcciones
+
+* error csp in build html format ([0653cdc](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/0653cdc48626410022db3f4bb86d3eeb3e924966))
+
 ## 2.2.0-rc.0 (2026-12-16)
 
 ### Nuevas funcionalidades
