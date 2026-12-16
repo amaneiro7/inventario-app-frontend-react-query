@@ -1,0 +1,35 @@
+{
+  "git": {
+    "commitMessage": "chore(release): v${version}",
+    "tagName": "v${version}",
+    "requireCleanWorkingDir": true,
+    "push": true
+  },
+  "npm": {
+    "publish": false
+  },
+  "github": {
+    "release": false
+  },
+  "hooks": {
+    "before:init": ["npm run test", "npm run build"]
+  },
+  "plugins": {
+    "@release-it/conventional-changelog": {
+      "infile": "CHANGELOG.md",
+      "header": "# Changelog\n\nTodos los cambios relevantes de este proyecto se documentan aquí.\n",
+      "preset": {
+        "name": "conventionalcommits",
+        "types": [
+          { "type": "feat", "section": "Nuevas funcionalidades" },
+          { "type": "fix", "section": "Correcciones" },
+          { "type": "perf", "section": "Rendimiento" },
+          { "type": "refactor", "section": "Refactorización", "hidden": true },
+          { "type": "chore", "section": "Mantenimiento", "hidden": true },
+          { "type": "docs", "section": "Documentación", "hidden": true },
+          { "type": "test", "section": "Pruebas", "hidden": true }
+        ]
+      }
+    }
+  }
+}
