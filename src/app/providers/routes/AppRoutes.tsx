@@ -24,6 +24,7 @@ const NoPermissionsPage = lazy(() => import('@/pages/NoPermissionsPage'))
 const Profile = lazy(() => import('@/pages/Profile'))
 const Settings = lazy(() => import('@/pages/Settings'))
 const PaymentSchedules = lazy(() => import('@/pages/PaymentSchedules'))
+const SupportFormats = lazy(() => import('@/pages/SupportFormats'))
 /**
  * `AppRoutes`
  * @component
@@ -46,6 +47,7 @@ export function AppRoutes(): JSX.Element {
 				<Route path="/" element={suspended(Layout)}>
 					<Route index element={suspended(Home)} />
 					<Route path="profile" element={suspended(Profile)} />
+					<Route path="support-formats" element={suspended(SupportFormats)} />
 					<Route
 						element={
 							<ProtectedByPermissionRoute permission={PERMISSIONS.SETTINGS.UPDATE} />

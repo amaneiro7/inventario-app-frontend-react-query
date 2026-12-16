@@ -1,18 +1,12 @@
 import bncLogo from '@/shared/assets/bnclogo.png'
 import { formatDateToUTC } from '@/shared/lib/utils/formatDateToUTC'
-import { type DeviceDto } from '@/entities/devices/devices/domain/dto/Device.dto'
 import { type EmployeeDto } from '@/entities/employee/employee/domain/dto/Employee.dto'
 import { type ShipmentDto } from '@/entities/shipment/domain/dto/Shipment.dto'
-
-const escapeHtml = (value: unknown): string => {
-	if (value === null || value === undefined) return ''
-	return String(value)
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;')
-		.replace(/"/g, '&quot;')
-		.replace(/'/g, '&#39;')
-}
+import { escapeHtml } from '../lib/escapeHtml'
+import {
+	buildInstallationControlHtml,
+	mapEmployeeToInstallationControlData
+} from './buildInstallationControlHtml'
 
 const formatIssueDate = (): string => {
 	return new Intl.DateTimeFormat('es-VE', {
@@ -202,153 +196,9 @@ export function buildEmployeeDeliveryActHtml({
 	employee: EmployeeDto
 	deliveredBy?: string
 }): string {
-	const fullName = [employee.name, employee.lastName].filter(Boolean).join(' ') || employee.userName
-	const cedulaText =
-		employee.cedula !== undefined && employee.cedula !== null
-			? [employee.nationality, employee.cedula].filter(Boolean).join('-')
-			: 'N/A'
-
-	const devices = employee.devices ?? []
-	const deviceIds = new Set(devices.map(d => d.id))
-	const peripheralsByParentId = new Map<string, DeviceDto[]>()
-	const primaryDevices: DeviceDto[] = []
-
-	for (const device of devices) {
-		if (device.parentDeviceId && deviceIds.has(device.parentDeviceId)) {
-			const list = peripheralsByParentId.get(device.parentDeviceId) ?? []
-			list.push(device)
-			peripheralsByParentId.set(device.parentDeviceId, list)
-		} else {
-			primaryDevices.push(device)
-		}
-	}
-
-	let rowIndex = 0
-	const rowsHtml: string[] = []
-
-	for (const device of primaryDevices) {
-		rowIndex += 1
-		const details = [
-			device.location?.name,
-			device.computer?.computerName ? `Host: ${device.computer.computerName}` : undefined,
-			device.computer?.ipAddress ? `IP: ${device.computer.ipAddress}` : undefined
-		]
-			.filter(Boolean)
-			.join(' · ')
-
-		rowsHtml.push(`
-			<tr>
-				<td>${rowIndex}</td>
-				<td><strong>${escapeHtml(device.category?.name ?? 'N/A')}</strong></td>
-				<td>${escapeHtml([device.brand?.name, device.model?.name].filter(Boolean).join(' / ') || 'N/A')}</td>
-				<td>${escapeHtml(device.serial || 'Sin serial')}</td>
-				<td>${escapeHtml(device.activo || 'Sin activo')}</td>
-				<td>${escapeHtml(details || 'N/A')}</td>
-			</tr>
-		`)
-
-		const children = peripheralsByParentId.get(device.id) ?? []
-		for (const child of children) {
-			rowIndex += 1
-			rowsHtml.push(`
-				<tr class="child-row">
-					<td>${rowIndex}</td>
-					<td class="child-indent">↳ ${escapeHtml(child.category?.name ?? 'Periférico')}</td>
-					<td>${escapeHtml([child.brand?.name, child.model?.name].filter(Boolean).join(' / ') || 'N/A')}</td>
-					<td>${escapeHtml(child.serial || 'Sin serial')}</td>
-					<td>${escapeHtml(child.activo || 'Sin activo')}</td>
-					<td>${escapeHtml(child.location?.name || 'Vinculado al equipo principal')}</td>
-				</tr>
-			`)
-		}
-	}
-
-	const body = `
-		<header class="header">
-			<div class="brand">
-				<img src="${escapeHtml(bncLogo)}" alt="Logo BNC" />
-				<div>
-					<h1 class="brand-title">Acta de Asignación y Entrega de Equipos</h1>
-					<p class="brand-subtitle">Soporte Técnico e Inventario Tecnológico</p>
-				</div>
-			</div>
-			<div class="meta">
-				<div><strong>Emitido:</strong></div>
-				<div>${escapeHtml(formatIssueDate())}</div>
-				<div><strong>Total equipos:</strong> ${devices.length}</div>
-			</div>
-		</header>
-
-		<div class="section-title">Datos del Empleado Receptor</div>
-		<section class="info-grid">
-			<div class="info-item">
-				<span class="info-label">Nombre Completo</span>
-				${escapeHtml(fullName)}
-			</div>
-			<div class="info-item">
-				<span class="info-label">Usuario de Red</span>
-				${escapeHtml(employee.userName || 'N/A')}
-			</div>
-			<div class="info-item">
-				<span class="info-label">Cédula / Código Empleado</span>
-				${escapeHtml(cedulaText)}${employee.employeeCode ? ` · Cód. ${escapeHtml(employee.employeeCode)}` : ''}
-			</div>
-			<div class="info-item">
-				<span class="info-label">Cargo</span>
-				${escapeHtml(employee.cargo?.name || 'N/A')}
-			</div>
-			<div class="info-item">
-				<span class="info-label">Unidad Organizativa</span>
-				${escapeHtml(employee.unidad?.name || 'N/A')}
-			</div>
-			<div class="info-item">
-				<span class="info-label">Ubicación / Correo</span>
-				${escapeHtml([employee.location?.name, employee.email].filter(Boolean).join(' · ') || 'N/A')}
-			</div>
-		</section>
-
-		<div class="section-title">Detalle de Equipos y Periféricos Asignados</div>
-		<table>
-			<thead>
-				<tr>
-					<th style="width: 34px;">N°</th>
-					<th>Categoría</th>
-					<th>Marca / Modelo</th>
-					<th>Serial</th>
-					<th>Activo</th>
-					<th>Ubicación / Detalles</th>
-				</tr>
-			</thead>
-			<tbody>
-				${
-					rowsHtml.length > 0
-						? rowsHtml.join('')
-						: '<tr><td colspan="6" style="text-align:center;color:#64748b;">No posee equipos asignados.</td></tr>'
-				}
-			</tbody>
-		</table>
-
-		<div class="clause">
-			<strong>Declaración de Resguardo:</strong> El receptor declara recibir los equipos descritos en óptimas condiciones operativas, comprometiéndose a velar por su adecuado uso, resguardo y conservación conforme a las políticas de seguridad e inventario de la institución, y a notificar oportunamente al área de Soporte Técnico ante cualquier falla, traslado o devolución.
-		</div>
-
-		<section class="signatures">
-			<div class="sig-box">
-				<div class="sig-line"></div>
-				<div class="sig-role">Entregado por — Soporte Técnico</div>
-				<div class="sig-name">${escapeHtml(deliveredBy || 'Especialista de Soporte Técnico')}</div>
-			</div>
-			<div class="sig-box">
-				<div class="sig-line"></div>
-				<div class="sig-role">Recibido conforme — Empleado</div>
-				<div class="sig-name">${escapeHtml(fullName)}${cedulaText !== 'N/A' ? ` (${escapeHtml(cedulaText)})` : ''}</div>
-			</div>
-		</section>
-
-		<div class="footer-note">Documento generado desde InventarioApp</div>
-	`
-
-	return wrapDocument(`Acta de Entrega - ${fullName}`, body)
+	return buildInstallationControlHtml(
+		mapEmployeeToInstallationControlData({ employee, deliveredBy })
+	)
 }
 
 export function buildShipmentDeliveryActHtml({ shipment }: { shipment: ShipmentDto }): string {

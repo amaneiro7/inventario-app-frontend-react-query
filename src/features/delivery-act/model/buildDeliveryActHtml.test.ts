@@ -8,7 +8,7 @@ import {
 } from './buildDeliveryActHtml'
 
 describe('buildDeliveryActHtml', () => {
-	it('agrupa computadora con sus periféricos hijos y escapa HTML peligroso', () => {
+	it('genera Control de Instalación de Equipos con periféricos hijos y escapa HTML peligroso', () => {
 		const pc = {
 			id: 'pc-1',
 			serial: 'PC-001',
@@ -16,8 +16,25 @@ describe('buildDeliveryActHtml', () => {
 			category: { name: 'Computadora' },
 			brand: { name: 'Dell' },
 			model: { name: 'OptiPlex 7090' },
-			location: { name: 'Sede Central' },
-			computer: { computerName: 'BNC-PC01', ipAddress: '10.10.1.25' }
+			location: {
+				name: 'Torre BNC Piso 5',
+				site: {
+					name: 'BNC',
+					address: 'TORRE BNC',
+					city: { state: { region: { name: 'OCCIDENTE' } } }
+				}
+			},
+			computer: {
+				computerName: 'BNC-PC01',
+				ipAddress: '10.10.1.25',
+				macAddress: 'AA:BB:CC:DD:EE:FF',
+				memoryRamCapacity: 16,
+				hardDriveCapacity: { name: '500' },
+				hardDriveType: { name: 'SSD' },
+				operatingSystem: { name: 'Windows 10 PRO' },
+				operatingSystemArq: { name: '64 bits' },
+				processor: { name: 'Core i5' }
+			}
 		} as unknown as DeviceDto
 
 		const monitor = {
@@ -28,7 +45,7 @@ describe('buildDeliveryActHtml', () => {
 			category: { name: 'Monitor' },
 			brand: { name: 'Dell' },
 			model: { name: 'P2422H' },
-			location: { name: 'Sede Central' }
+			location: { name: 'Torre BNC Piso 5' }
 		} as unknown as DeviceDto
 
 		const employee = {
@@ -39,9 +56,13 @@ describe('buildDeliveryActHtml', () => {
 			nationality: 'V',
 			cedula: 12345678,
 			email: 'aperez@bnc.com.ve',
+			extension: ['7415'],
 			cargo: { name: 'Analista' },
-			unidad: { name: 'Finanzas' },
-			location: { name: 'Sede Central' },
+			unidad: {
+				name: 'CAI',
+				full_chain: { levels: ['Vicepresidencia de Tecnología', 'CAI'] }
+			},
+			location: pc.location,
 			devices: [monitor, pc]
 		} as unknown as EmployeeDto
 
@@ -50,12 +71,18 @@ describe('buildDeliveryActHtml', () => {
 			deliveredBy: 'Soporte Técnico'
 		})
 
-		expect(html).toContain('Acta de Asignación y Entrega de Equipos')
+		expect(html).toContain('Control de Instalación de Equipos')
+		expect(html).toContain('hago constar que he recibido')
 		expect(html).toContain('PC-001')
 		expect(html).toContain('↳ Monitor')
 		expect(html).toContain('MON-999')
-		expect(html).toContain('Total equipos:</strong> 2')
+		expect(html).toContain('16 GB')
+		expect(html).toContain('500 GB SSD')
+		expect(html).toContain('BNC-PC01')
+		expect(html).toContain('10.10.1.25')
+		expect(html).toContain('Windows 10 PRO 64 bits')
 		expect(html).toContain('Soporte Técnico')
+		expect(html).toContain('APEREZ')
 		expect(html).not.toContain('<script>alert(1)</script>')
 		expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;')
 	})

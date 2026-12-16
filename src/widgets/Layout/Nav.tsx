@@ -77,6 +77,19 @@ export function Nav() {
 						Generador de firma corporativa
 					</Link>
 				</li>
+				{/* Support Formats Link */}
+				<li>
+					<Link
+						to="/support-formats"
+						className="group/navli font-body hover:text-naranja flex items-center text-center text-base font-semibold tracking-wide transition-colors"
+					>
+						<Icon
+							name="scrollText"
+							className="group-hover/navli:text-naranja mr-4 h-4 w-4 stroke-3 text-white transition-colors"
+						/>
+						Formatos de soporte
+					</Link>
+				</li>
 				{/* View Mode Toggle */}
 				<li className="flex items-center justify-between py-2">
 					<Typography variant="p" weight="semibold" className="text-white">
