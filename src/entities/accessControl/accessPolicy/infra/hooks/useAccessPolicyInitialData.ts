@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useFormRoutingContext } from '@/shared/lib/hooks/useFormRoutingContext'
 import { AccessPolicyGetter } from '../../application/AccessPolicyGetter'
@@ -31,14 +31,19 @@ export function useAccessPolicyInitialData(defaultState: DefaultAccessPolicy): {
 	refreshInitialData: () => void
 	onRetry: () => void
 } {
-	const { id, location, navigate, mode, isNotFound, setNotFound, checkIsNotFound } =
-		useFormRoutingContext()
+	const { id, location, navigate, mode } = useFormRoutingContext()
+	const [resetCounter, setResetCounter] = useState(0)
 
-	const initialDataFromState = location.state?.accessPolicy
-		? mapAccessPolicyToState(location.state.processor)
-		: undefined
+	const routeAccessPolicy = location.state?.accessPolicy
+	const initialDataFromState = useMemo(
+		() =>
+			routeAccessPolicy
+				? mapAccessPolicyToState(routeAccessPolicy)
+				: undefined,
+		[routeAccessPolicy]
+	)
 
-	// Consulta para obtener los datos de la marca si el modo es editar y no hay datos en el estado de la ubicación.
+	// Consulta para obtener los datos de la política si el modo es editar.
 	const {
 		data: accessPolicyData,
 		refetch,
@@ -70,64 +75,51 @@ export function useAccessPolicyInitialData(defaultState: DefaultAccessPolicy): {
 		select: data => mapAccessPolicyToState(data)
 	})
 
-	const [state, setState] = useState<DefaultAccessPolicy>(initialDataFromState || defaultState) // Estado local de la marca.
-
-	// Efecto secundario para manejar el estado inicial y la actualización del estado cuando cambian las dependencias.
 	useEffect(() => {
-		// Si el modo es agregar o no estamos en la ruta de marcas, resetea el estado al estado por defecto.
-		if (mode === 'add' || !location.pathname.includes('access-policy')) {
-			setState(defaultState)
-			return
-		}
-
-		if (!id) {
+		if (mode === 'edit' && !id) {
 			navigate('/error', { replace: true })
-			return
 		}
+	}, [mode, id, navigate])
 
-		// Si hay error (no 404), resetear el estado isNotFound
-		if (isError && !(error instanceof NotFoundError)) {
-			setNotFound(false)
+	const initialData = useMemo<DefaultAccessPolicy>(() => {
+		if (mode === 'add' || !location.pathname.includes('access-policy')) {
+			return resetCounter > 0 ? { ...defaultState, id: undefined } : defaultState
 		}
-		checkIsNotFound(error)
-		// Si hay datos en el estado de la ubicación, actualiza el estado con esos datos.
-
-		// Si hay datos en el estado de la ubicación, actualiza el estado con esos datos.
-
 		if (accessPolicyData) {
-			// Si hay datos de la API, actualiza el estado con esos datos.
-			setState(accessPolicyData)
+			return accessPolicyData
 		}
-	}, [mode, error, accessPolicyData, location.state, defaultState, navigate, id])
+		if (initialDataFromState) {
+			return initialDataFromState
+		}
+		return defaultState
+	}, [mode, location.pathname, resetCounter, defaultState, accessPolicyData, initialDataFromState])
+
+	const isNotFound = isError && error instanceof NotFoundError
 
 	/**
 	 * Resetea el estado del formulario a su valor inicial o a los datos obtenidos de la API en modo edición.
 	 * @returns {Promise<void>} Una promesa que se resuelve cuando el estado ha sido reseteado.
 	 */
 	const refreshInitialData = useCallback(async () => {
-		// Si no estamos en la ruta de marcas, no hace nada.
+		// Si no estamos en la ruta de políticas de acceso, no hace nada.
 		if (!location.pathname.includes('access-policy')) return
 		if (mode === 'add') {
-			setState({
-				...defaultState,
-				id: undefined
-			})
+			setResetCounter(c => c + 1)
 			// Si el modo es agregar, resetea el estado al estado por defecto creando un nuevo objeto.
 		} else if (id) {
-			// Si el modo es editar, vuelve a obtener los datos de la marca de la API y actualiza el estado.
+			// Si el modo es editar, vuelve a obtener los datos de la política de la API y actualiza el estado.
 			await refetch()
 		}
-	}, [defaultState, location.pathname, mode, refetch, id])
+	}, [location.pathname, mode, refetch, id])
 
 	const onRetry = useCallback(() => {
-		setNotFound(false)
-		refetch()
-	}, [refetch, setNotFound])
+		void refetch()
+	}, [refetch])
 
 	// Retorna el modo del formulario, el estado inicial y la función para resetear el estado.
 	return {
 		mode,
-		initialData: state,
+		initialData,
 		isLoading,
 		isError,
 		isNotFound,

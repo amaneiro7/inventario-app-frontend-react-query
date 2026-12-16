@@ -11,10 +11,10 @@ export class GetLocationMonitoringDashboard {
 	) {}
 
 	async execute({
-		pageNumber,
-		pageSize,
-		orderBy,
-		orderType,
+		pageNumber: _pageNumber,
+		pageSize: _pageSize,
+		orderBy: _orderBy,
+		orderType: _orderType,
 		...query
 	}: LocationMonitoringFilters): Promise<LocationMonitoringDashboardDto> {
 		const queryParams = await createLocationMonitoringParams(query)

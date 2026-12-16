@@ -50,7 +50,7 @@ export default function ListMonitor() {
 		handlePageClick,
 		handleSort,
 		handleChange,
-		handleMultipleChange,
+		handleMultipleChange: _handleMultipleChange,
 		mainCategoryId,
 		...query
 	} = useScreenFilter()

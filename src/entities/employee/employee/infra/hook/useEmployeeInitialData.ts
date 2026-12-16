@@ -31,15 +31,13 @@ export function useEmployeeInitialData(defaultState: DefaultEmployee): {
 	refreshInitialData: () => void
 	onRetry: () => void
 } {
-	const { id, location, navigate, mode, isNotFound, setNotFound, checkIsNotFound } =
-		useFormRoutingContext()
+	const { id, location, navigate, mode } = useFormRoutingContext()
+	const [resetCounter, setResetCounter] = useState(0)
 
+	const routeEmployee = location.state?.employee
 	const initialDataFromState = useMemo(
-		() =>
-			location.state?.employee
-				? mapEmployeeToState(location.state.employee).mappedData
-				: undefined,
-		[location.state?.employee, mapEmployeeToState]
+		() => (routeEmployee ? mapEmployeeToState(routeEmployee).mappedData : undefined),
+		[routeEmployee]
 	)
 
 	const { data, refetch, error, isError, isLoading } = useQuery({
@@ -68,56 +66,47 @@ export function useEmployeeInitialData(defaultState: DefaultEmployee): {
 		select: data => mapEmployeeToState(data)
 	})
 
-	const [initialData, setInitialData] = useState<DefaultEmployee>(
-		initialDataFromState || defaultState
-	)
-
-	// Efecto para manejar errores y redirecciones
 	useEffect(() => {
 		if (mode === 'edit' && !id) {
 			navigate('/error', { replace: true })
-			return
 		}
-		// Si el modo es agregar o no estamos en la ruta de marcas, resetea el estado al estado por defecto.
-		if (mode === 'add' || !location.pathname.includes('employee')) {
-			setInitialData({ ...defaultState })
-			return
-		}
+	}, [mode, id, navigate])
 
-		// Si hay error (no 404), resetear el estado isNotFound
-		if (isError && !(error instanceof NotFoundError)) {
-			setNotFound(false)
+	const initialData = useMemo<DefaultEmployee>(() => {
+		if (mode === 'add' || !location.pathname.includes('employee')) {
+			return resetCounter > 0 ? { ...defaultState, id: undefined } : defaultState
 		}
-		checkIsNotFound(error)
 		if (data) {
-			setInitialData(data.mappedData)
+			return data.mappedData
 		}
-	}, [mode, id, data, location.pathname, defaultState, navigate, isError, error])
+		if (initialDataFromState) {
+			return initialDataFromState
+		}
+		return defaultState
+	}, [mode, location.pathname, resetCounter, defaultState, data, initialDataFromState])
+
+	const isNotFound = isError && error instanceof NotFoundError
 
 	/**
 	 * Resets the form state. If in 'add' mode, it resets to the default state.
 	 * If in 'edit' mode, it refetches the employee data to revert changes.
 	 */
 	const refreshInitialData = useCallback(async () => {
-		// Si no estamos en la ruta de marcas, no hace nada.
+		// Si no estamos en la ruta de empleados, no hace nada.
 		if (!location.pathname.includes('employee')) return
 		if (mode === 'add') {
-			setInitialData({
-				...defaultState,
-				id: undefined
-			})
+			setResetCounter(c => c + 1)
 			// Si el modo es agregar, resetea el estado al estado por defecto creando un nuevo objeto.
 		} else if (id) {
-			// Si el modo es editar, vuelve a obtener los datos de la marca de la API y actualiza el estado.
+			// Si el modo es editar, vuelve a obtener los datos del empleado de la API y actualiza el estado.
 			await refetch()
 		}
-	}, [])
+	}, [location.pathname, mode, refetch, id])
 
 	// 6. Función de Reintento
 	const onRetry = useCallback(() => {
-		setNotFound(false) // Limpiamos el error 404 antes de reintentar
-		refetch()
-	}, [refetch, setNotFound])
+		void refetch()
+	}, [refetch])
 
 	return {
 		mode,

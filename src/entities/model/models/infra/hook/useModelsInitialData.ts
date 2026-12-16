@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ModelGetter } from '../../application/ModelGetter'
 import { ModelGetService } from '../service/modelGet.service'
@@ -30,14 +30,15 @@ export function useModelInitialData(defaultState: DefaultModel): {
 	refreshInitialData: () => void
 	onRetry: () => void
 } {
-	const { id, location, navigate, mode, isNotFound, setNotFound, checkIsNotFound } =
-		useFormRoutingContext()
+	const { id, location, navigate, mode } = useFormRoutingContext()
+	const [resetCounter, setResetCounter] = useState(0)
 
 	// 1. Datos iniciales del estado de la ruta (si existen)
-	const initialDataFromState = location.state?.model
-		? mapModelsToState(location.state.model)
-		: undefined
-	const [state, setState] = useState<DefaultModel>(defaultState) // Local state of the model.
+	const routeModel = location.state?.model
+	const initialDataFromState = useMemo(
+		() => (routeModel ? mapModelsToState(routeModel) : undefined),
+		[routeModel]
+	)
 
 	// Query to get model data if in edit mode and no data is present in the location state.
 	const {
@@ -72,31 +73,26 @@ export function useModelInitialData(defaultState: DefaultModel): {
 		select: data => mapModelsToState(data)
 	})
 
-	// Side effect to handle initial state and state update when dependencies change.
 	useEffect(() => {
-		if (mode === 'add' || !location.pathname.includes('model')) {
-			setState({
-				...defaultState,
-				id: undefined
-			})
-			return
-		}
-
 		if (mode === 'edit' && !id) {
 			navigate('/error', { replace: true })
-			return
 		}
+	}, [mode, id, navigate])
 
-		// Si hay error (no 404), resetear el estado isNotFound
-		if (isError && !(error instanceof NotFoundError)) {
-			setNotFound(false)
+	const initialData = useMemo<DefaultModel>(() => {
+		if (mode === 'add' || !location.pathname.includes('model')) {
+			return resetCounter > 0 ? { ...defaultState, id: undefined } : defaultState
 		}
-		checkIsNotFound(error)
-
 		if (modelData) {
-			setState(modelData)
+			return modelData
 		}
-	}, [mode, modelData, location.state, defaultState, navigate, id])
+		if (initialDataFromState) {
+			return initialDataFromState
+		}
+		return defaultState
+	}, [mode, location.pathname, resetCounter, defaultState, modelData, initialDataFromState])
+
+	const isNotFound = isError && error instanceof NotFoundError
 
 	/**
 	 * Resets the form state. If in 'add' mode, it resets to the default state.
@@ -106,21 +102,21 @@ export function useModelInitialData(defaultState: DefaultModel): {
 		if (!location.pathname.includes('model')) return
 
 		if (mode === 'add') {
-			setState(defaultState)
+			setResetCounter(c => c + 1)
 		} else if (id) {
 			await refetch()
 		}
-	}, [defaultState, location.pathname, mode, refetch, id])
+	}, [location.pathname, mode, refetch, id])
+
 	// 6. Función de Reintento
 	const onRetry = useCallback(() => {
-		setNotFound(false) // Limpiamos el error 404 antes de reintentar
-		refetch()
-	}, [refetch, setNotFound])
+		void refetch()
+	}, [refetch])
 
 	// Retorna el modo del formulario, el estado inicial y la función para resetear el estado.
 	return {
 		mode,
-		initialData: state,
+		initialData,
 		isLoading,
 		isError,
 		isNotFound,

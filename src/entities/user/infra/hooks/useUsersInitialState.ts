@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { UserGetService } from '../service/userGet.service'
@@ -9,6 +9,22 @@ import { type LoginUserDto } from '../../domain/dto/LoginUser.dto'
 
 const repository = new UserGetService()
 const get = new UserGetter(repository)
+
+const mapUserDtoToState = (user: LoginUserDto): DefaultUsers => ({
+	id: user.id,
+	userName: user?.employee?.userName,
+	email: user?.employee?.email ?? '',
+	lastName: user?.employee?.lastName ?? '',
+	name: user?.employee?.name ?? '',
+	roleId: user.roleId,
+	status: user.status,
+	role: user.role,
+	employeeId: user.employeeId,
+	updatedAt: user.updatedAt,
+	lastLoginAt: user?.lastLoginAt,
+	lastLoginIp: user?.lastLoginIp,
+	passwordChangeAt: user?.passwordChangeAt
+})
 
 export function useUserInitialState(defaultState: DefaultUsers): {
 	initialState: DefaultUsers
@@ -24,8 +40,7 @@ export function useUserInitialState(defaultState: DefaultUsers): {
 	const navigate = useNavigate() // Función para navegar a otras rutas.
 
 	const mode = location.pathname.includes('register') ? 'register' : 'edit' // Obtiene el modo del formulario (editar o agregar).
-	const [state, setState] = useState<DefaultUsers>(defaultState) // Estado local del usuario.
-	const [isNotFound, setIsNotFound] = useState<boolean>(false)
+	const [resetCounter, setResetCounter] = useState(0)
 
 	// Consulta para obtener los datos del usuario si el modo es editar y no hay datos en el estado de la ubicación.
 	const {
@@ -53,72 +68,45 @@ export function useUserInitialState(defaultState: DefaultUsers): {
 		} // Deshabilita los reintentos automáticos en caso de error.
 	})
 
-	/**
-	 * Mapea los datos del usueario obtenidos de la API al estado local.
-	 * @param user Datos del user obtenidos de la API.
-	 */
-	const mappedUserState = useCallback((user: LoginUserDto): void => {
-		setState({
-			id: user.id,
-			userName: user?.employee?.userName,
-			email: user?.employee?.email ?? '',
-			lastName: user?.employee?.lastName ?? '',
-			name: user?.employee?.name ?? '',
-			roleId: user.roleId,
-			status: user.status,
-			role: user.role,
-			employeeId: user.employeeId,
-			updatedAt: user.updatedAt,
-			lastLoginAt: user?.lastLoginAt,
-			lastLoginIp: user?.lastLoginIp,
-			passwordChangeAt: user?.passwordChangeAt
-		})
-	}, [])
-
-	// Efecto secundario para manejar el estado inicial y la actualización del estado cuando cambian las dependencias.
 	useEffect(() => {
-		if (mode === 'register') {
-			setState({
-				id: undefined,
-				...defaultState
-			})
-			return
-		}
-
-		if (!id) {
+		if (mode !== 'register' && !id) {
 			navigate('/error')
-			return
 		}
+	}, [mode, id, navigate])
 
-		if (error?.message.includes('Recurso no encontrado.')) {
-			setIsNotFound(true)
-		} else {
-			setIsNotFound(false)
-		}
+	const locationStateUser = useMemo<DefaultUsers | undefined>(
+		() => location?.state?.user as DefaultUsers | undefined,
+		[location?.state?.user]
+	)
 
-		if (location?.state?.user) {
-			setState(location.state.user)
-		} else if (userData) {
-			mappedUserState(userData)
+	const initialState = useMemo<DefaultUsers>(() => {
+		if (mode === 'register') {
+			return resetCounter > 0 ? { ...defaultState, id: undefined } : defaultState
 		}
-	}, [mode, userData, location.state, defaultState, navigate, id, mappedUserState])
+		if (userData) {
+			return mapUserDtoToState(userData)
+		}
+		if (locationStateUser) {
+			return locationStateUser
+		}
+		return defaultState
+	}, [mode, resetCounter, defaultState, userData, locationStateUser])
+
+	const isNotFound = Boolean(error?.message?.includes('Recurso no encontrado.'))
 
 	const resetState = useCallback(async () => {
 		if (!location.pathname.includes('user-management')) return
 
 		if (mode === 'register') {
-			setState(defaultState)
+			setResetCounter(c => c + 1)
 		} else if (id) {
-			const { data } = await refetch()
-			if (data) {
-				mappedUserState(data)
-			}
+			await refetch()
 		}
-	}, [defaultState, location.pathname, mode, refetch, mappedUserState, id])
+	}, [location.pathname, mode, refetch, id])
 
 	return {
 		mode,
-		initialState: state,
+		initialState,
 		resetState,
 		isLoading,
 		isError,

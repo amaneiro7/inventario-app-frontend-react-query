@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ProcessorGetService } from '../service/processorGet.service'
 import { ProcessorGetter } from '../../application/ProcessorGetter'
@@ -31,11 +31,14 @@ export function useProcessorInitialData(defaultState: DefaultProcessor): {
 	refreshInitialData: () => void
 	onRetry: () => void
 } {
-	const { id, location, navigate, mode, isNotFound, setNotFound, checkIsNotFound } =
-		useFormRoutingContext()
-	const initialDataFromState = location.state?.processor
-		? adaptProcessorData(location.state.processor)
-		: undefined
+	const { id, location, navigate, mode } = useFormRoutingContext()
+	const [resetCounter, setResetCounter] = useState(0)
+
+	const routeProcessor = location.state?.processor
+	const initialDataFromState = useMemo(
+		() => (routeProcessor ? adaptProcessorData(routeProcessor) : undefined),
+		[routeProcessor]
+	)
 
 	const {
 		data: processorData,
@@ -69,52 +72,44 @@ export function useProcessorInitialData(defaultState: DefaultProcessor): {
 		select: data => adaptProcessorData(data)
 	})
 
-	// 💡 OPTIMIZACIÓN 4: Sincronizar el estado local (state) con los datos de RQ
-	// Esta es la única razón por la que necesitamos un estado local después de la carga inicial
-	const [state, setState] = useState<DefaultProcessor>(initialDataFromState || defaultState)
-
 	useEffect(() => {
-		if (mode === 'add' || !location.pathname.includes('processor')) {
-			setState(defaultState)
-			return
-		}
-
-		if (!id) {
+		if (mode === 'edit' && !id) {
 			navigate('/error', { replace: true })
-			return
 		}
+	}, [mode, id, navigate])
 
-		// Si hay error (no 404), resetear el estado isNotFound
-		if (isError && !(error instanceof NotFoundError)) {
-			setNotFound(false)
+	const initialData = useMemo<DefaultProcessor>(() => {
+		if (mode === 'add' || !location.pathname.includes('processor')) {
+			return resetCounter > 0 ? { ...defaultState, id: undefined } : defaultState
 		}
-		checkIsNotFound(error)
-
 		if (processorData) {
-			setState(processorData)
+			return processorData
 		}
-	}, [mode, error, processorData, location.state, defaultState, navigate])
+		if (initialDataFromState) {
+			return initialDataFromState
+		}
+		return defaultState
+	}, [mode, location.pathname, resetCounter, defaultState, processorData, initialDataFromState])
+
+	const isNotFound = isError && error instanceof NotFoundError
 
 	const refreshInitialData = useCallback(async () => {
 		if (!location.pathname.includes('processor')) return
 		if (mode === 'add') {
-			setState({
-				...defaultState,
-				id: undefined
-			})
+			setResetCounter(c => c + 1)
 		} else if (id) {
 			await refetch()
 		}
-	}, [defaultState, location.pathname, mode, refetch, id])
+	}, [location.pathname, mode, refetch, id])
 
 	// Aseguramos que isNotFound se resetee cuando se intente recargar
 	const onRetry = useCallback(() => {
-		setNotFound(false) // Limpiamos el error 404 antes de reintentar
-		refetch()
-	}, [refetch, setNotFound])
+		void refetch()
+	}, [refetch])
+
 	return {
 		mode,
-		initialData: state,
+		initialData,
 		isLoading,
 		isError,
 		isNotFound,

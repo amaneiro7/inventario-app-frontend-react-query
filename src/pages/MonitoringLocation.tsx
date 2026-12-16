@@ -32,7 +32,7 @@ const MainLocationMonitoringFilter = lazy(() =>
 )
 
 export default function MonitoringLocation() {
-	const { cleanFilters, handlePageSize, handlePageClick, handleSort, handleChange,handleMultipleChange, ...query } =
+	const { cleanFilters: _cleanFilters, handlePageSize, handlePageClick, handleSort, handleChange, handleMultipleChange: _handleMultipleChange, ...query } =
 		useLocationMonitoringFilter()
 	return (
 		<>

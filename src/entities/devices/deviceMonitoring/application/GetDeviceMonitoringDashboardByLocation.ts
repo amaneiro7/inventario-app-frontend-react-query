@@ -24,10 +24,10 @@ export class GetDeviceMonitoringDashboardByLocation {
 	 * @returns {Promise<DeviceMonitoringDashboardByLocationDto[]>} Una promesa que se resuelve con un array de DTOs del dashboard de monitoreo de dispositivos por ubicación.
 	 */
 	async execute({
-		pageNumber,
-		pageSize,
-		orderBy,
-		orderType,
+		pageNumber: _pageNumber,
+		pageSize: _pageSize,
+		orderBy: _orderBy,
+		orderType: _orderType,
 		...query
 	}: DeviceMonitoringFilters): Promise<DeviceMonitoringDashboardByLocationDto[]> {
 		const queryParams = await createDeviceMonitoringParams(query)

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useFormRoutingContext } from '@/shared/lib/hooks/useFormRoutingContext'
 import { NotFoundError } from '@/entities/shared/domain/errors/NotFoundError'
@@ -31,13 +31,17 @@ export function useMigrationRuleInitialData(defaultState: DefaultMigrationRule):
 	refreshInitialData: () => void
 	onRetry: () => void
 } {
-	const { id, location, navigate, mode, isNotFound, setNotFound, checkIsNotFound } =
-		useFormRoutingContext()
+	const { id, location, mode } = useFormRoutingContext()
+	const [resetCounter, setResetCounter] = useState(0)
 
 	// 1. Datos iniciales del estado de la ruta (si existen)
-	const initialDataFromState = location.state?.migrationRule
-		? mapMigrationRuleToState(location.state.migrationRule)
-		: undefined
+	const routeMigrationRule = location.state?.migrationRule
+	const initialDataFromState = useMemo(
+		() =>
+			routeMigrationRule ? mapMigrationRuleToState(routeMigrationRule) : undefined,
+		[routeMigrationRule]
+	)
+
 	// Consulta para obtener los datos de la regla de migración si el modo es editar y no hay datos en el estado de la ubicación.
 	const {
 		data: migrationRuleData,
@@ -71,29 +75,27 @@ export function useMigrationRuleInitialData(defaultState: DefaultMigrationRule):
 		select: data => mapMigrationRuleToState(data)
 	})
 
-	const [state, setState] = useState<DefaultMigrationRule>(initialDataFromState || defaultState) // Estado local de la regla de migración.
-
-	// Efecto secundario para manejar el estado inicial y la actualización del estado cuando cambian las dependencias.
-	useEffect(() => {
-		// Si el modo es agregar o no estamos en la ruta de reglas de migración, resetea el estado al estado por defecto.
+	const initialData = useMemo<DefaultMigrationRule>(() => {
 		if (mode === 'add' || !location.pathname.includes('migration-rules')) {
-			setState(defaultState)
-			return
+			return resetCounter > 0 ? { ...defaultState, id: undefined } : defaultState
 		}
-
-		// Si hay error (no 404), resetear el estado isNotFound
-		if (isError && !(error instanceof NotFoundError)) {
-			setNotFound(false)
-		}
-		checkIsNotFound(error)
-
-		// Si hay datos en el estado de la ubicación, actualiza el estado con esos datos.
-
 		if (migrationRuleData) {
-			// Si hay datos de la API, actualiza el estado con esos datos.
-			setState(migrationRuleData)
+			return migrationRuleData
 		}
-	}, [mode, migrationRuleData, location.state, defaultState, navigate, id, error])
+		if (initialDataFromState) {
+			return initialDataFromState
+		}
+		return defaultState
+	}, [
+		mode,
+		location.pathname,
+		resetCounter,
+		defaultState,
+		migrationRuleData,
+		initialDataFromState
+	])
+
+	const isNotFound = isError && error instanceof NotFoundError
 
 	/**
 	 * Resetea el estado del formulario a su valor inicial o a los datos obtenidos de la API en modo edición.
@@ -103,27 +105,23 @@ export function useMigrationRuleInitialData(defaultState: DefaultMigrationRule):
 		// Si no estamos en la ruta de reglas de migración, no hace nada.
 		if (!location.pathname.includes('migration-rules')) return
 		if (mode === 'add') {
-			setState({
-				id: undefined,
-				...defaultState
-			})
+			setResetCounter(c => c + 1)
 			// Si el modo es agregar, resetea el estado al estado por defecto creando un nuevo objeto.
 		} else if (id) {
 			// Si el modo es editar, vuelve a obtener los datos de la regla de migración de la API y actualiza el estado.
 			await refetch()
 		}
-	}, [defaultState, location.pathname, mode, refetch, id])
+	}, [location.pathname, mode, refetch, id])
 
 	// 6. Función de Reintento
 	const onRetry = useCallback(() => {
-		setNotFound(false) // Limpiamos el error 404 antes de reintentar
-		refetch()
-	}, [refetch, setNotFound])
+		void refetch()
+	}, [refetch])
 
 	// Retorna el modo del formulario, el estado inicial y la función para resetear el estado.
 	return {
 		mode,
-		initialData: state,
+		initialData,
 		isLoading,
 		isError,
 		isNotFound,

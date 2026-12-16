@@ -33,7 +33,7 @@ const HistoryPrimaryFilter = lazy(() =>
 
 export default function ListHstory() {
 	const navigate = useNavigate()
-	const { cleanFilters, handlePageSize, handlePageClick, handleSort, handleChange,handleMultipleChange, ...query } =
+	const { cleanFilters, handlePageSize, handlePageClick, handleSort, handleChange, handleMultipleChange: _handleMultipleChange, ...query } =
 		useHistoryFilter()
 
 	// const { download, isDownloading } = useDownloadExcelService()

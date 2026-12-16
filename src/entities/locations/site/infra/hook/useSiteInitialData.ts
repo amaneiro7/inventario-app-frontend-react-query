@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { SiteGetService } from '../service/siteGet.service'
 import { SiteGetter } from '../../application/SiteGetter'
@@ -21,11 +21,14 @@ export function useSiteInitialData(defaultState: DefaultSite): {
 	refreshInitialData: () => void
 	onRetry: () => void
 } {
-	const { id, location, navigate, mode, isNotFound, setNotFound, checkIsNotFound } =
-		useFormRoutingContext()
-	const initialDataFromState = location.state?.site
-		? mapSiteToState(location.state.site)
-		: undefined
+	const { id, location, navigate, mode } = useFormRoutingContext()
+	const [resetCounter, setResetCounter] = useState(0)
+
+	const routeSite = location.state?.site
+	const initialDataFromState = useMemo(
+		() => (routeSite ? mapSiteToState(routeSite) : undefined),
+		[routeSite]
+	)
 
 	const {
 		data: siteData,
@@ -59,49 +62,46 @@ export function useSiteInitialData(defaultState: DefaultSite): {
 		select: data => mapSiteToState(data)
 	})
 
-	const [state, setState] = useState<DefaultSite>(defaultState)
-
 	useEffect(() => {
-		if (mode === 'add' || !location.pathname.includes('site')) {
-			setState(defaultState)
-			return
-		}
-
-		if (!id) {
+		if (mode === 'edit' && !id) {
 			navigate('/error')
-			return
 		}
-		// Si hay error (no 404), resetear el estado isNotFound
-		if (isError && !(error instanceof NotFoundError)) {
-			setNotFound(false)
-		}
-		checkIsNotFound(error)
+	}, [mode, id, navigate])
 
-		if (siteData) {
-			setState(siteData)
+	const initialData = useMemo<DefaultSite>(() => {
+		if (mode === 'add' || !location.pathname.includes('site')) {
+			return resetCounter > 0 ? { ...defaultState, id: undefined } : defaultState
 		}
-	}, [mode, siteData, location.state, defaultState, navigate, id])
+		if (siteData) {
+			return siteData
+		}
+		if (initialDataFromState) {
+			return initialDataFromState
+		}
+		return defaultState
+	}, [mode, location.pathname, resetCounter, defaultState, siteData, initialDataFromState])
+
+	const isNotFound = isError && error instanceof NotFoundError
 
 	const refreshInitialData = useCallback(async () => {
 		if (!location.pathname.includes('site')) return
 
 		if (mode === 'add') {
-			setState({ id: undefined, ...defaultState })
+			setResetCounter(c => c + 1)
 		} else if (id) {
 			await refetch()
 		}
-	}, [defaultState, location.pathname, mode, refetch, id])
+	}, [location.pathname, mode, refetch, id])
 
 	// 6. Función de Reintento
 	const onRetry = useCallback(() => {
-		setNotFound(false) // Limpiamos el error 404 antes de reintentar
-		refetch()
-	}, [refetch, setNotFound])
+		void refetch()
+	}, [refetch])
 
 	// Retorna el modo del formulario, el estado inicial y la función para resetear el estado.
 	return {
 		mode,
-		initialData: state,
+		initialData,
 		isLoading,
 		isError,
 		isNotFound,

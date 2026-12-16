@@ -109,7 +109,7 @@ export function useGenericFilter<T>(config: UseFilterConfig<T>): T & UseGenericF
 	 */
 	const cleanFilters = useCallback(() => {
 		setSearchParams(new URLSearchParams())
-	}, [searchParams])
+	}, [setSearchParams])
 
 	/**
 	 * @async

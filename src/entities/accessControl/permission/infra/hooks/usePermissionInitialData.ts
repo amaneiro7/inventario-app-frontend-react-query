@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { PermissionGetter } from '../../application/PermissionGetter'
 import { PermissionGetService } from '../service/permissionGet.service'
@@ -31,15 +31,17 @@ export function usePermissionInitialData(defaultState: DefaultPermission): {
 	refreshInitialData: () => void
 	onRetry: () => void
 } {
-	const { id, location, navigate, mode, isNotFound, setNotFound, checkIsNotFound } =
-		useFormRoutingContext()
+	const { id, location, mode } = useFormRoutingContext()
+	const [resetCounter, setResetCounter] = useState(0)
 
 	// 1. Datos iniciales del estado de la ruta (si existen)
-	const initialDataFromState = location.state?.permission
-		? mapPermissionToState(location.state.permission)
-		: undefined
+	const routePermission = location.state?.permission
+	const initialDataFromState = useMemo(
+		() => (routePermission ? mapPermissionToState(routePermission) : undefined),
+		[routePermission]
+	)
 
-	// Consulta para obtener los datos de la marca si el modo es editar y no hay datos en el estado de la ubicación.
+	// Consulta para obtener los datos del permiso si el modo es editar y no hay datos en el estado de la ubicación.
 	const {
 		data: permissionData,
 		refetch,
@@ -72,55 +74,41 @@ export function usePermissionInitialData(defaultState: DefaultPermission): {
 		select: data => mapPermissionToState(data)
 	})
 
-	const [initialData, setInitialData] = useState<DefaultPermission>(
-		initialDataFromState || defaultState
-	) // Estado local de la marca.
-
-	// Efecto secundario para manejar el estado inicial y la actualización del estado cuando cambian las dependencias.
-	useEffect(() => {
-		// Si el modo es agregar o no estamos en la ruta de marcas, resetea el estado al estado por defecto.
+	const initialData = useMemo<DefaultPermission>(() => {
 		if (mode === 'add' || !location.pathname.includes('permission')) {
-			setInitialData(defaultState)
-			return
+			return resetCounter > 0 ? { ...defaultState, id: undefined } : defaultState
 		}
-
-		// Si hay error (no 404), resetear el estado isNotFound
-		if (isError && !(error instanceof NotFoundError)) {
-			setNotFound(false)
-		}
-		checkIsNotFound(error)
-
-		// Si hay datos en el estado de la ubicación, actualiza el estado con esos datos.
 		if (permissionData) {
-			// Si hay datos de la API, actualiza el estado con esos datos.
-			setInitialData(permissionData)
+			return permissionData
 		}
-	}, [mode, permissionData, location.state, defaultState, navigate, id, error])
+		if (initialDataFromState) {
+			return initialDataFromState
+		}
+		return defaultState
+	}, [mode, location.pathname, resetCounter, defaultState, permissionData, initialDataFromState])
+
+	const isNotFound = isError && error instanceof NotFoundError
 
 	/**
 	 * Resetea el estado del formulario a su valor inicial o a los datos obtenidos de la API en modo edición.
 	 * @returns {Promise<void>} Una promesa que se resuelve cuando el estado ha sido reseteado.
 	 */
 	const refreshInitialData = useCallback(async () => {
-		// Si no estamos en la ruta de marcas, no hace nada.
+		// Si no estamos en la ruta de permisos, no hace nada.
 		if (!location.pathname.includes('permission')) return
 		if (mode === 'add') {
-			setInitialData({
-				id: undefined,
-				...defaultState
-			})
+			setResetCounter(c => c + 1)
 			// Si el modo es agregar, resetea el estado al estado por defecto creando un nuevo objeto.
 		} else if (id) {
-			// Si el modo es editar, vuelve a obtener los datos de la marca de la API y actualiza el estado.
+			// Si el modo es editar, vuelve a obtener los datos del permiso de la API y actualiza el estado.
 			await refetch()
 		}
-	}, [defaultState, location.pathname, mode, refetch, id])
+	}, [location.pathname, mode, refetch, id])
 
 	// 6. Función de Reintento
 	const onRetry = useCallback(() => {
-		setNotFound(false) // Limpiamos el error 404 antes de reintentar
-		refetch()
-	}, [refetch, setNotFound])
+		void refetch()
+	}, [refetch])
 
 	// Retorna el modo del formulario, el estado inicial y la función para resetear el estado.
 	return {

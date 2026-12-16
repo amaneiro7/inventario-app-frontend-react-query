@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useMemo } from 'react'
 import { EmployeePhoneNumber } from '@/entities/employee/employee/domain/value-object/EmployeePhoneNumber'
 
 interface PhoneInputProps {
@@ -40,20 +40,17 @@ const operadoras = [{ id: '0412' }, { id: '0414' }, { id: '0424' }, { id: '0416'
  * @returns An object containing error message, error status, and change handlers for the phone input.
  */
 export const usePhone = ({ handlePhoneChange, index, numero, operadora }: PhoneInputProps) => {
-	const [errorMessage, setErrorMessage] = useState('')
-	const [isError, setIsError] = useState(false)
-
-	useEffect(() => {
+	const { isError, errorMessage } = useMemo(() => {
 		const combinedValue = `${operadora}${numero}`
 
 		if (combinedValue.length === 0) {
-			setIsError(false)
-			setErrorMessage('')
-			return
+			return { isError: false, errorMessage: '' }
 		}
 		const isValid = EmployeePhoneNumber.isValid({ value: combinedValue })
-		setIsError(!isValid)
-		setErrorMessage(isValid ? '' : EmployeePhoneNumber.invalidMessage())
+		return {
+			isError: !isValid,
+			errorMessage: isValid ? '' : EmployeePhoneNumber.invalidMessage()
+		}
 	}, [numero, operadora])
 
 	const handleOperadoraChange = useCallback(

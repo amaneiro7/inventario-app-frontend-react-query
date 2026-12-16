@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useMemo } from 'react'
 import { codigosAreaVenezuela } from '@/entities/employee/employee/domain/value-object/codigosAreaVenezuela'
 import { EmployeeExtension } from '@/entities/employee/employee/domain/value-object/EmployeeExtension'
 import { groupBy } from '@/shared/lib/utils/groupBy'
@@ -40,9 +40,6 @@ interface ExtensionInputProps {
  * @returns An object containing error message, error status, grouped area codes, and change handlers for the extension input.
  */
 export function useExtension({ operadora, numero, index, handlePhoneChange }: ExtensionInputProps) {
-	const [errorMessage, setErrorMessage] = useState('')
-	const [isError, setIsError] = useState(false)
-
 	/**
 	 * Memoized grouping of Venezuelan area codes by state.
 	 */
@@ -56,17 +53,17 @@ export function useExtension({ operadora, numero, index, handlePhoneChange }: Ex
 		return sortedStates
 	}, [])
 
-	useEffect(() => {
+	const { isError, errorMessage } = useMemo(() => {
 		const combinedValue = `${operadora}${numero}`
 
 		if (combinedValue.length === 0) {
-			setIsError(false)
-			setErrorMessage('')
-			return
+			return { isError: false, errorMessage: '' }
 		}
 		const isValid = EmployeeExtension.isValid({ value: combinedValue })
-		setIsError(!isValid)
-		setErrorMessage(isValid ? '' : EmployeeExtension.invalidMessage())
+		return {
+			isError: !isValid,
+			errorMessage: isValid ? '' : EmployeeExtension.invalidMessage()
+		}
 	}, [numero, operadora])
 
 	/**

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { RegionGetService } from '../service/regionGet.service'
 import { RegionGetter } from '../../application/RegionGetter'
@@ -21,13 +21,15 @@ export function useRegionInitialData(defaultState: DefaultRegion): {
 	refreshInitialData: () => void
 	onRetry: () => void
 } {
-	const { id, location, navigate, mode, isNotFound, setNotFound, checkIsNotFound } =
-		useFormRoutingContext()
+	const { id, location, navigate, mode } = useFormRoutingContext()
+	const [resetCounter, setResetCounter] = useState(0)
 
 	// 1. Datos iniciales del estado de la ruta (si existen)
-	const initialDataFromState = location.state?.region
-		? mapRegionToState(location.state.region)
-		: undefined
+	const routeRegion = location.state?.region
+	const initialDataFromState = useMemo(
+		() => (routeRegion ? mapRegionToState(routeRegion) : undefined),
+		[routeRegion]
+	)
 
 	const {
 		data: regionData,
@@ -61,49 +63,46 @@ export function useRegionInitialData(defaultState: DefaultRegion): {
 		select: data => mapRegionToState(data)
 	})
 
-	const [state, setState] = useState<DefaultRegion>(initialDataFromState || defaultState)
-
 	useEffect(() => {
-		if (mode !== 'edit' || !location.pathname.includes('region')) {
-			setState(defaultState)
-			return
-		}
-
-		if (!id) {
+		if (mode === 'edit' && !id) {
 			navigate('/error')
-			return
 		}
+	}, [mode, id, navigate])
 
-		// Si hay error (no 404), resetear el estado isNotFound
-		if (isError && !(error instanceof NotFoundError)) {
-			setNotFound(false)
+	const initialData = useMemo<DefaultRegion>(() => {
+		if (mode !== 'edit' || !location.pathname.includes('region')) {
+			return resetCounter > 0 ? { ...defaultState, id: undefined } : defaultState
 		}
-		checkIsNotFound(error)
 		if (regionData) {
-			setState(regionData)
+			return regionData
 		}
-	}, [mode, regionData, location.state, defaultState, navigate, id])
+		if (initialDataFromState) {
+			return initialDataFromState
+		}
+		return defaultState
+	}, [mode, location.pathname, resetCounter, defaultState, regionData, initialDataFromState])
+
+	const isNotFound = isError && error instanceof NotFoundError
 
 	const refreshInitialData = useCallback(async () => {
 		if (!location.pathname.includes('region')) return
 
 		if (mode === 'add') {
-			setState({ id: undefined, ...defaultState })
+			setResetCounter(c => c + 1)
 		} else if (id) {
 			await refetch()
 		}
-	}, [defaultState, location.pathname, mode, refetch, id])
+	}, [location.pathname, mode, refetch, id])
 
 	// 6. Función de Reintento
 	const onRetry = useCallback(() => {
-		setNotFound(false) // Limpiamos el error 404 antes de reintentar
-		refetch()
-	}, [refetch, setNotFound])
+		void refetch()
+	}, [refetch])
 
 	// Retorna el modo del formulario, el estado inicial y la función para resetear el estado.
 	return {
 		mode,
-		initialData: state,
+		initialData,
 		isLoading,
 		isError,
 		isNotFound,

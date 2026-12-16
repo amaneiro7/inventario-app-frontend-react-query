@@ -54,7 +54,7 @@ export default function ListFinantialPrinter() {
 		handlePageClick,
 		handleSort,
 		handleChange,
-		handleMultipleChange,
+		handleMultipleChange: _handleMultipleChange,
 		mainCategoryId,
 		...query
 	} = useFinantialPrinterFilter()

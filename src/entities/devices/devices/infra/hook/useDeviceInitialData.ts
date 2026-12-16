@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { DeviceGetService } from '../service/deviceGet.service'
 import { DeviceGetter } from '../../application/DeviceGetter'
@@ -29,12 +29,14 @@ export function useDeviceInitialData(defaultState: DefaultDevice): {
 	isError: boolean
 	onRetry: () => void
 } {
-	const { id, location, navigate, mode, isNotFound, setNotFound, checkIsNotFound } =
-		useFormRoutingContext()
+	const { id, location, navigate, mode } = useFormRoutingContext()
+	const [resetCounter, setResetCounter] = useState(0)
 
-	const initialDataFromState = location.state?.device
-		? mapDeviceToState(location.state.device).mappedData
-		: undefined
+	const routeDevice = location.state?.device
+	const initialDataFromState = useMemo(
+		() => (routeDevice ? mapDeviceToState(routeDevice).mappedData : undefined),
+		[routeDevice]
+	)
 
 	// Consulta para obtener los datos del dispositivo si el modo es editar y no hay datos en el estado de la ubicación.
 	const {
@@ -69,33 +71,26 @@ export function useDeviceInitialData(defaultState: DefaultDevice): {
 		select: data => mapDeviceToState(data)
 	})
 
-	const [state, setState] = useState<DefaultDevice>(initialDataFromState || defaultState) // Estado local del dispositivo.
-
-	// Efecto secundario para manejar el estado inicial y la actualización del estado cuando cambian las dependencias.
 	useEffect(() => {
-		// Si el modo es agregar o no estamos en la ruta de dispositivos, resetea el estado al estado por defecto.
-		if (mode === 'add' || !location.pathname.includes('device')) {
-			setState(defaultState)
-			return
-		}
-
-		// Si no hay un ID, navega a la página de error.
-		if (!id) {
+		if (mode === 'edit' && !id) {
 			navigate('/error')
-			return
 		}
+	}, [mode, id, navigate])
 
-		// Si hay error (no 404), resetear el estado isNotFound
-		if (isError && !(error instanceof NotFoundError)) {
-			setNotFound(false)
+	const initialData = useMemo<DefaultDevice>(() => {
+		if (mode === 'add' || !location.pathname.includes('device')) {
+			return resetCounter > 0 ? { ...defaultState, id: undefined } : defaultState
 		}
-		checkIsNotFound(error)
-		// Si hay datos en el estado de la ubicación, actualiza el estado con esos datos.
 		if (deviceData) {
-			// Si hay datos de la API, mapea los datos al estado.
-			setState(deviceData.mappedData)
+			return deviceData.mappedData
 		}
-	}, [mode, deviceData, location.state, defaultState, navigate, id])
+		if (initialDataFromState) {
+			return initialDataFromState
+		}
+		return defaultState
+	}, [mode, location.pathname, resetCounter, defaultState, deviceData, initialDataFromState])
+
+	const isNotFound = isError && error instanceof NotFoundError
 
 	/**
 	 * Función para resetear el estado del dispositivo.
@@ -105,26 +100,22 @@ export function useDeviceInitialData(defaultState: DefaultDevice): {
 		if (!location.pathname.includes('device')) return
 		// Si el modo es agregar, resetea el estado al estado por defecto.
 		if (mode === 'add') {
-			setState({
-				id: undefined,
-				...defaultState
-			})
+			setResetCounter(c => c + 1)
 		} else {
 			// Si el modo es editar, vuelve a obtener los datos del dispositivo de la API y actualiza el estado.
 			await refetch()
 		}
-	}, [defaultState, location.pathname, mode, refetch])
+	}, [location.pathname, mode, refetch])
 
 	// 6. Función de Reintento
 	const onRetry = useCallback(() => {
-		setNotFound(false) // Limpiamos el error 404 antes de reintentar
-		refetch()
-	}, [refetch, setNotFound])
+		void refetch()
+	}, [refetch])
 
 	// Retorna el modo del formulario, el estado inicial y la función para resetear el estado.
 	return {
 		mode,
-		initialData: state,
+		initialData,
 		deviceData: deviceData?.originalData,
 		isLoading,
 		isError,

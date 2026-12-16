@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useFormRoutingContext } from '@/shared/lib/hooks/useFormRoutingContext'
 import { BrandGetter } from '@/entities/brand/application/BrandGetter'
@@ -31,13 +31,16 @@ export function useBrandInitialData(defaultState: DefaultBrand): {
 	refreshInitialData: () => void
 	onRetry: () => void
 } {
-	const { id, location, navigate, mode, isNotFound, setNotFound, checkIsNotFound } =
-		useFormRoutingContext()
+	const { id, location, navigate, mode } = useFormRoutingContext()
+	const [resetCounter, setResetCounter] = useState(0)
 
 	// 1. Datos iniciales del estado de la ruta (si existen)
-	const initialDataFromState = location.state?.brand
-		? mapBrandToState(location.state.brand)
-		: undefined
+	const routeBrand = location.state?.brand
+	const initialDataFromState = useMemo(
+		() => (routeBrand ? mapBrandToState(routeBrand) : undefined),
+		[routeBrand]
+	)
+
 	// Consulta para obtener los datos de la marca si el modo es editar y no hay datos en el estado de la ubicación.
 	const {
 		data: brandData,
@@ -71,33 +74,26 @@ export function useBrandInitialData(defaultState: DefaultBrand): {
 		select: data => mapBrandToState(data)
 	})
 
-	const [initialData, setInitialData] = useState<DefaultBrand>(
-		initialDataFromState || defaultState
-	)
-	// Efecto secundario para manejar el estado inicial y la actualización del estado cuando cambian las dependencias.
 	useEffect(() => {
-		// Redireccionar si falta ID en modo edición
 		if (mode === 'edit' && !id) {
 			navigate('/error', { replace: true })
-			return
 		}
-		// Si el modo es agregar o no estamos en la ruta de marcas, resetea el estado al estado por defecto.
+	}, [mode, id, navigate])
+
+	const initialData = useMemo<DefaultBrand>(() => {
 		if (mode === 'add' || !location.pathname.includes('brand')) {
-			setInitialData(defaultState)
-			return
+			return resetCounter > 0 ? { ...defaultState, id: undefined } : defaultState
 		}
-
-		// Si hay error (no 404), resetear el estado isNotFound
-		if (isError && !(error instanceof NotFoundError)) {
-			setNotFound(false)
-		}
-		checkIsNotFound(error)
-
 		if (brandData) {
-			// Si hay datos de la API, actualiza el estado con esos datos.
-			setInitialData(brandData)
+			return brandData
 		}
-	}, [mode, id, brandData, location.pathname, defaultState, navigate, isError, error])
+		if (initialDataFromState) {
+			return initialDataFromState
+		}
+		return defaultState
+	}, [mode, location.pathname, resetCounter, defaultState, brandData, initialDataFromState])
+
+	const isNotFound = isError && error instanceof NotFoundError
 
 	/**
 	 * Resetea el estado del formulario a su valor inicial o a los datos obtenidos de la API en modo edición.
@@ -107,22 +103,18 @@ export function useBrandInitialData(defaultState: DefaultBrand): {
 		// Si no estamos en la ruta de marcas, no hace nada.
 		if (!location.pathname.includes('brand')) return
 		if (mode === 'add') {
-			setInitialData({
-				...defaultState,
-				id: undefined
-			})
+			setResetCounter(c => c + 1)
 			// Si el modo es agregar, resetea el estado al estado por defecto creando un nuevo objeto.
 		} else if (id) {
 			// Si el modo es editar, vuelve a obtener los datos de la marca de la API y actualiza el estado.
 			await refetch()
 		}
-	}, [defaultState, location.pathname, mode, refetch, id])
+	}, [location.pathname, mode, refetch, id])
 
 	// 6. Función de Reintento
 	const onRetry = useCallback(() => {
-		setNotFound(false) // Limpiamos el error 404 antes de reintentar
-		refetch()
-	}, [refetch, setNotFound])
+		void refetch()
+	}, [refetch])
 
 	// Retorna el modo del formulario, el estado inicial y la función para resetear el estado.
 	return {

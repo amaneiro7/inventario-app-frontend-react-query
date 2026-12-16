@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { LocationGetService } from '../service/locationGet.service'
 import { LocationGetter } from '../../application/LocationGetter'
@@ -21,10 +21,14 @@ export function useLocationInitialData(defaultState: DefaultLocation): {
 	refreshInitialData: () => void
 	onRetry: () => void
 } {
-	const { id, location, navigate, mode, isNotFound, setNotFound, checkIsNotFound } =
-		useFormRoutingContext()
+	const { id, location, navigate, mode } = useFormRoutingContext()
+	const [resetCounter, setResetCounter] = useState(0)
 
-	const initialDataFromState = location.state?.location ? location.state.location : undefined
+	const routeLocation = location.state?.location
+	const initialDataFromState = useMemo<DefaultLocation | undefined>(
+		() => (routeLocation ? (routeLocation as DefaultLocation) : undefined),
+		[routeLocation]
+	)
 
 	const {
 		data: locationData,
@@ -57,52 +61,46 @@ export function useLocationInitialData(defaultState: DefaultLocation): {
 		},
 		select: data => mapLocationFromState(data)
 	})
-	const [state, setState] = useState<DefaultLocation>(initialDataFromState || defaultState)
 
 	useEffect(() => {
-		if (mode === 'add' || !location.pathname.includes('location')) {
-			setState({
-				...defaultState,
-				id: undefined
-			})
-			return
-		}
-
-		if (!id) {
+		if (mode === 'edit' && !id) {
 			navigate('/error')
-			return
 		}
+	}, [mode, id, navigate])
 
-		// Si hay error (no 404), resetear el estado isNotFound
-		if (isError && !(error instanceof NotFoundError)) {
-			setNotFound(false)
+	const initialData = useMemo<DefaultLocation>(() => {
+		if (mode === 'add' || !location.pathname.includes('location')) {
+			return resetCounter > 0 ? { ...defaultState, id: undefined } : defaultState
 		}
-		checkIsNotFound(error)
-
 		if (locationData) {
-			setState(locationData)
+			return locationData
 		}
-	}, [mode, locationData, location.state, defaultState, navigate, id])
+		if (initialDataFromState) {
+			return initialDataFromState
+		}
+		return defaultState
+	}, [mode, location.pathname, resetCounter, defaultState, locationData, initialDataFromState])
+
+	const isNotFound = isError && error instanceof NotFoundError
 
 	const refreshInitialData = useCallback(async () => {
 		if (!location.pathname.includes('location')) return
 
 		if (mode === 'add') {
-			setState(defaultState)
+			setResetCounter(c => c + 1)
 		} else if (id) {
 			await refetch()
 		}
-	}, [defaultState, location.pathname, mode, refetch, id])
+	}, [location.pathname, mode, refetch, id])
 
 	// 6. Función de Reintento
 	const onRetry = useCallback(() => {
-		setNotFound(false) // Limpiamos el error 404 antes de reintentar
-		refetch()
-	}, [refetch, setNotFound])
+		void refetch()
+	}, [refetch])
 
 	return {
 		mode,
-		initialData: state,
+		initialData,
 		isLoading,
 		isError,
 		isNotFound,

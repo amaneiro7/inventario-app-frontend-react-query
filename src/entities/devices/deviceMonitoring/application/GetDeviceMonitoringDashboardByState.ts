@@ -24,10 +24,10 @@ export class GetDeviceMonitoringDashboardByState {
 	 * @returns {Promise<DeviceMonitoringDashboardByStateDto>} Una promesa que se resuelve con el DTO del dashboard de monitoreo de dispositivos por estado.
 	 */
 	async execute({
-		pageNumber,
-		pageSize,
-		orderBy,
-		orderType,
+		pageNumber: _pageNumber,
+		pageSize: _pageSize,
+		orderBy: _orderBy,
+		orderType: _orderType,
 		...query
 	}: DeviceMonitoringFilters): Promise<DeviceMonitoringDashboardByStateDto> {
 		const queryParams = await createDeviceMonitoringParams(query)

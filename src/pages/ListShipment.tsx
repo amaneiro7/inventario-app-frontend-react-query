@@ -44,7 +44,7 @@ const TableShipmentWrapper = lazy(() =>
 export default function ListShipment() {
 	const filterAsideRef = useRef<FilterAsideRef>(null)
 	const navigate = useNavigate()
-	const { cleanFilters, handlePageSize, handlePageClick, handleSort, handleChange,handleMultipleChange, ...query } =
+	const { cleanFilters, handlePageSize, handlePageClick, handleSort, handleChange, handleMultipleChange: _handleMultipleChange, ...query } =
 		useShipmentFilter()
 
 	// const { download, isDownloading } = useDownloadExcelService()

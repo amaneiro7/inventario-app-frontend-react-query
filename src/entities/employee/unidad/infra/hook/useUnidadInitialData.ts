@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { UnidadGetService } from '../service/unidadGet.service'
 import { UnidadGetter } from '../../application/UnidadGetter'
@@ -29,12 +29,14 @@ export function useUnidadInitialData(defaultState: DefaultUnidad): {
 	refreshInitialData: () => void
 	onRetry: () => void
 } {
-	const { id, location, navigate, mode, isNotFound, setNotFound, checkIsNotFound } =
-		useFormRoutingContext()
+	const { id, location, navigate, mode } = useFormRoutingContext()
+	const [resetCounter, setResetCounter] = useState(0)
 
-	const initialDataFromState = location.state?.Unidad
-		? mapUnidadToState(location.state.Unidad)
-		: undefined
+	const routeUnidad = location.state?.Unidad
+	const initialDataFromState = useMemo(
+		() => (routeUnidad ? mapUnidadToState(routeUnidad) : undefined),
+		[routeUnidad]
+	)
 
 	const {
 		data: UnidadData,
@@ -68,28 +70,26 @@ export function useUnidadInitialData(defaultState: DefaultUnidad): {
 		select: data => mapUnidadToState(data)
 	})
 
-	const [state, setState] = useState<DefaultUnidad>(initialDataFromState || defaultState)
-
 	useEffect(() => {
-		if (mode === 'add' || !location.pathname.includes('unidad')) {
-			setState(defaultState)
-			return
-		}
-
-		if (!id) {
+		if (mode === 'edit' && !id) {
 			navigate('/error')
-			return
 		}
-		// Si hay error (no 404), resetear el estado isNotFound
-		if (isError && !(error instanceof NotFoundError)) {
-			setNotFound(false)
-		}
-		checkIsNotFound(error)
+	}, [mode, id, navigate])
 
-		if (UnidadData) {
-			setState(UnidadData)
+	const initialData = useMemo<DefaultUnidad>(() => {
+		if (mode === 'add' || !location.pathname.includes('unidad')) {
+			return resetCounter > 0 ? { ...defaultState, id: undefined } : defaultState
 		}
-	}, [mode, UnidadData, location.state, defaultState, navigate, id])
+		if (UnidadData) {
+			return UnidadData
+		}
+		if (initialDataFromState) {
+			return initialDataFromState
+		}
+		return defaultState
+	}, [mode, location.pathname, resetCounter, defaultState, UnidadData, initialDataFromState])
+
+	const isNotFound = isError && error instanceof NotFoundError
 
 	/**
 	 * Resets the form state. If in 'add' mode, it resets to the default state.
@@ -99,21 +99,20 @@ export function useUnidadInitialData(defaultState: DefaultUnidad): {
 		if (!location.pathname.includes('unidad')) return
 
 		if (mode === 'add') {
-			setState({ id: undefined, ...defaultState })
+			setResetCounter(c => c + 1)
 		} else if (id) {
 			await refetch()
 		}
-	}, [defaultState, location.pathname, mode, refetch, id])
+	}, [location.pathname, mode, refetch, id])
 
 	// 6. Función de Reintento
 	const onRetry = useCallback(() => {
-		setNotFound(false) // Limpiamos el error 404 antes de reintentar
-		refetch()
-	}, [refetch, setNotFound])
+		void refetch()
+	}, [refetch])
 
 	return {
 		mode,
-		initialData: state,
+		initialData,
 		isLoading,
 		isError,
 		isNotFound,
