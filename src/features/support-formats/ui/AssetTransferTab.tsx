@@ -302,7 +302,7 @@ export function AssetTransferTab() {
 							}
 						/>
 					</div>
-					<div className="flex flex-wrap gap-2">
+					<div className="flex flex-wrap gap-2 mb-5.5">
 						<button
 							type="button"
 							disabled={!selectedDeviceId || isAddingDevice}

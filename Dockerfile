@@ -19,17 +19,18 @@ FROM base AS builder
 COPY package.json pnpm-lock.yaml ./
 
 # Instalamos dependencias con store cacheado en BuildKit y sin scripts innecesarios
+# --config.minimumReleaseAge=0 evita rechazar paquetes recién publicados que ya están fijados en pnpm-lock.yaml
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
-    pnpm install --frozen-lockfile --ignore-scripts --store-dir=/pnpm/store
+    pnpm install --frozen-lockfile --ignore-scripts --store-dir=/pnpm/store --config.minimumReleaseAge=0
 
 # Copiamos únicamente los archivos necesarios para compilar
 COPY tsconfig*.json vite.config.ts postcss.config.js index.html .env.production ./
 COPY public ./public
 COPY src ./src
 
-# Compilamos reutilizando caché incremental de TypeScript (.tsbuildinfo)
+# Compilamos reutilizando caché incremental de TypeScript (.tsbuildinfo) y omitiendo re-verificar deps en red
 RUN --mount=type=cache,id=tsbuildinfo,target=/app/node_modules/.tmp \
-    pnpm run build
+    pnpm --config.verifyDepsBeforeRun=false run build
 
 # --- Etapa 3: Runner (Imagen Final ligera) ---
 FROM nginx:alpine

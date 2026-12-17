@@ -76,7 +76,7 @@ export function InstallationControlTab() {
 						/>
 						{fetchError && <p className="mt-1 text-xs text-red-600">{fetchError}</p>}
 					</div>
-					<div className="flex flex-wrap gap-2">
+					<div className="mb-5.5 flex flex-wrap gap-2">
 						<button
 							type="button"
 							onClick={handleReset}

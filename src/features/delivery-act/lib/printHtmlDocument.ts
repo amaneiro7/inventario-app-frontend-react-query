@@ -1,3 +1,5 @@
+import DOMPurify from 'dompurify'
+
 interface ParsedPrintDocument {
 	title: string
 	stylesheetUrls: string[]
@@ -154,7 +156,13 @@ export function printHtmlDocument(html: string): void {
 		doc.body.className = bodyClass
 	}
 
-	doc.body.innerHTML = bodyHtml
+	const sanitizedFragment = DOMPurify.sanitize(bodyHtml, {
+		RETURN_DOM_FRAGMENT: true
+	})
+
+	if (sanitizedFragment) {
+		doc.body.replaceChildren(doc.importNode(sanitizedFragment, true))
+	}
 
 	const triggerPrint = async () => {
 		await Promise.all([waitForStylesheets(doc), waitForImages(doc)])
