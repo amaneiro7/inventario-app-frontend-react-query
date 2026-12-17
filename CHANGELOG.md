@@ -3,6 +3,12 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 
 
+## [2.2.0-rc.2](https://github.com/amaneiro7/inventario-app-frontend-react-query/compare/v2.2.0-rc.1...v2.2.0-rc.2) (2026-12-17)
+
+### Correcciones
+
+* errores al compilar en el dockerfile ([d913157](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/d9131579a3e5bc982474138663c54e7b5c5e1df5))
+
 ## [2.2.0-rc.1](https://github.com/amaneiro7/inventario-app-frontend-react-query/compare/v2.2.0-rc.0...v2.2.0-rc.1) (2026-12-16)
 
 ### Correcciones
