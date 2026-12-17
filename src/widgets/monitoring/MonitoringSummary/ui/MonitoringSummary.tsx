@@ -50,7 +50,6 @@ export const MonitoringSummary = memo(
 			<section
 				className="flex gap-4"
 				aria-label="Resumen del Estado de la Conectividad de la Red"
-				role="region"
 			>
 				<BasicStatCard
 					title="Total de Conexiones"

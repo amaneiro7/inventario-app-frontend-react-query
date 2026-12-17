@@ -17,6 +17,7 @@ interface DeviceTransferListProps {
 	readonly?: boolean
 	isLoading?: boolean
 	onAddDevice: (name: 'addDevice', value: string) => void
+	onAddDevices?: (name: 'addDevices', value: string[]) => void
 	onRemoveDevice: (name: 'removeDevice', value: string) => void
 }
 
@@ -31,6 +32,7 @@ export function DeviceTransferList({
 	readonly = false,
 	isLoading = false,
 	onAddDevice,
+	onAddDevices,
 	onRemoveDevice
 }: DeviceTransferListProps) {
 	const {
@@ -39,7 +41,10 @@ export function DeviceTransferList({
 		selectedDevicesData,
 		suggestedPeripherals,
 		loading,
+		isFetchingLinked,
 		missingInitialIds,
+		autoIncludePeripherals,
+		setAutoIncludePeripherals,
 		handleAddDevice,
 		handleAddSuggestedPeripheral,
 		handleAddAllSuggestedPeripherals,
@@ -49,6 +54,7 @@ export function DeviceTransferList({
 	} = useDeviceTransferList({
 		devices,
 		onAddDevice,
+		onAddDevices,
 		onRemoveDevice
 	})
 
@@ -57,6 +63,23 @@ export function DeviceTransferList({
 			{missingInitialIds.map(id => (
 				<InitialDeviceLoader key={id} id={id} onLoad={handleInitialDeviceLoad} />
 			))}
+
+			{!readonly && (
+				<label className="mb-2 inline-flex cursor-pointer items-center gap-2 text-xs text-slate-700">
+					<input
+						type="checkbox"
+						checked={autoIncludePeripherals}
+						onChange={event => setAutoIncludePeripherals(event.target.checked)}
+						className="accent-azul h-3.5 w-3.5 rounded"
+					/>
+					<span>
+						Incluir periféricos vinculados automáticamente al seleccionar un equipo
+					</span>
+					{isFetchingLinked && (
+						<span className="text-azul text-[11px]">(Buscando vínculos...)</span>
+					)}
+				</label>
+			)}
 
 			<div className="grid items-start justify-between gap-4 md:grid-cols-2">
 				<Combobox
@@ -74,7 +97,9 @@ export function DeviceTransferList({
 					options={availableOptions}
 					autoClosePopover={false}
 					onInputChange={setInputValue}
-					onChangeValue={(_name, value) => handleAddDevice(value)}
+					onChangeValue={(_name, value) => {
+						void handleAddDevice(value)
+					}}
 					displayAccessor="serial"
 					readOnly={readonly}
 					renderOption={DeviceRenderOption}
@@ -131,7 +156,7 @@ export function DeviceTransferList({
 				<Alert className="mt-3 border-sky-300 bg-sky-50 text-sky-900">
 					<Monitor className="h-4 w-4 text-sky-700!" />
 					<AlertTitle className="flex flex-wrap items-center justify-between gap-2">
-						<span>Periféricos vinculados detectados</span>
+						<span>Equipos y periféricos vinculados detectados</span>
 						{suggestedPeripherals.length > 1 && (
 							<button
 								type="button"
@@ -145,8 +170,8 @@ export function DeviceTransferList({
 					</AlertTitle>
 					<AlertDescription className="mt-1.5 space-y-2">
 						<p>
-							Hay periféricos vinculados a uno o más equipos seleccionados que aún no
-							están en este envío:
+							Se detectaron dispositivos vinculados a los equipos seleccionados que
+							aún no están en este envío:
 						</p>
 						<ul className="space-y-1.5">
 							{suggestedPeripherals.map(item => (
@@ -157,7 +182,11 @@ export function DeviceTransferList({
 									<span>
 										<strong>{item.categoryName}</strong> · {item.serial}{' '}
 										<span className="text-sky-700">
-											(vinculado a {item.parentSerial})
+											(
+											{item.relationType === 'peripheral'
+												? `vinculado a ${item.relatedToSerial}`
+												: `equipo principal de ${item.relatedToSerial}`}
+											)
 										</span>
 									</span>
 									<button

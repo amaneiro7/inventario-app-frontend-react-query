@@ -44,6 +44,8 @@ export const VenezuelaMap = memo(
 				>
 					<ComposableMap
 						projection="geoMercator"
+						// Mapa SVG interactivo
+						// oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
 						role="img"
 						aria-label="Mapa interactivo de Venezuela mostrando el estado de equipos por estado"
 						projectionConfig={{

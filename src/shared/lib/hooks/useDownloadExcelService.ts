@@ -16,10 +16,10 @@ import { type Source } from '@/types/type'
 import { type DeviceBaseFilters } from '@/entities/devices/devices/application/createDeviceQueryParams'
 
 export function useDownloadExcelService() {
-	const { events } = useAuthStore.getState()
 	const [isDownloading, setIsDownloading] = useState(false)
 	const download = useCallback(
 		async ({ query, source }: { query: DeviceBaseFilters; source: Source }) => {
+			const { events } = useAuthStore.getState()
 			setIsDownloading(true)
 			try {
 				if (source === 'model') {

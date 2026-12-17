@@ -42,7 +42,7 @@ export class AppSettingsValue extends StringValueObject {
 			case SettingsTypeEnum.JSON:
 				try {
 					JSON.parse(value)
-				} catch (error) {
+				} catch {
 					throw new InvalidArgumentError(`El valor '${value}' no es un JSON válido.`)
 				}
 				break

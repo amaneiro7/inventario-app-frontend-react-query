@@ -5,7 +5,6 @@ export const Table = forwardRef<HTMLTableElement, React.HtmlHTMLAttributes<HTMLT
 	({ className, ...props }, ref) => (
 		<table
 			tabIndex={-1}
-			role="table"
 			ref={ref}
 			className={cn(
 				'w-min-content relative clear-both table border-separate border-spacing-0 overflow-hidden rounded-e-lg',

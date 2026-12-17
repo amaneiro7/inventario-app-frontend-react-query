@@ -65,7 +65,7 @@ export function useCreateUnidad(defaultState?: DefaultUnidad) {
 				payload: { value, full_chain, parentLevel }
 			})
 		},
-		[]
+		[dispatch]
 	)
 
 	return {

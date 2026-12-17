@@ -16,7 +16,6 @@ export function EvaluationComponentBreakdownCard({
 	return (
 		<Card
 			className="flex h-full w-full flex-col"
-			role="region"
 			aria-labelledby="evaluation-components-title"
 			aria-describedby="evaluation-components-description"
 		>
@@ -30,7 +29,7 @@ export function EvaluationComponentBreakdownCard({
 				</CardDescription>
 			</CardHeader>
 			<CardContent>
-				<section className="h-100 rounded-lg border bg-slate-100 shadow-lg" role="region">
+				<section className="h-100 rounded-lg border bg-slate-100 shadow-lg">
 					<h2 className="sr-only">Detalle de compatibilidad por componente</h2>
 
 					<p className="sr-only">

@@ -33,7 +33,6 @@ export const MonitoringChart = memo(
 		return (
 			<Card
 				className="flex h-full w-full flex-col"
-				role="region"
 				aria-labelledby={cardTitleId}
 				aria-describedby={cardDescriptionId}
 			>

@@ -34,5 +34,5 @@ export function useCloseClickOrEscape<T>({ open, onClose, ref }: Props<T>) {
 			document.removeEventListener('mousedown', handleClickOutside)
 			document.removeEventListener('keydown', handleKeyDown)
 		}
-	}, [onClose, open])
+	}, [onClose, open, ref])
 }

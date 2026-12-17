@@ -47,7 +47,7 @@ export const MigrationRuleTableWrapper = memo(
 			return Array.from({
 				length: query.pageSize ?? MigrationRuleGetByCriteria.defaultPageSize
 			}).map((_, index) => <MigrationRuleTableLoading key={`loader-${index}`} />)
-		}, [query.pageSize, MigrationRuleGetByCriteria.defaultPageSize])
+		}, [query.pageSize])
 		return (
 			<>
 				<TablePageWrapper>

@@ -35,7 +35,7 @@ export function useMemoryRamTypeAnalysys({ data }: UseMemoryRamTypeAnalysisProps
 			})
 		})
 		return Array.from(ramTypes).sort((a, b) => a.localeCompare(b))
-	}, [data, filteredData])
+	}, [filteredData])
 
 	// Nombres unicos para las capacidades de memoria
 	const availableMemValues: string[] = useMemo(() => {
@@ -78,7 +78,7 @@ export function useMemoryRamTypeAnalysys({ data }: UseMemoryRamTypeAnalysisProps
 	const dynamicHeight = useMemo(
 		() => `${prepareGroupedBarData.length * (barHeight * 3) + barSpacing}px`,
 		// Add extra space for margins and labels,
-		[barHeight, barSpacing]
+		[prepareGroupedBarData.length, barHeight, barSpacing]
 	)
 
 	return {

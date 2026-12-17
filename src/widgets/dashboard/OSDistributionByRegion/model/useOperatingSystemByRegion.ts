@@ -298,7 +298,7 @@ export function useOperatingSystemByRegion({ data }: UseOperatingSystemByRegionP
 			result = result.slice(0, MAX_ITEMS_WITHOUT_FILTER)
 		}
 		return result
-	}, [filteredData, viewBy, searchFilter, sortOrder, hasActiveFilters])
+	}, [filteredData, viewBy, searchFilter, sortOrder, hasActiveFilters, typeOfSiteFilter])
 
 	// Clear filters
 	const clearFilters = () => {

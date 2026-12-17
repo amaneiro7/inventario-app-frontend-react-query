@@ -34,7 +34,7 @@ export function TableCellWithChildren({
 		className
 	)
 	return (
-		<td role="cell" tabIndex={-1} className={classes} {...props}>
+		<td tabIndex={-1} className={classes} {...props}>
 			{children}
 		</td>
 	)

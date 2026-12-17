@@ -30,7 +30,7 @@ export const InventoryBrandRow = memo(({ data, isError }: InventoryBrandRowProps
 	return (
 		<>
 			{data?.map(item => (
-				<TableRow>
+				<TableRow key={`${item.name}-${item.brand}-${item.category}-${item.status}`}>
 					<TableCell value={item.name} size="xxLarge">
 						{item.name}
 					</TableCell>

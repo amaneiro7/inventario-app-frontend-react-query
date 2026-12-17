@@ -14,7 +14,6 @@ export function EvaluationGeneralSummaryCard({
 	return (
 		<Card
 			className="flex h-full w-full flex-col"
-			role="region"
 			aria-labelledby="evaluation-pie-title"
 			aria-describedby="evaluation-pie-description"
 		>

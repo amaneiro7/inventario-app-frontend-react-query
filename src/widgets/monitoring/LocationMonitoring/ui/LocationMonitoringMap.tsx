@@ -46,10 +46,10 @@ export const LocationMonitoringMap = memo(
 
 		if (!isLoading && locationMonitorings?.data.length === 0) {
 			return (
-				<div className="col-span-full py-8 text-center text-gray-500" role="status">
+				<output className="col-span-full block py-8 text-center text-gray-500">
 					<p>No se encontraron equipos para los filtros aplicados.</p>
 					<p>Intenta ajustar los filtros o revisa si hay dispositivos registrados.</p>
-				</div>
+				</output>
 			)
 		}
 

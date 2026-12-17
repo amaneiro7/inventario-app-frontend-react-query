@@ -17,7 +17,7 @@ export const TableSkeleton = ({
 				)}
 			>
 				{withTab && (
-					<div className="flex items-center" role="tablist">
+					<div className="flex items-center" aria-hidden="true">
 						<div className="bg-azul flex h-7 animate-pulse items-center justify-center rounded-t-md border-t border-l border-slate-500 p-4 px-4 text-center text-transparent last:border-r">
 							Todos
 						</div>
@@ -26,10 +26,7 @@ export const TableSkeleton = ({
 								<div
 									key={index}
 									className="flex h-7 w-28 animate-pulse items-center justify-center rounded-t-md border-slate-500 p-4 px-4 text-center text-transparent odd:bg-slate-300 even:bg-slate-300/70"
-									role="tab"
-									aria-selected="false"
-									tabIndex={-1}
-								></div>
+								/>
 							))}
 						{
 							// Fallback for when there are no tabs

@@ -51,7 +51,7 @@ export function useUserActions({ userId, onSuccess }: UseUserActionsProps) {
 			setActionToConfirm(action)
 			actionDialogRef.current?.handleOpen()
 		},
-		[userId]
+		[]
 	)
 	const handleCloseAction = () => {
 		actionDialogRef.current?.handleClose()

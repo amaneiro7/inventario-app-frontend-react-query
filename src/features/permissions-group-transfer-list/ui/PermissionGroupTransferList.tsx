@@ -68,7 +68,7 @@ export const PermissionGroupTrasnferList = memo(
 						Grupos de Permisos Seleccionados
 					</Typography>
 					{permissionsGroups.length > 0 ? (
-						<ul role="options" className="flex w-full flex-col rounded">
+						<ul className="flex w-full flex-col rounded">
 							{permissionsGroups.map(permissionGroupId => {
 								const permissionGroup = allPermissionsGroups?.data?.find(
 									pg => pg.id === permissionGroupId

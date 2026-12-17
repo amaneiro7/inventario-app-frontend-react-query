@@ -88,7 +88,7 @@ export function CategoryTransferList({
 					Categorias Seleccionadas
 				</Typography>
 				{categories.length > 0 ? (
-					<ul role="options" className="flex w-full flex-col rounded">
+					<ul className="flex w-full flex-col rounded">
 						{categories.map(categoryId => {
 							const cargo = allCategories?.data?.find(c => c.id === categoryId)
 							return (

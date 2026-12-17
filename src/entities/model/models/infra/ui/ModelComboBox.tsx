@@ -90,7 +90,7 @@ export const ModelCombobox = memo(
 				categoryId,
 				brandId
 			}
-		}, [debouncedSearch, value, name, mainCategoryId, categoryId, brandId])
+		}, [debouncedSearch, value, mainCategoryId, categoryId, brandId])
 
 		const { data: models, isLoading: loading } = useGetAllModel({ query })
 		const options = useMemo(() => models?.data ?? [], [models])
@@ -121,7 +121,7 @@ export const ModelCombobox = memo(
 					props.handleChange(name, value)
 				}
 			},
-			[options, method, props, getModelsData]
+			[method, props, getModelsData]
 		)
 
 		return (

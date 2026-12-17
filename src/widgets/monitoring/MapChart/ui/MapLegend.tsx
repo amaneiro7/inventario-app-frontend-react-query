@@ -17,7 +17,7 @@ export const MapLegend = memo(() => {
 			>
 				Estado de agencias (Online %)
 			</Typography>
-			<ul className="space-y-1 text-xs" role="list">
+			<ul className="space-y-1 text-xs">
 				{COLOR_THRESHOLDS.map(item => (
 					<MapLegendList
 						key={`legend-${item.color}`}

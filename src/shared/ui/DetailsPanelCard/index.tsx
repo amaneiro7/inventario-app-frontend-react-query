@@ -4,8 +4,8 @@ import Typography from '@/shared/ui/Typography'
 import { type ColorType } from '@/shared/ui/Typography/types'
 
 interface DetailsPanelCardProps extends React.DetailedHTMLProps<
-	React.HTMLAttributes<HTMLDivElement>,
-	HTMLDivElement
+	React.HTMLAttributes<HTMLOutputElement>,
+	HTMLOutputElement
 > {
 	value: string
 	color: ColorType
@@ -13,8 +13,7 @@ interface DetailsPanelCardProps extends React.DetailedHTMLProps<
 export const DetailsPanelCard = memo(
 	({ value, color, className, id, title, ...props }: DetailsPanelCardProps) => {
 		return (
-			<div
-				role="status"
+			<output
 				aria-labelledby={id}
 				aria-atomic="true"
 				className={cn(
@@ -32,7 +31,7 @@ export const DetailsPanelCard = memo(
 				<Typography variant="p" option="tiny" color="gray-600">
 					{title}
 				</Typography>
-			</div>
+			</output>
 		)
 	}
 )

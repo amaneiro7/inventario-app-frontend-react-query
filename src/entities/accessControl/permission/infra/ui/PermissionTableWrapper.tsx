@@ -44,7 +44,7 @@ export const PermissionTableWrapper = memo(
 			return Array.from({
 				length: query.pageSize ?? PermissionGetByCriteria.defaultPageSize
 			}).map((_, index) => <PermissionTableLoading key={`loader-${index}`} />)
-		}, [query.pageSize, PermissionGetByCriteria.defaultPageSize])
+		}, [query.pageSize])
 		return (
 			<>
 				<TablePageWrapper>

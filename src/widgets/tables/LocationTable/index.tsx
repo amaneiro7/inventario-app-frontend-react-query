@@ -81,7 +81,7 @@ export const LocationDataWrapper = memo(
 							<LocationInfoBoxSkeleton key={`location-skeleton-${index}`} />
 						))
 					) : displayLocations.length === 0 ? (
-						<div className="col-span-full py-8 text-center text-gray-600" role="status">
+						<output className="col-span-full block py-8 text-center text-gray-600">
 							<MapPin
 								className="mx-auto mb-4 h-12 w-12 text-gray-400"
 								aria-hidden="true"
@@ -90,7 +90,7 @@ export const LocationDataWrapper = memo(
 								No se encontraron ubicaciones.
 							</p>
 							<p>Intenta ajustar tus filtros o agrega nuevas ubicaciones.</p>
-						</div>
+						</output>
 					) : (
 						displayLocations.map(location => {
 							const statusName = location.locationStatus?.name || 'Desconocido'

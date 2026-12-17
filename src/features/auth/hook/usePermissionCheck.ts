@@ -1,6 +1,9 @@
 import { useCallback } from 'react'
-import { useUserPermissions } from './useUserPermissions'
 import { type Permission } from '@/shared/config/permissions'
+import { hasRequiredPermission } from '../lib/hasRequiredPermission'
+import { useUserPermissions } from './useUserPermissions'
+
+export { hasRequiredPermission }
 
 /**
  * A hook that provides a function to check user permissions.
@@ -15,14 +18,8 @@ export const usePermissionCheck = () => {
 	const permissions = data?.permissions
 
 	const hasPermission = useCallback(
-		(requiredPermission?: Permission): boolean => {
-			// If no permission is required, grant access.
-			if (requiredPermission === undefined || requiredPermission === null) {
-				return true
-			}
-			// If permissions are not loaded yet or the user has none, deny access.
-			return permissions?.includes(requiredPermission) ?? false
-		},
+		(requiredPermission?: Permission): boolean =>
+			hasRequiredPermission(permissions, requiredPermission),
 		[permissions]
 	)
 

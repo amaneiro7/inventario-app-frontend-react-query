@@ -54,7 +54,7 @@ export const TableModelWrapper = memo(
 			return Array.from({
 				length: query.pageSize ?? ModelGetByCriteria.defaultPageSize
 			}).map((_, index) => <ModelTableLoading key={`loader-${index}`} />)
-		}, [query.pageSize, ModelGetByCriteria.defaultPageSize])
+		}, [query.pageSize])
 		return (
 			<>
 				<TablePageWrapper>

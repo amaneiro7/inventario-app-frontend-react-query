@@ -47,7 +47,7 @@ export function useCreateEmployee(defaultState?: DefaultEmployee) {
 	const key = useMemo(
 		() =>
 			`employee-${initialEmployeeState?.formData?.id ? initialEmployeeState.formData.id : ''}`,
-		[formData?.id]
+		[]
 	)
 
 	useLayoutEffect(() => {
@@ -76,7 +76,7 @@ export function useCreateEmployee(defaultState?: DefaultEmployee) {
 			return false
 		}
 		return !isDeepEqual(formData, initialData)
-	}, [formData, initialData, isDeepEqual])
+	}, [formData, initialData])
 
 	/**
 	 * Resets the form to its initial state.
@@ -211,7 +211,7 @@ export function useCreateEmployee(defaultState?: DefaultEmployee) {
 				setIsSubmitting(false)
 			}
 		},
-		[formData, refreshInitialData]
+		[errors, formData, hasChanges, refreshInitialData]
 	)
 
 	return {

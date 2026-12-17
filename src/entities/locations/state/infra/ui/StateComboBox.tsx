@@ -33,7 +33,7 @@ export function StateCombobox({
 			regionId,
 			administrativeRegionId
 		}
-	}, [value, regionId, administrativeRegionId])
+	}, [regionId, administrativeRegionId])
 	const { data, isLoading: loading } = useGetAllState(query)
 
 	const options = useMemo(

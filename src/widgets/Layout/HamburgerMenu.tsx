@@ -24,7 +24,6 @@ export const HamburgerMenu = memo(() => {
 			<input
 				type="checkbox"
 				id="nav-toggle"
-				aria-hidden
 				hidden
 				ref={navToggleRef}
 				role="switch"

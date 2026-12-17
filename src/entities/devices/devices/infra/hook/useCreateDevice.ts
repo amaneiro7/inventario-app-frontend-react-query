@@ -79,7 +79,7 @@ export function useCreateDevice(defaultState?: DefaultDevice) {
 		}
 
 		return !isDeepEqual(formData, initialData)
-	}, [formData, initialData, isDeepEqual])
+	}, [formData, initialData])
 
 	// eslint_disable-next-line @typescript-eslint/no-explicit-any
 	const handleChange = useCallback(async (name: Action['type'], value: any) => {
@@ -187,7 +187,7 @@ export function useCreateDevice(defaultState?: DefaultDevice) {
 				setIsSubmitting(false)
 			}
 		},
-		[formData, errors, hasChanges, refreshInitialData, deviceCreator]
+		[formData, errors, hasChanges, refreshInitialData]
 	)
 
 	return {

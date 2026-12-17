@@ -294,6 +294,7 @@ export const MainEmployeeInfo = memo(
 							readOnly={isCedulaReadonly}
 							selectInput={
 								<select
+									aria-label="Nacionalidad"
 									value={nationality ?? ''}
 									onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
 										handleChange('nationality', e.target.value)
@@ -301,7 +302,9 @@ export const MainEmployeeInfo = memo(
 									className="leftIcon appearance-none focus:outline-hidden"
 									disabled={isNationalityReadonly}
 								>
-									<option hidden value="default" />
+									<option hidden value="default">
+										Nacionalidad
+									</option>
 									{nacionalities.map(op => (
 										<option key={op.id} value={op.id}>
 											{op.id}

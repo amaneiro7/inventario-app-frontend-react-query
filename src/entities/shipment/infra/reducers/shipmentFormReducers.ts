@@ -161,6 +161,7 @@ export type Action =
 	| { type: 'status'; payload: { value: DefaultShipment['status'] } }
 	| { type: 'reason'; payload: { value: DefaultShipment['reason'] } }
 	| { type: 'addDevice'; payload: { value: string } }
+	| { type: 'addDevices'; payload: { value: string[] } }
 	| { type: 'removeDevice'; payload: { value: string } }
 
 /**
@@ -283,7 +284,32 @@ export const shipmentFormReducer = (state: State, action: Action): State => {
 			}
 		}
 		case 'addDevice': {
+			if (state.formData.deviceIds.includes(action.payload.value)) {
+				return state
+			}
 			const deviceIds = [...state.formData.deviceIds, action.payload.value]
+
+			return {
+				...state,
+				formData: {
+					...state.formData,
+					deviceIds
+				},
+				required: {
+					...state.required,
+					observation: deviceIds.length === 0
+				}
+			}
+		}
+		case 'addDevices': {
+			const existing = new Set(state.formData.deviceIds)
+			const newIds = [...new Set(action.payload.value)].filter(
+				id => Boolean(id) && !existing.has(id)
+			)
+			if (newIds.length === 0) {
+				return state
+			}
+			const deviceIds = [...state.formData.deviceIds, ...newIds]
 
 			return {
 				...state,

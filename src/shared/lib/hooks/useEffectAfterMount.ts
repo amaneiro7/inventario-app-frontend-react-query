@@ -9,5 +9,6 @@ export function useEffectAfterMount(fn: () => void, deps: unknown[] = []) {
 			return
 		}
 		fn()
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, deps)
 }

@@ -8,7 +8,6 @@ export const TableBody = forwardRef<
 	<tbody
 		ref={ref}
 		className={cn('[&_tr:last-child]:border-0', className)}
-		role="rowgroup"
 		{...props}
 	/>
 ))

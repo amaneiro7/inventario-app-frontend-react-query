@@ -55,7 +55,7 @@ export function useExpiredPasswordChange() {
 				})
 				setTempToken(null) // Limpiar el token temporal
 				navigate('/login')
-			} catch (error) {
+			} catch {
 				// El error ya es notificado por el EventManager en la capa de aplicación
 			} finally {
 				dispatch({ type: 'end_submit' })

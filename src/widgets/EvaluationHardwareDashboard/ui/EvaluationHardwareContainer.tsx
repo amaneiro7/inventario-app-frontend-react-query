@@ -46,7 +46,7 @@ export const EvaluationHardwareDashboardContainer = memo(
 			return Array.from({
 				length: query.pageSize ?? EvaluationHardwareDashboardGetByCriteria.defaultPageSize
 			}).map((_, index) => <EvaluationHardwareTableLoading key={`loader-${index}`} />)
-		}, [query.pageSize, EvaluationHardwareDashboardGetByCriteria.defaultPageSize])
+		}, [query.pageSize])
 
 		return (
 			<>

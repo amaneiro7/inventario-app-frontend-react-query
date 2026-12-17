@@ -18,10 +18,7 @@ export const GroupedTransferList = memo(
 						{title}
 					</AccordionTrigger>
 					<AccordionContent className="p-0">
-						<ul
-							role="list"
-							className="flex w-full flex-col divide-y divide-gray-100 border-t border-gray-200"
-						>
+						<ul className="flex w-full flex-col divide-y divide-gray-100 border-t border-gray-200">
 							{children}
 						</ul>
 					</AccordionContent>

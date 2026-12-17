@@ -53,7 +53,7 @@ export const TableEmployeeWrapper = memo(function ({
 		return Array.from({
 			length: query.pageSize ?? EmployeeGetByCriteria.defaultPageSize
 		}).map((_, index) => <EmployeeTableLoading key={`loader-${index}`} />)
-	}, [query.pageSize, EmployeeGetByCriteria.defaultPageSize])
+	}, [query.pageSize])
 
 	return (
 		<>

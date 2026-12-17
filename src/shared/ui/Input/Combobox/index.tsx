@@ -108,7 +108,7 @@ export const Combobox = memo(function <
 				handlePopoverClose()
 			}
 		},
-		[value, onChangeValue, handlePopoverClose, name]
+		[autoClosePopover, onChangeValue, handlePopoverClose, name]
 	)
 
 	const togglePopover = useCallback(

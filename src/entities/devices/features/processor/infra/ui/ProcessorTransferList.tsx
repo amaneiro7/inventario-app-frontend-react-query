@@ -83,7 +83,7 @@ export function ProcessorTransferList({
 					Procesadores Seleccionados
 				</Typography>
 				{processors.length > 0 ? (
-					<ul role="options" className="flex w-full flex-col rounded">
+					<ul className="flex w-full flex-col rounded">
 						{processorsListName.map(processor => (
 							<TransferListItem
 								key={processor.id}

@@ -33,7 +33,7 @@ export class ErrorBoundary extends Component<Props, State> {
 	 * @param {Error} _ - El error lanzado.
 	 * @returns {State} Un objeto de estado actualizado.
 	 */
-	public static getDerivedStateFromError(_: Error): State {
+	public static getDerivedStateFromError(): State {
 		// Actualiza el estado para que el siguiente renderizado muestre la UI de fallback.
 		return { hasError: true }
 	}

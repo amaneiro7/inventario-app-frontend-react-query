@@ -47,7 +47,7 @@ export const TableShipmentWrapper = memo(
 			return Array.from({
 				length: query.pageSize ?? ShipmentGetByCriteria.defaultPageSize
 			}).map((_, index) => <ShipmentTableLoading key={`loader-${index}`} />)
-		}, [query.pageSize, ShipmentGetByCriteria.defaultPageSize])
+		}, [query.pageSize])
 
 		return (
 			<>

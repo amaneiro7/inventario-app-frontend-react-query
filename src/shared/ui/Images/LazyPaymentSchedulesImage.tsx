@@ -48,9 +48,11 @@ const SCHEDULES: Record<number, any> = {
 	}
 }
 
+const CURRENT_YEAR = new Date().getFullYear()
+
 export const LazyPaymentSchedulesImage = memo(({ year, ...props }: Props) => {
-	const targetYear = year ?? new Date().getFullYear()
-	const images = SCHEDULES[targetYear] ?? SCHEDULES[2024]
+	const targetYear = year ?? CURRENT_YEAR
+	const images = SCHEDULES[targetYear] ?? SCHEDULES[2026] ?? SCHEDULES[2025]
 
 	return (
 		<figure>

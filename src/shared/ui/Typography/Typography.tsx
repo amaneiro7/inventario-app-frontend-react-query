@@ -36,7 +36,6 @@ const Typography = forwardRef<HTMLElement, Props>(
 			transform,
 			variant = 'p',
 			weight,
-			id,
 			...rest
 		},
 		ref

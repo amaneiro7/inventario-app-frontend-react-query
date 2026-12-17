@@ -63,7 +63,7 @@ export const TableWrapper = memo(
 			return Array.from({
 				length: query.pageSize ?? DeviceComputerFilter.defaultPageSize
 			}).map((_, index) => <LoadingComputerRow key={`loader-${index}`} />)
-		}, [query.pageSize, DeviceComputerFilter.defaultPageSize])
+		}, [query.pageSize])
 
 		return (
 			<>

@@ -30,7 +30,6 @@ export const PanelStats = memo(
 				<DetailsPanelCard
 					id="no-equipment-card-title"
 					title={noEquipmentOrLinksMessage}
-					role="status"
 					color="azul"
 					aria-live="polite"
 					value={''}
@@ -45,7 +44,6 @@ export const PanelStats = memo(
 				<DetailsPanelCard
 					id="active-percentage-card-title"
 					title={percentageTitle}
-					role="status"
 					color="azul"
 					value={`${percentage.toFixed(1)}%`}
 					aria-live="polite"
@@ -83,7 +81,6 @@ export const PanelStats = memo(
 					id="network-status-label"
 					aria-labelledby="network-status-label"
 					label="Estado de la Red"
-					role="group"
 					aria-label="Progreso de estado de la red"
 					total={total}
 					value={onlineCount}

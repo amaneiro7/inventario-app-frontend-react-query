@@ -62,6 +62,8 @@ export function ListBox<O extends { id: string }, T extends string | number | re
 			<div
 				id={`combobox-${id}`}
 				key={id}
+				// W3C ARIA combobox container
+				// oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
 				role="combobox"
 				aria-controls={listboxId}
 				aria-expanded={open}
@@ -78,6 +80,8 @@ export function ListBox<O extends { id: string }, T extends string | number | re
 					/>
 				) : null}
 				<ul
+					// W3C ARIA listbox container
+					// oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role, jsx-a11y/prefer-tag-over-role
 					role="listbox"
 					className="flex flex-col text-xs text-black/85"
 					id={`combo-box-${name}-listbox`}

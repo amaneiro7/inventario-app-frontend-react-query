@@ -14,7 +14,7 @@ export function useComboboxFocusInputs({
 		if (onInputChange) {
 			onInputChange('')
 		}
-	}, [])
+	}, [onInputChange])
 	const handlePopoverOpen = useCallback(() => setOpen(true), [])
 
 	const handleInputFocus = useCallback((event: React.FocusEvent) => {
@@ -41,7 +41,7 @@ export function useComboboxFocusInputs({
 				handlePopoverClose()
 			}
 		},
-		[handlePopoverClose]
+		[handlePopoverClose, ref]
 	)
 	return {
 		open,

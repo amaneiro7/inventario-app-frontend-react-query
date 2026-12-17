@@ -11,7 +11,6 @@ export const TableHeader = forwardRef<
 			'border-l-azul bg-azul sticky top-0 z-10 w-max min-w-max border-l-3 text-white drop-shadow-lg',
 			className
 		)}
-		role="rowgroup"
 		{...props}
 	/>
 ))

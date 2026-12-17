@@ -46,7 +46,7 @@ export const TableHistoryWrapper = memo(
 			return Array.from({
 				length: query.pageSize ?? HistoryGetByCriteria.defaultPageSize
 			}).map((_, index) => <HistoryTableLoading key={`loader-${index}`} />)
-		}, [query.pageSize, HistoryGetByCriteria.defaultPageSize])
+		}, [query.pageSize])
 		return (
 			<>
 				<TablePageWrapper>

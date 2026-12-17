@@ -20,7 +20,7 @@ const isSameOriginUrl = (rawUrl: string): boolean => {
 		const originLocation = window.location.origin
 		const resolved = new URL(rawUrl, originLocation)
 		return resolved.origin === originLocation
-	} catch (_error) {
+	} catch {
 		return false
 	}
 }

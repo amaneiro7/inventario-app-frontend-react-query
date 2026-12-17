@@ -6,6 +6,7 @@ import { HamburgerMenu } from './HamburgerMenu'
 import { Icon } from '@/shared/ui/icon/Icon'
 import { PERMISSIONS } from '@/shared/config/permissions'
 import { usePermissionCheck } from '@/features/auth/hook/usePermissionCheck'
+import { CommandPaletteTrigger } from '@/features/command-palette/ui/CommandPaletteTrigger'
 
 const WelcomeBanner = lazy(() =>
 	import('./WelcomeBanner').then(m => ({ default: m.WelcomeBanner }))
@@ -33,6 +34,7 @@ export const Header = memo(() => {
 					aria-label="Navegación de usuario"
 					className="flex flex-1 items-center justify-end gap-4 md:gap-8"
 				>
+					<CommandPaletteTrigger />
 					{hasPermission(PERMISSIONS.USERS.READ_LIST) && (
 						<Link
 							to="/user-management"

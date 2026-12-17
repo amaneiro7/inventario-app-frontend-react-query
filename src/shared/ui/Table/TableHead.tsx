@@ -64,7 +64,6 @@ export const TableHead = forwardRef<HTMLTableCellElement, Props>(
 		return (
 			<th
 				data-sortable={handleSort ? 'true' : 'false'}
-				role="columnheader"
 				scope="col"
 				ref={ref}
 				tabIndex={-1}

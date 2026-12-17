@@ -1,8 +1,8 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { formatDateWithWeekday } from '../utils/formatDate'
 
 export const useGreetings = () => {
-	const currentDate = new Date()
+	const [currentDate] = useState(() => new Date())
 
 	const greeting = useMemo(() => {
 		const currentHour = currentDate.getHours()
@@ -13,7 +13,7 @@ export const useGreetings = () => {
 		} else {
 			return 'Buenas noches'
 		}
-	}, [])
+	}, [currentDate])
 
 	const date = formatDateWithWeekday(currentDate)
 

@@ -14,11 +14,11 @@ export const StateDetailsPanel = ({ selectedState, stateStats }: StateDetailsPan
 
 	const { total, onlineCount, offlineCount } = useMemo(() => {
 		return {
-			total: hasSelectedStateData ? stateStats[selectedState]?.total : 0,
-			onlineCount: hasSelectedStateData ? stateStats[selectedState]?.onlineCount : 0,
-			offlineCount: hasSelectedStateData ? stateStats[selectedState]?.offlineCount : 0
+			total: currentStateData?.total ?? 0,
+			onlineCount: currentStateData?.onlineCount ?? 0,
+			offlineCount: currentStateData?.offlineCount ?? 0
 		}
-	}, [hasSelectedStateData])
+	}, [currentStateData])
 
 	// Unique IDs for ARIA attributes
 	const panelTitleId = 'state-details-title'

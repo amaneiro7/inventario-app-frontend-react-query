@@ -47,7 +47,7 @@ export const LocationMonitoringContainer = memo(
 			return Array.from({
 				length: query.pageSize ?? LocationMonitoringGetByCriteria.defaultPageSize
 			}).map((_, index) => <LocationMonitoringTableLoading key={`loader-${index}`} />)
-		}, [query.pageSize, LocationMonitoringGetByCriteria.defaultPageSize])
+		}, [query.pageSize])
 		return (
 			<>
 				<TablePageWrapper>

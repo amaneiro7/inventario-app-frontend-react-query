@@ -91,11 +91,7 @@ export const NetworkStateLinkMonitoring = memo(
 							</span>
 						</Typography>
 					</div>
-					<Badge
-						variant={statusColor}
-						role="status"
-						aria-label={`Estado: ${statusValue}`}
-					>
+					<Badge variant={statusColor} aria-label={`Estado: ${statusValue}`}>
 						{statusValue}
 					</Badge>
 				</>

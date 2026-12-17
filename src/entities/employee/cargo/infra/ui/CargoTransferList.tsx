@@ -84,7 +84,7 @@ export function CargoTransferList({
 					Cargo Seleccionados
 				</Typography>
 				{cargos.length > 0 ? (
-					<ul role="options" className="flex w-full flex-col rounded">
+					<ul className="flex w-full flex-col rounded">
 						{cargos.map(cargoId => {
 							const cargo = allCargos?.data?.find(c => c.id === cargoId)
 							return (

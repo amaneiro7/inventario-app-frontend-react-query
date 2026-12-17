@@ -26,9 +26,9 @@ export const NetworkLinkMonitoring = memo(({ selectedState }: NetworkLinkSelecte
 
 	if (isLoading) {
 		return (
-			<div role="status" aria-label="Cargando lista de enlaces de red">
+			<output className="block" aria-label="Cargando lista de enlaces de red">
 				<NetworkLinkListSkeleton />
-			</div>
+			</output>
 		)
 	}
 
@@ -36,9 +36,8 @@ export const NetworkLinkMonitoring = memo(({ selectedState }: NetworkLinkSelecte
 
 	if (networkLinks.length === 0) {
 		return (
-			<div
-				className="space-y-2 rounded-md border border-gray-300 bg-gray-50 p-4 text-center text-balance"
-				role="status"
+			<output
+				className="block space-y-2 rounded-md border border-gray-300 bg-gray-50 p-4 text-center text-balance"
 				aria-live="polite"
 				aria-atomic="true"
 			>
@@ -58,7 +57,7 @@ export const NetworkLinkMonitoring = memo(({ selectedState }: NetworkLinkSelecte
 				<Typography variant="p" option="tiny" color="gris">
 					Intenta seleccionar otro estado o verifica la disponibilidad.
 				</Typography>
-			</div>
+			</output>
 		)
 	}
 
@@ -69,7 +68,6 @@ export const NetworkLinkMonitoring = memo(({ selectedState }: NetworkLinkSelecte
 			</Typography>
 			<ul
 				className="h-full min-h-0 flex-1 space-y-1 overflow-auto overflow-y-auto pr-2"
-				role="list"
 				aria-label={`Lista de enlaces de red en ${selectedState || 'el estado seleccionado'}`}
 			>
 				{networkLinks
@@ -93,7 +91,6 @@ export const NetworkLinkMonitoring = memo(({ selectedState }: NetworkLinkSelecte
 							<li
 								key={link.id}
 								className="flex items-center justify-between gap-3 rounded border bg-white p-2 shadow-sm"
-								role="listitem"
 								aria-label={`${link.name}, estado: ${statusValue}`}
 							>
 								<div className="flex min-w-0 flex-1 items-center gap-1 truncate">
@@ -117,11 +114,7 @@ export const NetworkLinkMonitoring = memo(({ selectedState }: NetworkLinkSelecte
 									</Typography>
 								</div>
 
-								<Badge
-									variant={statusColor}
-									role="status"
-									aria-label={`Estado: ${statusValue}`}
-								>
+								<Badge variant={statusColor} aria-label={`Estado: ${statusValue}`}>
 									{statusValue}
 								</Badge>
 							</li>

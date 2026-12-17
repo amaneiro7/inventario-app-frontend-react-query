@@ -33,17 +33,16 @@ export function GenericMonitoringList<T extends GenericMonitorableItem>({
 }: GenericMonitoringListProps<T>) {
 	if (isLoading) {
 		return (
-			<div role="status" aria-label="Cargando lista de elementos monitoreados">
+			<output className="block" aria-label="Cargando lista de elementos monitoreados">
 				<LoadingSkeleton />
-			</div>
+			</output>
 		)
 	}
 
 	if (items.length === 0) {
 		return (
-			<div
-				className="space-y-2 rounded-lg border border-gray-300 bg-gray-50 p-4 text-center shadow-sm" // Enhanced styling
-				role="status"
+			<output
+				className="block space-y-2 rounded-lg border border-gray-300 bg-gray-50 p-4 text-center shadow-sm" // Enhanced styling
 				aria-live="polite"
 				aria-atomic="true"
 			>
@@ -62,7 +61,7 @@ export function GenericMonitoringList<T extends GenericMonitorableItem>({
 						{emptySubMessage}
 					</Typography>
 				)}
-			</div>
+			</output>
 		)
 	}
 
@@ -82,7 +81,6 @@ export function GenericMonitoringList<T extends GenericMonitorableItem>({
 			)}
 			<ul
 				className="h-full min-h-0 flex-1 space-y-2 overflow-auto overflow-y-auto pr-2" // Increased space-y, added scrollbar padding
-				role="list"
 				aria-label={listAriaLabel}
 			>
 				{/* Items are passed already filtered and potentially sorted from the parent */}
@@ -90,7 +88,6 @@ export function GenericMonitoringList<T extends GenericMonitorableItem>({
 					<li
 						key={item.id} // Ensure 'id' is always present in T
 						className="flex items-center justify-between gap-3 rounded-md border bg-white p-3 shadow-sm transition-shadow duration-200 hover:shadow-md" // Enhanced styling
-						role="listitem"
 						aria-label={`${item.name}, estado: ${item.status}`} // Basic ARIA label, can be refined by RenderItem if needed
 					>
 						{RenderItem(item)}

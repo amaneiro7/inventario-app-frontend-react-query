@@ -6,7 +6,6 @@ export const TableRow = forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTM
 		<tr
 			ref={ref}
 			className={cn('text-xs [&>td]:bg-slate-100 hover:[&>td]:bg-slate-200', className)}
-			role="row"
 			{...props}
 		/>
 	)

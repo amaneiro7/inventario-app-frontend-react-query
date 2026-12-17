@@ -38,7 +38,6 @@ export const BasicStatCard = memo(
 					{ 'border-red-500/50 bg-red-500/5': error },
 					className
 				)}
-				role="region"
 				aria-labelledby={cardTitleId}
 				aria-describedby={cardDescriptionId}
 				{...props}

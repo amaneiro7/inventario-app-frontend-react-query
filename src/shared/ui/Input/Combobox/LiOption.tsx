@@ -39,6 +39,8 @@ export function LiOption<O extends { id: string | number }>({
 					onClose?.()
 				}
 			}}
+			// W3C ARIA option inside custom listbox
+			// oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role, jsx-a11y/prefer-tag-over-role
 			role="option"
 			tabIndex={isSelected ? 0 : -1}
 			className={`w-full cursor-pointer rounded py-1 pl-2 hover:bg-slate-200 ${

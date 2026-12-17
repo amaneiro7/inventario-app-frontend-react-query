@@ -3,27 +3,26 @@ import { useDebounce } from '@/shared/lib/hooks/useDebounce'
 import { useGetAllDevicesInputSearch } from '@/entities/devices/devices/infra/hook/useGetAllDevicesInputSearch'
 import { type DeviceBaseFilters } from '@/entities/devices/devices/application/createDeviceQueryParams'
 import { type DeviceDto } from '@/entities/devices/devices/domain/dto/Device.dto'
-
-export interface SuggestedPeripheralItem {
-	id: string
-	serial: string
-	categoryName: string
-	parentSerial: string
-}
+import { fetchDeviceById } from '@/features/support-formats/lib/fetchSupportEntities'
+import { collectLinkedDevices, type SuggestedLinkedDevice } from './collectLinkedDevices'
 
 interface UseDeviceTransferList {
 	devices: DeviceDto['id'][]
 	onAddDevice: (name: 'addDevice', value: string) => void
+	onAddDevices?: (name: 'addDevices', value: string[]) => void
 	onRemoveDevice: (name: 'removeDevice', value: string) => void
 }
 
 export const useDeviceTransferList = ({
 	devices,
 	onAddDevice,
+	onAddDevices,
 	onRemoveDevice
 }: UseDeviceTransferList) => {
 	const [inputValue, setInputValue] = useState('')
 	const [debouncedSearch] = useDebounce(inputValue, 250)
+	const [autoIncludePeripherals, setAutoIncludePeripherals] = useState(true)
+	const [isFetchingLinked, setIsFetchingLinked] = useState(false)
 
 	const [loadedDevicesCache, setLoadedDevicesCache] = useState<Map<string, DeviceDto>>(
 		() => new Map()
@@ -54,10 +53,10 @@ export const useDeviceTransferList = ({
 		return devices.filter(id => !selectedDevicesData.has(id))
 	}, [devices, selectedDevicesData])
 
-	// Callback para que los loaders actualicen el caché.
 	const handleInitialDeviceLoad = useCallback((device: DeviceDto) => {
 		setLoadedDevicesCache(prevMap => {
-			if (prevMap.has(device.id)) {
+			const existing = prevMap.get(device.id)
+			if (existing && (existing.peripherals !== undefined || device.peripherals === undefined)) {
 				return prevMap
 			}
 			const newMap = new Map(prevMap)
@@ -66,44 +65,80 @@ export const useDeviceTransferList = ({
 		})
 	}, [])
 
+	const searchDeviceItems = allDevices?.data
 	const availableOptions = useMemo(
-		() => allDevices?.data?.filter(device => !devices.includes(device.id)) ?? [],
-		[allDevices, devices]
+		() => searchDeviceItems?.filter(device => !devices.includes(device.id)) ?? [],
+		[searchDeviceItems, devices]
 	)
 
-	const suggestedPeripherals = useMemo<SuggestedPeripheralItem[]>(() => {
-		const seen = new Set<string>()
-		const suggestions: SuggestedPeripheralItem[] = []
+	const suggestedPeripherals = useMemo<SuggestedLinkedDevice[]>(
+		() => collectLinkedDevices(devices, selectedDevicesData),
+		[devices, selectedDevicesData]
+	)
 
-		for (const deviceId of devices) {
-			const device = selectedDevicesData.get(deviceId)
-			if (!device?.peripherals?.length) continue
-
-			const parentSerial = device.serial || device.id
-			for (const peripheral of device.peripherals) {
-				if (devices.includes(peripheral.id) || seen.has(peripheral.id)) continue
-				seen.add(peripheral.id)
-				suggestions.push({
-					id: peripheral.id,
-					serial: peripheral.serial || peripheral.id,
-					categoryName: peripheral.category?.name ?? 'Periférico',
-					parentSerial
-				})
+	const addDeviceIds = useCallback(
+		(ids: string[]) => {
+			if (ids.length === 0) return
+			if (onAddDevices) {
+				onAddDevices('addDevices', ids)
+				return
 			}
-		}
-
-		return suggestions
-	}, [devices, selectedDevicesData])
-
-	const handleAddDevice = useCallback(
-		(deviceId: string) => {
-			const deviceToAdd = allDevices?.data?.find(d => d.id === deviceId)
-			if (deviceToAdd) {
-				setLoadedDevicesCache(prevMap => new Map(prevMap).set(deviceToAdd.id, deviceToAdd))
-				onAddDevice('addDevice', deviceId)
+			for (const id of ids) {
+				onAddDevice('addDevice', id)
 			}
 		},
-		[onAddDevice, allDevices?.data]
+		[onAddDevice, onAddDevices]
+	)
+
+	const handleAddDevice = useCallback(
+		async (deviceId: string) => {
+			const listItem = searchDeviceItems?.find(item => item.id === deviceId)
+			if (!listItem) return
+
+			if (!devices.includes(deviceId)) {
+				setLoadedDevicesCache(prevMap => {
+					const next = new Map(prevMap)
+					if (!next.has(listItem.id)) {
+						next.set(listItem.id, listItem)
+					}
+					return next
+				})
+				onAddDevice('addDevice', deviceId)
+			}
+
+			let fullDevice: DeviceDto = selectedDevicesData.get(deviceId) ?? listItem
+			const needsFullFetch =
+				fullDevice.peripherals === undefined && fullDevice.parentDevice === undefined
+
+			if (needsFullFetch) {
+				setIsFetchingLinked(true)
+				try {
+					fullDevice = await fetchDeviceById(deviceId)
+					setLoadedDevicesCache(prevMap => new Map(prevMap).set(fullDevice.id, fullDevice))
+				} catch {
+					// Mantener el dispositivo agregado aunque falle la carga de relaciones
+				} finally {
+					setIsFetchingLinked(false)
+				}
+			}
+
+			if (autoIncludePeripherals && fullDevice.peripherals?.length) {
+				const selectedAfterAdd = new Set([...devices, deviceId])
+				const peripheralIdsToAdd = fullDevice.peripherals
+					.map(peripheral => peripheral.id)
+					.filter(id => !selectedAfterAdd.has(id))
+
+				addDeviceIds(peripheralIdsToAdd)
+			}
+		},
+		[
+			addDeviceIds,
+			autoIncludePeripherals,
+			devices,
+			onAddDevice,
+			searchDeviceItems,
+			selectedDevicesData
+		]
 	)
 
 	const handleAddSuggestedPeripheral = useCallback(
@@ -115,12 +150,11 @@ export const useDeviceTransferList = ({
 	)
 
 	const handleAddAllSuggestedPeripherals = useCallback(() => {
-		for (const item of suggestedPeripherals) {
-			if (!devices.includes(item.id)) {
-				onAddDevice('addDevice', item.id)
-			}
-		}
-	}, [suggestedPeripherals, devices, onAddDevice])
+		const ids = suggestedPeripherals
+			.map(item => item.id)
+			.filter(id => !devices.includes(id))
+		addDeviceIds(ids)
+	}, [suggestedPeripherals, devices, addDeviceIds])
 
 	const handleRemoveDevice = useCallback(
 		(deviceId: string) => {
@@ -131,11 +165,14 @@ export const useDeviceTransferList = ({
 
 	return {
 		loading,
+		isFetchingLinked,
 		missingInitialIds,
 		availableOptions,
 		inputValue,
 		selectedDevicesData,
 		suggestedPeripherals,
+		autoIncludePeripherals,
+		setAutoIncludePeripherals,
 		setInputValue,
 		handleInitialDeviceLoad,
 		handleAddDevice,

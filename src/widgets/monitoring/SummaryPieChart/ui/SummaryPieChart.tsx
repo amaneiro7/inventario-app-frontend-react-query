@@ -35,7 +35,6 @@ export const SummaryPieChart = memo(
 			<section
 				id={sectionId}
 				className="h-100 rounded-lg border bg-slate-100 shadow-lg"
-				role="region"
 				aria-labelledby={chartElementTitleId}
 				aria-describedby={chartElementDescriptionId}
 			>

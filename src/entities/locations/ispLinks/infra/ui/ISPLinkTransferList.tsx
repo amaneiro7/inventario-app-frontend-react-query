@@ -84,7 +84,7 @@ export function ISPLinkTransferList({
 					Proveedores de Internet (ISP) Seleccionados
 				</Typography>
 				{ISPLinks.length > 0 ? (
-					<ul role="options" className="flex w-full flex-col rounded">
+					<ul className="flex w-full flex-col rounded">
 						{ISPLinks.map(ispLinkId => {
 							const ISPLink = allISPLinks?.data?.find(c => c.id === ispLinkId)
 							return (

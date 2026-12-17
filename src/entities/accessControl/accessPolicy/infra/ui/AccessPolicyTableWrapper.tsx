@@ -46,7 +46,7 @@ export const AccessPolicyTableWrapper = memo(
 			return Array.from({
 				length: query.pageSize ?? AccessPolicyGetByCriteria.defaultPageSize
 			}).map((_, index) => <AccessPolicyTableLoading key={`loader-${index}`} />)
-		}, [query.pageSize, AccessPolicyGetByCriteria.defaultPageSize])
+		}, [query.pageSize])
 		return (
 			<>
 				<TablePageWrapper>

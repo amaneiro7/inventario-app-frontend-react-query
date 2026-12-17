@@ -43,7 +43,7 @@ interface ShipmentInputsProps {
 	mode: FormMode
 	isLoading: boolean
 	canEdit: boolean
-	handleChange: (name: Action['type'], value: string) => void
+	handleChange: (name: Action['type'], value: string | string[]) => void
 }
 
 /**
@@ -70,12 +70,14 @@ export const ShipmentInputs = memo(
 		const {
 			auth: { user }
 		} = use(AuthContext)
+		const employeeFirstName = user?.employee?.name
+		const employeeLastName = user?.employee?.lastName
 		const sentBy = useMemo(
 			() =>
 				mode === 'add'
-					? `${user?.employee?.name} ${user?.employee?.lastName}`
+					? `${employeeFirstName} ${employeeLastName}`
 					: (formData?.sentBy ?? ''),
-			[mode, formData.sentBy]
+			[mode, formData.sentBy, employeeFirstName, employeeLastName]
 		)
 		return (
 			<div className="grid gap-4 md:grid-cols-2">
@@ -208,6 +210,7 @@ export const ShipmentInputs = memo(
 					<DeviceTransferList
 						name="devices"
 						onAddDevice={handleChange}
+						onAddDevices={handleChange}
 						onRemoveDevice={handleChange}
 						isLoading={isLoading}
 						readonly={mode === 'edit' || !canEdit}

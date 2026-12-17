@@ -39,7 +39,6 @@ export const StatusProgress: React.FC<StatusProgressProps> = ({
 				aria-valuemax={100}
 				aria-valuemin={0}
 				aria-valuenow={percentageValue}
-				role="progressbar"
 				data-state="indeterminate"
 				data-max="100"
 			/>

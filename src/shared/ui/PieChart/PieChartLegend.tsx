@@ -15,9 +15,8 @@ export const PieChartLegend = memo(({ data, colors, total }: PieChartLegendProps
 	}
 
 	return (
-		<div
+		<ul
 			className="flex flex-wrap items-center justify-center gap-4 py-4"
-			role="list"
 			aria-label="Leyenda del gráfico de pastel"
 		>
 			{data.map((entry: any, index: number) => {
@@ -25,7 +24,7 @@ export const PieChartLegend = memo(({ data, colors, total }: PieChartLegendProps
 				const percentage = total > 0 ? Math.round((value / total) * 100) : 0
 
 				return (
-					<div key={entry.name} className="flex items-center gap-4" role="listitem">
+					<li key={entry.name} className="flex items-center gap-4">
 						<div className="flex items-center gap-2">
 							<span
 								className="h-3 w-3 rounded-full"
@@ -59,10 +58,10 @@ export const PieChartLegend = memo(({ data, colors, total }: PieChartLegendProps
 								({percentage}%)
 							</Typography>
 						</div>
-					</div>
+					</li>
 				)
 			})}
-		</div>
+		</ul>
 	)
 })
 

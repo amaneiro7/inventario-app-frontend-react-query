@@ -67,7 +67,7 @@ export const UnidadCombobox = memo(
 				level,
 				isUnitActive
 			}
-		}, [debouncedSearch, value, name, level])
+		}, [debouncedSearch, value, level, isUnitActive])
 		const { data, isLoading: loading } = useGetAllUnidad(query)
 
 		const options = useMemo(() => data?.data ?? [], [data])

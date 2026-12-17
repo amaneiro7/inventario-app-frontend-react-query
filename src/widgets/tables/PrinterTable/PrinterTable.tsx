@@ -68,7 +68,7 @@ export const TablePrinterWrapper = memo(
 			return Array.from({
 				length: query.pageSize ?? DevicePrinterFilter.defaultPageSize
 			}).map((_, index) => <LoadingPrinterRow key={`loader-${index}`} />)
-		}, [query.pageSize, DevicePrinterFilter.defaultPageSize])
+		}, [query.pageSize])
 		return (
 			<>
 				<TablePageWrapper>

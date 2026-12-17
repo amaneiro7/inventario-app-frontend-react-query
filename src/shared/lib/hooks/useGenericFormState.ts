@@ -54,7 +54,7 @@ export function useGenericFormState<
 			return false
 		}
 		return !isDeepEqual(formData, initialData)
-	}, [formData, initialData, isDeepEqual])
+	}, [formData, initialData])
 
 	// 3. Función Reset
 	const discardChanges = useCallback(() => {

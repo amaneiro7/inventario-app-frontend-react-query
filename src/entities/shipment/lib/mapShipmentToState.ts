@@ -15,7 +15,7 @@ export const mapShipmentToState = (
 	originalData: ShipmentDto
 	mappedData: DefaultShipment
 } => {
-	const deviceIds = [...shipment?.shipmentDevice.map(device => device.deviceId)]
+	const deviceIds = (shipment?.shipmentDevice ?? []).map(device => device.deviceId)
 	const shipmentDate = convetDateForInputs(shipment.shipmentDate)
 	const deliveryDate = convetDateForInputs(shipment.deliveryDate)
 	const sentBy = `${shipment?.fromUser?.employee?.name} ${shipment?.fromUser?.employee?.lastName}`

@@ -14,20 +14,25 @@ const PublicLayout = lazy(() =>
 	import('@/widgets/Layout/PublicLayout').then(m => ({ default: m.PublicLayout }))
 )
 
+const CURRENT_YEAR = new Date().getFullYear()
+
 export default function PaymentSchedules() {
 	const {
 		auth: { isLogged }
 	} = useContext(AuthContext)
 
-	const currentYear = new Date().getFullYear()
-	const [year, setYear] = useState(currentYear)
+	const [year, setYear] = useState(CURRENT_YEAR)
 
 	if (isLogged) {
 		return (
 			<PrivateLayout>
 				<DynamicBreadcrumb segments={['Calendario de pagos']} />
 				<PageTitle title={`Calendario de pagos ${year}`} />
-				<PaymentSchedulesContent currentYear={currentYear} year={year} setYear={setYear} />
+				<PaymentSchedulesContent
+					currentYear={CURRENT_YEAR}
+					year={year}
+					setYear={setYear}
+				/>
 			</PrivateLayout>
 		)
 	}
@@ -38,7 +43,11 @@ export default function PaymentSchedules() {
 				title="Calendario de Pagos"
 				subtitle="Consulta y descarga tu calendario de pagos de manera sencilla y rápida"
 			>
-				<PaymentSchedulesContent currentYear={currentYear} year={year} setYear={setYear} />
+				<PaymentSchedulesContent
+					currentYear={CURRENT_YEAR}
+					year={year}
+					setYear={setYear}
+				/>
 			</PublicLayout>
 		</>
 	)

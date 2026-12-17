@@ -16,7 +16,7 @@ export const usePermittedSubRoutes = ({
 			.filter(([path]) => path !== indexPath) // Excluir la ruta índice
 			.map(([, metadata]) => metadata)
 			.filter(metadata => hasPermission(metadata?.permission))
-	}, [hasPermission])
+	}, [hasPermission, indexPath, routerMetada])
 
 	return { permittedSubRoutes, isLoadingPermissions }
 }

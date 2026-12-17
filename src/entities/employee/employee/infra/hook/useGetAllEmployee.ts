@@ -13,11 +13,15 @@ const getAll = new EmployeeGetByCriteria(repository)
  * @param query - An object containing filter criteria and pagination options for fetching employees.
  * @returns An object containing the loading state, refetch function, error state, and the fetched data.
  */
-export const useGetAllEmployees = (query: EmployeeFilters) => {
+export const useGetAllEmployees = (
+	query: EmployeeFilters,
+	options?: { enabled?: boolean }
+) => {
 	const { isLoading, refetch, isError, data } = useQuery({
 		queryKey: ['employees', query],
 		queryFn: () => getAll.search(query),
-		staleTime: 5 * 1000
+		staleTime: 5 * 1000,
+		enabled: options?.enabled ?? true
 	})
 
 	return {

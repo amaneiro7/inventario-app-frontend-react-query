@@ -15,7 +15,7 @@ export const BasicInformation = ({ device }: { device: DeviceDto }) => {
 			return 'root'
 		}
 
-		const { employee } = lastUpdater?.user
+		const { employee } = lastUpdater.user
 		const { name, lastName, email } = employee
 
 		// Combine name and last name if available

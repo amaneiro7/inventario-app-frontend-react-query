@@ -40,8 +40,10 @@ export const usePermissionTransferList = ({
 		[onRemovePermission]
 	)
 
+	const allPermissionItems = allPermissions?.data
+
 	const groupedPermissions = useMemo(() => {
-		if (!allPermissions?.data || permissions.length === 0) {
+		if (!allPermissionItems || permissions.length === 0) {
 			return {}
 		}
 
@@ -52,11 +54,11 @@ export const usePermissionTransferList = ({
 			}
 			return 'Sin Grupo'
 		}
-		const selectedPermissions = allPermissions.data.filter(permission =>
+		const selectedPermissions = allPermissionItems.filter(permission =>
 			permissions.includes(permission.id)
 		)
 		return groupBy(selectedPermissions, permission => getGroupName(permission.name))
-	}, [allPermissions?.data, permissions])
+	}, [allPermissionItems, permissions])
 
 	return {
 		loading,

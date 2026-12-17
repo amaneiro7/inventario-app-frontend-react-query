@@ -47,7 +47,7 @@ export const DeviceMonitoringContainer = memo(
 			return Array.from({
 				length: query.pageSize ?? DeviceComputerFilter.defaultPageSize
 			}).map((_, index) => <DeviceMonitoringTableLoading key={`loader-${index}`} />)
-		}, [query.pageSize, DeviceComputerFilter.defaultPageSize])
+		}, [query.pageSize])
 		return (
 			<>
 				<TablePageWrapper>

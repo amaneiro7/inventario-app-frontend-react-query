@@ -7,7 +7,7 @@ import { type DefaultBrand } from '../infra/reducers/brandFormReducer'
  * @returns {DefaultBrand}
  */
 export const mapBrandToState = (data: BrandDto): DefaultBrand => {
-	const categories = [...data?.categories.map(category => category.id)]
+	const categories = (data?.categories ?? []).map(category => category.id)
 	return {
 		id: data.id,
 		name: data.name,

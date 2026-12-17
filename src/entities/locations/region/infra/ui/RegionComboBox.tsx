@@ -30,7 +30,7 @@ export const RegionCombobox = memo(function ({
 		return {
 			administrativeRegionId
 		}
-	}, [value, administrativeRegionId])
+	}, [administrativeRegionId])
 	const { data, isLoading: loading } = useGetAllRegion(query)
 
 	const options = useMemo(() => data?.data ?? [], [data])

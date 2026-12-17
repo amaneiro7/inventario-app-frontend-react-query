@@ -109,7 +109,6 @@ export function OptionList<O extends { id: string | number }>({
 		options,
 		inputValue,
 		selectedIndex,
-		displayAccessor,
 		onOptionClick,
 		onClose,
 		highlight,

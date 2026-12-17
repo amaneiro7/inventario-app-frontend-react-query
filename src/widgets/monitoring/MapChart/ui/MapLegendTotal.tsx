@@ -25,7 +25,7 @@ export const MapLegendTotal = memo(() => {
 			>
 				Agencias
 			</Typography>
-			<ul className="space-y-1 text-xs" role="list">
+			<ul className="space-y-1 text-xs">
 				<li>
 					<Typography variant="span" option="tiny">
 						{total} Agencias

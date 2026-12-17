@@ -84,7 +84,7 @@ export function OperatingSystemTransferList({
 					Sistemas Operativos Seleccionados
 				</Typography>
 				{OperatingSystems.length > 0 ? (
-					<ul role="options" className="flex w-full flex-col rounded">
+					<ul className="flex w-full flex-col rounded">
 						{OperatingSystemsListName.map(OperatingSystem => (
 							<TransferListItem
 								key={OperatingSystem.id}

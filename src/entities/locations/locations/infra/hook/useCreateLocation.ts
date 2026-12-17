@@ -44,9 +44,12 @@ export function useCreateLocation(defaultState?: DefaultLocation) {
 		refreshInitialData
 	})
 
-	const handleSite = useCallback(({ siteName, value }: { value: string; siteName: string }) => {
-		dispatch({ type: 'siteId', payload: { value, siteName } })
-	}, [])
+	const handleSite = useCallback(
+		({ siteName, value }: { value: string; siteName: string }) => {
+			dispatch({ type: 'siteId', payload: { value, siteName } })
+		},
+		[dispatch]
+	)
 
 	return {
 		key,

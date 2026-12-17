@@ -1,4 +1,4 @@
-import React, { useImperativeHandle, forwardRef, useRef, useState } from 'react'
+import React, { useCallback, useImperativeHandle, forwardRef, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useCloseClickOrEscape } from '@/shared/lib/hooks/useCloseClickOrEscape'
 import { CloseIcon } from '@/shared/ui/icon/CloseIcon'
@@ -17,16 +17,16 @@ export const FilterAside = forwardRef(
 		const triggerRef = useRef<HTMLElement | null>(null)
 		const [open, setOpen] = useState(false)
 
-		const handleOpen = () => {
+		const handleOpen = useCallback(() => {
 			triggerRef.current = document.activeElement as HTMLElement
 			setOpen(true)
 			asideRef.current?.focus()
-		}
+		}, [])
 
-		const handleClose = () => {
+		const handleClose = useCallback(() => {
 			setOpen(false)
 			triggerRef.current?.focus()
-		}
+		}, [])
 
 		useImperativeHandle(
 			ref,
@@ -44,9 +44,7 @@ export const FilterAside = forwardRef(
 				ref={asideRef}
 				data-open={open}
 				className={`filterAsideTransition fixed top-20 right-0 z-50 mb-2 flex w-96 max-w-sm min-w-fit flex-col gap-4 rounded-lg border bg-white p-4 pl-6 shadow-xl transition-transform duration-300 ease-in-out will-change-transform ${open ? 'open' : 'close'}`}
-				aria-modal
 				aria-labelledby="filter-heading"
-				role="dialog"
 				tabIndex={-1}
 				{...props}
 			>

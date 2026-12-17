@@ -1,4 +1,4 @@
-import { memo } from 'react'
+import { memo, useState } from 'react'
 import { Badge } from '@/shared/ui/Badge'
 import { getRelativeTime } from '@/shared/lib/utils/getRelativeTime'
 import {
@@ -13,6 +13,8 @@ interface UptimeOutagesTableProps {
 }
 
 export const UptimeOutagesTable = memo(({ outages }: UptimeOutagesTableProps) => {
+	const [nowMs] = useState(() => Date.now())
+
 	if (outages.length === 0) {
 		return (
 			<p className="py-4 text-center text-sm text-gray-500">
@@ -37,9 +39,7 @@ export const UptimeOutagesTable = memo(({ outages }: UptimeOutagesTableProps) =>
 							outage.durationSeconds ??
 							Math.max(
 								0,
-								Math.round(
-									(Date.now() - new Date(outage.startedAt).getTime()) / 1000
-								)
+								Math.round((nowMs - new Date(outage.startedAt).getTime()) / 1000)
 							)
 						return (
 							<tr key={outage.id} className="hover:bg-gray-50/70">

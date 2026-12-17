@@ -15,7 +15,7 @@ export const StatusLegend = memo(() => {
 			>
 				Estado de Equipos Online
 			</Typography>
-			<ul className="flex gap-2 space-y-1 text-xs" role="list">
+			<ul className="flex gap-2 space-y-1 text-xs">
 				{COLOR_THRESHOLDS.map(item => (
 					<MapLegendList
 						key={`legend-${item.color}`}

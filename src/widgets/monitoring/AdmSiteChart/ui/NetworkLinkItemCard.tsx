@@ -64,7 +64,7 @@ export const NetworkLinkItemCard = memo(({ link }: NetworkLinkItemCardProps) => 
 			</div>
 			{/* --- LADO DERECHO: STATUS Y META-INFO --- */}
 			<div className="flex flex-col items-center gap-1">
-				<Badge variant={statusColor} role="status" aria-label={`Estado: ${statusValue}`}>
+				<Badge variant={statusColor} aria-label={`Estado: ${statusValue}`}>
 					{statusValue}
 				</Badge>
 				<Typography variant="span" option="tiny" color="gray-600" className="font-sans">

@@ -90,7 +90,7 @@ export function useFormHandler<
 				setIsSubmitting(false)
 			}
 		},
-		[saveFn, formData, errors, hasChanges]
+		[entityName, errors, formData, hasChanges, refreshInitialData, saveFn]
 	)
 
 	return {

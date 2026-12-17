@@ -49,7 +49,6 @@ export const DetailsPanel = memo(
 				className="flex h-screen flex-col space-y-2 overflow-y-auto p-1"
 				aria-labelledby={panelTitleId}
 				aria-describedby={panelDescriptionId}
-				role="region"
 			>
 				<PanelHeader
 					title={mainTitle}

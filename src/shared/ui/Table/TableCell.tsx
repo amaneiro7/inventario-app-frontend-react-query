@@ -28,7 +28,6 @@ export const TableCell = memo(
 			return (
 				<td
 					ref={ref}
-					role="cell"
 					align={align}
 					className={cn(
 						'h-8 min-h-8 overflow-hidden border-b-2 border-b-gray-300 py-0 ps-2 text-ellipsis whitespace-nowrap text-gray-800',

@@ -58,7 +58,9 @@ export const ProcessorInputs = memo(
 				</div>
 				<datalist id="productCollectionList">
 					{productOptions.map(option => (
-						<option key={option} value={option} />
+						<option key={option} value={option}>
+							{option}
+						</option>
 					))}
 				</datalist>
 				<div className="flex items-start gap-2">
