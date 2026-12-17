@@ -1,10 +1,12 @@
 import { lazy, memo, Suspense, useMemo } from 'react'
 import { eventManager } from '@/shared/lib/utils/eventManager'
+import { useTableColumnResize } from '@/shared/lib/hooks/useTableColumnResize'
 import { Table } from '@/shared/ui/Table/Table'
 import { TableBody } from '@/shared/ui/Table/TableBody'
 import { TableHead } from '@/shared/ui/Table/TableHead'
 import { TableHeader } from '@/shared/ui/Table/TableHeader'
 import { TablePageWrapper } from '@/shared/ui/Table/TablePageWrapper'
+import { TableResetWidthsButton } from '@/shared/ui/Table/TableResetWidthsButton'
 import { TableRow } from '@/shared/ui/Table/TableRow'
 import { TabsNav } from '@/shared/ui/Tabs/TabsNav'
 import { TypeOfSiteTabNav } from '@/features/type-of-site-tab-nav/ui/TypeOfSiteTabNav'
@@ -14,6 +16,16 @@ import { LocationMonitoringTableLoading } from './LocationMonitoringTableLoading
 import { type LocationMonitoring } from '@/entities/locations/locationMonitoring/domain/dto/LocationMonitoring.dto'
 import { type Response } from '@/entities/shared/domain/methods/Response'
 import { type LocationMonitoringFilters } from '@/entities/locations/locationMonitoring/application/createLocationMonitoringQueryParams'
+
+const LOCATION_MONITORING_TABLE_DEFAULT_WIDTHS = {
+	status: 112,
+	name: 240,
+	subnet: 144,
+	stateId: 144,
+	lastSuccess: 135,
+	lastFailed: 145,
+	lastScan: 135
+} as const
 
 interface LocationMonitoringContainerProps {
 	query: LocationMonitoringFilters
@@ -43,6 +55,11 @@ export const LocationMonitoringContainer = memo(
 		handlePageSize,
 		handlePageClick
 	}: LocationMonitoringContainerProps) => {
+		const { hasCustomWidths, resetAllWidths, getResizeProps } = useTableColumnResize({
+			storageKey: 'location-monitoring-table-column-widths-v1',
+			defaultWidths: LOCATION_MONITORING_TABLE_DEFAULT_WIDTHS
+		})
+
 		const SkeletonFallback = useMemo(() => {
 			return Array.from({
 				length: query.pageSize ?? LocationMonitoringGetByCriteria.defaultPageSize
@@ -51,6 +68,7 @@ export const LocationMonitoringContainer = memo(
 		return (
 			<>
 				<TablePageWrapper>
+					<TableResetWidthsButton visible={hasCustomWidths} onReset={resetAllWidths} />
 					<TabsNav
 						isLoading={isLoading}
 						total={locationMonitorings?.info?.total}
@@ -64,103 +82,116 @@ export const LocationMonitoringContainer = memo(
 							omit={['ALMACEN']}
 						/>
 					</TabsNav>
-					<Table>
-						<TableHeader>
-							<TableRow>
-								<TableHead aria-colindex={1} size="small" isTab>
-									Estatus
-								</TableHead>
-								<TableHead
-									aria-colindex={2}
-									handleSort={eventManager(handleSort)}
-									orderBy={query.orderBy}
-									orderType={query.orderType}
-									orderByField="name"
-									size="xxLarge"
-									isTab
-								>
-									Nombre del sitio
-								</TableHead>
-								<TableHead
-									aria-colindex={3}
-									handleSort={eventManager(handleSort)}
-									orderBy={query.orderBy}
-									orderType={query.orderType}
-									orderByField="subnet"
-									size="medium"
-									isTab
-									className="hidden sm:table-cell"
-								>
-									Dirección IP
-								</TableHead>
-								<TableHead
-									aria-colindex={4}
-									handleSort={eventManager(handleSort)}
-									orderBy={query.orderBy}
-									orderType={query.orderType}
-									orderByField="stateId"
-									size="medium"
-									isTab
-									className="1md:table-cell hidden"
-								>
-									Estado
-								</TableHead>
-								<TableHead
-									aria-colindex={5}
-									handleSort={eventManager(handleSort)}
-									orderBy={query.orderBy}
-									orderType={query.orderType}
-									orderByField="lastSuccess"
-									size="small"
-									isTab
-									className="hidden lg:table-cell"
-								>
-									Última Conexión
-								</TableHead>
-								<TableHead
-									aria-colindex={6}
-									handleSort={eventManager(handleSort)}
-									orderBy={query.orderBy}
-									orderType={query.orderType}
-									orderByField="lastFailed"
-									size="small"
-									isTab
-									className="hidden xl:table-cell"
-								>
-									Última Desconexión
-								</TableHead>
-								<TableHead
-									aria-colindex={7}
-									handleSort={eventManager(handleSort)}
-									orderBy={query.orderBy}
-									orderType={query.orderType}
-									orderByField="lastScan"
-									size="small"
-									isTab
-									className="1xl:table-cell hidden"
-								>
-									Último escaneo
-								</TableHead>
+					<div className="w-full overflow-x-auto rounded-e-lg rounded-b-lg">
+						<Table resizable>
+							<TableHeader>
+								<TableRow>
+									<TableHead
+										aria-colindex={1}
+										{...getResizeProps('status', 'Estatus')}
+										size="small"
+										isTab
+									>
+										Estatus
+									</TableHead>
+									<TableHead
+										aria-colindex={2}
+										{...getResizeProps('name', 'Nombre del sitio')}
+										handleSort={eventManager(handleSort)}
+										orderBy={query.orderBy}
+										orderType={query.orderType}
+										orderByField="name"
+										size="xxLarge"
+										isTab
+									>
+										Nombre del sitio
+									</TableHead>
+									<TableHead
+										aria-colindex={3}
+										{...getResizeProps('subnet', 'Dirección IP')}
+										handleSort={eventManager(handleSort)}
+										orderBy={query.orderBy}
+										orderType={query.orderType}
+										orderByField="subnet"
+										size="medium"
+										isTab
+										className="hidden sm:table-cell"
+									>
+										Dirección IP
+									</TableHead>
+									<TableHead
+										aria-colindex={4}
+										{...getResizeProps('stateId', 'Estado')}
+										handleSort={eventManager(handleSort)}
+										orderBy={query.orderBy}
+										orderType={query.orderType}
+										orderByField="stateId"
+										size="medium"
+										isTab
+										className="1md:table-cell hidden"
+									>
+										Estado
+									</TableHead>
+									<TableHead
+										aria-colindex={5}
+										{...getResizeProps('lastSuccess', 'Última Conexión')}
+										handleSort={eventManager(handleSort)}
+										orderBy={query.orderBy}
+										orderType={query.orderType}
+										orderByField="lastSuccess"
+										size="small"
+										isTab
+										className="hidden lg:table-cell"
+									>
+										Última Conexión
+									</TableHead>
+									<TableHead
+										aria-colindex={6}
+										{...getResizeProps('lastFailed', 'Última Desconexión')}
+										handleSort={eventManager(handleSort)}
+										orderBy={query.orderBy}
+										orderType={query.orderType}
+										orderByField="lastFailed"
+										size="small"
+										isTab
+										className="hidden xl:table-cell"
+									>
+										Última Desconexión
+									</TableHead>
+									<TableHead
+										aria-colindex={7}
+										{...getResizeProps('lastScan', 'Último escaneo')}
+										handleSort={eventManager(handleSort)}
+										orderBy={query.orderBy}
+										orderType={query.orderType}
+										orderByField="lastScan"
+										size="small"
+										isTab
+										className="1xl:table-cell hidden"
+									>
+										Último escaneo
+									</TableHead>
 
-								<TableHead aria-colindex={8} isTab size="xSmall">
-									<span className="sr-only">Acciones</span>
-								</TableHead>
-							</TableRow>
-						</TableHeader>
-						<TableBody>
-							<>
-								{isLoading && SkeletonFallback}
-								{locationMonitorings !== undefined && (
-									<Suspense fallback={SkeletonFallback}>
-										<TableLocationMonitoring
-											isError={isError}
-											locations={locationMonitorings.data}
-										/>
-									</Suspense>
-								)}
-							</>
-						</TableBody>
-					</Table>
+									<TableHead aria-colindex={8} isTab size="xSmall" width={64}>
+										<span className="sr-only">Acciones</span>
+									</TableHead>
+								</TableRow>
+							</TableHeader>
+							<TableBody>
+								<>
+									{isLoading && SkeletonFallback}
+									{locationMonitorings !== undefined && (
+										<Suspense fallback={SkeletonFallback}>
+											<TableLocationMonitoring
+												isError={isError}
+												locations={locationMonitorings.data}
+											/>
+										</Suspense>
+									)}
+								</>
+							</TableBody>
+						</Table>
+					</div>
 				</TablePageWrapper>
 				{locationMonitorings && !isLoading && !isError && (
 					<PaginationBar
