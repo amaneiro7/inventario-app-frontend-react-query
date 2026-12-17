@@ -1,13 +1,19 @@
 import { forwardRef } from 'react'
 import { cn } from '@/shared/lib/utils'
 
-export const Table = forwardRef<HTMLTableElement, React.HtmlHTMLAttributes<HTMLTableElement>>(
-	({ className, ...props }, ref) => (
+interface TableProps extends React.TableHTMLAttributes<HTMLTableElement> {
+	resizable?: boolean
+}
+
+export const Table = forwardRef<HTMLTableElement, TableProps>(
+	({ className, resizable = false, ...props }, ref) => (
 		<table
 			tabIndex={-1}
 			ref={ref}
+			data-resizable={resizable ? 'true' : undefined}
 			className={cn(
-				'w-min-content relative clear-both table border-separate border-spacing-0 overflow-hidden rounded-e-lg',
+				'relative clear-both table border-separate border-spacing-0 overflow-hidden rounded-e-lg',
+				resizable ? 'w-max min-w-full table-fixed' : 'w-min-content',
 				className
 			)}
 			{...props}

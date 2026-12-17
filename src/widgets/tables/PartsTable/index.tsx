@@ -40,6 +40,7 @@ export const TablePartsWrapper = memo(
 			useTableGenericDeviceBody<DeviceDto>()
 		return (
 			<TableLayout
+				storageKey="parts-table-column-widths-v1"
 				handleChange={handleChange}
 				handlePageClick={handlePageClick}
 				handlePageSize={handlePageSize}

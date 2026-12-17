@@ -41,6 +41,7 @@ export const TableScreenWrapper = memo(
 			useTableGenericDeviceBody<DeviceDto>()
 		return (
 			<TableLayout
+				storageKey="screen-table-column-widths-v1"
 				handleChange={handleChange}
 				handlePageClick={handlePageClick}
 				handlePageSize={handlePageSize}

@@ -42,6 +42,11 @@ export function useShipmentInitialData(defaultState: DefaultShipment): {
 		() => (routeShipment ? mapShipmentToState(routeShipment).mappedData : undefined),
 		[routeShipment]
 	)
+	const preselectedDeviceIds = useMemo<string[]>(() => {
+		const raw = (location.state as { preselectedDeviceIds?: unknown } | null)?.preselectedDeviceIds
+		if (!Array.isArray(raw)) return []
+		return raw.filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
+	}, [location.state])
 
 	// Consulta para obtener los datos del envío si el modo es editar y no hay datos en el estado de la ubicación.
 	const { data, refetch, error, isError, isLoading } = useQuery({
@@ -72,7 +77,13 @@ export function useShipmentInitialData(defaultState: DefaultShipment): {
 
 	const initialData = useMemo<DefaultShipment>(() => {
 		if (mode === 'add' || !location.pathname.includes('shipment')) {
-			return resetCounter > 0 ? { ...defaultState, id: undefined } : defaultState
+			if (resetCounter > 0) {
+				return { ...defaultState, id: undefined }
+			}
+			if (location.pathname.includes('shipment') && preselectedDeviceIds.length > 0) {
+				return { ...defaultState, deviceIds: preselectedDeviceIds }
+			}
+			return defaultState
 		}
 		if (data) {
 			return data.mappedData
@@ -81,7 +92,15 @@ export function useShipmentInitialData(defaultState: DefaultShipment): {
 			return initialDataFromState
 		}
 		return defaultState
-	}, [mode, location.pathname, resetCounter, defaultState, data, initialDataFromState])
+	}, [
+		mode,
+		location.pathname,
+		resetCounter,
+		defaultState,
+		preselectedDeviceIds,
+		data,
+		initialDataFromState
+	])
 
 	const isNotFound = isError && error instanceof NotFoundError
 

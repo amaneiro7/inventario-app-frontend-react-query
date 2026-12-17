@@ -41,6 +41,7 @@ export const TableFinantialWrapper = memo(
 			useTableGenericDeviceBody<DeviceDto>()
 		return (
 			<TableLayout
+				storageKey="finantial-printer-table-column-widths-v1"
 				handleChange={handleChange}
 				handlePageClick={handlePageClick}
 				handlePageSize={handlePageSize}

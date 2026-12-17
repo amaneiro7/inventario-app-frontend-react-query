@@ -2,8 +2,18 @@ import { lazy, memo, Suspense, useMemo } from 'react'
 import { useGetAllModel } from '@/entities/model/models/infra/hook/useGetAllModel'
 import { eventManager } from '@/shared/lib/utils/eventManager'
 import { ModelGetByCriteria } from '@/entities/model/models/application/ModelGetByCriteria'
+import { useTableColumnResize } from '@/shared/lib/hooks/useTableColumnResize'
+import { TableResetWidthsButton } from '@/shared/ui/Table/TableResetWidthsButton'
 import { ModelTableLoading } from './ModelTableLoading'
 import { type ModelFilters } from '@/entities/model/models/application/CreateModelsQueryParams'
+
+const MODEL_TABLE_DEFAULT_WIDTHS = {
+	mainCategoryId: 180,
+	categoryId: 150,
+	brandId: 150,
+	name: 240,
+	generic: 112
+} as const
 
 const Table = lazy(() => import('@/shared/ui/Table/Table').then(m => ({ default: m.Table })))
 const TableBody = lazy(() =>
@@ -50,6 +60,10 @@ export const TableModelWrapper = memo(
 			query,
 			refetchInterval: REFETCH_INTERVAL_IN_MS
 		})
+		const { hasCustomWidths, resetAllWidths, getResizeProps } = useTableColumnResize({
+			storageKey: 'model-table-column-widths-v1',
+			defaultWidths: MODEL_TABLE_DEFAULT_WIDTHS
+		})
 		const SkeletonFallback = useMemo(() => {
 			return Array.from({
 				length: query.pageSize ?? ModelGetByCriteria.defaultPageSize
@@ -58,6 +72,7 @@ export const TableModelWrapper = memo(
 		return (
 			<>
 				<TablePageWrapper>
+					<TableResetWidthsButton visible={hasCustomWidths} onReset={resetAllWidths} />
 					<TabsNav
 						isLoading={isLoading}
 						total={models?.info?.total}
@@ -65,76 +80,83 @@ export const TableModelWrapper = memo(
 						pageNumber={query.pageNumber}
 						defaultPageSize={ModelGetByCriteria.defaultPageSize}
 					/>
-					<Table>
-						<TableHeader>
-							<TableRow>
-								<TableHead
-									aria-colindex={1}
-									handleSort={eventManager(handleSort)}
-									orderBy={query.orderBy}
-									orderType={query.orderType}
-									orderByField="mainCategoryId"
-									size="large"
-								>
-									Categoria
-								</TableHead>
-								<TableHead
-									aria-colindex={2}
-									handleSort={eventManager(handleSort)}
-									orderBy={query.orderBy}
-									orderType={query.orderType}
-									orderByField="categoryId"
-									size="medium"
-								>
-									SubCategoria
-								</TableHead>
-								<TableHead
-									aria-colindex={3}
-									handleSort={eventManager(handleSort)}
-									orderBy={query.orderBy}
-									orderType={query.orderType}
-									orderByField="brandId"
-									size="medium"
-								>
-									Marca
-								</TableHead>
-								<TableHead
-									aria-colindex={4}
-									handleSort={eventManager(handleSort)}
-									orderBy={query.orderBy}
-									orderType={query.orderType}
-									orderByField="name"
-									size="auto"
-								>
-									Modelo
-								</TableHead>
-								<TableHead
-									aria-colindex={5}
-									handleSort={eventManager(handleSort)}
-									orderBy={query.orderBy}
-									orderType={query.orderType}
-									orderByField="generic"
-									size="small"
-									className="hidden md:table-cell"
-								>
-									Genérico
-								</TableHead>
-								<TableHead aria-colindex={6} isTab size="xSmall">
-									<span className="sr-only">Acciones</span>
-								</TableHead>
-							</TableRow>
-						</TableHeader>
-						<TableBody>
-							<>
-								{isLoading && SkeletonFallback}
-								{models !== undefined && (
-									<Suspense fallback={SkeletonFallback}>
-										<TableModels isError={isError} models={models.data} />
-									</Suspense>
-								)}
-							</>
-						</TableBody>
-					</Table>
+					<div className="w-full overflow-x-auto rounded-lg">
+						<Table resizable>
+							<TableHeader>
+								<TableRow>
+									<TableHead
+										aria-colindex={1}
+										{...getResizeProps('mainCategoryId', 'Categoría')}
+										handleSort={eventManager(handleSort)}
+										orderBy={query.orderBy}
+										orderType={query.orderType}
+										orderByField="mainCategoryId"
+										size="large"
+									>
+										Categoria
+									</TableHead>
+									<TableHead
+										aria-colindex={2}
+										{...getResizeProps('categoryId', 'SubCategoría')}
+										handleSort={eventManager(handleSort)}
+										orderBy={query.orderBy}
+										orderType={query.orderType}
+										orderByField="categoryId"
+										size="medium"
+									>
+										SubCategoria
+									</TableHead>
+									<TableHead
+										aria-colindex={3}
+										{...getResizeProps('brandId', 'Marca')}
+										handleSort={eventManager(handleSort)}
+										orderBy={query.orderBy}
+										orderType={query.orderType}
+										orderByField="brandId"
+										size="medium"
+									>
+										Marca
+									</TableHead>
+									<TableHead
+										aria-colindex={4}
+										{...getResizeProps('name', 'Modelo')}
+										handleSort={eventManager(handleSort)}
+										orderBy={query.orderBy}
+										orderType={query.orderType}
+										orderByField="name"
+										size="auto"
+									>
+										Modelo
+									</TableHead>
+									<TableHead
+										aria-colindex={5}
+										{...getResizeProps('generic', 'Genérico')}
+										handleSort={eventManager(handleSort)}
+										orderBy={query.orderBy}
+										orderType={query.orderType}
+										orderByField="generic"
+										size="small"
+										className="hidden md:table-cell"
+									>
+										Genérico
+									</TableHead>
+									<TableHead aria-colindex={6} isTab size="xSmall" width={64}>
+										<span className="sr-only">Acciones</span>
+									</TableHead>
+								</TableRow>
+							</TableHeader>
+							<TableBody>
+								<>
+									{isLoading && SkeletonFallback}
+									{models !== undefined && (
+										<Suspense fallback={SkeletonFallback}>
+											<TableModels isError={isError} models={models.data} />
+										</Suspense>
+									)}
+								</>
+							</TableBody>
+						</Table>
+					</div>
 				</TablePageWrapper>
 				{models && !isLoading && !isError && (
 					<PaginationBar
