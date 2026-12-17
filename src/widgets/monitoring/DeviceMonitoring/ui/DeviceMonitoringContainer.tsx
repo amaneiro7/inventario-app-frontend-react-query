@@ -1,11 +1,13 @@
 import { lazy, memo, Suspense, useMemo } from 'react'
 import { eventManager } from '@/shared/lib/utils/eventManager'
 import { DeviceComputerFilter } from '@/entities/devices/devices/application/computerFilter/DeviceComputerFilter'
+import { useTableColumnResize } from '@/shared/lib/hooks/useTableColumnResize'
 import { Table } from '@/shared/ui/Table/Table'
 import { TableBody } from '@/shared/ui/Table/TableBody'
 import { TableHead } from '@/shared/ui/Table/TableHead'
 import { TableHeader } from '@/shared/ui/Table/TableHeader'
 import { TablePageWrapper } from '@/shared/ui/Table/TablePageWrapper'
+import { TableResetWidthsButton } from '@/shared/ui/Table/TableResetWidthsButton'
 import { TableRow } from '@/shared/ui/Table/TableRow'
 import { TypeOfSiteTabNav } from '@/features/type-of-site-tab-nav/ui/TypeOfSiteTabNav'
 import { PaginationBar } from '@/shared/ui/Pagination/PaginationBar'
@@ -14,6 +16,16 @@ import { DeviceMonitoringTableLoading } from './DeviceMonitoringTableLoading'
 import { type DeviceMonitoringFilters } from '@/entities/devices/deviceMonitoring/application/createDeviceMonitoringQueryParams'
 import { type Response } from '@/entities/shared/domain/methods/Response'
 import { type DeviceMonitoring } from '@/entities/devices/deviceMonitoring/domain/dto/DeviceMonitoring.dto'
+
+const DEVICE_MONITORING_TABLE_DEFAULT_WIDTHS = {
+	status: 112,
+	computerName: 210,
+	ipAddress: 120,
+	locationId: 240,
+	lastSuccess: 135,
+	lastFailed: 145,
+	lastScan: 135
+} as const
 
 interface DeviceMonitoringContainerProps {
 	query: DeviceMonitoringFilters
@@ -43,6 +55,11 @@ export const DeviceMonitoringContainer = memo(
 		handlePageSize,
 		handlePageClick
 	}: DeviceMonitoringContainerProps) => {
+		const { hasCustomWidths, resetAllWidths, getResizeProps } = useTableColumnResize({
+			storageKey: 'device-monitoring-table-column-widths-v1',
+			defaultWidths: DEVICE_MONITORING_TABLE_DEFAULT_WIDTHS
+		})
+
 		const SkeletonFallback = useMemo(() => {
 			return Array.from({
 				length: query.pageSize ?? DeviceComputerFilter.defaultPageSize
@@ -51,6 +68,7 @@ export const DeviceMonitoringContainer = memo(
 		return (
 			<>
 				<TablePageWrapper>
+					<TableResetWidthsButton visible={hasCustomWidths} onReset={resetAllWidths} />
 					<TabsNav
 						isLoading={isLoading}
 						total={deviceMonitorings?.info?.total}
@@ -64,103 +82,116 @@ export const DeviceMonitoringContainer = memo(
 							omit={['ALMACEN']}
 						/>
 					</TabsNav>
-					<Table>
-						<TableHeader>
-							<TableRow>
-								<TableHead aria-colindex={1} size="small" isTab>
-									Estado
-								</TableHead>
-								<TableHead
-									aria-colindex={2}
-									handleSort={eventManager(handleSort)}
-									orderBy={query.orderBy}
-									orderType={query.orderType}
-									orderByField="computerName"
-									size="xLarge"
-									isTab
-								>
-									Nombre de Equipo
-								</TableHead>
-								<TableHead
-									aria-colindex={3}
-									handleSort={eventManager(handleSort)}
-									orderBy={query.orderBy}
-									orderType={query.orderType}
-									orderByField="ipAddress"
-									size="small"
-									isTab
-									className="hidden sm:table-cell"
-								>
-									Dirección IP
-								</TableHead>
-								<TableHead
-									aria-colindex={4}
-									handleSort={eventManager(handleSort)}
-									orderBy={query.orderBy}
-									orderType={query.orderType}
-									orderByField="locationId"
-									size="xxLarge"
-									isTab
-									className="1md:table-cell hidden"
-								>
-									Ubicación
-								</TableHead>
-								<TableHead
-									aria-colindex={5}
-									handleSort={eventManager(handleSort)}
-									orderBy={query.orderBy}
-									orderType={query.orderType}
-									orderByField="lastSuccess"
-									size="small"
-									isTab
-									className="hidden lg:table-cell"
-								>
-									Última Conexión
-								</TableHead>
-								<TableHead
-									aria-colindex={6}
-									handleSort={eventManager(handleSort)}
-									orderBy={query.orderBy}
-									orderType={query.orderType}
-									orderByField="lastFailed"
-									size="small"
-									isTab
-									className="hidden xl:table-cell"
-								>
-									Última Desconexión
-								</TableHead>
-								<TableHead
-									aria-colindex={7}
-									handleSort={eventManager(handleSort)}
-									orderBy={query.orderBy}
-									orderType={query.orderType}
-									orderByField="lastScan"
-									size="small"
-									isTab
-									className="1xl:table-cell hidden"
-								>
-									Último escaneo
-								</TableHead>
+					<div className="w-full overflow-x-auto rounded-e-lg rounded-b-lg">
+						<Table resizable>
+							<TableHeader>
+								<TableRow>
+									<TableHead
+										aria-colindex={1}
+										{...getResizeProps('status', 'Estado')}
+										size="small"
+										isTab
+									>
+										Estado
+									</TableHead>
+									<TableHead
+										aria-colindex={2}
+										{...getResizeProps('computerName', 'Nombre de Equipo')}
+										handleSort={eventManager(handleSort)}
+										orderBy={query.orderBy}
+										orderType={query.orderType}
+										orderByField="computerName"
+										size="xLarge"
+										isTab
+									>
+										Nombre de Equipo
+									</TableHead>
+									<TableHead
+										aria-colindex={3}
+										{...getResizeProps('ipAddress', 'Dirección IP')}
+										handleSort={eventManager(handleSort)}
+										orderBy={query.orderBy}
+										orderType={query.orderType}
+										orderByField="ipAddress"
+										size="small"
+										isTab
+										className="hidden sm:table-cell"
+									>
+										Dirección IP
+									</TableHead>
+									<TableHead
+										aria-colindex={4}
+										{...getResizeProps('locationId', 'Ubicación')}
+										handleSort={eventManager(handleSort)}
+										orderBy={query.orderBy}
+										orderType={query.orderType}
+										orderByField="locationId"
+										size="xxLarge"
+										isTab
+										className="1md:table-cell hidden"
+									>
+										Ubicación
+									</TableHead>
+									<TableHead
+										aria-colindex={5}
+										{...getResizeProps('lastSuccess', 'Última Conexión')}
+										handleSort={eventManager(handleSort)}
+										orderBy={query.orderBy}
+										orderType={query.orderType}
+										orderByField="lastSuccess"
+										size="small"
+										isTab
+										className="hidden lg:table-cell"
+									>
+										Última Conexión
+									</TableHead>
+									<TableHead
+										aria-colindex={6}
+										{...getResizeProps('lastFailed', 'Última Desconexión')}
+										handleSort={eventManager(handleSort)}
+										orderBy={query.orderBy}
+										orderType={query.orderType}
+										orderByField="lastFailed"
+										size="small"
+										isTab
+										className="hidden xl:table-cell"
+									>
+										Última Desconexión
+									</TableHead>
+									<TableHead
+										aria-colindex={7}
+										{...getResizeProps('lastScan', 'Último escaneo')}
+										handleSort={eventManager(handleSort)}
+										orderBy={query.orderBy}
+										orderType={query.orderType}
+										orderByField="lastScan"
+										size="small"
+										isTab
+										className="1xl:table-cell hidden"
+									>
+										Último escaneo
+									</TableHead>
 
-								<TableHead aria-colindex={8} isTab size="xSmall">
-									<span className="sr-only">Acciones</span>
-								</TableHead>
-							</TableRow>
-						</TableHeader>
-						<TableBody>
-							<>
-								{isLoading && SkeletonFallback}
-								{deviceMonitorings !== undefined && (
-									<Suspense fallback={SkeletonFallback}>
-										<TableDeviceMonitoring
-											isError={isError}
-											devices={deviceMonitorings.data}
-										/>
-									</Suspense>
-								)}
-							</>
-						</TableBody>
-					</Table>
+									<TableHead aria-colindex={8} isTab size="xSmall" width={64}>
+										<span className="sr-only">Acciones</span>
+									</TableHead>
+								</TableRow>
+							</TableHeader>
+							<TableBody>
+								<>
+									{isLoading && SkeletonFallback}
+									{deviceMonitorings !== undefined && (
+										<Suspense fallback={SkeletonFallback}>
+											<TableDeviceMonitoring
+												isError={isError}
+												devices={deviceMonitorings.data}
+											/>
+										</Suspense>
+									)}
+								</>
+							</TableBody>
+						</Table>
+					</div>
 				</TablePageWrapper>
 				{deviceMonitorings && !isLoading && !isError && (
 					<PaginationBar
