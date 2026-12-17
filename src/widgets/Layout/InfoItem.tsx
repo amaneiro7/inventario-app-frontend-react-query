@@ -16,7 +16,7 @@ export const InfoItem = memo(({ icon, label, value, className, iconClassName }: 
 			<Icon
 				name={icon}
 				className={cn(
-					'bg-verde mr-1.5 h-4 w-4 flex-shrink-0 rounded-full p-0.5 text-white',
+					'bg-verde mr-1.5 h-4 w-4 shrink-0 rounded-full p-0.5 text-white',
 					iconClassName
 				)}
 				aria-hidden="true"

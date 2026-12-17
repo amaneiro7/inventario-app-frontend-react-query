@@ -30,7 +30,7 @@ export const NetworkLinkItemCard = memo(({ link }: NetworkLinkItemCardProps) => 
 		<>
 			{/* --- LADO IZQUIERDO: INFO PRINCIPAL --- */}
 			<div className="flex min-w-0 flex-1 items-center gap-4">
-				<Server className="h-8 w-8 flex-shrink-0 text-gray-400" aria-hidden="true" />
+				<Server className="h-8 w-8 shrink-0 text-gray-400" aria-hidden="true" />
 				<div className="flex-1 truncate">
 					<Typography
 						variant="p"
