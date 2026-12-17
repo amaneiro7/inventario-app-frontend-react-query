@@ -1,29 +1,37 @@
 # syntax=docker/dockerfile:1
 
-# --- Etapa 1: Build ---
-FROM oven/bun:1-slim AS builder
+# --- Etapa 1: Base Node 22 + pnpm ---
+FROM node:22-slim AS base
+
+ENV PNPM_HOME="/pnpm"
+ENV PNPM_STORE_DIR="/pnpm/store"
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+ENV PATH="$PNPM_HOME:$PATH"
+
+RUN corepack enable && corepack prepare pnpm@12.26.0 --activate
 
 WORKDIR /app
 
-# Copiamos solo los archivos de dependencias para aprovechar el caché de Docker
-COPY package.json bun.lock ./
+# --- Etapa 2: Build ---
+FROM base AS builder
 
-# Instalamos dependencias usando el caché persistente de Bun en BuildKit
-RUN --mount=type=cache,id=bun,target=/root/.bun/install/cache \
-    bun install --frozen-lockfile
+# Copiamos solo los manifiestos para aprovechar el caché de dependencias
+COPY package.json pnpm-lock.yaml ./
 
-# Copiamos únicamente los archivos necesarios para la compilación
-# (cambios en nginx/, docs o linters no invalidan la capa de build)
+# Instalamos dependencias con store cacheado en BuildKit y sin scripts innecesarios
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
+    pnpm install --frozen-lockfile --ignore-scripts --store-dir=/pnpm/store
+
+# Copiamos únicamente los archivos necesarios para compilar
 COPY tsconfig*.json vite.config.ts postcss.config.js index.html .env.production ./
 COPY public ./public
 COPY src ./src
 
-# Construimos la aplicación reutilizando el caché incremental de TypeScript (.tsbuildinfo)
+# Compilamos reutilizando caché incremental de TypeScript (.tsbuildinfo)
 RUN --mount=type=cache,id=tsbuildinfo,target=/app/node_modules/.tmp \
-    bun run build
+    pnpm run build
 
-# --- Etapa 2: Runner (Imagen Final) ---
-# Usamos una imagen ligera de Nginx para servir los archivos estáticos
+# --- Etapa 3: Runner (Imagen Final ligera) ---
 FROM nginx:alpine
 
 # Copiamos los archivos construidos desde la etapa 'builder' al directorio web de Nginx
@@ -31,5 +39,4 @@ COPY --from=builder /app/dist /usr/share/nginx/html
 # Copiamos nuestra configuración personalizada de Nginx para soportar React Router
 COPY nginx/nginx.conf /etc/nginx/conf.d/default.conf
 
-# Exponemos el puerto 80, que Nginx usa por defecto
 EXPOSE 80

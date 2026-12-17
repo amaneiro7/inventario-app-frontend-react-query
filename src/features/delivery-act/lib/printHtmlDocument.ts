@@ -1,3 +1,56 @@
+interface ParsedPrintDocument {
+	title: string
+	stylesheetUrls: string[]
+	bodyClass: string
+	bodyHtml: string
+}
+
+const decodeBasicEntities = (value: string): string =>
+	value
+		.replace(/&amp;/g, '&')
+		.replace(/&lt;/g, '<')
+		.replace(/&gt;/g, '>')
+		.replace(/&quot;/g, '"')
+		.replace(/&#39;/g, "'")
+
+const isSameOriginUrl = (rawUrl: string): boolean => {
+	try {
+		const originLocation = window.location.origin
+		const resolved = new URL(rawUrl, originLocation)
+		return resolved.origin === originLocation
+	} catch (_error) {
+		return false
+	}
+}
+
+const extractDocumentParts = (html: string): ParsedPrintDocument => {
+	const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)
+	const title = titleMatch ? decodeBasicEntities(titleMatch[1].trim()) : ''
+
+	const stylesheetUrls: string[] = []
+	const linkRegex = /<link\b[^>]*rel=["']stylesheet["'][^>]*>/gi
+	for (const tag of html.match(linkRegex) ?? []) {
+		const hrefMatch = tag.match(/href=["']([^"']+)["']/i)
+		if (hrefMatch?.[1]) {
+			const url = decodeBasicEntities(hrefMatch[1].trim())
+			if (isSameOriginUrl(url)) {
+				stylesheetUrls.push(url)
+			}
+		}
+	}
+
+	const bodyMatch = html.match(/<body([^>]*)>([\s\S]*?)<\/body>/i)
+	const bodyAttrs = bodyMatch?.[1] ?? ''
+	const classMatch = bodyAttrs.match(/class=["']([^"']+)["']/i)
+
+	return {
+		title,
+		stylesheetUrls,
+		bodyClass: classMatch ? decodeBasicEntities(classMatch[1].trim()) : '',
+		bodyHtml: bodyMatch ? bodyMatch[2] : html
+	}
+}
+
 const waitWithTimeout = (promise: Promise<void>, timeoutMs = 3000): Promise<void> =>
 	Promise.race([
 		promise,
@@ -44,9 +97,17 @@ const waitForImages = async (doc: Document): Promise<void> => {
  * evitando bloqueadores de popups y estilos inline bloqueados por CSP.
  */
 export function printHtmlDocument(html: string): void {
-	const iframe = document.createElement('iframe')
+	const { title, stylesheetUrls, bodyClass, bodyHtml } = extractDocumentParts(html)
+	const iframe = document.createElement('iframe')	
 	iframe.setAttribute('aria-hidden', 'true')
-	iframe.className = 'pointer-events-none invisible fixed right-0 bottom-0 h-0 w-0 border-0'
+	iframe.style.position = 'fixed'
+	iframe.style.left = '-9999px'
+	iframe.style.top = '0'
+	iframe.style.width = '210mm'
+	iframe.style.height = '297mm'
+	iframe.style.opacity = '0'
+	iframe.style.border = '0'
+	iframe.style.pointerEvents = 'none'
 
 	let cleaned = false
 	let fallbackTimer: number | undefined
@@ -57,19 +118,45 @@ export function printHtmlDocument(html: string): void {
 		if (fallbackTimer !== undefined) {
 			window.clearTimeout(fallbackTimer)
 		}
-		if (iframe.parentNode) {
-			iframe.parentNode.removeChild(iframe)
-		}
+		iframe.remove()
 	}
 
-	const triggerPrint = async () => {
-		const win = iframe.contentWindow
-		const doc = iframe.contentDocument
-		if (!win || !doc) {
-			cleanup()
-			return
-		}
+	document.body.appendChild(iframe)
 
+	const win = iframe.contentWindow
+	const doc = iframe.contentDocument
+
+	if (!win || !doc) {
+		cleanup()
+		return
+	}
+
+	doc.documentElement.lang = 'es'
+
+	const meta = doc.createElement('meta')
+	meta.setAttribute('charset', 'UTF-8')
+	doc.head.appendChild(meta)
+
+	if (title) {
+		const titleEl = doc.createElement('title')
+		titleEl.textContent = title
+		doc.head.appendChild(titleEl)
+	}
+
+	for (const href of stylesheetUrls) {
+		const link = doc.createElement('link')
+		link.rel = 'stylesheet'
+		link.href = href
+		doc.head.appendChild(link)
+	}
+
+	if (bodyClass) {
+		doc.body.className = bodyClass
+	}
+
+	doc.body.innerHTML = bodyHtml
+
+	const triggerPrint = async () => {
 		await Promise.all([waitForStylesheets(doc), waitForImages(doc)])
 
 		if ('fonts' in doc && doc.fonts?.ready) {
@@ -80,7 +167,7 @@ export function printHtmlDocument(html: string): void {
 		}
 
 		await new Promise<void>(resolve => {
-			win.requestAnimationFrame(() => resolve())
+			win.requestAnimationFrame(() => win.requestAnimationFrame(() => resolve()))
 		})
 
 		win.addEventListener('afterprint', cleanup, { once: true })
@@ -90,14 +177,5 @@ export function printHtmlDocument(html: string): void {
 		win.print()
 	}
 
-	iframe.addEventListener(
-		'load',
-		() => {
-			void triggerPrint()
-		},
-		{ once: true }
-	)
-
-	iframe.srcdoc = html
-	document.body.appendChild(iframe)
+	void triggerPrint()
 }
