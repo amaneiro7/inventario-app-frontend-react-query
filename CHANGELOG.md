@@ -3,6 +3,12 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 
 
+## [2.3.0-rc.0](https://github.com/amaneiro7/inventario-app-frontend-react-query/compare/v2.2.0...v2.3.0-rc.0) (2026-12-17)
+
+### Nuevas funcionalidades
+
+* se implemento un buscador global ([8b07d89](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/8b07d89467b66d6c440b784fde84b125e1a91353))
+
 ## [2.2.0](https://github.com/amaneiro7/inventario-app-frontend-react-query/compare/v2.2.0-rc.2...v2.2.0) (2026-12-17)
 
 ### Correcciones
