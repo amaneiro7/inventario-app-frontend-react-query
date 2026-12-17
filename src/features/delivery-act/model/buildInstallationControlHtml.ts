@@ -242,7 +242,7 @@ export function mapEmployeeToInstallationControlData({
 	deliveredBy?: string
 	primaryDeviceId?: string
 	includedDeviceIds?: string[]
-}): InstallationControlData {
+}): InstallationControlData {	
 	const today = formatTodayDDMMYYYY()
 	const devices = employee.devices ?? []
 	const primaryDevice =
@@ -256,13 +256,13 @@ export function mapEmployeeToInstallationControlData({
 	const extensions = (employee.extension ?? []).filter(Boolean).join(', ')
 	const { vicepresidencia, gerencia } = extractUnitHierarchy(employee)
 
-	const loc = employee.location ?? primaryDevice?.location
+	const loc = employee?.location
 	const siteTypeName = loc?.typeOfSite?.name ?? ''
 	const isOfficeOrAgency = /agencia|oficina|sucursal/i.test(siteTypeName)
 	const oficina = isOfficeOrAgency ? (loc?.name ?? '') : ''
 	const torres = isOfficeOrAgency ? '' : (loc?.site?.name ?? loc?.name ?? '')
 	const direccion = loc?.site?.address ?? loc?.name ?? ''
-	const zona = loc?.site?.city?.state?.region?.name ?? ''
+	const zona = loc?.site?.city?.state?.region?.name ?? ''	
 
 	return {
 		fecha: today,
