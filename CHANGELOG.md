@@ -3,6 +3,12 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 
 
+## [2.2.0](https://github.com/amaneiro7/inventario-app-frontend-react-query/compare/v2.2.0-rc.2...v2.2.0) (2026-12-17)
+
+### Correcciones
+
+* correcion a la hora rellenar los datos en los formatos de impresion ([61abbdf](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/61abbdfb3bc607a466b22c676d027c12e7495d95))
+
 ## [2.2.0-rc.2](https://github.com/amaneiro7/inventario-app-frontend-react-query/compare/v2.2.0-rc.1...v2.2.0-rc.2) (2026-12-17)
 
 ### Correcciones
