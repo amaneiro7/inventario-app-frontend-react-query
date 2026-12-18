@@ -13,7 +13,7 @@ export const MapLegendTotal = memo(() => {
 	const { total, online, offline } = locationMonitoringDashboard
 	return (
 		<aside
-			className="absolute right-4 bottom-4 rounded-lg border bg-white p-3 shadow-md"
+			className="border-border bg-card/95 text-card-foreground absolute right-4 bottom-4 rounded-lg border p-3 shadow-md backdrop-blur-xs"
 			aria-labelledby="legend-title"
 		>
 			<Typography
@@ -32,12 +32,22 @@ export const MapLegendTotal = memo(() => {
 					</Typography>
 				</li>
 				<li>
-					<Typography variant="span" option="tiny" color="verde">
+					<Typography
+						variant="span"
+						option="tiny"
+						color="verde"
+						className="dark:text-emerald-400"
+					>
 						{online} Agencias con enlace {((online * 100) / total).toFixed(1)}%
 					</Typography>
 				</li>
 				<li>
-					<Typography variant="span" option="tiny" color="rojo">
+					<Typography
+						variant="span"
+						option="tiny"
+						color="rojo"
+						className="dark:text-rose-400"
+					>
 						{offline} Agencias sin enlace {((offline * 100) / total).toFixed(1)}%
 					</Typography>
 				</li>

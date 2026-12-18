@@ -234,7 +234,7 @@ export const DevicePeripheralsSection = memo(
 								No hay periféricos vinculados a este equipo.
 							</Typography>
 						) : (
-							<ul className="max-h-48 divide-y divide-slate-200 overflow-y-auto rounded-md border border-slate-200">
+							<ul className="divide-border border-border max-h-48 divide-y overflow-y-auto rounded-md border">
 								{peripheralIds.map(id => {
 									const item = itemsCache[id]
 									const title = item?.serial ?? id

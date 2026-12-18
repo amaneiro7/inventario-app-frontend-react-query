@@ -55,7 +55,11 @@ export const MonitoringSummary = memo(
 					title="Total de Conexiones"
 					className="min-w-fit flex-2"
 					icon={
-						<Icon name="server" className="h-4 w-4 text-gray-600" aria-hidden="true" />
+						<Icon
+							name="server"
+							className="h-4 w-4 text-gray-600 dark:text-slate-300"
+							aria-hidden="true"
+						/>
 					}
 					value={<CountUpComponent end={total} duration={1.5} separator="." />}
 					desc="Conexiones de red registradas y monitoreadas."
@@ -83,7 +87,7 @@ export const MonitoringSummary = memo(
 					icon={
 						<Icon
 							name="activity"
-							className="h-4 w-4 text-gray-500"
+							className="h-4 w-4 text-gray-500 dark:text-slate-400"
 							aria-hidden="true"
 						/>
 					}

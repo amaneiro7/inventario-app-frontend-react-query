@@ -96,7 +96,7 @@ const MonitoringSiteMapChart = () => {
 									align="center"
 									weight="semibold"
 									color="azul"
-									className="mb-2"
+									className="dark:text-azul-300 mb-2"
 								>
 									{site.name}
 								</Typography>

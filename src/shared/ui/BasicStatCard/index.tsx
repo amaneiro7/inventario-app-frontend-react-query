@@ -34,7 +34,7 @@ export const BasicStatCard = memo(
 			<Card
 				// 2. Se aplican clases condicionales si 'error' es true
 				className={cn(
-					'flex w-full flex-col rounded-lg bg-white p-4 shadow-sm transition-shadow duration-200 hover:shadow-md',
+					'flex w-full flex-col rounded-lg p-4 shadow-sm transition-shadow duration-200 hover:shadow-md',
 					{ 'border-red-500/50 bg-red-500/5': error },
 					className
 				)}
@@ -43,7 +43,11 @@ export const BasicStatCard = memo(
 				{...props}
 			>
 				<CardHeader className="flex flex-row items-center justify-between space-y-2 p-0">
-					<CardTitle className={cn('text-sm font-semibold', { 'text-red-700': error })}>
+					<CardTitle
+						className={cn('text-sm font-semibold', {
+							'text-red-700 dark:text-red-400': error
+						})}
+					>
 						{title}
 					</CardTitle>
 					{icon}
@@ -56,7 +60,7 @@ export const BasicStatCard = memo(
 							variant="h3"
 							weight="bold"
 							// El color del valor principal también cambia en caso de error
-							className={cn({ 'text-red-700': error })}
+							className={cn({ 'text-red-700 dark:text-red-400': error })}
 						>
 							{value}
 						</Typography>
@@ -67,7 +71,9 @@ export const BasicStatCard = memo(
 						<Typography
 							variant="p"
 							option="tiny"
-							className={cn('text-gray-600', { 'text-red-700/80': error })}
+							className={cn('text-muted-foreground', {
+								'text-red-700/80 dark:text-red-400/80': error
+							})}
 							id={cardDescriptionId}
 						>
 							{desc}
@@ -82,5 +88,5 @@ export const BasicStatCard = memo(
 BasicStatCard.displayName = 'BasicStatCard'
 
 const SkeletonText = ({ className }: { className?: string }) => (
-	<div className={cn('h-4 animate-pulse rounded-md bg-gray-200', className)} />
+	<div className={cn('bg-muted h-4 animate-pulse rounded-md', className)} />
 )

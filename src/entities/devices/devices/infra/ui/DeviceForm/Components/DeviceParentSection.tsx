@@ -156,15 +156,18 @@ export const DeviceParentSection = memo(
 				)}
 
 				{value && selectedDevice && (
-					<div className="flex items-center justify-between rounded-md border border-slate-200 bg-slate-50 px-3 py-2">
+					<div className="border-border flex items-center justify-between rounded-md border bg-slate-50 px-3 py-2 dark:bg-slate-900/60">
 						<div className="flex items-center gap-2.5">
-							<Icon name="computer" className="text-azul h-4 w-4 shrink-0" />
+							<Icon
+								name="computer"
+								className="text-azul dark:text-azul-300 h-4 w-4 shrink-0"
+							/>
 							<div className="text-xs">
-								<p className="font-semibold text-gray-900">
+								<p className="text-foreground font-semibold">
 									{selectedDevice.serial ?? 'Sin serial'}
 									{selectedComputerName ? ` · ${selectedComputerName}` : ''}
 								</p>
-								<p className="text-gray-500">
+								<p className="text-muted-foreground">
 									{selectedDevice.activo ? `Activo: ${selectedDevice.activo}` : 'Sin activo'}
 									{selectedDevice.category?.name ? ` · ${selectedDevice.category.name}` : ''}
 								</p>
@@ -175,7 +178,7 @@ export const DeviceParentSection = memo(
 							<Link
 								to={`/form/device/edit/${selectedDevice.id}`}
 								title="Abrir equipo principal"
-								className="text-azul rounded-full p-1 transition-colors hover:bg-slate-200"
+								className="text-azul dark:text-azul-300 rounded-full p-1 transition-colors hover:bg-slate-200 dark:hover:bg-slate-800"
 							>
 								<ExternalLink className="h-4 w-4" />
 							</Link>
@@ -184,7 +187,7 @@ export const DeviceParentSection = memo(
 									type="button"
 									onClick={() => handleComboboxChange('parentDeviceId', '')}
 									title="Desvincular equipo principal"
-									className="cursor-pointer rounded-full p-1 text-gray-500 transition-colors hover:bg-slate-200 hover:text-gray-800"
+									className="text-muted-foreground hover:text-foreground cursor-pointer rounded-full p-1 transition-colors hover:bg-slate-200 dark:hover:bg-slate-800"
 								>
 									<CloseIcon className="h-4 w-4" />
 								</button>

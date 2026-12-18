@@ -57,7 +57,7 @@ export const EmployeeUserEmailInput = ({
 			<div className="w-fit">
 				<div className="relative">
 					<select
-						className="h-10 w-full appearance-none rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-100"
+						className="border-input bg-background text-foreground focus:border-ring focus:ring-ring disabled:bg-muted h-10 w-full appearance-none rounded-md border py-2 pr-8 pl-3 text-sm focus:ring-1 focus:outline-none disabled:cursor-not-allowed dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:[&>option]:bg-slate-900 dark:[&>option]:text-slate-100"
 						value={emailDomain}
 						disabled={!canEdit || emailDisabled}
 						onChange={e => {
@@ -73,7 +73,7 @@ export const EmployeeUserEmailInput = ({
 							</option>
 						))}
 					</select>
-					<div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+					<div className="text-muted-foreground pointer-events-none absolute inset-y-0 right-0 flex items-center px-2">
 						<svg
 							className="h-4 w-4 fill-current"
 							xmlns="http://www.w3.org/2000/svg"

@@ -28,7 +28,7 @@ export const ActionMenu = memo(({ handleDelete, handleEdit, className }: ActionM
 					variant="ghost"
 					size="icon"
 					className={cn(
-						'hover:bg-azul data-[state=open]:bg-azul h-4 w-4 cursor-pointer rounded-full p-3 text-gray-500 transition-colors hover:text-white data-[state=open]:text-white',
+						'hover:bg-azul data-[state=open]:bg-azul h-4 w-4 cursor-pointer rounded-full p-3 text-gray-500 transition-colors hover:text-white data-[state=open]:text-white dark:text-slate-400',
 						className
 					)}
 				>
@@ -36,15 +36,18 @@ export const ActionMenu = memo(({ handleDelete, handleEdit, className }: ActionM
 					<Icon name="moreVertical" className="h-3 w-3" />
 				</AuxiliarButton>
 			</DropdownMenuTrigger>
-			<DropdownMenuContent align="end" className="w-40 border-gray-200 bg-white shadow-lg">
-				<DropdownMenuLabel className="px-2 py-1.5 text-xs font-semibold text-gray-700">
+			<DropdownMenuContent
+				align="end"
+				className="border-border bg-popover text-popover-foreground w-40 shadow-lg"
+			>
+				<DropdownMenuLabel className="text-muted-foreground px-2 py-1.5 text-xs font-semibold">
 					Acciones
 				</DropdownMenuLabel>
-				<DropdownMenuSeparator className="bg-gray-200" />
+				<DropdownMenuSeparator className="bg-border" />
 				{handleEdit && (
 					<DropdownMenuItem
 						onClick={handleEdit}
-						className="flex cursor-pointer items-center gap-2 px-2 py-1.5 text-sm focus:bg-gray-100 focus:text-gray-900"
+						className="focus:bg-accent focus:text-accent-foreground flex cursor-pointer items-center gap-2 px-2 py-1.5 text-sm"
 					>
 						<Icon name="edit" className="h-4 w-4" />
 						Editar
@@ -52,10 +55,10 @@ export const ActionMenu = memo(({ handleDelete, handleEdit, className }: ActionM
 				)}
 				{handleDelete && (
 					<>
-						{handleEdit && <DropdownMenuSeparator className="bg-gray-200" />}
+						{handleEdit && <DropdownMenuSeparator className="bg-border" />}
 						<DropdownMenuItem
 							onClick={handleDelete}
-							className="flex cursor-pointer items-center gap-2 px-2 py-1.5 text-sm text-red-600 focus:bg-red-50 focus:text-red-700"
+							className="flex cursor-pointer items-center gap-2 px-2 py-1.5 text-sm text-red-600 focus:bg-red-50 focus:text-red-700 dark:text-rose-400 dark:focus:bg-rose-950/60 dark:focus:text-rose-300"
 						>
 							<Icon name="trash" className="h-4 w-4" />
 							Eliminar

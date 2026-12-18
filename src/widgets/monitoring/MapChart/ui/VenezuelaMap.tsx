@@ -32,7 +32,7 @@ export const VenezuelaMap = memo(
 		const MAP_SCALE = 2500
 
 		return (
-			<div className="relative h-full w-full overflow-hidden rounded-lg border bg-slate-100 shadow-xl">
+			<div className="border-border relative h-full w-full overflow-hidden rounded-lg border bg-slate-100 shadow-xl dark:bg-slate-900/70">
 				<ErrorBoundary
 					fallback={({ onReset }) => (
 						<WidgetErrorFallback
@@ -86,7 +86,7 @@ export const VenezuelaMap = memo(
 												</TooltipTrigger>
 												<TooltipPortal>
 													<TooltipContent
-														className="rounded-lg border border-black/10 bg-white px-3 py-1.5 text-sm text-black shadow-lg"
+														className="border-border bg-popover text-popover-foreground rounded-lg border px-3 py-1.5 text-sm shadow-lg"
 														sideOffset={5}
 													>
 														<div className="font-semibold">

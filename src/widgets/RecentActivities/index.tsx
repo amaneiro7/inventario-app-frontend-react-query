@@ -9,7 +9,7 @@ import { GetDeviceIcon } from '@/entities/category/infra/ui/GetDeviceIcon'
 export const RecentActivities = memo(() => {
 	const { data: histories, isLoading } = useGetAllHistorys({ pageSize: 5 })
 	if (!histories || isLoading) {
-		return <div className="animate-pulse-medium min-h-140 w-full bg-gray-200" />
+		return <div className="animate-pulse-medium bg-muted min-h-140 w-full rounded-xl" />
 	}
 	return (
 		<Card className="h-full">
@@ -18,7 +18,7 @@ export const RecentActivities = memo(() => {
 				<CardDescription>Últimas actualizaciones en el sistema</CardDescription>
 			</CardHeader>
 			<CardContent className="p-0">
-				<ul className="divide-y">
+				<ul className="divide-border divide-y">
 					{histories.data.map(history => {
 						const action =
 							history.action === 'CREATE'
@@ -29,7 +29,7 @@ export const RecentActivities = memo(() => {
 						return (
 							<li
 								key={history.id}
-								className="px-6 py-4 transition-colors hover:bg-slate-50"
+								className="px-6 py-4 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/60"
 							>
 								<div className="flex items-start gap-4">
 									<div
@@ -44,10 +44,10 @@ export const RecentActivities = memo(() => {
 										}
 									</div>
 									<div className="min-w-0 flex-1">
-										<p className="text-sm font-medium text-slate-900">
+										<p className="text-sm font-medium text-slate-900 dark:text-slate-100">
 											{`${history.device?.category?.name} ${history.device?.brand?.name} ${history.device?.model?.name} - Serial: ${history.device.serial}`}
 										</p>
-										<p className="truncate text-sm text-slate-500">
+										<p className="truncate text-sm text-slate-500 dark:text-slate-400">
 											{`${action} por ${history.user?.employee?.name} ${history.user?.employee?.lastName}`}
 										</p>
 									</div>

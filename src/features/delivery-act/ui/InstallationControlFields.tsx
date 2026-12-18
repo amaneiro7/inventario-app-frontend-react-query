@@ -14,13 +14,13 @@ interface FieldInputProps {
 function FieldInput({ label, value, onChange, placeholder }: FieldInputProps) {
 	return (
 		<label className="flex flex-col gap-1 text-xs">
-			<span className="font-medium text-slate-700">{label}</span>
+			<span className="font-medium text-slate-700 dark:text-slate-300">{label}</span>
 			<input
 				type="text"
 				value={value}
 				placeholder={placeholder}
 				onChange={event => onChange(event.target.value)}
-				className="focus:border-azul focus:ring-azul/20 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 transition-colors focus:ring-2 focus:outline-hidden"
+				className="focus:border-azul focus:ring-azul/20 dark:focus:border-azul-400 dark:focus:ring-azul-400/20 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 transition-colors focus:ring-2 focus:outline-hidden dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500"
 			/>
 		</label>
 	)
@@ -144,15 +144,15 @@ export function InstallationControlFields({
 			</div>
 
 			{allowEditEquipmentRows && (
-				<section className="rounded-lg border border-slate-200 bg-slate-50/70 p-3">
+				<section className="border-border rounded-lg border bg-slate-50/70 p-3 dark:bg-slate-900/60">
 					<div className="mb-2 flex items-center justify-between gap-2">
-						<h4 className="text-azul text-xs font-bold uppercase">
+						<h4 className="text-azul dark:text-azul-300 text-xs font-bold uppercase">
 							Equipos incluidos en la constancia
 						</h4>
 						<button
 							type="button"
 							onClick={handleAddRow}
-							className="border-azul text-azul hover:bg-azul inline-flex cursor-pointer items-center gap-1 rounded border bg-white px-2 py-1 text-xs font-semibold transition-colors hover:text-white"
+							className="border-azul text-azul hover:bg-azul dark:border-azul-400 dark:text-azul-300 dark:hover:bg-azul-600 inline-flex cursor-pointer items-center gap-1 rounded border bg-white px-2 py-1 text-xs font-semibold transition-colors hover:text-white dark:bg-slate-800 dark:hover:text-white"
 						>
 							<Plus className="h-3.5 w-3.5" />
 							Agregar fila
@@ -171,7 +171,7 @@ export function InstallationControlFields({
 									onChange={event =>
 										handleRowChange(idx, 'descripcion', event.target.value)
 									}
-									className="rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+									className="rounded border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500"
 								/>
 								<input
 									type="text"
@@ -180,7 +180,7 @@ export function InstallationControlFields({
 									onChange={event =>
 										handleRowChange(idx, 'marca', event.target.value)
 									}
-									className="rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+									className="rounded border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500"
 								/>
 								<input
 									type="text"
@@ -189,7 +189,7 @@ export function InstallationControlFields({
 									onChange={event =>
 										handleRowChange(idx, 'modelo', event.target.value)
 									}
-									className="rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+									className="rounded border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500"
 								/>
 								<input
 									type="text"
@@ -198,7 +198,7 @@ export function InstallationControlFields({
 									onChange={event =>
 										handleRowChange(idx, 'serial', event.target.value)
 									}
-									className="rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+									className="rounded border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500"
 								/>
 								<input
 									type="text"
@@ -207,13 +207,13 @@ export function InstallationControlFields({
 									onChange={event =>
 										handleRowChange(idx, 'activo', event.target.value)
 									}
-									className="rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+									className="rounded border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500"
 								/>
 								<button
 									type="button"
 									onClick={() => handleRemoveRow(idx)}
 									aria-label="Eliminar fila"
-									className="inline-flex cursor-pointer items-center justify-center rounded border border-red-200 bg-white px-2 py-1 text-red-600 transition-colors hover:bg-red-50"
+									className="inline-flex cursor-pointer items-center justify-center rounded border border-red-200 bg-white px-2 py-1 text-red-600 transition-colors hover:bg-red-50 dark:border-red-900/60 dark:bg-slate-900 dark:text-red-400 dark:hover:bg-red-950/50"
 								>
 									<Trash2 className="h-3.5 w-3.5" />
 								</button>
@@ -224,8 +224,10 @@ export function InstallationControlFields({
 			)}
 
 			<div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-				<section className="space-y-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3.5">
-					<h4 className="text-azul text-xs font-bold uppercase">Ubicación</h4>
+				<section className="border-border space-y-3 rounded-lg border bg-slate-50/70 p-3.5 dark:bg-slate-900/60">
+					<h4 className="text-azul dark:text-azul-300 text-xs font-bold uppercase">
+						Ubicación
+					</h4>
 					<div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
 						<FieldInput
 							label="Zona"
@@ -260,7 +262,7 @@ export function InstallationControlFields({
 						/>
 					</div>
 
-					<h4 className="text-azul pt-2 text-xs font-bold uppercase">
+					<h4 className="text-azul dark:text-azul-300 pt-2 text-xs font-bold uppercase">
 						Datos del Usuario
 					</h4>
 					<div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -297,8 +299,10 @@ export function InstallationControlFields({
 					</div>
 				</section>
 
-				<section className="space-y-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3.5">
-					<h4 className="text-azul text-xs font-bold uppercase">Datos del Equipo</h4>
+				<section className="border-border space-y-3 rounded-lg border bg-slate-50/70 p-3.5 dark:bg-slate-900/60">
+					<h4 className="text-azul dark:text-azul-300 text-xs font-bold uppercase">
+						Datos del Equipo
+					</h4>
 					<div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
 						<FieldInput
 							label="Memoria RAM"
@@ -343,7 +347,9 @@ export function InstallationControlFields({
 					</div>
 
 					<label className="flex flex-col gap-1 pt-1 text-xs">
-						<span className="text-azul font-bold uppercase">Observaciones</span>
+						<span className="text-azul dark:text-azul-300 font-bold uppercase">
+							Observaciones
+						</span>
 						<textarea
 							rows={4}
 							value={data.observaciones}
@@ -351,7 +357,7 @@ export function InstallationControlFields({
 							onChange={event =>
 								onChange({ ...data, observaciones: event.target.value })
 							}
-							className="focus:border-azul focus:ring-azul/20 w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 transition-colors focus:ring-2 focus:outline-hidden"
+							className="focus:border-azul focus:ring-azul/20 dark:focus:border-azul-400 dark:focus:ring-azul-400/20 w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 transition-colors focus:ring-2 focus:outline-hidden dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500"
 						/>
 					</label>
 				</section>

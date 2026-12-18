@@ -4,14 +4,14 @@ const ModelFormSkeletonLayout = () => (
 		<div className="flex w-full flex-col gap-4">
 			<div className="grid w-full grid-cols-2 gap-5">
 				{/* Info */}
-				<div className="flex flex-col gap-4 rounded-lg border border-gray-400 p-8 pt-4">
+				<div className="border-border flex flex-col gap-4 rounded-lg border p-8 pt-4">
 					<div className="h-6 w-1/2 animate-pulse rounded bg-gray-200" />
 					<div className="mb-5 h-10 animate-pulse rounded bg-gray-200" />
 					<div className="mb-5 h-10 animate-pulse rounded bg-gray-200" />
 					<div className="mb-5 h-10 animate-pulse rounded bg-gray-200" />
 				</div>
 				{/* Clasify */}
-				<div className="flex flex-col gap-4 rounded-lg border border-gray-400 p-8 pt-4">
+				<div className="border-border flex flex-col gap-4 rounded-lg border p-8 pt-4">
 					<div className="h-6 w-1/2 animate-pulse rounded bg-gray-200" />
 					<div className="mb-5 h-10 animate-pulse rounded bg-gray-200" />
 					{/* checkbox */}
@@ -60,7 +60,7 @@ const ComputerFeaturesSkeleton = () => (
 		<div className="grid gap-4 md:grid-cols-2">
 			<div className="mb-5 h-10 animate-pulse rounded bg-gray-200" />
 			<div>
-				<div className="h-10 animate-pulse rounded bg-gray-400" />
+				<div className="h-10 animate-pulse rounded bg-gray-400 dark:bg-slate-700" />
 				<div className="h-10 animate-pulse rounded bg-gray-200" />
 				<div className="h-10 animate-pulse rounded bg-gray-200" />
 			</div>

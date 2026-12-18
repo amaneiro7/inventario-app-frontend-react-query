@@ -56,12 +56,12 @@ export const MigrationRuleInputs = memo(function ({
 	return (
 		<div className="flex flex-col gap-6">
 			{/* Sección 1: Requisitos mínimos y estado */}
-			<section className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs">
-				<div className="mb-4 border-b border-gray-100 pb-3">
+			<section className="border-border bg-card text-card-foreground rounded-xl border p-5 shadow-xs">
+				<div className="border-border/70 mb-4 border-b pb-3">
 					<Typography variant="h4" weight="semibold" color="azul">
 						Requisitos mínimos de hardware
 					</Typography>
-					<Typography variant="p" option='small' className="text-gray-500">
+					<Typography variant="p" option="small" className="text-muted-foreground">
 						Define las capacidades mínimas requeridas y el estado de la regla.
 					</Typography>
 				</div>
@@ -123,19 +123,19 @@ export const MigrationRuleInputs = memo(function ({
 
 			{/* Informacion Adicional */}
 			{/* Sección 2: Procesadores aprobados */}
-			<section className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs">
-				<div className="mb-4 border-b border-gray-100 pb-3">
+			<section className="border-border bg-card text-card-foreground rounded-xl border p-5 shadow-xs">
+				<div className="border-border/70 mb-4 border-b pb-3">
 					<Typography variant="h4" weight="semibold" color="azul">
 						Procesadores aprobados
 					</Typography>
-					<Typography variant='p' option="small" className="text-gray-500">
+					<Typography variant="p" option="small" className="text-muted-foreground">
 						Selecciona los procesadores compatibles con esta regla de migración.
 					</Typography>
 				</div>
 				<CollapsableBoxWrapper title="Procesadores aprobados" isDefaultOpen={false}>
 					<Suspense
 						fallback={
-							<div className="h-48 w-full animate-pulse rounded-lg bg-gray-100" />
+							<div className="h-48 w-full animate-pulse rounded-lg bg-gray-100 dark:bg-slate-800" />
 						}
 					>
 
@@ -152,19 +152,19 @@ export const MigrationRuleInputs = memo(function ({
 			</section>
 
 			{/* Sección 3: Sistemas Operativos aprobados */}
-			<section className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs">
-				<div className="mb-4 border-b border-gray-100 pb-3">
+			<section className="border-border bg-card text-card-foreground rounded-xl border p-5 shadow-xs">
+				<div className="border-border/70 mb-4 border-b pb-3">
 					<Typography variant="h4" weight="semibold" color="azul">
 						Sistemas operativos aprobados
 					</Typography>
-					<Typography variant='p' option="small" className="text-gray-500">
+					<Typography variant="p" option="small" className="text-muted-foreground">
 						Selecciona los sistemas operativos permitidos para la evaluación.
 					</Typography>
 				</div>
 				<CollapsableBoxWrapper title="Sistemas operativos a evaluar" isDefaultOpen={false}>
 					<Suspense
 						fallback={
-							<div className="h-48 w-full animate-pulse rounded-lg bg-gray-100" />
+							<div className="h-48 w-full animate-pulse rounded-lg bg-gray-100 dark:bg-slate-800" />
 						}
 					>
 						<OperatingSystemTransferList

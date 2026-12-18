@@ -237,10 +237,16 @@
 		--chart-3: 197 37% 24%;
 		--chart-4: 43 74% 66%;
 		--chart-5: 27 87% 67%;
+		--chart-brand-azul: hsl(213, 100%, 19%);
+		--chart-brand-verde: hsl(148, 85%, 24%);
+		--chart-brand-rojo: hsl(3, 74%, 48%);
+		--chart-brand-azul-electrico: hsl(220, 100%, 50%);
+		--chart-brand-morado: hsl(270, 76%, 45%);
 		--radius: 0.5rem;
 	}
 	.dark {
 		color-scheme: dark;
+		--color-gris: hsl(215 20% 72%);
 		--background: 222 47% 9%;
 		--foreground: 210 40% 96%;
 		--card: 222 40% 13%;
@@ -265,6 +271,11 @@
 		--chart-3: 30 80% 55%;
 		--chart-4: 280 65% 60%;
 		--chart-5: 340 75% 55%;
+		--chart-brand-azul: hsl(205, 95%, 60%);
+		--chart-brand-verde: hsl(152, 72%, 48%);
+		--chart-brand-rojo: hsl(4, 85%, 62%);
+		--chart-brand-azul-electrico: hsl(217, 95%, 66%);
+		--chart-brand-morado: hsl(270, 82%, 68%);
 	}
 }
 
@@ -389,4 +400,70 @@ table[data-resizable='true'] tbody td:not([data-table-overlay='true']) {
 	width: auto;
 	min-width: 0;
 	max-width: none;
+}
+
+.dark .recharts-default-tooltip {
+	background-color: hsl(var(--popover)) !important;
+	border-color: hsl(var(--border)) !important;
+	color: hsl(var(--popover-foreground)) !important;
+	border-radius: 0.5rem;
+	box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.45);
+}
+
+.dark .recharts-default-tooltip .recharts-tooltip-label {
+	color: hsl(var(--popover-foreground)) !important;
+	font-weight: 600;
+}
+
+.dark .recharts-cartesian-axis-tick-value,
+.dark .recharts-legend-item-text {
+	fill: hsl(var(--muted-foreground));
+	color: hsl(var(--muted-foreground)) !important;
+}
+
+.dark .recharts-cartesian-grid line {
+	stroke: hsl(var(--border));
+}
+
+.dark .recharts-tooltip-cursor {
+	fill: hsl(217 33% 25% / 0.35);
+}
+
+.dark .recharts-label-list text {
+	fill: hsl(var(--muted-foreground));
+}
+
+.dark
+	:is(.animate-pulse, .animate-pulse-fast, .animate-pulse-medium, .animate-pulse-slow):is(
+		.bg-gray-100,
+		.bg-gray-200,
+		.bg-gray-300,
+		.bg-slate-100,
+		.bg-slate-200,
+		.bg-slate-300,
+		.bg-gris-200
+	),
+.dark
+	:is(.animate-pulse, .animate-pulse-fast, .animate-pulse-medium, .animate-pulse-slow)
+	:is(
+		.bg-gray-100,
+		.bg-gray-200,
+		.bg-gray-300,
+		.bg-slate-100,
+		.bg-slate-200,
+		.bg-slate-300,
+		.bg-gris-200
+	) {
+	background-color: hsl(217 33% 22%);
+}
+
+.dark
+	:is(.animate-pulse, .animate-pulse-fast, .animate-pulse-medium, .animate-pulse-slow):is(
+		.bg-gray-400,
+		.bg-slate-400
+	),
+.dark
+	:is(.animate-pulse, .animate-pulse-fast, .animate-pulse-medium, .animate-pulse-slow)
+	:is(.bg-gray-400, .bg-slate-400) {
+	background-color: hsl(217 33% 28%);
 }

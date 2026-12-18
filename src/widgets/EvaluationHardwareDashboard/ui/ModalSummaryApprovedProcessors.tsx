@@ -25,7 +25,7 @@ export function ModalSummaryApprovedProcessors({
 						<Icon name="x" className="h-4 w-4" />
 					</AuxiliarButton>
 				</div>
-				<div className="custom-scrollbar max-h-60 overflow-y-auto rounded-lg border bg-gray-50 p-4">
+				<div className="custom-scrollbar border-border max-h-60 overflow-y-auto rounded-lg border bg-gray-50 p-4 dark:bg-slate-900/70">
 					{rules?.approvedProcessors && rules.approvedProcessors.length > 0 ? (
 						<ul className="grid grid-cols-1 gap-1">
 							{rules.approvedProcessors
@@ -33,7 +33,7 @@ export function ModalSummaryApprovedProcessors({
 								.map((cpu, index) => (
 									<li
 										key={index}
-										className="flex items-center gap-2 text-xs text-gray-600"
+										className="flex items-center gap-2 text-xs text-gray-600 dark:text-slate-300"
 									>
 										<div className="h-1 w-1 rounded-full bg-blue-400" />
 										{cpu.name}
@@ -41,7 +41,10 @@ export function ModalSummaryApprovedProcessors({
 								))}
 						</ul>
 					) : (
-						<Typography variant="p" className="text-center text-sm text-gray-400">
+						<Typography
+							variant="p"
+							className="text-center text-sm text-gray-400 dark:text-slate-500"
+						>
 							No se han definido procesadores específicos.
 						</Typography>
 					)}

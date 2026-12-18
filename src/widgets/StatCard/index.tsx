@@ -48,15 +48,15 @@ export const StatCard = memo(
 		}
 
 		const iconColorVariants = {
-			blue: 'text-azul-700',
-			green: 'text-verde-700',
-			darkGreen: 'text-verde-800',
-			amber: 'text-amber-700',
-			orange: 'text-naranja-700',
-			yellow: 'text-amarillo-700',
-			red: 'text-rojo-700',
-			rose: 'text-rose-700',
-			violet: 'text-violet-700'
+			blue: 'text-azul-700 dark:text-azul-300',
+			green: 'text-verde-700 dark:text-verde-300',
+			darkGreen: 'text-verde-800 dark:text-verde-300',
+			amber: 'text-amber-700 dark:text-amber-300',
+			orange: 'text-naranja-700 dark:text-naranja-300',
+			yellow: 'text-amarillo-700 dark:text-amarillo-300',
+			red: 'text-rojo-700 dark:text-rojo-300',
+			rose: 'text-rose-700 dark:text-rose-300',
+			violet: 'text-violet-700 dark:text-violet-300'
 		}
 
 		const trendVariants = {
@@ -68,7 +68,7 @@ export const StatCard = memo(
 		return (
 			<div
 				className={cn(
-					'hover-scale h-full rounded-xl border border-slate-100/50 bg-linear-to-br p-4 shadow-sm',
+					'hover-scale h-full rounded-xl border border-slate-100/50 bg-linear-to-br p-4 shadow-sm dark:border-slate-700/60',
 					colorVariants[color],
 					className
 				)}

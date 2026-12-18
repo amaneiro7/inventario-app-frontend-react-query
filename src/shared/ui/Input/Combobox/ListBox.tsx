@@ -83,7 +83,7 @@ export function ListBox<O extends { id: string }, T extends string | number | re
 					// W3C ARIA listbox container
 					// oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role, jsx-a11y/prefer-tag-over-role
 					role="listbox"
-					className="flex flex-col text-xs text-black/85"
+					className="text-popover-foreground flex flex-col text-xs"
 					id={`combo-box-${name}-listbox`}
 					aria-labelledby={`combo-box-${name}-label`}
 					ref={listRef}

@@ -10,8 +10,8 @@ const Color = {
 	green: 'data-[state=active]:bg-verde',
 	red: 'data-[state=active]:bg-rojo',
 	blue: 'data-[state=active]:bg-azul-700',
-	darkBlue: 'data-[state=active]:bg-azul',
-	blanco: `data-[state=active]:bg-white`
+	darkBlue: 'data-[state=active]:bg-azul dark:data-[state=active]:bg-azul-700',
+	blanco: 'data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 dark:data-[state=active]:text-white'
 } as const
 
 // Extend the props for TabsPrimitive.Trigger to include your custom bgColor prop
@@ -28,7 +28,7 @@ const TabsList = React.forwardRef<
 	<TabsPrimitive.List
 		ref={ref}
 		className={cn(
-			'bg-gris/10 inline-flex h-10 items-center justify-center rounded-md p-1 text-black',
+			'bg-muted text-muted-foreground border-border/60 inline-flex h-10 items-center justify-center rounded-lg border p-1 dark:bg-slate-900 dark:text-slate-300',
 			className
 		)}
 		{...props}
@@ -43,7 +43,7 @@ const TabsTrigger = React.forwardRef<
 	<TabsPrimitive.Trigger
 		ref={ref}
 		className={cn(
-			'ring-offset-background focus-visible:ring-ring hover:bg-gris/30 data-[state=active]:bg-azul-700 inline-flex cursor-pointer items-center justify-center rounded-sm px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-all focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50 data-[state=active]:font-semibold data-[state=active]:text-white data-[state=active]:shadow-xs',
+			'ring-offset-background focus-visible:ring-ring data-[state=active]:bg-azul-700 inline-flex cursor-pointer items-center justify-center rounded-sm px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-all hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50 data-[state=active]:font-semibold data-[state=active]:text-white data-[state=active]:shadow-xs dark:hover:bg-slate-800/80 dark:hover:text-slate-100',
 			Color[bgColor],
 			className
 		)}

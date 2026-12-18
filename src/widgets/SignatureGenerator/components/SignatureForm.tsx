@@ -32,12 +32,12 @@ export const SignatureForm = memo(
 		const isAgencySite = data.typeOfSite === TypeOfSiteOptions.AGENCY
 		return (
 			<DetailsBoxWrapper>
-				<Typography color="azul" variant="h3">
+				<Typography color="azul" variant="h3" className="dark:text-azul-300">
 					Datos de la Firma
 				</Typography>
 				<div className="space-y-4">
 					{/* Información personal */}
-					<Typography color="azul" variant="h5">
+					<Typography color="azul" variant="h5" className="dark:text-azul-300">
 						Información personal
 					</Typography>
 					<div className="flex flex-row gap-4">
@@ -129,7 +129,7 @@ export const SignatureForm = memo(
 				</div>
 				<div className="space-y-4">
 					{/* Información personal */}
-					<Typography color="azul" variant="h5">
+					<Typography color="azul" variant="h5" className="dark:text-azul-300">
 						Información de contacto
 					</Typography>
 					<div className="flex flex-row gap-4">

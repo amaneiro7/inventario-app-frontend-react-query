@@ -77,7 +77,7 @@ export const MigrationRuleTable = memo(({ isError, migrationRules }: MigrationRu
 								{remainingProcessors > 0 && (
 									<Badge
 										variant="secondary"
-										className="cursor-default border-0 bg-gray-200 text-[10px] text-gray-700"
+										className="cursor-default border-0 bg-gray-200 text-[10px] text-gray-700 dark:bg-slate-800 dark:text-slate-300"
 										title={rule.approvedProcessors
 											.slice(MAX_DISPLAYED_GROUPS)
 											.map(p => p.name)

@@ -79,7 +79,7 @@ export const PermissionTransferList = memo(
 					onChangeValue={(_name, value) => handleAddPermission(value)}
 					readOnly={readonly}
 				/>
-				<div className="rounded shadow-lg shadow-slate-400">
+				<div className="border-border bg-card overflow-hidden rounded-lg border shadow-sm dark:shadow-black/30">
 					<Typography color="white" className="bg-azul w-full rounded-t px-4 py-2">
 						Permisos Seleccionados
 					</Typography>

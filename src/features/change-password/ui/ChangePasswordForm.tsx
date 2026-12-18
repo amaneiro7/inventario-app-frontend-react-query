@@ -40,7 +40,7 @@ export function ChangePassowrdForm({ userEmail }: ChangePassowrdFormProps) {
 		<>
 			<form
 				id={formId}
-				className="grid gap-4 rounded-2xl bg-white p-4 shadow-sm md:grid-cols-2"
+				className="bg-card text-card-foreground border-border/70 grid gap-4 rounded-2xl border p-4 shadow-xs md:grid-cols-2"
 				method="post"
 				onSubmit={handleSubmit}
 			>
@@ -71,9 +71,9 @@ export function ChangePassowrdForm({ userEmail }: ChangePassowrdFormProps) {
 						required
 						rightIcon={
 							toggleInputs.password ? (
-								<UnlockIcon className="aspect-square w-4 fill-black/60" />
+								<UnlockIcon className="aspect-square w-4 fill-black/60 dark:fill-slate-300" />
 							) : (
-								<LockIcon className="aspect-square w-4 fill-black/60" />
+								<LockIcon className="aspect-square w-4 fill-black/60 dark:fill-slate-300" />
 							)
 						}
 						onRightIconClick={() => handleToggleInputs('password')}
@@ -92,9 +92,9 @@ export function ChangePassowrdForm({ userEmail }: ChangePassowrdFormProps) {
 						required
 						rightIcon={
 							toggleInputs.newPassword ? (
-								<UnlockIcon className="aspect-square w-4 fill-black/60" />
+								<UnlockIcon className="aspect-square w-4 fill-black/60 dark:fill-slate-300" />
 							) : (
-								<LockIcon className="aspect-square w-4 fill-black/60" />
+								<LockIcon className="aspect-square w-4 fill-black/60 dark:fill-slate-300" />
 							)
 						}
 						onRightIconClick={() => handleToggleInputs('newPassword')}
@@ -113,9 +113,9 @@ export function ChangePassowrdForm({ userEmail }: ChangePassowrdFormProps) {
 						required
 						rightIcon={
 							toggleInputs.reTypePassword ? (
-								<UnlockIcon className="aspect-square w-4 fill-black/60" />
+								<UnlockIcon className="aspect-square w-4 fill-black/60 dark:fill-slate-300" />
 							) : (
-								<LockIcon className="aspect-square w-4 fill-black/60" />
+								<LockIcon className="aspect-square w-4 fill-black/60 dark:fill-slate-300" />
 							)
 						}
 						onRightIconClick={() => handleToggleInputs('reTypePassword')}
@@ -123,7 +123,7 @@ export function ChangePassowrdForm({ userEmail }: ChangePassowrdFormProps) {
 				</div>
 				<PasswordPolicyWidget
 					passwordValue={formData.newPassword}
-					className="bg-slate-200"
+					className="border-border/70 border bg-slate-100 dark:bg-slate-900/70"
 				/>
 				<div />
 				<div className="flex justify-center gap-4">

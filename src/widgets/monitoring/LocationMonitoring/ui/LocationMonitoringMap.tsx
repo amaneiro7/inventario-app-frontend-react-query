@@ -46,7 +46,7 @@ export const LocationMonitoringMap = memo(
 
 		if (!isLoading && locationMonitorings?.data.length === 0) {
 			return (
-				<output className="col-span-full block py-8 text-center text-gray-500">
+				<output className="col-span-full block py-8 text-center text-gray-500 dark:text-slate-400">
 					<p>No se encontraron equipos para los filtros aplicados.</p>
 					<p>Intenta ajustar los filtros o revisa si hay dispositivos registrados.</p>
 				</output>
@@ -64,9 +64,9 @@ export const LocationMonitoringMap = memo(
 							className={cn(
 								`relative flex min-h-24 flex-col items-center justify-center rounded-md border p-2`,
 								{
-									'border-green-300 bg-green-50':
+									'border-green-300 bg-green-50 dark:border-emerald-800/70 dark:bg-emerald-950/40':
 										location.status === LocationMonitoringStatuses.ONLINE,
-									'border-red-300 bg-red-50':
+									'border-red-300 bg-red-50 dark:border-rose-800/70 dark:bg-rose-950/40':
 										location.status === LocationMonitoringStatuses.OFFLINE // Use OFFLINE for clarity
 								}
 							)}

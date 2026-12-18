@@ -43,19 +43,20 @@ export const FilterAside = forwardRef(
 				id="aside-filters"
 				ref={asideRef}
 				data-open={open}
-				className={`filterAsideTransition fixed top-20 right-0 z-50 mb-2 flex w-96 max-w-sm min-w-fit flex-col gap-4 rounded-lg border bg-white p-4 pl-6 shadow-xl transition-transform duration-300 ease-in-out will-change-transform ${open ? 'open' : 'close'}`}
+				className={`filterAsideTransition bg-card text-card-foreground border-border fixed top-20 right-0 z-50 mb-2 flex w-96 max-w-sm min-w-fit flex-col gap-4 rounded-lg border p-4 pl-6 shadow-xl transition-transform duration-300 ease-in-out will-change-transform ${open ? 'open' : 'close'}`}
 				aria-labelledby="filter-heading"
 				tabIndex={-1}
 				{...props}
 			>
 				<header className="flex items-center justify-between">
 					<button
+						type="button"
 						onClick={handleClose}
 						title="Cerrar panel de filtros"
 						aria-label="Cerrar Filtros"
 						className="top-0 left-0 z-30 block cursor-pointer self-start p-1"
 					>
-						<CloseIcon className="h-8 w-8 rounded-full p-1 text-gray-800/55 transition-colors hover:bg-gray-200" />
+						<CloseIcon className="h-8 w-8 rounded-full p-1 text-gray-800/55 transition-colors hover:bg-gray-200 dark:text-slate-300 dark:hover:bg-slate-800" />
 					</button>
 				</header>
 				<div

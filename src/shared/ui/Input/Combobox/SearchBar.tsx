@@ -15,7 +15,7 @@ export function SearchBar({ id, value, onInputChange, open }: Props) {
 		}
 	}, [open])
 	return (
-		<div className="sticky top-0 flex items-center border-b bg-white px-3">
+		<div className="border-border bg-popover text-popover-foreground sticky top-0 flex items-center border-b px-3">
 			<svg
 				xmlns="http://www.w3.org/2000/svg"
 				width="24"
@@ -26,13 +26,13 @@ export function SearchBar({ id, value, onInputChange, open }: Props) {
 				strokeWidth="2"
 				strokeLinecap="round"
 				strokeLinejoin="round"
-				className="mr-2 h-4 w-4 shrink-0 opacity-50"
+				className="text-muted-foreground mr-2 h-4 w-4 shrink-0 opacity-70"
 			>
 				<circle cx="11" cy="11" r="8"></circle>
 				<path d="m21 21-4.3-4.3"></path>
 			</svg>
 			<input
-				className="placeholder:text-muted-foreground flex h-9 w-full rounded-md bg-transparent py-3 outline-hidden disabled:cursor-not-allowed disabled:opacity-50"
+				className="text-foreground placeholder:text-muted-foreground flex h-9 w-full rounded-md bg-transparent py-3 outline-hidden disabled:cursor-not-allowed disabled:opacity-50"
 				placeholder="Buscar"
 				ref={inputRef}
 				autoComplete="off"

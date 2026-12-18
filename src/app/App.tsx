@@ -15,25 +15,25 @@ const Notification = lazy(() =>
 function App() {
 	return (
 		<ErrorBoundary>
-			<ThemeProvider>
-				<TooltipProvider>
-					<QueryClientProvider client={queryClient}>
-						<BrowserRouter
-							future={{
-								v7_startTransition: false,
-								v7_relativeSplatPath: true
-							}}
-						>
-							<AuthContextProvider>
+			<TooltipProvider>
+				<QueryClientProvider client={queryClient}>
+					<BrowserRouter
+						future={{
+							v7_startTransition: false,
+							v7_relativeSplatPath: true
+						}}
+					>
+						<AuthContextProvider>
+							<ThemeProvider>
 								<AppRoutes />
 								<Suspense fallback={null}>
 									<Notification />
 								</Suspense>
-							</AuthContextProvider>
-						</BrowserRouter>
-					</QueryClientProvider>
-				</TooltipProvider>
-			</ThemeProvider>
+							</ThemeProvider>
+						</AuthContextProvider>
+					</BrowserRouter>
+				</QueryClientProvider>
+			</TooltipProvider>
 		</ErrorBoundary>
 	)
 }

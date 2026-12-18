@@ -37,7 +37,7 @@ interface FormComponentProps extends React.DetailedHTMLProps<
 	cancelLabel?: string
 }
 
-const borderStyle = 'flex flex-col gap-4 border border-gray-400 rounded-lg p-8 pt-4'
+const borderStyle = 'flex flex-col gap-4 border border-border rounded-lg p-8 pt-4'
 
 export const FormComponent = memo(
 	({
@@ -95,7 +95,7 @@ export const FormComponent = memo(
 				action="submit"
 				onSubmit={handleSubmit}
 				className={cn(
-					'flex w-full flex-col justify-center bg-white',
+					'bg-card text-card-foreground flex w-full flex-col justify-center',
 					{
 						[borderStyle]: border
 					},
@@ -107,7 +107,12 @@ export const FormComponent = memo(
 				{(title || subtitle) && (
 					<header className="mb-6 flex flex-col gap-1 text-center">
 						{title && (
-							<Typography variant="h2" weight="bold" color="azul">
+							<Typography
+								variant="h2"
+								weight="bold"
+								color="azul"
+								className="dark:text-azul-300"
+							>
 								{title}
 							</Typography>
 						)}

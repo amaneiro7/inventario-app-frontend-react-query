@@ -85,11 +85,11 @@ export function EvaluationHardwareDashboardSummary({
 				<section className="flex flex-col gap-4" aria-label="Resumen General">
 					<BasicStatCard
 						title="Dispositivos Totales"
-						className="min-h-27.5 border-slate-100"
+						className="dark:border-border min-h-27.5 border-slate-100"
 						icon={
 							<Icon
 								name="monitor"
-								className="h-4 w-4 text-gray-600"
+								className="h-4 w-4 text-gray-600 dark:text-slate-300"
 								aria-hidden="true"
 							/>
 						}
@@ -134,11 +134,11 @@ export function EvaluationHardwareDashboardSummary({
 					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 						<BasicStatCard
 							title="RAM: Aptos"
-							className="min-h-27.5 border-emerald-100 bg-emerald-50"
+							className="min-h-27.5 border-emerald-100 bg-emerald-50 dark:border-emerald-900/60 dark:bg-emerald-950/35"
 							icon={
 								<Icon
 									name="cpu"
-									className="h-3.5 w-3.5 text-emerald-600 opacity-70"
+									className="h-3.5 w-3.5 text-emerald-600 opacity-70 dark:text-emerald-400"
 								/>
 							}
 							value={<CountUpComponent end={ramOk} duration={1.2} />}
@@ -147,9 +147,12 @@ export function EvaluationHardwareDashboardSummary({
 						/>
 						<BasicStatCard
 							title="RAM: Insuficiente"
-							className="min-h-27.5 border-rose-100 bg-rose-50"
+							className="min-h-27.5 border-rose-100 bg-rose-50 dark:border-rose-900/60 dark:bg-rose-950/35"
 							icon={
-								<Icon name="cpu" className="h-3.5 w-3.5 text-rose-600 opacity-70" />
+								<Icon
+									name="cpu"
+									className="h-3.5 w-3.5 text-rose-600 opacity-70 dark:text-rose-400"
+								/>
 							}
 							value={<CountUpComponent end={ramNotOk} duration={1.2} />}
 							desc="Equipos con memoria limitada."
@@ -159,11 +162,11 @@ export function EvaluationHardwareDashboardSummary({
 					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 						<BasicStatCard
 							title="Disco: Suficiente"
-							className="min-h-27.5 border-emerald-100 bg-emerald-50"
+							className="min-h-27.5 border-emerald-100 bg-emerald-50 dark:border-emerald-900/60 dark:bg-emerald-950/35"
 							icon={
 								<Icon
 									name="database"
-									className="h-3.5 w-3.5 text-emerald-600 opacity-70"
+									className="h-3.5 w-3.5 text-emerald-600 opacity-70 dark:text-emerald-400"
 								/>
 							}
 							value={<CountUpComponent end={diskOk} duration={1.2} />}
@@ -172,11 +175,11 @@ export function EvaluationHardwareDashboardSummary({
 						/>
 						<BasicStatCard
 							title="Disco: Crítico"
-							className="min-h-27.5 border-rose-100 bg-rose-50"
+							className="min-h-27.5 border-rose-100 bg-rose-50 dark:border-rose-900/60 dark:bg-rose-950/35"
 							icon={
 								<Icon
 									name="database"
-									className="h-3.5 w-3.5 text-rose-600 opacity-70"
+									className="h-3.5 w-3.5 text-rose-600 opacity-70 dark:text-rose-400"
 								/>
 							}
 							value={<CountUpComponent end={diskNotOk} duration={1.2} />}
@@ -187,11 +190,11 @@ export function EvaluationHardwareDashboardSummary({
 					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 						<BasicStatCard
 							title="Procesador: Soportado"
-							className="min-h-27.5 border-emerald-100 bg-emerald-50"
+							className="min-h-27.5 border-emerald-100 bg-emerald-50 dark:border-emerald-900/60 dark:bg-emerald-950/35"
 							icon={
 								<Icon
 									name="microchip"
-									className="h-3.5 w-3.5 text-emerald-600 opacity-70"
+									className="h-3.5 w-3.5 text-emerald-600 opacity-70 dark:text-emerald-400"
 								/>
 							}
 							value={<CountUpComponent end={cpuOk} duration={1.2} />}
@@ -200,11 +203,11 @@ export function EvaluationHardwareDashboardSummary({
 						/>
 						<BasicStatCard
 							title="Procesador: No Apto"
-							className="min-h-27.5 border-rose-100 bg-rose-50"
+							className="min-h-27.5 border-rose-100 bg-rose-50 dark:border-rose-900/60 dark:bg-rose-950/35"
 							icon={
 								<Icon
 									name="microchip"
-									className="h-3.5 w-3.5 text-rose-600 opacity-70"
+									className="h-3.5 w-3.5 text-rose-600 opacity-70 dark:text-rose-400"
 								/>
 							}
 							value={<CountUpComponent end={cpuNotOk} duration={1.2} />}
@@ -216,11 +219,11 @@ export function EvaluationHardwareDashboardSummary({
 				<section className="flex flex-col gap-4" aria-label="Configuración y Estado">
 					<BasicStatCard
 						title="Sincronización"
-						className="min-h-27.5 border-blue-100 bg-blue-50"
+						className="min-h-27.5 border-blue-100 bg-blue-50 dark:border-blue-900/60 dark:bg-blue-950/35"
 						icon={
 							<Icon
 								name="activity"
-								className="h-4 w-4 text-blue-500"
+								className="h-4 w-4 text-blue-500 dark:text-blue-400"
 								aria-hidden="true"
 							/>
 						}
@@ -229,23 +232,27 @@ export function EvaluationHardwareDashboardSummary({
 						loading={isLoading}
 					/>
 					{/* Sección de Reglas de Evaluación */}
-					<div className="flex flex-1 flex-col justify-between rounded-lg border border-slate-200 bg-white p-4 shadow-sm transition-all duration-200 hover:shadow-md">
+					<div className="dark:border-border dark:bg-card flex flex-1 flex-col justify-between rounded-lg border border-slate-200 bg-white p-4 shadow-sm transition-all duration-200 hover:shadow-md">
 						<Typography
 							variant="h4"
-							className="text-[10px] font-bold tracking-widest text-slate-500 uppercase"
+							className="text-[10px] font-bold tracking-widest text-slate-500 uppercase dark:text-slate-400"
 						>
 							Reglas Activas
 						</Typography>
 						<div className="mt-3 space-y-2">
 							<div className="flex items-center justify-between text-sm">
-								<span className="text-slate-500">RAM Mínima</span>
-								<span className="font-semibold text-slate-900">
+								<span className="text-slate-500 dark:text-slate-400">
+									RAM Mínima
+								</span>
+								<span className="font-semibold text-slate-900 dark:text-slate-100">
 									{rules?.minRamGb} GB
 								</span>
 							</div>
 							<div className="flex items-center justify-between text-sm">
-								<span className="text-slate-500">Disco Mínimo</span>
-								<span className="font-semibold text-slate-900">
+								<span className="text-slate-500 dark:text-slate-400">
+									Disco Mínimo
+								</span>
+								<span className="font-semibold text-slate-900 dark:text-slate-100">
 									{rules?.minDiskGb} GB
 								</span>
 							</div>

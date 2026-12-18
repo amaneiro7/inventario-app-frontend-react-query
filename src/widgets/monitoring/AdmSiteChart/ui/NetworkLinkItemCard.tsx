@@ -30,13 +30,15 @@ export const NetworkLinkItemCard = memo(({ link }: NetworkLinkItemCardProps) => 
 		<>
 			{/* --- LADO IZQUIERDO: INFO PRINCIPAL --- */}
 			<div className="flex min-w-0 flex-1 items-center gap-4">
-				<Server className="h-8 w-8 shrink-0 text-gray-400" aria-hidden="true" />
+				<Server
+					className="text-muted-foreground h-8 w-8 shrink-0"
+					aria-hidden="true"
+				/>
 				<div className="flex-1 truncate">
 					<Typography
 						variant="p"
 						option="small"
-						className="truncate"
-						color="gray-600"
+						className="text-foreground truncate"
 						weight="medium"
 					>
 						{link.name}
@@ -45,16 +47,17 @@ export const NetworkLinkItemCard = memo(({ link }: NetworkLinkItemCardProps) => 
 						<Typography
 							variant="p"
 							option="small"
-							className="mt-1 flex items-center gap-2 text-xs text-gray-500"
-							color="gray-600"
+							className="text-muted-foreground mt-1 flex items-center gap-2 text-xs"
 							weight="medium"
 						>
-							<span className="font-medium text-gray-700">
+							<span className="text-foreground font-medium">
 								{link.employee?.userName}
 							</span>
 							{orgUnitName && (
 								<>
-									<span className="hidden text-gray-400 md:inline">|</span>
+									<span className="text-muted-foreground/70 hidden md:inline">
+										|
+									</span>
 									<span className="hidden md:inline">{orgUnitName}</span>
 								</>
 							)}
@@ -67,7 +70,11 @@ export const NetworkLinkItemCard = memo(({ link }: NetworkLinkItemCardProps) => 
 				<Badge variant={statusColor} aria-label={`Estado: ${statusValue}`}>
 					{statusValue}
 				</Badge>
-				<Typography variant="span" option="tiny" color="gray-600" className="font-sans">
+				<Typography
+					variant="span"
+					option="tiny"
+					className="text-muted-foreground font-sans"
+				>
 					{link.subDetail}
 				</Typography>
 			</div>

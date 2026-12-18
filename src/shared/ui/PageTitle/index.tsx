@@ -7,12 +7,16 @@ export const PageTitle = memo(
 				weight="bold"
 				color="azul"
 				variant="h1"
-				className="mb-5 flex min-h-fit items-end align-middle leading-tight tracking-tight"
+				className="dark:text-azul-300 mb-5 flex min-h-fit items-end align-middle leading-tight tracking-tight"
 			>
 				<>
 					{title}
 					{optionalText ? (
-						<Typography variant="p" weight="light" className="text-azul-900 ml-4">
+						<Typography
+							variant="p"
+							weight="light"
+							className="text-azul-900 dark:text-azul-400 ml-4"
+						>
 							{optionalText}
 						</Typography>
 					) : null}

@@ -30,10 +30,10 @@ export const AsignDevices = ({ data }: AsignDevicesProps) => {
 
 	return (
 		<div>
-			<div className="rounded-lg border border-gray-400 p-6 pt-4 sm:p-8 sm:pt-4">
+			<div className="border-border rounded-lg border p-6 pt-4 sm:p-8 sm:pt-4">
 				<div className="mb-4 flex flex-wrap items-start justify-between gap-4">
 					<div>
-						<Typography color="azul" variant="h5">
+						<Typography color="azul" variant="h5" className="dark:text-azul-300">
 							Información de dispositivos asignados
 						</Typography>
 						<Typography color="gris" option="small" variant="p">
@@ -91,10 +91,10 @@ export const AsignDevices = ({ data }: AsignDevicesProps) => {
 										)}
 
 										{parentDeviceId && (
-											<div className="mt-2 border-t border-slate-200 pt-2">
+											<div className="border-border mt-2 border-t pt-2">
 												<Link
 													to={`/form/device/edit/${parentDeviceId}`}
-													className="text-azul inline-flex items-center gap-1 text-xs font-medium hover:underline"
+													className="text-azul dark:text-azul-300 inline-flex items-center gap-1 text-xs font-medium hover:underline"
 												>
 													<Link2 className="h-3.5 w-3.5 shrink-0" />
 													<span>Ver equipo principal</span>
@@ -104,9 +104,9 @@ export const AsignDevices = ({ data }: AsignDevicesProps) => {
 										)}
 
 										{attachedPeripherals.length > 0 && (
-											<div className="mt-2 border-t border-slate-200 pt-2">
-												<p className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-gray-700">
-													<Monitor className="text-azul h-3.5 w-3.5 shrink-0" />
+											<div className="border-border mt-2 border-t pt-2">
+												<p className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-gray-700 dark:text-slate-300">
+													<Monitor className="text-azul dark:text-azul-300 h-3.5 w-3.5 shrink-0" />
 													<span>
 														Periféricos vinculados ({attachedPeripherals.length})
 													</span>
@@ -116,7 +116,7 @@ export const AsignDevices = ({ data }: AsignDevicesProps) => {
 														<li key={peripheral.id}>
 															<Link
 																to={`/form/device/edit/${peripheral.id}`}
-																className="text-azul inline-flex items-center gap-1 text-xs hover:underline"
+																className="text-azul dark:text-azul-300 inline-flex items-center gap-1 text-xs hover:underline"
 															>
 																<span>
 																	{peripheral.category.name}:{' '}

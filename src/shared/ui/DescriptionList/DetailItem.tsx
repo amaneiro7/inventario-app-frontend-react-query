@@ -13,7 +13,13 @@ export const DetailItem = ({
 	classNameText?: HTMLElement['className']
 }) => (
 	<div className={cn('flex flex-col items-start justify-start py-1.5', classNameBox)}>
-		<Typography variant="p" option="tiny" weight="semibold" color="azul">
+		<Typography
+			variant="p"
+			option="tiny"
+			weight="semibold"
+			color="azul"
+			className="dark:text-azul-300"
+		>
 			{label}:
 		</Typography>
 		{Array.isArray(value) ? (

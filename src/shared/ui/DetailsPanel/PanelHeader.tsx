@@ -12,7 +12,7 @@ export const PanelHeader = memo(
 	({ title, description, titleId, descriptionId }: PanelHeaderProps) => {
 		return (
 			<>
-				<Typography variant="h4" color="azul" id={titleId}>
+				<Typography variant="h4" color="azul" id={titleId} className="dark:text-azul-300">
 					{title}
 				</Typography>
 				<p id={descriptionId} className="sr-only">

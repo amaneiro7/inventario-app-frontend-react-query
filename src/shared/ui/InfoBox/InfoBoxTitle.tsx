@@ -17,7 +17,7 @@ export const InfoBoxTitle = memo(({ title, url, state }: InfoBoxTitleProps) => {
 			weight="bold"
 			color="azul"
 			align="left"
-			className="mb-2 inline-flex grow items-center justify-between"
+			className="dark:text-azul-300 mb-2 inline-flex grow items-center justify-between"
 		>
 			{isTitleString ? <span>{title}</span> : title}
 			{url && isTitleString && (
@@ -28,7 +28,7 @@ export const InfoBoxTitle = memo(({ title, url, state }: InfoBoxTitleProps) => {
 						to={url ?? '#'}
 						aria-label={`Ir a ${title}`}
 					/>
-					<ThinRightIcon className="fill-azul w-8 transition-transform duration-300 group-hover:translate-x-2" />
+					<ThinRightIcon className="fill-azul dark:fill-azul-300 w-8 transition-transform duration-300 group-hover:translate-x-2" />
 				</span>
 			)}
 		</Typography>

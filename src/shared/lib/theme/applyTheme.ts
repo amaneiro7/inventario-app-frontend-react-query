@@ -1,4 +1,5 @@
 import {
+	isPublicOnlyRoute,
 	parseThemePreference,
 	type ResolvedTheme,
 	resolveTheme,
@@ -43,6 +44,10 @@ export function applyThemeToDocument(resolved: ResolvedTheme): void {
 }
 
 export function initializeTheme(): ResolvedTheme {
+	if (typeof window !== 'undefined' && isPublicOnlyRoute(window.location.pathname)) {
+		applyThemeToDocument('light')
+		return 'light'
+	}
 	const preference = readStoredThemePreference()
 	const resolved = resolveTheme(preference, getSystemPrefersDark())
 	applyThemeToDocument(resolved)

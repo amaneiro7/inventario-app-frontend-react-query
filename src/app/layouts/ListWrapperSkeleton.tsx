@@ -1,7 +1,7 @@
 export const ListWrapperSkeleton = () => {
 	return (
 		<>
-			<div className="flex w-full flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm">
+			<div className="border-border bg-card flex w-full flex-col gap-3 rounded-2xl border p-4 shadow-sm">
 				{/* Filter Section */}
 				<div className="grid h-10 min-h-min w-full grid-cols-[repeat(auto-fit,250px)] gap-4">
 					<div className="mb-5 h-10 animate-pulse rounded bg-gray-300" />

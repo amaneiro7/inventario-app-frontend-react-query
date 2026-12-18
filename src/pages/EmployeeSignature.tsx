@@ -77,7 +77,7 @@ const EmployeeSignatureContent = () => {
 			</div>
 
 			{/* 4. Widget generador */}
-			<div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+			<div className="border-border bg-card rounded-xl border p-6 shadow-sm">
 				<ErrorBoundary
 					fallback={({ onReset }) => (
 						<WidgetErrorFallback

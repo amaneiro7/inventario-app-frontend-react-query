@@ -11,7 +11,7 @@ interface FormFooterProps {
 
 export const FormFooter = memo(({ lastUpdated, updatedBy }: FormFooterProps) => {
 	return (
-		<Typography variant="p" className="justify-self-end text-black/80">
+		<Typography variant="p" className="text-muted-foreground justify-self-end">
 			{lastUpdated !== undefined && <LastUpdated updatedAt={lastUpdated} />}
 			{updatedBy && updatedBy.length > 0 && <UpdatedBy history={updatedBy} />}
 		</Typography>

@@ -15,7 +15,7 @@ export function SupportFormatsHub() {
 	return (
 		<div className="mx-auto max-w-6xl space-y-6 pb-8">
 			<header className="space-y-1">
-				<Typography variant="h1" color="azul" weight="bold">
+				<Typography variant="h1" color="azul" weight="bold" className="dark:text-azul-300">
 					Formatos de Soporte Técnico
 				</Typography>
 				<Typography variant="p" color="gris" option="small">
@@ -47,7 +47,7 @@ export function SupportFormatsHub() {
 				<TabsContent value="transfer">
 					<Suspense
 						fallback={
-							<div className="h-64 animate-pulse rounded-xl bg-slate-100" />
+							<div className="h-64 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" />
 						}
 					>
 						<AssetTransferTab />
@@ -57,7 +57,7 @@ export function SupportFormatsHub() {
 				<TabsContent value="capacity">
 					<Suspense
 						fallback={
-							<div className="h-64 animate-pulse rounded-xl bg-slate-100" />
+							<div className="h-64 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" />
 						}
 					>
 						<CapacityAnalysisTab />

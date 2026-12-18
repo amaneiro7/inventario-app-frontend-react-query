@@ -13,7 +13,7 @@ const SkeletonText = ({
 
 // Skeleton for a single InfoBox
 export const LocationInfoBoxSkeleton = () => (
-	<InfoBox className="w-full animate-pulse border border-gray-200 bg-gray-50">
+	<InfoBox className="border-border bg-card w-full animate-pulse border">
 		<InfoBoxTitle title={<SkeletonText className="h-10 w-3/4" />} url="#" />
 		<InfoBoxText
 			desc={<SkeletonText className="w-1/4" aria-label="skeleton desc" />}

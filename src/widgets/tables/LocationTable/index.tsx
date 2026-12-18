@@ -81,9 +81,9 @@ export const LocationDataWrapper = memo(
 							<LocationInfoBoxSkeleton key={`location-skeleton-${index}`} />
 						))
 					) : displayLocations.length === 0 ? (
-						<output className="col-span-full block py-8 text-center text-gray-600">
+						<output className="text-muted-foreground col-span-full block py-8 text-center">
 							<MapPin
-								className="mx-auto mb-4 h-12 w-12 text-gray-400"
+								className="text-muted-foreground/70 mx-auto mb-4 h-12 w-12"
 								aria-hidden="true"
 							/>
 							<p className="mb-2 text-lg font-semibold">
@@ -97,8 +97,9 @@ export const LocationDataWrapper = memo(
 							const statusConfig = LOCATION_STATUS_CONFIG[
 								statusName as LocationStatusByName
 							] || {
-								colorClass: 'bg-gray-50 border-gray-300', // Default if status is unknown
-								textColorClass: 'text-gray-700',
+								colorClass:
+									'bg-gray-50 border-gray-300 dark:bg-card dark:border-border', // Default if status is unknown
+								textColorClass: 'text-gray-700 dark:text-slate-300',
 								icon: MapPin, // Default icon
 								displayName: statusName // Fallback name
 							}

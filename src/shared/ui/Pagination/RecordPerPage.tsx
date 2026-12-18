@@ -40,7 +40,10 @@ export const RecordPerPage = memo(function ({
 		return null
 	}
 	return (
-		<label htmlFor="records-per-page" className="flex items-center gap-2 text-sm text-gray-700">
+		<label
+			htmlFor="records-per-page"
+			className="flex items-center gap-2 text-sm text-gray-700 dark:text-slate-300"
+		>
 			<span className="sr-only">Registros por página</span>
 			<span aria-hidden="true">Mostrar:</span>
 			<select
@@ -50,12 +53,12 @@ export const RecordPerPage = memo(function ({
 				onChange={event => {
 					handlePageSize(Number(event.target.value))
 				}}
-				className="text-azul-900 border-azul-900 hover:bg-azul-900 flex h-9 min-h-9 cursor-pointer appearance-none items-center justify-center gap-2 rounded-md border border-solid bg-white px-3 py-1.5 text-sm font-medium transition-all duration-200 ease-in hover:text-white disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400 disabled:opacity-70"
+				className="text-azul-900 border-azul-900 hover:bg-azul-900 dark:hover:bg-azul-700 dark:hover:border-azul-700 flex h-9 min-h-9 cursor-pointer appearance-none items-center justify-center gap-2 rounded-md border border-solid bg-white px-3 py-1.5 text-sm font-medium transition-all duration-200 ease-in hover:text-white disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400 disabled:opacity-70 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:disabled:bg-slate-900 dark:disabled:text-slate-500"
 			>
 				{availableOptions.map(option => (
 					<option
 						key={option}
-						className="text-azul-900 bg-white"
+						className="text-azul-900 bg-white dark:bg-slate-900 dark:text-slate-100"
 						value={option}
 						title={`Mostrar ${option} registros por página`}
 					>

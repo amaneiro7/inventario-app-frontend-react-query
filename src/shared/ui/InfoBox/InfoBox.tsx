@@ -10,7 +10,7 @@ export function InfoBox({
 	return (
 		<div
 			className={cn(
-				'border-t-azul w-fit max-w-lg rounded-lg border-t-2 bg-white p-4 shadow-lg',
+				'border-border border-t-azul dark:border-t-azul-400 bg-card text-card-foreground w-fit max-w-lg rounded-lg border border-t-2 p-4 shadow-lg',
 				className
 			)}
 			{...props}

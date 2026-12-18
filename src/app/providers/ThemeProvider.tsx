@@ -1,4 +1,4 @@
-import { type PropsWithChildren, useCallback, useEffect, useMemo, useState } from 'react'
+import { type PropsWithChildren, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import {
 	applyThemeToDocument,
 	getSystemPrefersDark,
@@ -8,19 +8,23 @@ import {
 import {
 	getToggledTheme,
 	parseThemePreference,
-	resolveTheme,
+	resolveAuthenticatedTheme,
 	THEME_STORAGE_KEY,
 	type ThemePreference
 } from '@/shared/lib/theme/themeUtils'
+import { AuthContext } from './AuthContext'
 import { ThemeContext, type ThemeContextValue } from './ThemeContext'
 
 export function ThemeProvider({ children }: PropsWithChildren) {
+	const { auth } = useContext(AuthContext)
+	const isAuthenticated = Boolean(auth?.isLogged)
+
 	const [theme, setThemeState] = useState<ThemePreference>(() => readStoredThemePreference())
 	const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(() => getSystemPrefersDark())
 
 	const resolvedTheme = useMemo(
-		() => resolveTheme(theme, systemPrefersDark),
-		[theme, systemPrefersDark]
+		() => resolveAuthenticatedTheme(theme, systemPrefersDark, isAuthenticated),
+		[theme, systemPrefersDark, isAuthenticated]
 	)
 
 	useEffect(() => {

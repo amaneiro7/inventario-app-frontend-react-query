@@ -18,11 +18,11 @@ export const SignaturePreview = memo(({ data, placeHolder, ref }: SignaturePrevi
 	const currentLastName = data?.lastName || placeHolder.lastName
 	return (
 		<DetailsBoxWrapper>
-			<div className="flex flex-col items-center justify-center bg-white">
-				<Typography className="self-start" color="azul" variant="h3">
+			<div className="flex flex-col items-center justify-center">
+				<Typography className="dark:text-azul-300 self-start" color="azul" variant="h3">
 					Vista Previa
 				</Typography>
-				<div ref={ref} className="bg-white p-2">
+				<div ref={ref} className="rounded-xl bg-white p-2 text-slate-600">
 					<div
 						id="signature-preview"
 						className="border-azul/15 mx-0 flex h-fit min-h-48 w-lg rounded-full border px-12 py-4 shadow"
@@ -40,7 +40,7 @@ export const SignaturePreview = memo(({ data, placeHolder, ref }: SignaturePrevi
 						>
 							J-30984132-7
 						</span>
-						<div className="text-muted-foreground ml-2 flex h-full min-h-40 flex-col font-sans text-xs">
+						<div className="ml-2 flex h-full min-h-40 flex-col font-sans text-xs text-slate-600">
 							{/* Contenedor para toda la información que ocupará el espacio superior */}
 							<div className="flex-1 space-y-0.5">
 								<p
