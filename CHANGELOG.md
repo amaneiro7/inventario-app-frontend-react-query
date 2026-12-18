@@ -3,6 +3,13 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 
 
+## [2.3.0](https://github.com/amaneiro7/inventario-app-frontend-react-query/compare/v2.3.0-rc.0...v2.3.0) (2026-12-18)
+
+### Nuevas funcionalidades
+
+* add rest resize tables ([99bad86](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/99bad86b1dfaa51f9389754c0bc107242033b4b8))
+* resize table y mejor visualizacion del layout ([da128ac](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/da128ace888eb05bc408847520a6d4d922de62ec))
+
 ## [2.3.0-rc.0](https://github.com/amaneiro7/inventario-app-frontend-react-query/compare/v2.2.0...v2.3.0-rc.0) (2026-12-17)
 
 ### Nuevas funcionalidades
