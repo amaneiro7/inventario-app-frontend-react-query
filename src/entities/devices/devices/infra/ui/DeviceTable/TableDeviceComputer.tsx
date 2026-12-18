@@ -30,7 +30,11 @@ export const TableDeviceComputer = memo(
 					return (
 						<TableRow
 							key={device.id}
-							className={selected ? '[&>td]:bg-azul-50 hover:[&>td]:bg-azul-100' : undefined}
+							className={
+								selected
+									? '[&>td]:bg-azul-50 hover:[&>td]:bg-azul-100 dark:[&>td]:bg-azul-950/75 dark:hover:[&>td]:bg-azul-900/75'
+									: undefined
+							}
 						>
 							{selectionEnabled && (
 								<TableCell

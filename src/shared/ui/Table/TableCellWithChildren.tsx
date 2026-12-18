@@ -27,7 +27,7 @@ export function TableCellWithChildren({
 	...props
 }: React.PropsWithChildren<Props>) {
 	const classes = twMerge(
-		'min-h-8 h-8 p-0 text-gray-800 overflow-hidden whitespace-nowrap text-ellipsis border-b-2 border-b-gray-300 ',
+		'h-8 min-h-8 overflow-hidden border-b-2 border-b-gray-300 p-0 text-ellipsis whitespace-nowrap text-gray-800 dark:border-b-slate-800 dark:text-slate-200 ',
 		cn({
 			[`${Size[size]}`]: size
 		}),

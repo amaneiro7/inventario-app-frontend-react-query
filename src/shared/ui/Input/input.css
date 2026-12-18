@@ -8,8 +8,30 @@
 	--bg-color-disabled: rgba(0, 0, 0, 0.1);
 	--border-color-readonly: rgba(0, 0, 0, 0.2);
 	--border-color-hover: rgba(0, 0, 0, 0.87);
+	--input-bg: #ffffff;
+	--input-popover-bg: #ffffff;
+	--input-label-disabled-bg: rgb(229, 229, 229);
+	--input-hover-bg: rgba(0, 0, 0, 0.04);
+	--input-error-bg: hsl(2, 93%, 94%);
 	--input-padding: 8.5px 14px;
 	--label-translate: 10px;
+}
+
+.dark {
+	--text-color-primary: rgba(241, 245, 249, 0.92);
+	--text-color-secondary: rgba(148, 163, 184, 0.9);
+	--text-color-disabled: rgba(148, 163, 184, 0.45);
+	--text-color-readonly: rgba(148, 163, 184, 0.65);
+	--border-color: rgba(148, 163, 184, 0.3);
+	--border-color-disabled: rgba(148, 163, 184, 0.16);
+	--bg-color-disabled: rgba(30, 41, 59, 0.7);
+	--border-color-readonly: rgba(148, 163, 184, 0.25);
+	--border-color-hover: rgba(148, 163, 184, 0.75);
+	--input-bg: hsl(222, 40%, 13%);
+	--input-popover-bg: hsl(222, 40%, 15%);
+	--input-label-disabled-bg: hsl(217, 33%, 18%);
+	--input-hover-bg: rgba(255, 255, 255, 0.06);
+	--input-error-bg: hsla(3, 74%, 35%, 0.35);
 }
 
 .inputBox {
@@ -45,7 +67,7 @@
 		height: fit-content;
 		text-overflow: ellipsis;
 		overflow: hidden;
-		background-color: hsl(2, 93%, 94%);
+		background-color: var(--input-error-bg);
 		transition: all 0.2s ease-in-out;
 	}
 }
@@ -91,17 +113,18 @@
 }
 
 .inputBox:has(input:disabled) label {
-	color: rgba(0, 0, 0, 0.3);
+	color: var(--text-color-disabled);
 }
 
 .inputBox input:read-only + fieldset {
-	background-color: ver(--bg-color-disabled);
+	background-color: var(--bg-color-disabled);
 	transform: none;
 }
 
 .div-popover {
 	display: none;
-	background-color: white;
+	background-color: var(--input-popover-bg);
+	color: var(--text-color-primary);
 	z-index: 100;
 	position: absolute;
 	overflow: auto;
@@ -113,7 +136,7 @@
 	top: 0;
 	right: 0;
 	transform: translateY(2.25rem);
-	border: 1px solid rgba(0, 0, 0, 0.23);
+	border: 1px solid var(--border-color);
 	border-radius: 0.5rem;
 	padding-inline: 0.5rem;
 }
@@ -204,7 +227,7 @@
 	border-style: solid;
 	border-top: 1px;
 	color: var(--text-color-primary);
-	background-color: white;
+	background-color: var(--input-bg);
 	padding-inline: 6px;
 	padding-block: 1px;
 	box-shadow: 0 0 2px rgba(0, 0, 0, 0.3);
@@ -226,8 +249,8 @@
 	transform: translate(var(--label-translate), 10px) scale(1);
 }
 .inputBox:has(input:disabled) label.transform {
-	background-color: rgba(229, 229, 229);
-	color: black;
+	background-color: var(--input-label-disabled-bg);
+	color: var(--text-color-disabled);
 }
 
 .inputBox .inputArea {
@@ -249,7 +272,7 @@
 	-ms-flex-align: center;
 	align-items: center;
 	width: 100%;
-	background-color: white;
+	background-color: var(--input-bg);
 	border-radius: 0.25rem;
 }
 
@@ -331,16 +354,16 @@
 		outline: none;
 	}
 	&:hover {
-		background-color: rgba(0, 0, 0, 0.04);
+		background-color: var(--input-hover-bg);
 	}
 }
 
 .leftIcon {
-	border-right: 1px solid rgba(0, 0, 0, 0.23);
+	border-right: 1px solid var(--border-color);
 }
 .rightIcon,
 .rightAdorment {
-	border-left: 1px solid rgba(0, 0, 0, 0.23);
+	border-left: 1px solid var(--border-color);
 }
 .rightIcon {
 	cursor: pointer;

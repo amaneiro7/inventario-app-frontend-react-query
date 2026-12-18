@@ -8,13 +8,18 @@ import {
 	CornerDownLeft,
 	Laptop,
 	Loader2,
+	Monitor,
+	Moon,
 	Search,
+	Sun,
 	User,
 	X
 } from 'lucide-react'
+import { useTheme } from '@/app/providers/ThemeContext'
 import { PERMISSIONS } from '@/shared/config/permissions'
 import { useDebounce } from '@/shared/lib/hooks/useDebounce'
 import { cn } from '@/shared/lib/utils'
+import { type ThemePreference } from '@/shared/lib/theme/themeUtils'
 import { usePermissionCheck } from '@/features/auth/hook/usePermissionCheck'
 import { useGetAllDevicesInputSearch } from '@/entities/devices/devices/infra/hook/useGetAllDevicesInputSearch'
 import { useGetAllEmployees } from '@/entities/employee/employee/infra/hook/useGetAllEmployee'
@@ -57,17 +62,53 @@ type PaletteEntry =
 			path: string
 			trackRecent: false
 	  }
+	| {
+			key: string
+			group: 'theme'
+			title: string
+			subtitle: string
+			badge: string
+			preference: ThemePreference
+	  }
 
 const SECTION_LABELS: Record<PaletteEntry['group'], string> = {
 	recent: 'Recientes',
 	route: 'Rutas y Módulos',
 	device: 'Dispositivos (por serial)',
-	employee: 'Empleados y Usuarios'
+	employee: 'Empleados y Usuarios',
+	theme: 'Apariencia y Tema'
 }
+
+const THEME_COMMAND_DEFINITIONS: ReadonlyArray<{
+	preference: ThemePreference
+	title: string
+	subtitle: string
+	keywords: string
+}> = [
+	{
+		preference: 'dark',
+		title: 'Activar modo oscuro',
+		subtitle: 'Cambiar la interfaz a tema oscuro',
+		keywords: 'oscuro dark tema modo apariencia noche'
+	},
+	{
+		preference: 'light',
+		title: 'Activar modo claro',
+		subtitle: 'Cambiar la interfaz a tema claro',
+		keywords: 'claro light tema modo apariencia dia'
+	},
+	{
+		preference: 'system',
+		title: 'Usar tema del sistema',
+		subtitle: 'Sincronizar automáticamente con tu sistema operativo',
+		keywords: 'sistema system auto tema modo apariencia'
+	}
+]
 
 export function CommandPaletteModal({ onClose }: CommandPaletteModalProps) {
 	const navigate = useNavigate()
 	const { hasPermission } = usePermissionCheck()
+	const { theme, setTheme } = useTheme()
 	const inputRef = useRef<HTMLInputElement>(null)
 	const activeItemRef = useRef<HTMLButtonElement>(null)
 
@@ -223,6 +264,21 @@ export function CommandPaletteModal({ onClose }: CommandPaletteModalProps) {
 			}
 		}
 
+		const normalizedQuery = trimmedQuery.toLowerCase()
+		for (const item of THEME_COMMAND_DEFINITIONS) {
+			const searchText = `${item.title} ${item.subtitle} ${item.keywords}`.toLowerCase()
+			if (searchText.includes(normalizedQuery)) {
+				result.push({
+					key: `theme-${item.preference}`,
+					group: 'theme',
+					title: item.title,
+					subtitle: item.subtitle,
+					badge: theme === item.preference ? 'Activo' : 'Tema',
+					preference: item.preference
+				})
+			}
+		}
+
 		return result
 	}, [
 		allCommands,
@@ -232,6 +288,7 @@ export function CommandPaletteModal({ onClose }: CommandPaletteModalProps) {
 		employeesResponse?.data,
 		isLiveSearchReady,
 		recentPaths,
+		theme,
 		trimmedQuery
 	])
 
@@ -244,6 +301,11 @@ export function CommandPaletteModal({ onClose }: CommandPaletteModalProps) {
 	}
 
 	const handleSelectEntry = (entry: PaletteEntry) => {
+		if (entry.group === 'theme') {
+			setTheme(entry.preference)
+			onClose()
+			return
+		}
 		if (entry.trackRecent) {
 			pushRecentPath(entry.path)
 		}
@@ -288,17 +350,45 @@ export function CommandPaletteModal({ onClose }: CommandPaletteModalProps) {
 		return groups
 	}, [entries])
 
-	const renderEntryIcon = (group: PaletteEntry['group']) => {
-		switch (group) {
+	const renderEntryIcon = (entry: PaletteEntry) => {
+		switch (entry.group) {
 			case 'recent':
-				return <Clock className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+				return (
+					<Clock
+						className="h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500"
+						aria-hidden="true"
+					/>
+				)
 			case 'device':
-				return <Laptop className="text-azul h-4 w-4 shrink-0" aria-hidden="true" />
+				return (
+					<Laptop
+						className="text-azul dark:text-azul-300 h-4 w-4 shrink-0"
+						aria-hidden="true"
+					/>
+				)
 			case 'employee':
 				return <User className="text-naranja h-4 w-4 shrink-0" aria-hidden="true" />
+			case 'theme':
+				if (entry.preference === 'dark') {
+					return <Moon className="text-azul-500 h-4 w-4 shrink-0" aria-hidden="true" />
+				}
+				if (entry.preference === 'light') {
+					return <Sun className="h-4 w-4 shrink-0 text-amber-500" aria-hidden="true" />
+				}
+				return (
+					<Monitor
+						className="text-azul dark:text-azul-300 h-4 w-4 shrink-0"
+						aria-hidden="true"
+					/>
+				)
 			case 'route':
 			default:
-				return <Compass className="text-azul h-4 w-4 shrink-0" aria-hidden="true" />
+				return (
+					<Compass
+						className="text-azul dark:text-azul-300 h-4 w-4 shrink-0"
+						aria-hidden="true"
+					/>
+				)
 		}
 	}
 
@@ -315,14 +405,17 @@ export function CommandPaletteModal({ onClose }: CommandPaletteModalProps) {
 				open
 				aria-modal="true"
 				aria-labelledby="command-palette-title"
-				className="relative z-10 m-0 flex max-h-[74vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white p-0 shadow-2xl"
+				className="relative z-10 m-0 flex max-h-[74vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white p-0 shadow-2xl dark:border-slate-700 dark:bg-slate-900"
 			>
 				<span id="command-palette-title" className="sr-only">
 					Paleta de comandos y búsqueda global
 				</span>
 
-				<div className="flex items-center gap-2.5 border-b border-slate-200 px-4 py-3">
-					<Search className="text-azul h-4 w-4 shrink-0" aria-hidden="true" />
+				<div className="flex items-center gap-2.5 border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+					<Search
+						className="text-azul dark:text-azul-300 h-4 w-4 shrink-0"
+						aria-hidden="true"
+					/>
 					<input
 						ref={inputRef}
 						type="text"
@@ -332,13 +425,13 @@ export function CommandPaletteModal({ onClose }: CommandPaletteModalProps) {
 							setActiveIndex(0)
 						}}
 						onKeyDown={handleInputKeyDown}
-						placeholder="Ir a módulo o buscar por serial / usuario..."
-						aria-label="Buscar módulo, serial de dispositivo o usuario"
-						className="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden"
+						placeholder="Ir a módulo, tema o buscar por serial / usuario..."
+						aria-label="Buscar módulo, serial de dispositivo, tema o usuario"
+						className="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden dark:text-slate-100 dark:placeholder:text-slate-500"
 					/>
 					{isSearchingLive && (
 						<Loader2
-							className="text-azul h-4 w-4 shrink-0 animate-spin"
+							className="text-azul dark:text-azul-300 h-4 w-4 shrink-0 animate-spin"
 							aria-label="Buscando en inventario y usuarios"
 						/>
 					)}
@@ -351,7 +444,7 @@ export function CommandPaletteModal({ onClose }: CommandPaletteModalProps) {
 								inputRef.current?.focus()
 							}}
 							aria-label="Limpiar búsqueda"
-							className="cursor-pointer rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+							className="cursor-pointer rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
 						>
 							<X className="h-4 w-4" />
 						</button>
@@ -359,7 +452,7 @@ export function CommandPaletteModal({ onClose }: CommandPaletteModalProps) {
 					<button
 						type="button"
 						onClick={onClose}
-						className="cursor-pointer rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] font-medium text-slate-500 hover:bg-slate-100"
+						className="cursor-pointer rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] font-medium text-slate-500 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700"
 					>
 						ESC
 					</button>
@@ -367,7 +460,7 @@ export function CommandPaletteModal({ onClose }: CommandPaletteModalProps) {
 
 				<div className="flex-1 overflow-y-auto p-2">
 					{entries.length === 0 ? (
-						<div className="px-4 py-10 text-center text-sm text-slate-500">
+						<div className="px-4 py-10 text-center text-sm text-slate-500 dark:text-slate-400">
 							{isSearchingLive
 								? 'Buscando coincidencias...'
 								: `No se encontraron resultados para "${trimmedQuery}".`}
@@ -376,7 +469,7 @@ export function CommandPaletteModal({ onClose }: CommandPaletteModalProps) {
 						<div className="space-y-3">
 							{groupedSections.map(section => (
 								<section key={section.group} aria-label={SECTION_LABELS[section.group]}>
-									<p className="px-2.5 py-1 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+									<p className="px-2.5 py-1 text-[11px] font-bold tracking-wider text-slate-400 uppercase dark:text-slate-500">
 										{SECTION_LABELS[section.group]}
 									</p>
 									<ul className="space-y-0.5">
@@ -392,30 +485,38 @@ export function CommandPaletteModal({ onClose }: CommandPaletteModalProps) {
 														className={cn(
 															'flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-left transition-colors',
 															isActive
-																? 'bg-azul/10 text-azul'
-																: 'text-slate-700 hover:bg-slate-100'
+																? 'bg-azul/10 text-azul dark:bg-azul-900/50 dark:text-azul-200'
+																: 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800'
 														)}
 													>
 														<div className="flex min-w-0 flex-1 items-center gap-2.5">
-															{renderEntryIcon(entry.group)}
+															{renderEntryIcon(entry)}
 															<div className="min-w-0 flex-1">
 																<p className="truncate text-xs font-semibold">
 																	{entry.title}
 																</p>
-																<p className="truncate text-[11px] text-slate-500">
+																<p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
 																	{entry.subtitle}
 																</p>
 															</div>
 														</div>
 														<div className="flex shrink-0 items-center gap-2">
-															<span className="hidden rounded bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600 sm:inline-block">
+															<span
+																className={cn(
+																	'hidden rounded px-2 py-0.5 text-[10px] font-medium sm:inline-block',
+																	entry.group === 'theme' &&
+																		entry.badge === 'Activo'
+																		? 'bg-naranja/15 text-naranja dark:bg-naranja/20'
+																		: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+																)}
+															>
 																{entry.badge}
 															</span>
 															<ArrowRight
 																className={cn(
 																	'h-3.5 w-3.5 transition-opacity',
 																	isActive
-																		? 'text-azul opacity-100'
+																		? 'text-azul dark:text-azul-300 opacity-100'
 																		: 'opacity-0'
 																)}
 																aria-hidden="true"
@@ -432,22 +533,22 @@ export function CommandPaletteModal({ onClose }: CommandPaletteModalProps) {
 					)}
 				</div>
 
-				<footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-4 py-2 text-[11px] text-slate-500">
+				<footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-4 py-2 text-[11px] text-slate-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
 					<div className="flex items-center gap-3">
 						<span>
-							<kbd className="rounded border border-slate-300 bg-white px-1 py-0.5 font-sans">
+							<kbd className="rounded border border-slate-300 bg-white px-1 py-0.5 font-sans dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
 								↑↓
 							</kbd>{' '}
 							Navegar
 						</span>
 						<span className="inline-flex items-center gap-1">
-							<kbd className="inline-flex items-center rounded border border-slate-300 bg-white px-1 py-0.5 font-sans">
+							<kbd className="inline-flex items-center rounded border border-slate-300 bg-white px-1 py-0.5 font-sans dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
 								<CornerDownLeft className="h-2.5 w-2.5" aria-hidden="true" />
 							</kbd>{' '}
 							Abrir
 						</span>
 						<span>
-							<kbd className="rounded border border-slate-300 bg-white px-1 py-0.5 font-sans">
+							<kbd className="rounded border border-slate-300 bg-white px-1 py-0.5 font-sans dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
 								ESC
 							</kbd>{' '}
 							Cerrar

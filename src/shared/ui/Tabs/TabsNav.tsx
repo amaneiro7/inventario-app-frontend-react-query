@@ -38,12 +38,16 @@ export const TabsNav = memo(function <T extends typeof TabNav>({
 				{actions}
 				{isLoading && (
 					<div
-						className="animate-pulse-medium mr-2 h-3 w-52 rounded-xl bg-gray-300"
+						className="animate-pulse-medium mr-2 h-3 w-52 rounded-xl bg-gray-300 dark:bg-slate-700"
 						aria-label="Cargando resultados..."
 					/>
 				)}
 				{total !== undefined && (
-					<Typography variant="span" color="azul" className="mr-2 text-shadow-xs">
+					<Typography
+						variant="span"
+						color="azul"
+						className="dark:text-azul-300 mr-2 text-shadow-xs"
+					>
 						{`Mostrando ${getPaginationRange.start}-${getPaginationRange.end} de ${total} resultados`}
 					</Typography>
 				)}

@@ -12,7 +12,7 @@ type Position = 'start' | 'center' | 'end'
 
 export const DetailsBoxWrapper = memo(({ position, children, className, ...props }: Props) => {
 	const classes = cn(
-		'w-full p-4 flex flex-col gap-3 bg-white shadow-sm rounded-2xl',
+		'bg-card text-card-foreground border-border/70 flex w-full flex-col gap-3 rounded-2xl border p-4 shadow-xs',
 		{
 			[`items-${position}`]: position
 		},

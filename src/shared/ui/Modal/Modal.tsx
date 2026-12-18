@@ -26,7 +26,7 @@ export function Dialog({ children, ref }: React.PropsWithChildren<{ ref: React.R
 			{createPortal(
 				<dialog
 					ref={modalRef}
-					className="modalDialog w-1/2 rounded shadow-lg shadow-slate-500 backdrop:bg-black/35"
+					className="modalDialog bg-card text-card-foreground border-border w-1/2 rounded-xl border shadow-xl shadow-slate-500/40 backdrop:bg-black/50 dark:shadow-black/70"
 				>
 					{children}
 				</dialog>,

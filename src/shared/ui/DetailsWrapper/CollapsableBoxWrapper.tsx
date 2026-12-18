@@ -21,7 +21,7 @@ export default function CollapsableBoxWrapper({
 			defaultValue={isDefaultOpen ? 'item-1' : undefined}
 		>
 			<AccordionItem value="item-1" className="border-none">
-				<AccordionTrigger className="text-azul py-2 text-sm font-semibold tracking-wider normal-case hover:no-underline focus:ring-0">
+				<AccordionTrigger className="text-azul dark:text-azul-300 py-2 text-sm font-semibold tracking-wider normal-case hover:no-underline focus:ring-0">
 					{title}
 				</AccordionTrigger>
 				<AccordionContent className="pt-4 pb-1">{children}</AccordionContent>

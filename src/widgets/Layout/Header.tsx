@@ -7,6 +7,7 @@ import { Icon } from '@/shared/ui/icon/Icon'
 import { PERMISSIONS } from '@/shared/config/permissions'
 import { usePermissionCheck } from '@/features/auth/hook/usePermissionCheck'
 import { CommandPaletteTrigger } from '@/features/command-palette/ui/CommandPaletteTrigger'
+import { ThemeToggleButton } from '@/features/theme-toggle/ui/ThemeToggleButton'
 
 const WelcomeBanner = lazy(() =>
 	import('./WelcomeBanner').then(m => ({ default: m.WelcomeBanner }))
@@ -25,8 +26,8 @@ export const Header = memo(() => {
 	return (
 		<header className="z-50 md:sticky md:top-0">
 			{user && <WelcomeBanner user={user} />}
-			<div className="bg-azul flex h-16 min-h-16 w-full items-center justify-between gap-4 overflow-visible px-4 py-2 pl-0 shadow-lg md:text-sm">
-				<div className="rounded-e-full bg-white p-1 pr-4 pl-8">
+			<div className="bg-azul flex h-16 min-h-16 w-full items-center justify-between gap-4 overflow-visible px-4 py-2 pl-0 shadow-lg md:text-sm dark:border-b dark:border-slate-800 dark:bg-slate-900">
+				<div className="rounded-e-full bg-white p-1 pr-4 pl-8 dark:bg-slate-100">
 					<Logo />
 				</div>
 
@@ -35,6 +36,7 @@ export const Header = memo(() => {
 					className="flex flex-1 items-center justify-end gap-4 md:gap-8"
 				>
 					<CommandPaletteTrigger />
+					<ThemeToggleButton variant="header" />
 					{hasPermission(PERMISSIONS.USERS.READ_LIST) && (
 						<Link
 							to="/user-management"

@@ -10,17 +10,17 @@ export const PrivateLayout = memo(({ children }: PropsWithChildren) => {
 			<Suspense
 				fallback={
 					<header>
-						<section className="border-naranja min-h-10 bg-gray-200" />
-						<section className="bg-azul min-h-16" />
+						<section className="border-naranja bg-muted min-h-10" />
+						<section className="bg-azul min-h-16 dark:bg-slate-900" />
 					</header>
 				}
 			>
 				<Header />
 			</Suspense>
-			<Suspense fallback={<main className="flex flex-1 bg-gray-100" />}>
+			<Suspense fallback={<main className="bg-background flex flex-1" />}>
 				<Main>{children}</Main>
 			</Suspense>
-			<Suspense fallback={<footer className="h-8 min-h-8 bg-slate-700" />}>
+			<Suspense fallback={<footer className="h-8 min-h-8 bg-slate-700 dark:bg-slate-950" />}>
 				<Footer />
 			</Suspense>
 		</>

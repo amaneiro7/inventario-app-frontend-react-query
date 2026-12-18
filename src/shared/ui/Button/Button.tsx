@@ -17,7 +17,7 @@ interface Props
 	icon?: React.JSX.Element | null
 }
 
-const hoverStyle = 'hover:shadow-lg disabled:translate-y-0 hover:-translate-y-1'
+const hoverStyle = 'hover:shadow-sm disabled:translate-y-0 hover:-translate-y-0.5 transition-all'
 
 function Button({
 	text,
@@ -33,7 +33,7 @@ function Button({
 	return (
 		<button
 			className={cn(
-				'flex cursor-pointer items-center justify-center gap-2 rounded-md border border-solid font-medium transition-all duration-200 ease-in disabled:cursor-not-allowed disabled:opacity-70',
+				'focus-visible:ring-azul-500 inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border font-medium shadow-xs transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 dark:focus-visible:ring-offset-slate-900',
 				{
 					[`${Color[color]}`]: color,
 					[`${ButtonSize[buttonSize]}`]: buttonSize,
