@@ -64,13 +64,18 @@ export const MigrationRuleTableWrapper = memo(
 		return (
 			<>
 				<TablePageWrapper>
-					<TableResetWidthsButton visible={hasCustomWidths} onReset={resetAllWidths} />
 					<TabsNav
 						isLoading={isLoading}
 						total={migrationRules?.info?.total}
 						pageSize={query.pageSize}
 						pageNumber={query.pageNumber}
 						defaultPageSize={MigrationRuleGetByCriteria.defaultPageSize}
+						actions={
+							<TableResetWidthsButton
+								visible={hasCustomWidths}
+								onReset={resetAllWidths}
+							/>
+						}
 					/>
 
 					<div className="w-full overflow-x-auto rounded-lg">

@@ -64,13 +64,18 @@ export const TableHistoryWrapper = memo(
 		return (
 			<>
 				<TablePageWrapper>
-					<TableResetWidthsButton visible={hasCustomWidths} onReset={resetAllWidths} />
 					<TabsNav
 						isLoading={isLoading}
 						total={histories?.info?.total}
 						pageSize={query.pageSize}
 						pageNumber={query.pageNumber}
 						defaultPageSize={HistoryGetByCriteria.defaultPageSize}
+						actions={
+							<TableResetWidthsButton
+								visible={hasCustomWidths}
+								onReset={resetAllWidths}
+							/>
+						}
 					/>
 
 					<div className="w-full overflow-x-auto rounded-lg">

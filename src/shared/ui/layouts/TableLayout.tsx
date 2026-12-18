@@ -97,13 +97,18 @@ export function TableLayout<T>({
 	return (
 		<>
 			<TablePageWrapper>
-				<TableResetWidthsButton visible={hasCustomWidths} onReset={resetAllWidths} />
 				<TabsNav
 					isLoading={isLoading}
 					total={total}
 					pageSize={pageSize}
 					pageNumber={pageNumber}
 					defaultPageSize={defaultPageSize}
+					actions={
+						<TableResetWidthsButton
+							visible={hasCustomWidths}
+							onReset={resetAllWidths}
+						/>
+					}
 				>
 					<TypeOfSiteTabNav handleChange={handleChange} value={typeOfSiteId} />
 				</TabsNav>

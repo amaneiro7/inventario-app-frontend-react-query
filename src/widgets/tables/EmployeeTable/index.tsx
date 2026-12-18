@@ -75,13 +75,18 @@ export const TableEmployeeWrapper = memo(function ({
 	return (
 		<>
 			<TablePageWrapper>
-				<TableResetWidthsButton visible={hasCustomWidths} onReset={resetAllWidths} />
 				<TabsNav
 					isLoading={isLoading}
 					total={employees?.info?.total}
 					pageSize={query.pageSize}
 					pageNumber={query.pageNumber}
 					defaultPageSize={EmployeeGetByCriteria.defaultPageSize}
+					actions={
+						<TableResetWidthsButton
+							visible={hasCustomWidths}
+							onReset={resetAllWidths}
+						/>
+					}
 				/>
 				<div className="w-full overflow-x-auto rounded-lg">
 					<Table resizable>

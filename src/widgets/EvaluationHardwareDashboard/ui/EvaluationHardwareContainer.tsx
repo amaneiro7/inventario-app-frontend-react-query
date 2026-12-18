@@ -69,13 +69,18 @@ export const EvaluationHardwareDashboardContainer = memo(
 		return (
 			<>
 				<TablePageWrapper>
-					<TableResetWidthsButton visible={hasCustomWidths} onReset={resetAllWidths} />
 					<TabsNav
 						isLoading={isLoading}
 						total={data?.info?.total}
 						pageSize={query.pageSize}
 						pageNumber={query.pageNumber}
 						defaultPageSize={EvaluationHardwareDashboardGetByCriteria.defaultPageSize}
+						actions={
+							<TableResetWidthsButton
+								visible={hasCustomWidths}
+								onReset={resetAllWidths}
+							/>
+						}
 					>
 						<TypeOfSiteTabNav
 							handleChange={handleChange}

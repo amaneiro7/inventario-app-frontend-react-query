@@ -68,13 +68,18 @@ export const DeviceMonitoringContainer = memo(
 		return (
 			<>
 				<TablePageWrapper>
-					<TableResetWidthsButton visible={hasCustomWidths} onReset={resetAllWidths} />
 					<TabsNav
 						isLoading={isLoading}
 						total={deviceMonitorings?.info?.total}
 						pageSize={query.pageSize}
 						pageNumber={query.pageNumber}
 						defaultPageSize={DeviceComputerFilter.defaultPageSize}
+						actions={
+							<TableResetWidthsButton
+								visible={hasCustomWidths}
+								onReset={resetAllWidths}
+							/>
+						}
 					>
 						<TypeOfSiteTabNav
 							handleChange={handleChange}

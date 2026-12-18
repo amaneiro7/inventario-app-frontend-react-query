@@ -51,7 +51,11 @@ export function InventoryBrandContainer({
 
 	return (
 		<>
-			<TableResetWidthsButton visible={hasCustomWidths} onReset={resetAllWidths} />
+			<TableResetWidthsButton
+				variant="standalone"
+				visible={hasCustomWidths}
+				onReset={resetAllWidths}
+			/>
 			<div className="w-full overflow-x-auto rounded-lg">
 				<Table resizable>
 					<TableHeader>

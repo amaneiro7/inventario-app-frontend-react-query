@@ -6,6 +6,7 @@ import { useTableGenericDeviceBody } from '@/entities/devices/devices/infra/ui/D
 import { useTableColumnResize } from '@/shared/lib/hooks/useTableColumnResize'
 import { useTableSelection } from '@/shared/lib/hooks/useTableSelection'
 import { DeviceBulkActionsBar } from '@/features/device-bulk-actions/ui/DeviceBulkActionsBar'
+import { TableResetWidthsButton } from '@/shared/ui/Table/TableResetWidthsButton'
 import { LoadingComputerRow } from './LoadingComputerRow'
 import { type DeviceBaseFilters } from '@/entities/devices/devices/application/createDeviceQueryParams'
 import { type DeviceDto } from '@/entities/devices/devices/domain/dto/Device.dto'
@@ -100,19 +101,18 @@ export const TableWrapper = memo(
 		return (
 			<>
 				<TablePageWrapper>
-					<DeviceBulkActionsBar
-						selectedCount={selectedCount}
-						selectedDevices={selectedItems}
-						onClearSelection={clearSelection}
-						hasCustomWidths={hasCustomWidths}
-						onResetWidths={resetAllWidths}
-					/>
 					<TabsNav
 						isLoading={isLoading}
 						total={devices?.info?.total}
 						pageSize={query.pageSize}
 						pageNumber={query.pageNumber}
 						defaultPageSize={DeviceComputerFilter.defaultPageSize}
+						actions={
+							<TableResetWidthsButton
+								visible={hasCustomWidths}
+								onReset={resetAllWidths}
+							/>
+						}
 					>
 						<TypeOfSiteTabNav handleChange={handleChange} value={query.typeOfSiteId} />
 					</TabsNav>
@@ -313,6 +313,11 @@ export const TableWrapper = memo(
 						handlePageSize={handlePageSize}
 					/>
 				)}
+				<DeviceBulkActionsBar
+					selectedCount={selectedCount}
+					selectedDevices={selectedItems}
+					onClearSelection={clearSelection}
+				/>
 			</>
 		)
 	},

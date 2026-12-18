@@ -59,13 +59,18 @@ export const PermissionTableWrapper = memo(
 		return (
 			<>
 				<TablePageWrapper>
-					<TableResetWidthsButton visible={hasCustomWidths} onReset={resetAllWidths} />
 					<TabsNav
 						isLoading={isLoading}
 						total={permissions?.info?.total}
 						pageSize={query.pageSize}
 						pageNumber={query.pageNumber}
 						defaultPageSize={PermissionGetByCriteria.defaultPageSize}
+						actions={
+							<TableResetWidthsButton
+								visible={hasCustomWidths}
+								onReset={resetAllWidths}
+							/>
+						}
 					/>
 
 					<div className="w-full overflow-x-auto rounded-lg">

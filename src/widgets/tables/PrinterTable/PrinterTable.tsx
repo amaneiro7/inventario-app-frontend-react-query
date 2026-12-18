@@ -89,13 +89,18 @@ export const TablePrinterWrapper = memo(
 		return (
 			<>
 				<TablePageWrapper>
-					<TableResetWidthsButton visible={hasCustomWidths} onReset={resetAllWidths} />
 					<TabsNav
 						isLoading={isLoading}
 						total={devices?.info?.total}
 						pageSize={query.pageSize}
 						pageNumber={query.pageNumber}
 						defaultPageSize={DevicePrinterFilter.defaultPageSize}
+						actions={
+							<TableResetWidthsButton
+								visible={hasCustomWidths}
+								onReset={resetAllWidths}
+							/>
+						}
 					>
 						<TypeOfSiteTabNav handleChange={handleChange} value={query.typeOfSiteId} />
 					</TabsNav>
