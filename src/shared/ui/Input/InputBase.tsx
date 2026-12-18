@@ -64,7 +64,7 @@ export const InputBase = memo(
 						disabled={disabled}
 						type={type}
 						valid={valid}
-						leftIcon={leftIcon || selectInput ? true : false}
+						leftIcon={Boolean(leftIcon || selectInput)}
 						transform={transform}
 					/>
 				)}

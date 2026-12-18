@@ -31,7 +31,7 @@
 	--input-popover-bg: hsl(222, 40%, 15%);
 	--input-label-disabled-bg: hsl(217, 33%, 18%);
 	--input-hover-bg: rgba(255, 255, 255, 0.06);
-	--input-error-bg: hsla(3, 74%, 35%, 0.35);
+	--input-error-bg: hsla(353, 75%, 30%, 0.32);
 }
 
 .inputBox {
@@ -349,7 +349,7 @@
 	height: 100%;
 	min-height: 2.5rem;
 	width: fit-content;
-	min-width: 45px;
+	width: 50px;
 	&:focus {
 		outline: none;
 	}
