@@ -15,3 +15,6 @@ minimumReleaseAgeExclude:
   - '@radix-ui/react-use-size@1.1.8'
   - lucide-react@1.93.0
   - release-it@21.3.0
+  - lru-cache@11.6.3
+  - tldts-core@7.6.10
+  - tldts@7.6.10

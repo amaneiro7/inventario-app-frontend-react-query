@@ -3,19 +3,21 @@
 @plugin 'tailwindcss-animate';
 @custom-variant dark (&:where(.dark, .dark *));
 
-@view-transition {
-	navigation: auto;
-}
+@media (prefers-reduced-motion: no-preference) {
+	@view-transition {
+		navigation: auto;
+	}
 
-::view-transition-group(*) {
-	animation-duration: 0.2s;
-}
+	::view-transition-group(*) {
+		animation-duration: 0.2s;
+	}
 
-::view-transition-old(root) {
-	animation: slide-out-to-left 0.2s forwards;
-}
-::view-transition-new(root) {
-	animation: slide-out-to-right 0.2s forwards;
+	::view-transition-old(root) {
+		animation: slide-out-to-left 0.2s forwards;
+	}
+	::view-transition-new(root) {
+		animation: slide-out-to-right 0.2s forwards;
+	}
 }
 
 @keyframes slide-out-to-left {
@@ -139,6 +141,36 @@
 	--color-input: hsl(var(--input));
 	--color-ring: hsl(var(--ring));
 
+	/* Tokens semánticos de superficies, sidebar y estados del Design System */
+	--color-surface-subtle: hsl(var(--surface-subtle));
+	--color-surface-elevated: hsl(var(--surface-elevated));
+
+	--color-sidebar: hsl(var(--sidebar));
+	--color-sidebar-foreground: hsl(var(--sidebar-foreground));
+	--color-sidebar-border: hsl(var(--sidebar-border));
+	--color-sidebar-accent: hsl(var(--sidebar-accent));
+	--color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+
+	--color-status-success: hsl(var(--status-success));
+	--color-status-success-foreground: hsl(var(--status-success-foreground));
+	--color-status-success-soft: hsl(var(--status-success-soft));
+
+	--color-status-warning: hsl(var(--status-warning));
+	--color-status-warning-foreground: hsl(var(--status-warning-foreground));
+	--color-status-warning-soft: hsl(var(--status-warning-soft));
+
+	--color-status-danger: hsl(var(--status-danger));
+	--color-status-danger-foreground: hsl(var(--status-danger-foreground));
+	--color-status-danger-soft: hsl(var(--status-danger-soft));
+
+	--color-status-info: hsl(var(--status-info));
+	--color-status-info-foreground: hsl(var(--status-info-foreground));
+	--color-status-info-soft: hsl(var(--status-info-soft));
+
+	--spacing-sidebar: var(--sidebar-width);
+	--spacing-sidebar-collapsed: var(--sidebar-collapsed-width);
+	--spacing-topbar: var(--topbar-height);
+
 	--color-chart-1: hsl(var(--chart-1));
 	--color-chart-2: hsl(var(--chart-2));
 	--color-chart-3: hsl(var(--chart-3));
@@ -232,6 +264,28 @@
 		--border: 214 28% 87%;
 		--input: 214 28% 87%;
 		--ring: 213 100% 35%;
+		--surface-subtle: 210 30% 96%;
+		--surface-elevated: 0 0% 100%;
+		--sidebar: 213 100% 16%;
+		--sidebar-foreground: 210 40% 98%;
+		--sidebar-border: 213 70% 24%;
+		--sidebar-accent: 213 85% 24%;
+		--sidebar-accent-foreground: 0 0% 100%;
+		--status-success: 148 85% 24%;
+		--status-success-foreground: 0 0% 100%;
+		--status-success-soft: 147 65% 92%;
+		--status-warning: 38 92% 45%;
+		--status-warning-foreground: 222 47% 11%;
+		--status-warning-soft: 48 96% 90%;
+		--status-danger: 3 74% 48%;
+		--status-danger-foreground: 0 0% 100%;
+		--status-danger-soft: 4 88% 93%;
+		--status-info: 210 90% 42%;
+		--status-info-foreground: 0 0% 100%;
+		--status-info-soft: 205 95% 92%;
+		--sidebar-width: 16rem;
+		--sidebar-collapsed-width: 4rem;
+		--topbar-height: 3.5rem;
 		--chart-1: 12 76% 61%;
 		--chart-2: 173 58% 39%;
 		--chart-3: 197 37% 24%;
@@ -269,6 +323,25 @@
 		--border: 217 28% 23%;
 		--input: 217 28% 23%;
 		--ring: 205 100% 55%;
+		--surface-subtle: 222 42% 11%;
+		--surface-elevated: 222 38% 16%;
+		--sidebar: 222 47% 11%;
+		--sidebar-foreground: 210 40% 96%;
+		--sidebar-border: 217 30% 20%;
+		--sidebar-accent: 217 33% 19%;
+		--sidebar-accent-foreground: 210 40% 98%;
+		--status-success: 152 72% 45%;
+		--status-success-foreground: 222 47% 11%;
+		--status-success-soft: 152 55% 18%;
+		--status-warning: 45 95% 58%;
+		--status-warning-foreground: 222 47% 11%;
+		--status-warning-soft: 42 55% 20%;
+		--status-danger: 4 85% 60%;
+		--status-danger-foreground: 0 0% 100%;
+		--status-danger-soft: 4 55% 21%;
+		--status-info: 205 95% 58%;
+		--status-info-foreground: 222 47% 11%;
+		--status-info-soft: 210 60% 20%;
 		--chart-1: 220 70% 50%;
 		--chart-2: 160 60% 45%;
 		--chart-3: 30 80% 55%;
@@ -285,6 +358,10 @@
 @layer base {
 	* {
 		@apply border-border;
+	}
+	:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+		outline: 2px solid hsl(var(--ring));
+		outline-offset: 2px;
 	}
 	body {
 		@apply bg-background text-foreground transition-colors duration-150;
@@ -386,6 +463,23 @@
 
 .fade-in {
 	animation: fadeIn 0.5s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	::before,
+	::after {
+		scroll-behavior: auto !important;
+	}
+	.fade-in,
+	.hover-scale,
+	.filterAsideTransition,
+	.tableCellDesc,
+	.tableCellDesc td,
+	.tableCellDesc td .tableCellDescContainer {
+		animation: none !important;
+		transition: none !important;
+	}
 }
 
 @keyframes fadeIn {
