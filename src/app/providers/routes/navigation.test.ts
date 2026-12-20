@@ -32,5 +32,14 @@ describe('navigation helpers (GLPI)', () => {
 			'Equipos de Computación'
 		)
 		expect(findActiveNavTitle('/profile', glpiNavigationGroups)).toBe('Mi Perfil')
+		expect(findActiveNavTitle('/device/123', glpiNavigationGroups)).toBe(
+			'Detalle de Dispositivo'
+		)
+		expect(findActiveNavTitle('/employee/456', glpiNavigationGroups)).toBe(
+			'Detalle de Empleado'
+		)
+		expect(findActiveNavTitle('/location/789', glpiNavigationGroups)).toBe(
+			'Detalle de Ubicación'
+		)
 	})
 })

@@ -53,7 +53,11 @@ export const DetailsEmployeeModal = ({ employee, onClose }: DetailsEmployeeModal
 
 	return (
 		<DetailModalWrapper>
-			<DetailModalHeader onClose={onClose} url={`/form/employee/edit/${employee.id}`}>
+			<DetailModalHeader
+				onClose={onClose}
+				url={`/form/employee/edit/${employee.id}`}
+				detailUrl={`/employee/${employee.id}`}
+			>
 				<EmployeeModalTitle
 					isStillWorking={employee.isStillWorking}
 					userName={employee.userName}

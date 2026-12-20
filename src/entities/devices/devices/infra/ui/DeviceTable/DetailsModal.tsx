@@ -48,7 +48,11 @@ export const DetailsModal = ({ device, onCLose }: DetailsModalProps) => {
 	return (
 		<DetailModalWrapper>
 			{/* --- HEADER --- */}
-			<DetailModalHeader onClose={onCLose} url={`/form/device/edit/${device.id}`}>
+			<DetailModalHeader
+				onClose={onCLose}
+				url={`/form/device/edit/${device.id}`}
+				detailUrl={`/device/${device.id}`}
+			>
 				<ModalTitle
 					activo={device.activo}
 					category={device.category.name}

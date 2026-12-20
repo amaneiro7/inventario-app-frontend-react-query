@@ -25,6 +25,11 @@ const Profile = lazy(() => import('@/pages/Profile'))
 const Settings = lazy(() => import('@/pages/Settings'))
 const PaymentSchedules = lazy(() => import('@/pages/PaymentSchedules'))
 const SupportFormats = lazy(() => import('@/pages/SupportFormats'))
+const DeviceDetail = lazy(() => import('@/pages/DeviceDetail'))
+const EmployeeDetail = lazy(() => import('@/pages/EmployeeDetail'))
+const LocationDetail = lazy(() => import('@/pages/LocationDetail'))
+const InventoryAudit = lazy(() => import('@/pages/InventoryAudit'))
+const Tickets = lazy(() => import('@/pages/Tickets'))
 /**
  * `AppRoutes`
  * @component
@@ -48,6 +53,7 @@ export function AppRoutes(): JSX.Element {
 					<Route index element={suspended(Home)} />
 					<Route path="profile" element={suspended(Profile)} />
 					<Route path="support-formats" element={suspended(SupportFormats)} />
+					<Route path="tickets" element={suspended(Tickets)} />
 					<Route
 						element={
 							<ProtectedByPermissionRoute permission={PERMISSIONS.SETTINGS.UPDATE} />
@@ -56,6 +62,34 @@ export function AppRoutes(): JSX.Element {
 						<Route path="settings" element={suspended(Settings)} />
 					</Route>
 
+					<Route
+						element={<ProtectedByPermissionRoute permission={PERMISSIONS.DEVICES.READ} />}
+					>
+						<Route path="device/:id" element={suspended(DeviceDetail)} />
+					</Route>
+					<Route
+						element={
+							<ProtectedByPermissionRoute permission={PERMISSIONS.EMPLOYEES.READ} />
+						}
+					>
+						<Route path="employee/:id" element={suspended(EmployeeDetail)} />
+					</Route>
+					<Route
+						element={
+							<ProtectedByPermissionRoute permission={PERMISSIONS.LOCATIONS.READ} />
+						}
+					>
+						<Route path="location/:id" element={suspended(LocationDetail)} />
+					</Route>
+					<Route
+						element={
+							<ProtectedByPermissionRoute
+								permission={PERMISSIONS.DEVICES.READ_LIST}
+							/>
+						}
+					>
+						<Route path="audit" element={suspended(InventoryAudit)} />
+					</Route>
 					<Route path="list/*" element={suspended(ListRoutes)} />
 					<Route path="form/*" element={suspended(FormRoutes)} />
 					<Route path="monitoring/*" element={suspended(MonitoringRoutes)} />

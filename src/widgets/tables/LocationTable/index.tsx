@@ -1,4 +1,5 @@
 import { lazy, memo } from 'react'
+import { Link } from 'react-router-dom'
 import { MapPin } from 'lucide-react'
 import { useGetAllLocations } from '@/entities/locations/locations/infra/hook/useGetAllLocation'
 import { cn } from '@/shared/lib/utils'
@@ -171,6 +172,16 @@ export const LocationDataWrapper = memo(
 									)}
 
 									<InfoBoxText desc="Subnet" text={location?.subnet ?? 'N/A'} />
+									{location?.id && (
+										<div className="mt-2 flex justify-end border-t border-black/10 pt-2 dark:border-white/10">
+											<Link
+												to={`/location/${encodeURIComponent(location.id)}`}
+												className="text-azul dark:text-azul-300 text-xs font-semibold hover:underline"
+											>
+												Ver ficha completa
+											</Link>
+										</div>
+									)}
 								</InfoBox>
 							)
 						})

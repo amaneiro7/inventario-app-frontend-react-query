@@ -83,7 +83,11 @@ export const DetailsLocationMonitoringModal = memo(
 		return (
 			<DetailModalWrapper>
 				{/* Header */}
-				<DetailModalHeader onClose={onClose} url={editUrl}>
+				<DetailModalHeader
+					onClose={onClose}
+					url={editUrl}
+					detailUrl={locationId ? `/location/${locationId}` : undefined}
+				>
 					<LocationMonitoringModalTitle locationName={name} status={status} />
 				</DetailModalHeader>
 				<Tabs value={activeTab} onValueChange={handleTabChange}>

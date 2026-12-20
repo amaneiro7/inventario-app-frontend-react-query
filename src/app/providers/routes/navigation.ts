@@ -158,6 +158,13 @@ const ITEMS = {
 		desc: 'Listado de marcas, procesadores, cargos, unidades, ciudades, sitios e ISPs.',
 		icon: 'layers' as IconName
 	},
+	INVENTORY_AUDIT: {
+		title: 'Auditoría de Inventario',
+		path: '/audit',
+		desc: 'Detecta inconsistencias de estatus, asignaciones y seriales.',
+		permission: PERMISSIONS.DEVICES.READ_LIST,
+		icon: 'clipboardCheck' as IconName
+	},
 
 	// Formularios y utilidades
 	ADD_DEVICE: {
@@ -298,6 +305,12 @@ const ITEMS = {
 		desc: 'Impresión de actas y formatos de control.',
 		icon: 'scrollText' as IconName
 	},
+	TICKETS: {
+		title: 'Gestor de Tickets',
+		path: '/tickets',
+		desc: 'Consulta, filtrado y exportación de tickets SharePoint.',
+		icon: 'chipboardList' as IconName
+	},
 	PAYMENT_SCHEDULES: {
 		title: 'Calendarios de Pagos',
 		path: '/payment-schedules',
@@ -348,6 +361,7 @@ export const navigationByCategory: Navigation[] = [
 			ITEMS.LIST_FIN_PRINTER,
 			ITEMS.LIST_PARTS,
 			ITEMS.LIST_MIGRATION,
+			ITEMS.INVENTORY_AUDIT,
 			ITEMS.ADD_DEVICE,
 			ITEMS.ADD_MODEL,
 			ITEMS.LIST_MODEL,
@@ -358,7 +372,7 @@ export const navigationByCategory: Navigation[] = [
 	},
 	{
 		label: 'Logística y Envíos',
-		navs: [ITEMS.LIST_SHIPMENT, ITEMS.ADD_SHIPMENT]
+		navs: [ITEMS.LIST_SHIPMENT, ITEMS.ADD_SHIPMENT, ITEMS.TICKETS]
 	},
 	{
 		label: 'Organización y Personal',
@@ -419,8 +433,10 @@ export const navigationByType: Navigation[] = [
 			ITEMS.LIST_USERS,
 			ITEMS.LIST_LOCATION,
 			ITEMS.LIST_SHIPMENT,
+			ITEMS.TICKETS,
 			ITEMS.LIST_MIGRATION,
 			ITEMS.LIST_CATALOGS,
+			ITEMS.INVENTORY_AUDIT,
 			ITEMS.LIST_HISTORY,
 			ITEMS.LIST_ACCESS
 		]
@@ -488,6 +504,7 @@ export const glpiNavigationGroups: GlpiNavigationGroup[] = [
 			ITEMS.LIST_PARTS,
 			ITEMS.LIST_MODEL,
 			ITEMS.LIST_MIGRATION,
+			ITEMS.INVENTORY_AUDIT,
 			ITEMS.ADD_DEVICE
 		]
 	},
@@ -498,6 +515,7 @@ export const glpiNavigationGroups: GlpiNavigationGroup[] = [
 		navs: [
 			ITEMS.LIST_SHIPMENT,
 			ITEMS.ADD_SHIPMENT,
+			ITEMS.TICKETS,
 			ITEMS.SUPPORT_FORMATS,
 			ITEMS.PAYMENT_SCHEDULES,
 			ITEMS.EMPLOYEE_SIGNATURE
@@ -570,5 +588,8 @@ export const findActiveNavTitle = (
 		}
 	}
 	if (currentPathname.startsWith('/profile')) return 'Mi Perfil'
+	if (currentPathname.startsWith('/device/')) return 'Detalle de Dispositivo'
+	if (currentPathname.startsWith('/employee/')) return 'Detalle de Empleado'
+	if (currentPathname.startsWith('/location/')) return 'Detalle de Ubicación'
 	return 'Inventario'
 }
