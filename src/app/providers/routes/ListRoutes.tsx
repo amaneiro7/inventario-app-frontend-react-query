@@ -18,6 +18,7 @@ const ListHistory = lazy(() => import('@/pages/ListHistory'))
 const ListShipment = lazy(() => import('@/pages/ListShipment'))
 const ListAccessControl = lazy(() => import('@/pages/ListAccessControl'))
 const ListMigrationRules = lazy(() => import('@/pages/ListMigrationRules'))
+const ListCatalogs = lazy(() => import('@/pages/ListCatalogs'))
 
 export default function ListRoutes() {
 	return (
@@ -88,6 +89,7 @@ export default function ListRoutes() {
 				>
 					<Route path="migration-rules" element={suspended(ListMigrationRules)} />
 				</Route>
+				<Route path="catalogs" element={suspended(ListCatalogs)} />
 			</Route>
 		</Routes>
 	)

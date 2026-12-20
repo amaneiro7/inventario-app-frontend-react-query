@@ -31,15 +31,21 @@ const Alert = React.forwardRef<
 ))
 Alert.displayName = 'Alert'
 
-const AlertTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement>>(
-	({ className, children, ...props }, ref) => (
-		<h5
+type AlertTitleTag = 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'p' | 'div'
+
+interface AlertTitleProps extends React.HTMLAttributes<HTMLHeadingElement> {
+	as?: AlertTitleTag
+}
+
+const AlertTitle = React.forwardRef<HTMLHeadingElement, AlertTitleProps>(
+	({ className, children, as: Component = 'h5', ...props }, ref) => (
+		<Component
 			ref={ref}
 			className={cn('mb-1 leading-none font-medium tracking-tight', className)}
 			{...props}
 		>
 			{children || <span className="sr-only">Notificación</span>}
-		</h5>
+		</Component>
 	)
 )
 AlertTitle.displayName = 'AlertTitle'

@@ -152,6 +152,12 @@ const ITEMS = {
 		permission: PERMISSIONS.ACCESS_POLICIES.READ_LIST,
 		icon: 'shield' as IconName
 	},
+	LIST_CATALOGS: {
+		title: 'Catálogos del Sistema',
+		path: '/list/catalogs',
+		desc: 'Listado de marcas, procesadores, cargos, unidades, ciudades, sitios e ISPs.',
+		icon: 'layers' as IconName
+	},
 
 	// Formularios y utilidades
 	ADD_DEVICE: {
@@ -356,7 +362,13 @@ export const navigationByCategory: Navigation[] = [
 	},
 	{
 		label: 'Organización y Personal',
-		navs: [ITEMS.LIST_USERS, ITEMS.ADD_EMPLOYEE, ITEMS.ADD_UNIT, ITEMS.ADD_CARGO]
+		navs: [
+			ITEMS.LIST_USERS,
+			ITEMS.LIST_CATALOGS,
+			ITEMS.ADD_EMPLOYEE,
+			ITEMS.ADD_UNIT,
+			ITEMS.ADD_CARGO
+		]
 	},
 	{
 		label: 'Ubicaciones y Sitios',
@@ -408,6 +420,7 @@ export const navigationByType: Navigation[] = [
 			ITEMS.LIST_LOCATION,
 			ITEMS.LIST_SHIPMENT,
 			ITEMS.LIST_MIGRATION,
+			ITEMS.LIST_CATALOGS,
 			ITEMS.LIST_HISTORY,
 			ITEMS.LIST_ACCESS
 		]
@@ -497,6 +510,7 @@ export const glpiNavigationGroups: GlpiNavigationGroup[] = [
 		navs: [
 			ITEMS.LIST_USERS,
 			ITEMS.LIST_LOCATION,
+			ITEMS.LIST_CATALOGS,
 			ITEMS.ADD_EMPLOYEE,
 			ITEMS.ADD_LOCATION,
 			ITEMS.FORM_REGION,
