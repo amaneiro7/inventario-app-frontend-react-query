@@ -1,4 +1,5 @@
 import { PERMISSIONS, type Permission } from '@/shared/config/permissions'
+import { type IconName } from '@/shared/ui/icon/Icon'
 
 interface Navigation {
 	label: string
@@ -10,6 +11,14 @@ interface Navs {
 	path: string
 	desc: string
 	permission?: Permission
+	icon?: IconName
+}
+
+export interface GlpiNavigationGroup {
+	id: string
+	label: string
+	icon: IconName
+	navs: Navs[]
 }
 
 // Helper para no repetir objetos de navegación
@@ -19,221 +28,295 @@ const ITEMS = {
 		title: 'Dashboard de Equipos',
 		path: '/dashboard/computer',
 		desc: 'Métricas clave sobre los equipos de computación.',
-		permission: PERMISSIONS.DASHBOARD.READ_COMPUTER_DASHBOARD
+		permission: PERMISSIONS.DASHBOARD.READ_COMPUTER_DASHBOARD,
+		icon: 'laptop' as IconName
 	},
 	MON_LOCATION: {
 		title: 'Monitoreo de Ubicaciones',
 		path: '/monitoring/location',
 		desc: 'Estado en tiempo real de la conectividad por ubicación.',
-		permission: PERMISSIONS.LOCATIONS.READ_MONITORING_DASHBOARD
+		permission: PERMISSIONS.LOCATIONS.READ_MONITORING_DASHBOARD,
+		icon: 'mapPin' as IconName
 	},
 	MON_DEVICE: {
 		title: 'Monitoreo de Dispositivos',
 		path: '/monitoring/device',
 		desc: 'Estado en tiempo real de todos los dispositivos.',
-		permission: PERMISSIONS.DEVICES.READ_MONITORING_DASHBOARD
+		permission: PERMISSIONS.DEVICES.READ_MONITORING_DASHBOARD,
+		icon: 'monitorCheck' as IconName
 	},
 	MAP_AGENCY: {
-		title: 'Mapa de Conectividad de Agencias',
+		title: 'Mapa de Agencias',
 		path: '/monitoring/agencymap',
 		desc: 'Visualiza enlaces de agencias a nivel nacional.',
-		permission: PERMISSIONS.LOCATIONS.READ_MONITORING_DASHBOARD
+		permission: PERMISSIONS.LOCATIONS.READ_MONITORING_DASHBOARD,
+		icon: 'map' as IconName
 	},
 	MAP_ADMIN: {
-		title: 'Mapa de Conectividad de Torres',
+		title: 'Mapa de Torres',
 		path: '/monitoring/administrativesitemap',
 		desc: 'Estado de equipos en torres administrativas.',
-		permission: PERMISSIONS.LOCATIONS.READ_MONITORING_DASHBOARD
+		permission: PERMISSIONS.LOCATIONS.READ_MONITORING_DASHBOARD,
+		icon: 'building2' as IconName
 	},
 	DASH_HARDWARE: {
-		title: 'Dashboard de Evaluación de Hardware',
+		title: 'Evaluación de Hardware',
 		path: '/dashboard/evaluationhardware',
 		desc: 'Reglas de migración para actualización de dispositivos.',
-		permission: PERMISSIONS.DASHBOARD.READ_HARDWARE_EVALUATION_DASHBOARD
+		permission: PERMISSIONS.DASHBOARD.READ_HARDWARE_EVALUATION_DASHBOARD,
+		icon: 'cpu' as IconName
 	},
 
 	// Listas
 	LIST_COMPUTER: {
-		title: 'Lista de Equipos de Computación',
+		title: 'Equipos de Computación',
 		path: '/list/computer',
 		desc: 'Inventario completo de equipos.',
-		permission: PERMISSIONS.DEVICES.READ_LIST
+		permission: PERMISSIONS.DEVICES.READ_LIST,
+		icon: 'computer' as IconName
 	},
 	LIST_MONITOR: {
-		title: 'Lista de Monitores',
+		title: 'Monitores',
 		path: '/list/monitor',
 		desc: 'Inventario de monitores.',
-		permission: PERMISSIONS.DEVICES.READ_LIST
+		permission: PERMISSIONS.DEVICES.READ_LIST,
+		icon: 'monitor' as IconName
 	},
 	LIST_PRINTER: {
-		title: 'Lista de Impresoras',
+		title: 'Impresoras',
 		path: '/list/printer',
 		desc: 'Inventario de impresoras.',
-		permission: PERMISSIONS.DEVICES.READ_LIST
+		permission: PERMISSIONS.DEVICES.READ_LIST,
+		icon: 'printer' as IconName
 	},
 	LIST_FIN_PRINTER: {
-		title: 'Lista de Impresoras Financieras',
+		title: 'Impresoras Financieras',
 		path: '/list/finantialprinter',
 		desc: 'Impresoras financieras.',
-		permission: PERMISSIONS.DEVICES.READ_LIST
+		permission: PERMISSIONS.DEVICES.READ_LIST,
+		icon: 'printer' as IconName
 	},
 	LIST_PARTS: {
-		title: 'Lista de Partes y Piezas',
+		title: 'Partes y Piezas',
 		path: '/list/parts',
 		desc: 'Partes de repuesto.',
-		permission: PERMISSIONS.DEVICES.READ_LIST
+		permission: PERMISSIONS.DEVICES.READ_LIST,
+		icon: 'hardDrive' as IconName
 	},
 	LIST_MIGRATION: {
-		title: 'Listado de Reglas de Migración',
+		title: 'Reglas de Migración',
 		path: '/list/migration-rules',
 		desc: 'Gestión de reglas de migración.',
-		permission: PERMISSIONS.MIGRATION_RULES.READ_LIST
+		permission: PERMISSIONS.MIGRATION_RULES.READ_LIST,
+		icon: 'sliders' as IconName
 	},
 	LIST_MODEL: {
-		title: 'Listado de Modelos',
+		title: 'Modelos',
 		path: '/list/model',
 		desc: 'Modelos organizados por marca.',
-		permission: PERMISSIONS.MODELS.READ_LIST
+		permission: PERMISSIONS.MODELS.READ_LIST,
+		icon: 'layers' as IconName
 	},
 	LIST_SHIPMENT: {
-		title: 'Lista de Envíos',
+		title: 'Envíos',
 		path: '/list/shipment',
 		desc: 'Historial y estado de envíos.',
-		permission: PERMISSIONS.SHIPMENTS.READ_LIST
+		permission: PERMISSIONS.SHIPMENTS.READ_LIST,
+		icon: 'truck' as IconName
 	},
 	LIST_USERS: {
-		title: 'Listado de Usuarios',
+		title: 'Empleados y Usuarios',
 		path: '/list/usuarios?isStillWorking=true',
-		desc: 'Usuarios activos del sistema.',
-		permission: PERMISSIONS.EMPLOYEES.READ_LIST
+		desc: 'Personal activo del sistema.',
+		permission: PERMISSIONS.EMPLOYEES.READ_LIST,
+		icon: 'users' as IconName
 	},
 	LIST_LOCATION: {
-		title: 'Listado de Sitios',
+		title: 'Sitios y Ubicaciones',
 		path: '/list/location',
 		desc: 'Lista de ubicaciones físicas.',
-		permission: PERMISSIONS.LOCATIONS.READ_LIST
+		permission: PERMISSIONS.LOCATIONS.READ_LIST,
+		icon: 'mapPin' as IconName
 	},
 	LIST_HISTORY: {
-		title: 'Historial de Modificaciones',
+		title: 'Historial de Cambios',
 		path: '/list/history',
 		desc: 'Registro detallado de cambios.',
-		permission: PERMISSIONS.HISTORY.READ_LIST
+		permission: PERMISSIONS.HISTORY.READ_LIST,
+		icon: 'history' as IconName
 	},
 	LIST_ACCESS: {
-		title: 'Gestión de Permisos',
+		title: 'Control de Acceso',
 		path: '/list/access-control',
 		desc: 'Administra políticas de acceso.',
-		permission: PERMISSIONS.ACCESS_POLICIES.READ_LIST
+		permission: PERMISSIONS.ACCESS_POLICIES.READ_LIST,
+		icon: 'shield' as IconName
 	},
 
-	// Formularios (Agregar)
+	// Formularios y utilidades
 	ADD_DEVICE: {
-		title: 'Agregar Nuevo Dispositivo',
+		title: 'Registrar Dispositivo',
 		path: '/form/device/add',
 		desc: 'Registra nuevo hardware.',
-		permission: PERMISSIONS.DEVICES.CREATE
+		permission: PERMISSIONS.DEVICES.CREATE,
+		icon: 'plusCircle' as IconName
 	},
 	ADD_MODEL: {
 		title: 'Agregar Nuevo Modelo',
 		path: '/form/model/add',
 		desc: 'Crea categorías de hardware.',
-		permission: PERMISSIONS.MODELS.CREATE
+		permission: PERMISSIONS.MODELS.CREATE,
+		icon: 'plusCircle' as IconName
 	},
 	ADD_BRAND: {
 		title: 'Agregar Nueva Marca',
 		path: '/form/brand/add',
 		desc: 'Introduce nueva marca.',
-		permission: PERMISSIONS.BRANDS.CREATE
+		permission: PERMISSIONS.BRANDS.CREATE,
+		icon: 'plusCircle' as IconName
 	},
 	ADD_PROCESSOR: {
 		title: 'Agregar Nuevo Procesador',
 		path: '/form/processor/add',
 		desc: 'Registra nuevos procesadores.',
-		permission: PERMISSIONS.PROCESSORS.CREATE
+		permission: PERMISSIONS.PROCESSORS.CREATE,
+		icon: 'cpu' as IconName
 	},
 	ADD_MIGRATION: {
-		title: 'Agregar Nueva Regla de Migración',
+		title: 'Agregar Regla de Migración',
 		path: '/form/migration-rules/add',
 		desc: 'Crea regla de migración.',
-		permission: PERMISSIONS.MIGRATION_RULES.CREATE
+		permission: PERMISSIONS.MIGRATION_RULES.CREATE,
+		icon: 'sliders' as IconName
 	},
 	ADD_SHIPMENT: {
 		title: 'Crear Relación de Envío',
 		path: '/form/shipment/add',
 		desc: 'Genera guía de envío.',
-		permission: PERMISSIONS.SHIPMENTS.CREATE
+		permission: PERMISSIONS.SHIPMENTS.CREATE,
+		icon: 'package' as IconName
 	},
 	ADD_EMPLOYEE: {
-		title: 'Agregar Nuevo Usuario',
+		title: 'Registrar Empleado',
 		path: '/form/employee/add',
 		desc: 'Registra personal nuevo.',
-		permission: PERMISSIONS.EMPLOYEES.CREATE
+		permission: PERMISSIONS.EMPLOYEES.CREATE,
+		icon: 'userPlus' as IconName
 	},
 	ADD_UNIT: {
 		title: 'Agregar Nueva Unidad',
 		path: '/form/unidad/add',
 		desc: 'Define unidades organizacionales.',
-		permission: PERMISSIONS.UNIDADES.CREATE
+		permission: PERMISSIONS.UNIDADES.CREATE,
+		icon: 'building' as IconName
 	},
 	ADD_CARGO: {
 		title: 'Agregar Nuevo Cargo',
 		path: '/form/cargo/add',
 		desc: 'Define puestos de trabajo.',
-		permission: PERMISSIONS.CARGOS.CREATE
+		permission: PERMISSIONS.CARGOS.CREATE,
+		icon: 'briefcase' as IconName
 	},
 	ADD_LOCATION: {
-		title: 'Agregar Nueva Ubicación',
+		title: 'Registrar Ubicación',
 		path: '/form/location/add',
 		desc: 'Registra sede física.',
-		permission: PERMISSIONS.LOCATIONS.CREATE
+		permission: PERMISSIONS.LOCATIONS.CREATE,
+		icon: 'building2' as IconName
 	},
 	ADD_ISP: {
-		title: 'Agregar Nuevo Proveedor ISP',
+		title: 'Agregar Proveedor ISP',
 		path: '/form/isplink/add',
 		desc: 'Registra proveedores de red.',
-		permission: PERMISSIONS.ISP_LINKS.CREATE
+		permission: PERMISSIONS.ISP_LINKS.CREATE,
+		icon: 'wifi' as IconName
 	},
 	ADD_SITE: {
 		title: 'Agregar Nuevo Sitio',
 		path: '/form/site/add',
 		desc: 'Área específica dentro de una ubicación.',
-		permission: PERMISSIONS.SITES.CREATE
+		permission: PERMISSIONS.SITES.CREATE,
+		icon: 'mapPin' as IconName
 	},
 	ADD_CITY: {
 		title: 'Agregar Nueva Ciudad',
 		path: '/form/city/add',
 		desc: 'Añade ciudad al catálogo.',
-		permission: PERMISSIONS.CITIES.CREATE
+		permission: PERMISSIONS.CITIES.CREATE,
+		icon: 'map' as IconName
 	},
 	FORM_REGION: {
-		title: 'Asignación de Regiones',
+		title: 'Gestión de Regiones',
 		path: '/form/region',
 		desc: 'Gestiona regiones por zona.',
-		permission: PERMISSIONS.REGIONS.READ
+		permission: PERMISSIONS.REGIONS.READ,
+		icon: 'flag' as IconName
+	},
+	FORM_DIRECTORY: {
+		title: 'Catálogo de Formularios',
+		path: '/form',
+		desc: 'Acceso a formularios de marcas, procesadores, cargos y catálogos.',
+		icon: 'edit' as IconName
 	},
 	ADD_PERMISSION: {
 		title: 'Agregar Nuevo Permiso',
 		path: '/form/permission/add',
 		desc: 'Crea permisos individuales.',
-		permission: PERMISSIONS.PERMISSIONS.CREATE
+		permission: PERMISSIONS.PERMISSIONS.CREATE,
+		icon: 'keyRound' as IconName
 	},
 	ADD_GROUP: {
-		title: 'Agregar Nuevo Grupo de Permisos',
+		title: 'Agregar Grupo de Permisos',
 		path: '/form/permission-groups/add',
 		desc: 'Agrupa autorizaciones.',
-		permission: PERMISSIONS.PERMISSION_GROUPS.CREATE
+		permission: PERMISSIONS.PERMISSION_GROUPS.CREATE,
+		icon: 'users' as IconName
 	},
 	ADD_POLICY: {
 		title: 'Agregar Nueva Política',
 		path: '/form/access-policy/add',
 		desc: 'Define reglas de seguridad.',
-		permission: PERMISSIONS.ACCESS_POLICIES.CREATE
+		permission: PERMISSIONS.ACCESS_POLICIES.CREATE,
+		icon: 'shieldCheck' as IconName
 	},
 	ADMIN_CACHE: {
 		title: 'Limpiar Caché',
 		path: '/form/admin-clear-cache',
 		desc: 'Mantenimiento del sistema.',
-		permission: PERMISSIONS.ADMIN.CLEAR_CACHE
+		permission: PERMISSIONS.ADMIN.CLEAR_CACHE,
+		icon: 'database' as IconName
+	},
+	SUPPORT_FORMATS: {
+		title: 'Formatos de Soporte',
+		path: '/support-formats',
+		desc: 'Impresión de actas y formatos de control.',
+		icon: 'scrollText' as IconName
+	},
+	PAYMENT_SCHEDULES: {
+		title: 'Calendarios de Pagos',
+		path: '/payment-schedules',
+		desc: 'Calendarios corporativos de pago.',
+		icon: 'calendar' as IconName
+	},
+	EMPLOYEE_SIGNATURE: {
+		title: 'Firma Corporativa',
+		path: '/employee-signature',
+		desc: 'Generador de firma de correo corporativo.',
+		icon: 'signature' as IconName
+	},
+	USER_MANAGEMENT: {
+		title: 'Gestión de Usuarios',
+		path: '/user-management',
+		desc: 'Administra cuentas de acceso al sistema.',
+		permission: PERMISSIONS.USERS.READ_LIST,
+		icon: 'userCog' as IconName
+	},
+	SETTINGS: {
+		title: 'Configuración',
+		path: '/settings',
+		desc: 'Preferencias generales de la aplicación.',
+		permission: PERMISSIONS.SETTINGS.UPDATE,
+		icon: 'settings' as IconName
 	}
 }
 
@@ -357,3 +440,121 @@ export const navigationByType: Navigation[] = [
 // Exportamos por defecto la versión original para no romper nada,
 // pero ahora tenemos ambas disponibles.
 export const navigation = navigationByCategory
+
+export const glpiHomeItem: Navs = {
+	title: 'Inicio',
+	path: '/',
+	desc: 'Resumen general de inventario y accesos rápidos.',
+	icon: 'home'
+}
+
+/** Estructura modular estilo GLPI para la barra lateral */
+export const glpiNavigationGroups: GlpiNavigationGroup[] = [
+	{
+		id: 'monitoring',
+		label: 'Tableros y Monitoreo',
+		icon: 'activity',
+		navs: [
+			ITEMS.DASH_COMPUTER,
+			ITEMS.DASH_HARDWARE,
+			ITEMS.MON_LOCATION,
+			ITEMS.MON_DEVICE,
+			ITEMS.MAP_AGENCY,
+			ITEMS.MAP_ADMIN
+		]
+	},
+	{
+		id: 'assets',
+		label: 'Activos',
+		icon: 'laptop',
+		navs: [
+			ITEMS.LIST_COMPUTER,
+			ITEMS.LIST_MONITOR,
+			ITEMS.LIST_PRINTER,
+			ITEMS.LIST_FIN_PRINTER,
+			ITEMS.LIST_PARTS,
+			ITEMS.LIST_MODEL,
+			ITEMS.LIST_MIGRATION,
+			ITEMS.ADD_DEVICE
+		]
+	},
+	{
+		id: 'support',
+		label: 'Logística y Soporte',
+		icon: 'chipboardList',
+		navs: [
+			ITEMS.LIST_SHIPMENT,
+			ITEMS.ADD_SHIPMENT,
+			ITEMS.SUPPORT_FORMATS,
+			ITEMS.PAYMENT_SCHEDULES,
+			ITEMS.EMPLOYEE_SIGNATURE
+		]
+	},
+	{
+		id: 'organization',
+		label: 'Organización y Catálogos',
+		icon: 'building',
+		navs: [
+			ITEMS.LIST_USERS,
+			ITEMS.LIST_LOCATION,
+			ITEMS.ADD_EMPLOYEE,
+			ITEMS.ADD_LOCATION,
+			ITEMS.FORM_REGION,
+			ITEMS.FORM_DIRECTORY
+		]
+	},
+	{
+		id: 'admin',
+		label: 'Administración',
+		icon: 'shieldCheck',
+		navs: [
+			ITEMS.USER_MANAGEMENT,
+			ITEMS.LIST_ACCESS,
+			ITEMS.LIST_HISTORY,
+			ITEMS.SETTINGS,
+			ITEMS.ADMIN_CACHE
+		]
+	}
+]
+
+export const stripQueryFromPath = (path: string): string => {
+	const [cleanPath] = path.split('?')
+	return cleanPath || '/'
+}
+
+export const isNavPathActive = (currentPathname: string, itemPath: string): boolean => {
+	const target = stripQueryFromPath(itemPath)
+	if (target === '/') {
+		return currentPathname === '/'
+	}
+	return currentPathname === target || currentPathname.startsWith(`${target}/`)
+}
+
+export const findActiveGlpiGroupId = (
+	currentPathname: string,
+	groups: GlpiNavigationGroup[]
+): string | null => {
+	for (const group of groups) {
+		if (group.navs.some(item => isNavPathActive(currentPathname, item.path))) {
+			return group.id
+		}
+	}
+	return null
+}
+
+export const findActiveNavTitle = (
+	currentPathname: string,
+	groups: GlpiNavigationGroup[]
+): string => {
+	if (currentPathname === '/') {
+		return glpiHomeItem.title
+	}
+	for (const group of groups) {
+		const match = group.navs.find(item => isNavPathActive(currentPathname, item.path))
+		if (match) {
+			return match.title
+		}
+	}
+	if (currentPathname.startsWith('/profile')) return 'Mi Perfil'
+	return 'Inventario'
+}

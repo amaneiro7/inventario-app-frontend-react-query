@@ -71,7 +71,10 @@ export const MainOsFilter = memo(
 							}}
 							aria-label="Filtrar por zona administrativa"
 						>
-							<SelectTrigger className="w-fit sm:min-w-45">
+							<SelectTrigger
+								aria-label="Filtrar por zona administrativa"
+								className="w-fit sm:min-w-45"
+							>
 								<SelectValue placeholder="Todas las zonas administrativas" />
 							</SelectTrigger>
 							<SelectContent>
@@ -101,7 +104,10 @@ export const MainOsFilter = memo(
 							disabled={!admRegionFilter || !uniqueStates.length}
 							aria-label="Filtrar por región"
 						>
-							<SelectTrigger className="w-fit sm:min-w-45">
+							<SelectTrigger
+								aria-label="Filtrar por región"
+								className="w-fit sm:min-w-45"
+							>
 								<SelectValue placeholder="Todas las regiones" />
 							</SelectTrigger>
 							<SelectContent>
@@ -127,7 +133,10 @@ export const MainOsFilter = memo(
 							disabled={!regionFilter || !uniqueStates.length}
 							aria-label="Filtrar por estado"
 						>
-							<SelectTrigger className="w-fit sm:min-w-45">
+							<SelectTrigger
+								aria-label="Filtrar por estado"
+								className="w-fit sm:min-w-45"
+							>
 								<SelectValue placeholder="Todos los estados" />
 							</SelectTrigger>
 							<SelectContent>
@@ -152,7 +161,10 @@ export const MainOsFilter = memo(
 							disabled={!stateFilter || !uniqueCities.length}
 							aria-label="Filtrar por ciudad"
 						>
-							<SelectTrigger className="w-fit sm:min-w-45">
+							<SelectTrigger
+								aria-label="Filtrar por ciudad"
+								className="w-fit sm:min-w-45"
+							>
 								<SelectValue placeholder="Todas las ciudades" />
 							</SelectTrigger>
 							<SelectContent>
@@ -175,7 +187,10 @@ export const MainOsFilter = memo(
 							disabled={!cityFilter || !uniqueSites.length}
 							aria-label="Filtrar por sitio"
 						>
-							<SelectTrigger className="w-fit sm:min-w-45">
+							<SelectTrigger
+								aria-label="Filtrar por sitio"
+								className="w-fit sm:min-w-45"
+							>
 								<SelectValue placeholder="Todos los sitios" />
 							</SelectTrigger>
 							<SelectContent>

@@ -1,6 +1,7 @@
 import React, { useCallback, useImperativeHandle, forwardRef, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useCloseClickOrEscape } from '@/shared/lib/hooks/useCloseClickOrEscape'
+import { IconButton } from '@/shared/ui/Button'
 import { CloseIcon } from '@/shared/ui/icon/CloseIcon'
 
 type Props = React.PropsWithChildren<
@@ -49,15 +50,13 @@ export const FilterAside = forwardRef(
 				{...props}
 			>
 				<header className="flex items-center justify-between">
-					<button
-						type="button"
+					<IconButton
+						label="Cerrar panel de filtros"
+						color="ghost"
+						size="sm"
 						onClick={handleClose}
-						title="Cerrar panel de filtros"
-						aria-label="Cerrar Filtros"
-						className="top-0 left-0 z-30 block cursor-pointer self-start p-1"
-					>
-						<CloseIcon className="h-8 w-8 rounded-full p-1 text-gray-800/55 transition-colors hover:bg-gray-200 dark:text-slate-300 dark:hover:bg-slate-800" />
-					</button>
+						icon={<CloseIcon className="h-5 w-5" />}
+					/>
 				</header>
 				<div
 					className="flex h-full w-full flex-col gap-4 overflow-auto overscroll-auto p-1 pr-4"

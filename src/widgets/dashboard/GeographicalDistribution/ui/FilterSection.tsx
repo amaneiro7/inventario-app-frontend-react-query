@@ -82,7 +82,10 @@ export const FilterSection = memo(
 								setCityFilter('')
 							}}
 						>
-							<SelectTrigger className="w-full sm:w-45">
+							<SelectTrigger
+								aria-label="Filtrar por zona administrativa"
+								className="w-full sm:w-45"
+							>
 								<SelectValue placeholder="Todas las zonas" />
 							</SelectTrigger>
 							<SelectContent>
@@ -107,7 +110,10 @@ export const FilterSection = memo(
 								setCityFilter('')
 							}}
 						>
-							<SelectTrigger className="w-full sm:w-45">
+							<SelectTrigger
+								aria-label="Filtrar por región"
+								className="w-full sm:w-45"
+							>
 								<SelectValue placeholder="Todas las regiones" />
 							</SelectTrigger>
 							<SelectContent>
@@ -130,7 +136,10 @@ export const FilterSection = memo(
 							}}
 							disabled={!regionFilter || !uniqueStates.length}
 						>
-							<SelectTrigger className="w-full sm:w-45">
+							<SelectTrigger
+								aria-label="Filtrar por estado"
+								className="w-full sm:w-45"
+							>
 								<SelectValue placeholder="Todos los estados" />
 							</SelectTrigger>
 							<SelectContent>
@@ -150,7 +159,10 @@ export const FilterSection = memo(
 							onValueChange={value => setCityFilter(value === 'all' ? '' : value)}
 							disabled={!regionFilter || !stateFilter || !uniqueCities.length}
 						>
-							<SelectTrigger className="w-full sm:w-45">
+							<SelectTrigger
+								aria-label="Filtrar por ciudad"
+								className="w-full sm:w-45"
+							>
 								<SelectValue placeholder="Todas las ciudades" />
 							</SelectTrigger>
 							<SelectContent>
@@ -172,7 +184,10 @@ export const FilterSection = memo(
 								!regionFilter || !stateFilter || !cityFilter || !uniqueSites.length
 							}
 						>
-							<SelectTrigger className="w-full sm:w-45">
+							<SelectTrigger
+								aria-label="Filtrar por sitio"
+								className="w-full sm:w-45"
+							>
 								<SelectValue placeholder="Todas los sitios" />
 							</SelectTrigger>
 							<SelectContent>

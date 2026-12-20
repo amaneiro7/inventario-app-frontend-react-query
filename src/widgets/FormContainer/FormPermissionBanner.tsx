@@ -1,11 +1,11 @@
+import { memo } from 'react'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/Alert'
 import { Icon } from '@/shared/ui/icon/Icon'
-import { memo } from 'react'
 
 export const FormPermissionBanner = memo(({ readOnlyMessage }: { readOnlyMessage?: string }) => {
 	return (
-		<Alert className="border-amber-500/50 bg-amber-500/10">
-			<Icon name="alertCircle" className="h-4 w-4 text-amber-500" />
+		<Alert variant="warning">
+			<Icon name="alertCircle" className="h-4 w-4" aria-hidden="true" />
 			<AlertTitle>Solo Lectura</AlertTitle>
 			<AlertDescription>
 				{readOnlyMessage ||

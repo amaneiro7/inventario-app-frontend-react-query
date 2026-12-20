@@ -76,6 +76,9 @@ export function ChangePassowrdForm({ userEmail }: ChangePassowrdFormProps) {
 								<LockIcon className="aspect-square w-4 fill-black/60 dark:fill-slate-300" />
 							)
 						}
+						rightIconAriaLabel={
+							toggleInputs.password ? 'Ocultar clave actual' : 'Mostrar clave actual'
+						}
 						onRightIconClick={() => handleToggleInputs('password')}
 					/>
 
@@ -97,6 +100,9 @@ export function ChangePassowrdForm({ userEmail }: ChangePassowrdFormProps) {
 								<LockIcon className="aspect-square w-4 fill-black/60 dark:fill-slate-300" />
 							)
 						}
+						rightIconAriaLabel={
+							toggleInputs.newPassword ? 'Ocultar nueva clave' : 'Mostrar nueva clave'
+						}
 						onRightIconClick={() => handleToggleInputs('newPassword')}
 					/>
 
@@ -117,6 +123,11 @@ export function ChangePassowrdForm({ userEmail }: ChangePassowrdFormProps) {
 							) : (
 								<LockIcon className="aspect-square w-4 fill-black/60 dark:fill-slate-300" />
 							)
+						}
+						rightIconAriaLabel={
+							toggleInputs.reTypePassword
+								? 'Ocultar confirmación de clave'
+								: 'Mostrar confirmación de clave'
 						}
 						onRightIconClick={() => handleToggleInputs('reTypePassword')}
 					/>

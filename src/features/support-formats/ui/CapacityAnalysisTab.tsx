@@ -6,34 +6,19 @@ import { DeviceCombobox } from '@/entities/devices/devices/infra/ui/DeviceComboB
 import { EmployeeCombobox } from '@/entities/employee/employee/infra/ui/EmployeeComboBox'
 import { printHtmlDocument } from '@/features/delivery-act/lib/printHtmlDocument'
 import { extractEquipmentSpecsFromDevice } from '@/features/delivery-act/model/buildInstallationControlHtml'
+import { Alert, AlertDescription } from '@/shared/ui/Alert'
+import Button from '@/shared/ui/Button'
+import {
+	CompactInput,
+	CompactTextarea,
+	compactFieldControlClass
+} from '@/shared/ui/Input/CompactField'
 import { fetchDeviceById, fetchEmployeeById } from '../lib/fetchSupportEntities'
 import {
 	buildCapacityAnalysisHtml,
 	type CapacityAnalysisData,
 	createEmptyCapacityAnalysisData
 } from '../model/buildCapacityAnalysisHtml'
-
-interface CapacityInputProps {
-	label: string
-	value: string
-	onChange: (value: string) => void
-	placeholder?: string
-}
-
-function CapacityInput({ label, value, onChange, placeholder }: CapacityInputProps) {
-	return (
-		<label className="flex flex-col gap-1 text-xs">
-			<span className="font-medium text-slate-700 dark:text-slate-300">{label}</span>
-			<input
-				type="text"
-				value={value}
-				placeholder={placeholder}
-				onChange={event => onChange(event.target.value)}
-				className="focus:border-azul focus:ring-azul/20 dark:focus:border-azul-400 dark:focus:ring-azul-400/20 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 transition-colors focus:ring-2 focus:outline-hidden dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500"
-			/>
-		</label>
-	)
-}
 
 const mapDeviceToCurrentHardware = (
 	device: DeviceDto
@@ -137,7 +122,7 @@ export function CapacityAnalysisTab() {
 
 	return (
 		<div className="border-border bg-card text-card-foreground space-y-5 rounded-xl border p-5 shadow-xs">
-			<section className="border-border rounded-lg border bg-slate-50/70 p-4 dark:bg-slate-900/60">
+			<section className="border-border bg-surface-subtle rounded-lg border p-4">
 				<div className="grid grid-cols-1 items-end gap-4 lg:grid-cols-[1fr_1fr_auto]">
 					<EmployeeCombobox
 						name="capacityEmployeeId"
@@ -151,44 +136,48 @@ export function CapacityAnalysisTab() {
 						value={selectedDeviceId}
 						handleChange={handleSelectDevice}
 					/>
-					<div className="flex flex-wrap gap-2 mb-5.5">
-						<button
+					<div className="mb-5.5 flex flex-wrap gap-2">
+						<Button
 							type="button"
+							text="Limpiar"
+							color="outline"
+							size="content"
+							buttonSize="medium"
 							onClick={handleReset}
-							className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-						>
-							<RotateCcw className="h-3.5 w-3.5" />
-							Limpiar
-						</button>
-						<button
+							icon={<RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />}
+						/>
+						<Button
 							type="button"
+							text="Imprimir / Guardar PDF"
+							color="primary"
+							size="content"
+							buttonSize="medium"
 							onClick={handlePrint}
-							className="border-azul bg-azul hover:bg-azul-900 inline-flex cursor-pointer items-center gap-2 rounded-md border px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors"
-						>
-							<Printer className="h-4 w-4" />
-							Imprimir / Guardar PDF
-						</button>
+							icon={<Printer className="h-4 w-4" aria-hidden="true" />}
+						/>
 					</div>
 				</div>
 				{fetchError && (
-					<p className="mt-2 text-xs text-red-600 dark:text-red-400">{fetchError}</p>
+					<Alert variant="destructive" className="mt-2 py-2">
+						<AlertDescription className="text-xs">{fetchError}</AlertDescription>
+					</Alert>
 				)}
 			</section>
 
 			<div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-				<section className="border-border space-y-3 rounded-lg border bg-slate-50/70 p-3.5 dark:bg-slate-900/60">
-					<h4 className="text-azul dark:text-azul-300 text-xs font-bold uppercase">
+				<section className="border-border bg-surface-subtle space-y-3 rounded-lg border p-3.5">
+					<h2 className="text-azul dark:text-azul-300 text-xs font-bold uppercase">
 						Datos del Usuario
-					</h4>
+					</h2>
 					<div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-						<CapacityInput
+						<CompactInput
 							label="Nombre"
 							value={formData.usuarioNombre}
 							onChange={value =>
 								setFormData(prev => ({ ...prev, usuarioNombre: value }))
 							}
 						/>
-						<CapacityInput
+						<CompactInput
 							label="Unidad"
 							value={formData.usuarioUnidad}
 							placeholder="Ej. Vicepresidencia de Canal POS"
@@ -198,10 +187,10 @@ export function CapacityAnalysisTab() {
 						/>
 					</div>
 
-					<h4 className="text-azul dark:text-azul-300 pt-2 text-xs font-bold uppercase">
+					<h3 className="text-azul dark:text-azul-300 pt-2 text-xs font-bold uppercase">
 						Información de la Solicitud
-					</h4>
-					<div className="border-border space-y-2 rounded-md border bg-white p-3 text-xs dark:bg-slate-900/70">
+					</h3>
+					<div className="border-border bg-card space-y-2 rounded-md border p-3 text-xs">
 						<label className="flex cursor-pointer items-center gap-2">
 							<input
 								type="checkbox"
@@ -256,6 +245,7 @@ export function CapacityAnalysisTab() {
 							</label>
 							<input
 								type="text"
+								aria-label="Especificar otros dispositivos"
 								value={formData.tipoSolicitud.otrosEspecificar}
 								placeholder="Especifique..."
 								onChange={event =>
@@ -267,52 +257,42 @@ export function CapacityAnalysisTab() {
 										}
 									}))
 								}
-								className="focus:border-azul dark:focus:border-azul-400 min-w-44 flex-1 rounded border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 focus:outline-hidden dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500"
+								className={`${compactFieldControlClass} w-auto min-w-44 flex-1 py-1`}
 							/>
 						</div>
 					</div>
 
-					<label className="flex flex-col gap-1 text-xs">
-						<span className="font-medium text-slate-700 dark:text-slate-300">
-							Descripción de la Solicitud
-						</span>
-						<textarea
-							rows={3}
-							value={formData.descripcionSolicitud}
-							onChange={event =>
-								setFormData(prev => ({
-									...prev,
-									descripcionSolicitud: event.target.value
-								}))
-							}
-							className="focus:border-azul focus:ring-azul/20 dark:focus:border-azul-400 dark:focus:ring-azul-400/20 w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 focus:ring-2 focus:outline-hidden dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500"
-						/>
-					</label>
+					<CompactTextarea
+						label="Descripción de la Solicitud"
+						rows={3}
+						value={formData.descripcionSolicitud}
+						onChange={value =>
+							setFormData(prev => ({
+								...prev,
+								descripcionSolicitud: value
+							}))
+						}
+					/>
 
-					<label className="flex flex-col gap-1 text-xs">
-						<span className="font-medium text-slate-700 dark:text-slate-300">
-							Justificación de la Solicitud
-						</span>
-						<textarea
-							rows={3}
-							value={formData.justificacionSolicitud}
-							onChange={event =>
-								setFormData(prev => ({
-									...prev,
-									justificacionSolicitud: event.target.value
-								}))
-							}
-							className="focus:border-azul focus:ring-azul/20 dark:focus:border-azul-400 dark:focus:ring-azul-400/20 w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 focus:ring-2 focus:outline-hidden dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500"
-						/>
-					</label>
+					<CompactTextarea
+						label="Justificación de la Solicitud"
+						rows={3}
+						value={formData.justificacionSolicitud}
+						onChange={value =>
+							setFormData(prev => ({
+								...prev,
+								justificacionSolicitud: value
+							}))
+						}
+					/>
 				</section>
 
-				<section className="border-border space-y-3 rounded-lg border bg-slate-50/70 p-3.5 dark:bg-slate-900/60">
-					<h4 className="text-azul dark:text-azul-300 text-xs font-bold uppercase">
+				<section className="border-border bg-surface-subtle space-y-3 rounded-lg border p-3.5">
+					<h2 className="text-azul dark:text-azul-300 text-xs font-bold uppercase">
 						Información de Equipo Actual
-					</h4>
+					</h2>
 					<div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-						<CapacityInput
+						<CompactInput
 							label="Modelo"
 							value={formData.equipoActual.modelo}
 							onChange={value =>
@@ -322,7 +302,7 @@ export function CapacityAnalysisTab() {
 								}))
 							}
 						/>
-						<CapacityInput
+						<CompactInput
 							label="Memoria RAM"
 							value={formData.equipoActual.memoriaRam}
 							onChange={value =>
@@ -332,7 +312,7 @@ export function CapacityAnalysisTab() {
 								}))
 							}
 						/>
-						<CapacityInput
+						<CompactInput
 							label="Procesador"
 							value={formData.equipoActual.procesador}
 							onChange={value =>
@@ -342,7 +322,7 @@ export function CapacityAnalysisTab() {
 								}))
 							}
 						/>
-						<CapacityInput
+						<CompactInput
 							label="Disco Duro"
 							value={formData.equipoActual.discoDuro}
 							onChange={value =>
@@ -353,7 +333,7 @@ export function CapacityAnalysisTab() {
 							}
 						/>
 						<div className="sm:col-span-2">
-							<CapacityInput
+							<CompactInput
 								label="Sistema Operativo"
 								value={formData.equipoActual.sistemaOperativo}
 								onChange={value =>
@@ -369,51 +349,39 @@ export function CapacityAnalysisTab() {
 						</div>
 					</div>
 
-					<label className="flex flex-col gap-1 text-xs">
-						<span className="font-medium text-slate-700 dark:text-slate-300">
-							Software Instalado
-						</span>
-						<textarea
-							rows={3}
-							value={formData.equipoActual.softwareInstalado}
-							placeholder="Ej. Adobe, iSeries Access para Windows, Paquete Office..."
-							onChange={event =>
-								setFormData(prev => ({
-									...prev,
-									equipoActual: {
-										...prev.equipoActual,
-										softwareInstalado: event.target.value
-									}
-								}))
-							}
-							className="focus:border-azul focus:ring-azul/20 dark:focus:border-azul-400 dark:focus:ring-azul-400/20 w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 focus:ring-2 focus:outline-hidden dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500"
-						/>
-					</label>
+					<CompactTextarea
+						label="Software Instalado"
+						rows={3}
+						value={formData.equipoActual.softwareInstalado}
+						placeholder="Ej. Adobe, iSeries Access para Windows, Paquete Office..."
+						onChange={value =>
+							setFormData(prev => ({
+								...prev,
+								equipoActual: {
+									...prev.equipoActual,
+									softwareInstalado: value
+								}
+							}))
+						}
+					/>
 
-					<label className="flex flex-col gap-1 text-xs">
-						<span className="font-medium text-slate-700 dark:text-slate-300">
-							Recomendación
-						</span>
-						<textarea
-							rows={3}
-							value={formData.recomendacion}
-							placeholder="Ej. Se requiere aumentar memoria RAM / migrar equipo..."
-							onChange={event =>
-								setFormData(prev => ({ ...prev, recomendacion: event.target.value }))
-							}
-							className="focus:border-azul focus:ring-azul/20 dark:focus:border-azul-400 dark:focus:ring-azul-400/20 w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 focus:ring-2 focus:outline-hidden dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500"
-						/>
-					</label>
+					<CompactTextarea
+						label="Recomendación"
+						rows={3}
+						value={formData.recomendacion}
+						placeholder="Ej. Se requiere aumentar memoria RAM / migrar equipo..."
+						onChange={value => setFormData(prev => ({ ...prev, recomendacion: value }))}
+					/>
 
 					<div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-						<CapacityInput
+						<CompactInput
 							label="Responsable (Nombre)"
 							value={formData.responsableNombre}
 							onChange={value =>
 								setFormData(prev => ({ ...prev, responsableNombre: value }))
 							}
 						/>
-						<CapacityInput
+						<CompactInput
 							label="Cargo del responsable"
 							value={formData.responsableCargo}
 							onChange={value =>

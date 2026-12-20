@@ -3,6 +3,7 @@ import { CardDetail } from '@/shared/ui/DescriptionList/CardDetail'
 import { DetailItem } from '@/shared/ui/DescriptionList/DetailItem'
 import { Progress } from '@/shared/ui/Progress'
 import { Badge } from '@/shared/ui/Badge'
+import Button from '@/shared/ui/Button'
 import { Icon } from '@/shared/ui/icon/Icon'
 import { cn } from '@/shared/lib/utils'
 import type {
@@ -37,23 +38,27 @@ export const MonitoringUptimePanel = memo(
 			enabled
 		})
 		const rangeSelector = (
-			<div className="border-border inline-flex rounded-md border bg-gray-50 p-0.5 dark:bg-slate-900">
+			<fieldset
+				aria-label="Rango de tiempo de disponibilidad"
+				className="border-border bg-surface-subtle inline-flex rounded-md border p-0.5"
+			>
 				{PRESETS.map(item => (
 					<button
 						key={item.value}
 						type="button"
+						aria-pressed={preset === item.value}
 						onClick={() => setPreset(item.value)}
 						className={cn(
 							'cursor-pointer rounded-sm px-2.5 py-1 text-xs font-medium transition-colors',
 							preset === item.value
 								? 'bg-azul-700 text-white shadow-xs'
-								: 'text-gray-600 hover:bg-gray-200/70 dark:text-slate-300 dark:hover:bg-slate-800'
+								: 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
 						)}
 					>
 						{item.label}
 					</button>
 				))}
-			</div>
+			</fieldset>
 		)
 		if (isLoading) {
 			return (
@@ -78,15 +83,16 @@ export const MonitoringUptimePanel = memo(
 					headerAction={rangeSelector}
 				>
 					<div className="flex flex-col items-center gap-2 py-6 text-center text-sm text-gray-500 dark:text-slate-400">
-						<Icon name="alertTriangle" className="text-rojo h-6 w-6" />
+						<Icon name="alertTriangle" className="text-rojo h-6 w-6" aria-hidden="true" />
 						<p>No se pudo cargar el historial de disponibilidad.</p>
-						<button
+						<Button
 							type="button"
+							text="Reintentar"
+							color="outline"
+							size="content"
+							buttonSize="small"
 							onClick={() => refetch()}
-							className="text-azul-700 dark:text-azul-400 cursor-pointer text-xs font-semibold underline"
-						>
-							Reintentar
-						</button>
+						/>
 					</div>
 				</CardDetail>
 			)

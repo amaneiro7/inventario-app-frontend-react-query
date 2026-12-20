@@ -70,15 +70,17 @@ export const ExpiredPasswordForm = memo(({ deleteTempToken }: { deleteTempToken:
 						icon={<Icon name="keyRound" className="h-5 w-5" />}
 					/>
 					<div className="text-center">
-						<button
+						<Button
 							type="button"
-							className="cursor-pointer text-sm text-white transition-colors hover:text-slate-200"
+							color="ghost"
+							size="content"
+							buttonSize="small"
+							text="← Volver al login"
+							className="text-white hover:bg-white/10 hover:text-white"
 							onClick={() => {
 								deleteTempToken()
 							}}
-						>
-							← Volver al login
-						</button>
+						/>
 					</div>
 				</div>
 			</form>

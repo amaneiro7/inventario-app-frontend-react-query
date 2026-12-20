@@ -1,6 +1,7 @@
 import { memo } from 'react'
 import { TypeOfSiteOptions } from '@/entities/locations/typeOfSites/domain/entity/TypeOfSiteOptions'
 import { AlertCircle } from 'lucide-react'
+import { Alert, AlertDescription } from '@/shared/ui/Alert'
 import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
 import Typography from '@/shared/ui/Typography'
 import { Input } from '@/shared/ui/Input/Input'
@@ -32,12 +33,12 @@ export const SignatureForm = memo(
 		const isAgencySite = data.typeOfSite === TypeOfSiteOptions.AGENCY
 		return (
 			<DetailsBoxWrapper>
-				<Typography color="azul" variant="h3" className="dark:text-azul-300">
+				<Typography color="azul" variant="h3" as="h2" className="dark:text-azul-300">
 					Datos de la Firma
 				</Typography>
 				<div className="space-y-4">
 					{/* Información personal */}
-					<Typography color="azul" variant="h5" className="dark:text-azul-300">
+					<Typography color="azul" variant="h5" as="h3" className="dark:text-azul-300">
 						Información personal
 					</Typography>
 					<div className="flex flex-row gap-4">
@@ -67,6 +68,7 @@ export const SignatureForm = memo(
 							errorMessage={errors.lastName}
 						/>
 						<Switch
+							aria-label="Nombre en Negrita"
 							title="Nombre en Negrita"
 							checked={data.isNameBold}
 							onCheckedChange={checked => onChange('isNameBold', checked)}
@@ -128,8 +130,8 @@ export const SignatureForm = memo(
 					)}
 				</div>
 				<div className="space-y-4">
-					{/* Información personal */}
-					<Typography color="azul" variant="h5" className="dark:text-azul-300">
+					{/* Información de contacto */}
+					<Typography color="azul" variant="h5" as="h3" className="dark:text-azul-300">
 						Información de contacto
 					</Typography>
 					<div className="flex flex-row gap-4">
@@ -146,6 +148,7 @@ export const SignatureForm = memo(
 							errorMessage={errors.numbers}
 						/>
 						<Switch
+							aria-label="Incluir o excluir el número en la firma"
 							checked={data.hasPhoneNumber}
 							title="Incluir o excluir el número en la firma"
 							onCheckedChange={checked => onChange('hasPhoneNumber', checked)}
@@ -165,6 +168,7 @@ export const SignatureForm = memo(
 							errorMessage={errors.email}
 						/>
 						<Switch
+							aria-label="Incluir o excluir el correo en la firma"
 							checked={data.hasEmail}
 							title="Incluir o excluir el correo en la firma"
 							onCheckedChange={checked => onChange('hasEmail', checked)}
@@ -184,14 +188,14 @@ export const SignatureForm = memo(
 					/>
 				</div>
 				{/* Contenedor para el mensaje de error con altura fija para evitar layout shift */}
-				<div className="flex min-h-1.5 justify-center" role="alert" aria-live="polite">
+				<div className="flex min-h-1.5 justify-center" aria-live="polite">
 					{!isFormValid && showErrors && (
-						<div className="flex items-center gap-2">
-							<AlertCircle className="text-rojo h-5 w-5" />
-							<Typography variant="p" option="small" color="rojo">
+						<Alert variant="destructive" className="w-fit py-2">
+							<AlertCircle className="h-4 w-4" aria-hidden="true" />
+							<AlertDescription>
 								Completa todos los campos obligatorios (*)
-							</Typography>
-						</div>
+							</AlertDescription>
+						</Alert>
 					)}
 				</div>
 			</DetailsBoxWrapper>

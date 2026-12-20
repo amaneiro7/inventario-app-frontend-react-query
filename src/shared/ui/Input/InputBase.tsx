@@ -20,6 +20,7 @@ interface InputBaseProps<T extends string | number | readonly string[]>
 	leftIcon?: React.ReactNode
 	selectInput?: React.ReactNode
 	rightIcon?: React.ReactNode
+	rightIconAriaLabel?: string
 	rightAdorment?: React.ReactNode
 	ref?: React.RefObject<HTMLDivElement | null>
 	onRightIconClick?: () => void
@@ -41,6 +42,7 @@ export const InputBase = memo(
 		leftIcon,
 		selectInput,
 		rightIcon,
+		rightIconAriaLabel,
 		rightAdorment,
 		type,
 		children,
@@ -77,12 +79,15 @@ export const InputBase = memo(
 						<button
 							type="button"
 							name={name}
+							aria-label={rightIconAriaLabel ?? `Alternar ${label || name}`}
 							onClick={onRightIconClick}
 							className="rightIcon"
 							tabIndex={-1}
 						>
 							{rightIcon}
-							<span className="sr-only" />
+							<span className="sr-only">
+								{rightIconAriaLabel ?? `Alternar ${label || name}`}
+							</span>
 						</button>
 					) : null}
 					<Fieldset
