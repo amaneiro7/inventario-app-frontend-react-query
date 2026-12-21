@@ -44,6 +44,13 @@ vi.mock('@/entities/employee/employee/infra/hook/useGetAllEmployee', () => ({
 		mockUseGetAllEmployees(query, options)
 }))
 
+vi.mock('@/entities/software/infra/useSoftwareQueries', () => ({
+	useSoftwareAssignmentsList: () => ({
+		data: { data: [], info: { total: 0, page: 1, totalPage: 0 } },
+		isLoading: false
+	})
+}))
+
 describe('Detail pages (/device/:id, /employee/:id, /location/:id)', () => {
 	beforeEach(() => {
 		vi.clearAllMocks()

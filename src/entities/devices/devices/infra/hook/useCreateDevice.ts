@@ -13,6 +13,7 @@ import { DeviceCreator } from '../../application/DeviceCreator'
 import { DeviceSaveService } from '../service/deviceSave.service'
 import { useDeviceInitialData } from './useDeviceInitialData'
 import { type ParentDeviceValidationContext } from '../../domain/value-object/DeviceParentDevice'
+import { ConflictError } from '@/entities/shared/domain/errors/ConflictError'
 
 const repository = new DeviceSaveService()
 const deviceCreator = new DeviceCreator(repository, useAuthStore.getState().events)
@@ -40,6 +41,7 @@ const deviceCreator = new DeviceCreator(repository, useAuthStore.getState().even
 export function useCreateDevice(defaultState?: DefaultDevice) {
 	const [isSubmitting, setIsSubmitting] = useState(false)
 	const [submitError, setSubmitError] = useState<string | null>(null)
+	const [isConflictError, setIsConflictError] = useState(false)
 	const {
 		initialData,
 		deviceData,
@@ -48,6 +50,7 @@ export function useCreateDevice(defaultState?: DefaultDevice) {
 		isError,
 		isLoading,
 		isNotFound,
+		isForbidden,
 		onRetry
 	} = useDeviceInitialData(defaultState ?? initialDeviceState.formData)
 
@@ -67,11 +70,20 @@ export function useCreateDevice(defaultState?: DefaultDevice) {
 	}, [initialData])
 
 	const discardChanges = useCallback(() => {
+		setSubmitError(null)
+		setIsConflictError(false)
 		dispatch({
 			type: 'reset',
 			payload: { formData: structuredClone(prevState ?? initialData) }
 		})
 	}, [prevState, initialData])
+
+	const reloadAfterConflict = useCallback(async () => {
+		setSubmitError(null)
+		setIsConflictError(false)
+		await queryClient.invalidateQueries({ queryKey: ['device'] })
+		await refreshInitialData()
+	}, [refreshInitialData])
 
 	const hasChanges: boolean = useMemo(() => {
 		if (!initialData || !formData) {
@@ -157,6 +169,7 @@ export function useCreateDevice(defaultState?: DefaultDevice) {
 			event.stopPropagation()
 			setIsSubmitting(true)
 			setSubmitError(null)
+			setIsConflictError(false)
 
 			const hasValidationErrors = Object.values(errors).some(error => error !== '')
 
@@ -180,6 +193,9 @@ export function useCreateDevice(defaultState?: DefaultDevice) {
 				queryClient.invalidateQueries({ queryKey: ['employees'] })
 				refreshInitialData()
 			} catch (error) {
+				if (error instanceof ConflictError) {
+					setIsConflictError(true)
+				}
 				const message =
 					error instanceof Error ? error.message : 'Ha ocurrido un error inesperado.'
 				setSubmitError(message)
@@ -202,9 +218,12 @@ export function useCreateDevice(defaultState?: DefaultDevice) {
 		isError,
 		isLoading,
 		isNotFound,
+		isForbidden,
 		isSubmitting,
 		hasChanges,
 		submitError,
+		isConflictError,
+		reloadAfterConflict,
 		onRetry,
 		discardChanges,
 		handleSubmit,

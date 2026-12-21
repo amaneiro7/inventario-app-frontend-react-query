@@ -11,7 +11,18 @@ interface Navs {
 	path: string
 	desc: string
 	permission?: Permission
+	anyOfPermissions?: readonly Permission[]
 	icon?: IconName
+}
+
+export const canAccessNavItem = (
+	item: Pick<Navs, 'permission' | 'anyOfPermissions'>,
+	hasPermission: (permission?: Permission) => boolean
+): boolean => {
+	if (item.anyOfPermissions && item.anyOfPermissions.length > 0) {
+		return item.anyOfPermissions.some(permission => hasPermission(permission))
+	}
+	return !item.permission || hasPermission(item.permission)
 }
 
 export interface GlpiNavigationGroup {
@@ -165,6 +176,24 @@ const ITEMS = {
 		permission: PERMISSIONS.DEVICES.READ_LIST,
 		icon: 'clipboardCheck' as IconName
 	},
+	SOFTWARE_HUB: {
+		title: 'Software y Licencias',
+		path: '/software',
+		desc: 'Catálogo de aplicaciones, licencias corporativas y asignaciones.',
+		anyOfPermissions: [
+			PERMISSIONS.SOFTWARE.READ_LIST,
+			PERMISSIONS.SOFTWARE_LICENSES.READ_LIST,
+			PERMISSIONS.SOFTWARE_ASSIGNMENTS.READ_LIST
+		],
+		icon: 'layers' as IconName
+	},
+	KNOWLEDGE_BASE: {
+		title: 'Base de Conocimiento',
+		path: '/knowledge-base',
+		desc: 'Manuales técnicos en Markdown/PDF y registro de errores conocidos.',
+		anyOfPermissions: [PERMISSIONS.MANUALS.READ_LIST, PERMISSIONS.KNOWN_ERRORS.READ_LIST],
+		icon: 'bookOpen' as IconName
+	},
 
 	// Formularios y utilidades
 	ADD_DEVICE: {
@@ -194,6 +223,13 @@ const ITEMS = {
 		desc: 'Registra nuevos procesadores.',
 		permission: PERMISSIONS.PROCESSORS.CREATE,
 		icon: 'cpu' as IconName
+	},
+	ADD_OPERATING_SYSTEM: {
+		title: 'Agregar Versión de S.O.',
+		path: '/form/operating-system/add',
+		desc: 'Registra versiones de sistemas operativos.',
+		permission: PERMISSIONS.OPERATING_SYSTEM.CREATE,
+		icon: 'settings' as IconName
 	},
 	ADD_MIGRATION: {
 		title: 'Agregar Regla de Migración',
@@ -362,17 +398,19 @@ export const navigationByCategory: Navigation[] = [
 			ITEMS.LIST_PARTS,
 			ITEMS.LIST_MIGRATION,
 			ITEMS.INVENTORY_AUDIT,
+			ITEMS.SOFTWARE_HUB,
 			ITEMS.ADD_DEVICE,
 			ITEMS.ADD_MODEL,
 			ITEMS.LIST_MODEL,
 			ITEMS.ADD_BRAND,
 			ITEMS.ADD_PROCESSOR,
+			ITEMS.ADD_OPERATING_SYSTEM,
 			ITEMS.ADD_MIGRATION
 		]
 	},
 	{
 		label: 'Logística y Envíos',
-		navs: [ITEMS.LIST_SHIPMENT, ITEMS.ADD_SHIPMENT, ITEMS.TICKETS]
+		navs: [ITEMS.LIST_SHIPMENT, ITEMS.ADD_SHIPMENT, ITEMS.TICKETS, ITEMS.KNOWLEDGE_BASE]
 	},
 	{
 		label: 'Organización y Personal',
@@ -434,9 +472,11 @@ export const navigationByType: Navigation[] = [
 			ITEMS.LIST_LOCATION,
 			ITEMS.LIST_SHIPMENT,
 			ITEMS.TICKETS,
+			ITEMS.KNOWLEDGE_BASE,
 			ITEMS.LIST_MIGRATION,
 			ITEMS.LIST_CATALOGS,
 			ITEMS.INVENTORY_AUDIT,
+			ITEMS.SOFTWARE_HUB,
 			ITEMS.LIST_HISTORY,
 			ITEMS.LIST_ACCESS
 		]
@@ -451,6 +491,7 @@ export const navigationByType: Navigation[] = [
 			ITEMS.ADD_MODEL,
 			ITEMS.ADD_BRAND,
 			ITEMS.ADD_PROCESSOR,
+			ITEMS.ADD_OPERATING_SYSTEM,
 			ITEMS.ADD_UNIT,
 			ITEMS.ADD_CARGO,
 			ITEMS.ADD_SITE,
@@ -505,7 +546,9 @@ export const glpiNavigationGroups: GlpiNavigationGroup[] = [
 			ITEMS.LIST_MODEL,
 			ITEMS.LIST_MIGRATION,
 			ITEMS.INVENTORY_AUDIT,
-			ITEMS.ADD_DEVICE
+			ITEMS.SOFTWARE_HUB,
+			ITEMS.ADD_DEVICE,
+			ITEMS.ADD_OPERATING_SYSTEM
 		]
 	},
 	{
@@ -516,6 +559,7 @@ export const glpiNavigationGroups: GlpiNavigationGroup[] = [
 			ITEMS.LIST_SHIPMENT,
 			ITEMS.ADD_SHIPMENT,
 			ITEMS.TICKETS,
+			ITEMS.KNOWLEDGE_BASE,
 			ITEMS.SUPPORT_FORMATS,
 			ITEMS.PAYMENT_SCHEDULES,
 			ITEMS.EMPLOYEE_SIGNATURE

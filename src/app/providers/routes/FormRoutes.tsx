@@ -21,6 +21,7 @@ const FormCargo = lazy(() => import('@/pages/FormCargo'))
 const FormUnidad = lazy(() => import('@/pages/FormUnidad'))
 const FormLocation = lazy(() => import('@/pages/FormLocation'))
 const FormProcessor = lazy(() => import('@/pages/FormProcessor'))
+const FormOperatingSystem = lazy(() => import('@/pages/FormOperatingSystem'))
 const FormDevice = lazy(() => import('@/pages/FormDevice'))
 const FormMigrationRule = lazy(() => import('@/pages/FormMigrationRule'))
 const FormWrapper = lazy(() => import('@/app/layouts/FormWrapper'))
@@ -147,7 +148,7 @@ export default function FormRoutes() {
 						element={suspended(FormPermissionGroup)}
 					/>
 				</Route>
-				// Rutas de jerarquia organizacional // Unidad Organizativa
+				{/* // Rutas de jerarquia organizacional // Unidad Organizativa */}
 				<Route
 					element={
 						<ProtectedByPermissionRoute permission={PERMISSIONS.UNIDADES.CREATE} />
@@ -242,7 +243,28 @@ export default function FormRoutes() {
 				>
 					<Route path="processor/edit/:id" element={suspended(FormProcessor)} />
 				</Route>
-				// admin
+				<Route
+					element={
+						<ProtectedByPermissionRoute
+							permission={PERMISSIONS.OPERATING_SYSTEM.CREATE}
+						/>
+					}
+				>
+					<Route path="operating-system/add" element={suspended(FormOperatingSystem)} />
+				</Route>
+				<Route
+					element={
+						<ProtectedByPermissionRoute
+							permission={PERMISSIONS.OPERATING_SYSTEM.READ}
+						/>
+					}
+				>
+					<Route
+						path="operating-system/edit/:id"
+						element={suspended(FormOperatingSystem)}
+					/>
+				</Route>
+				{/* // admin */}
 				<Route
 					element={
 						<ProtectedByPermissionRoute permission={PERMISSIONS.ADMIN.CLEAR_CACHE} />

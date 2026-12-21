@@ -30,6 +30,8 @@ const EmployeeDetail = lazy(() => import('@/pages/EmployeeDetail'))
 const LocationDetail = lazy(() => import('@/pages/LocationDetail'))
 const InventoryAudit = lazy(() => import('@/pages/InventoryAudit'))
 const Tickets = lazy(() => import('@/pages/Tickets'))
+const SoftwareManagement = lazy(() => import('@/pages/SoftwareManagement'))
+const KnowledgeBase = lazy(() => import('@/pages/KnowledgeBase'))
 /**
  * `AppRoutes`
  * @component
@@ -89,6 +91,31 @@ export function AppRoutes(): JSX.Element {
 						}
 					>
 						<Route path="audit" element={suspended(InventoryAudit)} />
+					</Route>
+					<Route
+						element={
+							<ProtectedByPermissionRoute
+								anyOfPermissions={[
+									PERMISSIONS.SOFTWARE.READ_LIST,
+									PERMISSIONS.SOFTWARE_LICENSES.READ_LIST,
+									PERMISSIONS.SOFTWARE_ASSIGNMENTS.READ_LIST
+								]}
+							/>
+						}
+					>
+						<Route path="software" element={suspended(SoftwareManagement)} />
+					</Route>
+					<Route
+						element={
+							<ProtectedByPermissionRoute
+								anyOfPermissions={[
+									PERMISSIONS.MANUALS.READ_LIST,
+									PERMISSIONS.KNOWN_ERRORS.READ_LIST
+								]}
+							/>
+						}
+					>
+						<Route path="knowledge-base" element={suspended(KnowledgeBase)} />
 					</Route>
 					<Route path="list/*" element={suspended(ListRoutes)} />
 					<Route path="form/*" element={suspended(FormRoutes)} />

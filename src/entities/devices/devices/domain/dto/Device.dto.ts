@@ -43,6 +43,7 @@ export interface Device {
 	stockNumber: Primitives<DeviceStockNumber>
 	parentDeviceId?: Primitives<DeviceParentDevice>
 	peripheralIds?: Primitives<DeviceId>[]
+	version?: number
 }
 
 export type DeviceRelationSummary = Pick<

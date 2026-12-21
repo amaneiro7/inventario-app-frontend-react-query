@@ -1,4 +1,4 @@
-import { navigationByCategory } from '@/app/providers/routes/navigation'
+import { canAccessNavItem, navigationByCategory } from '@/app/providers/routes/navigation'
 import { PERMISSIONS, type Permission } from '@/shared/config/permissions'
 
 export interface CommandNavigationItem {
@@ -8,6 +8,7 @@ export interface CommandNavigationItem {
 	desc: string
 	category: string
 	permission?: Permission
+	anyOfPermissions?: readonly Permission[]
 	keywords: string[]
 }
 
@@ -96,7 +97,9 @@ const KEYWORDS_BY_PATH: Record<string, string[]> = {
 	'/form/shipment/add': ['envio', 'traslado', 'nuevo envio', 'despacho'],
 	'/list/usuarios?isStillWorking=true': ['empleados', 'personal', 'trabajadores'],
 	'/form/device/add': ['nuevo equipo', 'registrar hardware', 'dispositivo'],
-	'/form/employee/add': ['nuevo usuario', 'registrar empleado', 'personal']
+	'/form/employee/add': ['nuevo usuario', 'registrar empleado', 'personal'],
+	'/software': ['software', 'licencias', 'programas', 'aplicaciones', 'asignaciones'],
+	'/knowledge-base': ['manuales', 'errores conocidos', 'kedb', 'pdf', 'guias', 'soporte']
 }
 
 export function normalizeSearchText(value: string): string {
@@ -114,7 +117,7 @@ export function buildNavigationCommands(
 	const result: CommandNavigationItem[] = []
 
 	const addCandidate = (item: CommandNavigationItem) => {
-		if (item.permission && !hasPermission(item.permission)) {
+		if (!canAccessNavItem(item, hasPermission)) {
 			return
 		}
 		if (seenPaths.has(item.path)) {
@@ -137,6 +140,7 @@ export function buildNavigationCommands(
 				desc: nav.desc,
 				category: group.label,
 				permission: nav.permission,
+				anyOfPermissions: nav.anyOfPermissions,
 				keywords: KEYWORDS_BY_PATH[nav.path] ?? []
 			})
 		}

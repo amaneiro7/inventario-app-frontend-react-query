@@ -6,6 +6,8 @@ import { fileSaver } from '../lib/utils/filseServer'
 import { type Source } from '@/types/type'
 import { NotFoundError } from '@/entities/shared/domain/errors/NotFoundError'
 import { BadRequestError } from '@/entities/shared/domain/errors/BadRequestError'
+import { ConflictError } from '@/entities/shared/domain/errors/ConflictError'
+import { ForbiddenError } from '@/entities/shared/domain/errors/ForbiddenError'
 
 type ApiConfig = AxiosRequestConfig & { _retry?: boolean }
 
@@ -55,11 +57,13 @@ export async function fetching<T>(config: ApiConfig, source?: Source): Promise<T
 				case 401:
 					throw new Error(message)
 				case 400:
-					throw new BadRequestError(message)
+					throw new BadRequestError(message, 400)
 				case 403:
-					throw new Error(message)
+					throw new ForbiddenError(message)
 				case 404:
 					throw new NotFoundError(`Recurso no encontrado. ${message}`)
+				case 409:
+					throw new ConflictError(message)
 				case 422:
 					throw new Error(message)
 				case 429:

@@ -107,7 +107,7 @@ export const TableHistoryWrapper = memo(
 									</TableHead>
 									<TableHead
 										aria-colindex={3}
-										{...getResizeProps('categoryId', 'Categoría')}
+										{...getResizeProps('categoryId', 'Entidad / Categoría')}
 										handleSort={eventManager(handleSort)}
 										orderBy={query.orderBy}
 										orderType={query.orderType}
@@ -115,18 +115,18 @@ export const TableHistoryWrapper = memo(
 										size="small"
 										className="hidden lg:table-cell"
 									>
-										Categoria
+										Entidad / Categoría
 									</TableHead>
 									<TableHead
 										aria-colindex={4}
-										{...getResizeProps('serial', 'Serial')}
+										{...getResizeProps('serial', 'Registro / Serial')}
 										handleSort={eventManager(handleSort)}
 										orderBy={query.orderBy}
 										orderType={query.orderType}
 										orderByField="serial"
 										size="small"
 									>
-										Serial
+										Registro / Serial
 									</TableHead>
 									<TableHead
 										aria-colindex={5}

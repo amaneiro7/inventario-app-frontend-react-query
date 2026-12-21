@@ -50,18 +50,23 @@ export const useEmployeeHistoryTimeline = ({
 				entry.action === HistoryActionTypes.CREATE ||
 				entry.action === HistoryActionTypes.ASSIGN
 			const dataToUse = isIncoming ? entry.newData : entry.oldData
+			const resolvedDeviceId = entry.deviceId ?? entry.entityId ?? entry.id
 
 			allEvents.push({
 				type: entry.action,
-				deviceId: entry.deviceId,
-				categoryName: entry?.device?.category?.name,
-				deviceInfo: getDeviceInfo(entry.deviceId, dataToUse),
+				deviceId: resolvedDeviceId,
+				categoryName: entry?.device?.category?.name ?? 'Equipo',
+				deviceInfo: entry.deviceId
+					? getDeviceInfo(entry.deviceId, dataToUse)
+					: entry.device?.serial || 'Movimiento',
 				date: entry.formattedDate || new Date(entry.createdAt).toLocaleDateString('es-ES'),
 				timestamp: new Date(entry.createdAt),
 				changeBy: entry.user?.employee?.userName || 'Sistema',
 				details: entry.cambios
 			})
-			processedDevices.add(entry.deviceId)
+			if (entry.deviceId) {
+				processedDevices.add(entry.deviceId)
+			}
 		})
 
 		// For devices that don't have clear history, add create based on device createdAt

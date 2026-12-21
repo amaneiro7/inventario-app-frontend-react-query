@@ -85,7 +85,11 @@ import {
 	Database,
 	Microchip,
 	ClipboardCheck,
-	Signature
+	Signature,
+	Eye,
+	EyeOff,
+	BookOpen,
+	Download
 } from 'lucide-react'
 
 const iconMap = {
@@ -174,7 +178,11 @@ const iconMap = {
 	x: X,
 	database: Database,
 	microchip: Microchip,
-	clipboardCheck: ClipboardCheck
+	clipboardCheck: ClipboardCheck,
+	eye: Eye,
+	eyeOff: EyeOff,
+	bookOpen: BookOpen,
+	download: Download
 }
 
 export type IconName = keyof typeof iconMap

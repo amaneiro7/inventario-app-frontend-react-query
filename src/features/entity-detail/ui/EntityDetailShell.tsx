@@ -26,6 +26,7 @@ interface EntityDetailShellProps {
 	isLoading: boolean
 	isError: boolean
 	isNotFound: boolean
+	isForbidden?: boolean
 	hasData: boolean
 	onRetry: () => void
 	backPath: string
@@ -36,6 +37,8 @@ interface EntityDetailShellProps {
 	extraActions?: ReactNode
 	notFoundTitle?: string
 	notFoundMessage?: string
+	forbiddenTitle?: string
+	forbiddenMessage?: string
 	errorMessage?: string
 	children?: ReactNode
 }
@@ -52,6 +55,7 @@ export function EntityDetailShell({
 	isLoading,
 	isError,
 	isNotFound,
+	isForbidden = false,
 	hasData,
 	onRetry,
 	backPath,
@@ -62,6 +66,8 @@ export function EntityDetailShell({
 	extraActions,
 	notFoundTitle = 'Registro no encontrado',
 	notFoundMessage = 'No existe información para el identificador solicitado o fue eliminado.',
+	forbiddenTitle = 'Acceso restringido',
+	forbiddenMessage = 'No tienes permiso para acceder a este registro según tu política de acceso.',
 	errorMessage = 'Ocurrió un error al consultar la ficha del registro.',
 	children
 }: EntityDetailShellProps) {
@@ -83,6 +89,27 @@ export function EntityDetailShell({
 							<div className="bg-card border-border/70 h-52 animate-pulse rounded-2xl border p-4" />
 						</div>
 					</output>
+				) : isForbidden ? (
+					<Alert variant="destructive">
+						<Icon name="alertCircle" aria-hidden="true" className="h-4 w-4" />
+						<AlertTitle as="h2">{forbiddenTitle}</AlertTitle>
+						<AlertDescription className="space-y-3">
+							<p>{forbiddenMessage}</p>
+							<LinkAsButton
+								to={backPath}
+								text={backLabel}
+								color="gray"
+								buttonSize="small"
+								icon={
+									<Icon
+										name="chevronDown"
+										aria-hidden="true"
+										className="h-3.5 w-3.5 rotate-90"
+									/>
+								}
+							/>
+						</AlertDescription>
+					</Alert>
 				) : isNotFound || (!isError && !hasData) ? (
 					<Alert variant="warning">
 						<Icon name="alertTriangle" aria-hidden="true" className="h-4 w-4" />

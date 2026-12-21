@@ -2,6 +2,7 @@ import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ChevronDown, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
 import {
+	canAccessNavItem,
 	findActiveGlpiGroupId,
 	glpiHomeItem,
 	glpiNavigationGroups,
@@ -39,7 +40,7 @@ function SidebarContent({
 		return glpiNavigationGroups
 			.map(group => ({
 				...group,
-				navs: group.navs.filter(item => !item.permission || hasPermission(item.permission))
+				navs: group.navs.filter(item => canAccessNavItem(item, hasPermission))
 			}))
 			.filter(group => group.navs.length > 0)
 	}, [hasPermission])

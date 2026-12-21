@@ -27,6 +27,7 @@ const HelpTooltip = lazy(() =>
 interface InfoMainDeviceInputsProps {
 	isLoading: boolean
 	canEdit: boolean
+	canEditImmutableFields?: boolean
 	mode: FormMode
 	serial: DefaultDevice['serial']
 	activo: DefaultDevice['activo']
@@ -98,10 +99,12 @@ export const InfoMainDeviceInputs = memo(
 		requiredObservation,
 		mode,
 		canEdit,
+		canEditImmutableFields = false,
 		isLoading,
 		handleLocation,
 		handleChange
 	}: InfoMainDeviceInputsProps) => {
+		const canEditSerial = canEdit && (mode === 'add' || canEditImmutableFields)
 		return (
 			<>
 				<div className="flex items-start gap-2">
@@ -114,7 +117,7 @@ export const InfoMainDeviceInputs = memo(
 						onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
 							handleChange('serial', e.target.value)
 						}
-						readOnly={mode === 'edit' || !canEdit}
+						readOnly={!canEditSerial}
 						error={!!errorSerial}
 						errorMessage={errorSerial}
 						required={requiredSerial}

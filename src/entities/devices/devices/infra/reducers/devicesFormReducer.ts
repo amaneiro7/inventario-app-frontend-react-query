@@ -63,6 +63,7 @@ export interface DefaultDevice {
 	memoryRamType: ModelComputerDto['memoryRamTypeId']
 	history: DeviceDto['history']
 	updatedAt?: DeviceDto['updatedAt']
+	version?: DeviceDto['version']
 }
 
 export interface DevicesErrors extends Record<string, string> {
@@ -184,6 +185,7 @@ export const initialDeviceState: State = {
 		ipAddress: '',
 		health: 100,
 		updatedAt: undefined,
+		version: undefined,
 		memoryRamSlotQuantity: undefined,
 		memoryRamType: '',
 		memoryRam: [],

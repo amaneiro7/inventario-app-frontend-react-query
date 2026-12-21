@@ -38,6 +38,7 @@ interface ClasifyMainDeviceInputsProps {
 	mode: FormMode
 	isLoading: boolean
 	canEdit: boolean
+	canEditImmutableFields?: boolean
 	statusId: DefaultDevice['statusId']
 	mainCategoryId: DefaultDevice['mainCategoryId']
 	categoryId: DefaultDevice['categoryId']
@@ -77,6 +78,7 @@ export const ClasifyMainDeviceInputs = memo(
 		mode,
 		isLoading,
 		canEdit,
+		canEditImmutableFields = false,
 		statusId,
 		mainCategoryId,
 		categoryId,
@@ -100,6 +102,7 @@ export const ClasifyMainDeviceInputs = memo(
 		handleChange,
 		handleModel
 	}: ClasifyMainDeviceInputsProps) => {
+		const canEditImmutableTaxonomy = canEdit && (mode === 'add' || canEditImmutableFields)
 		return (
 			<>
 				<div className="flex items-start gap-2">
@@ -125,7 +128,7 @@ export const ClasifyMainDeviceInputs = memo(
 						error={errorMainCategoryId}
 						required={requiredMainCategoryId}
 						disabled={disabledMainCategoryId}
-						readonly={mode === 'edit' || !canEdit}
+						readonly={!canEditImmutableTaxonomy}
 					/>
 					<HelpTooltip text="Agrupación principal del equipo (Computadoras, Monitores, Impresoras, etc.). Determina la sección de características adicionales." />
 				</div>
@@ -140,7 +143,7 @@ export const ClasifyMainDeviceInputs = memo(
 						error={errorCategoryId}
 						required={requiredCategoryId}
 						disabled={disabledCategoryId}
-						readonly={mode === 'edit' || !canEdit}
+						readonly={!canEditImmutableTaxonomy}
 					/>
 					<HelpTooltip text="Tipo específico de dispositivo dentro de la categoría principal seleccionada." />
 				</div>
@@ -155,7 +158,7 @@ export const ClasifyMainDeviceInputs = memo(
 						required={requiredBrandId}
 						disabled={disabledBrandId}
 						categoryId={categoryId}
-						readonly={mode === 'edit' || !canEdit}
+						readonly={!canEditImmutableTaxonomy}
 					/>
 					<HelpTooltip text="Fabricante del equipo, filtrado según la categoría elegida." />
 				</div>
@@ -169,7 +172,7 @@ export const ClasifyMainDeviceInputs = memo(
 						name="modelId"
 						isLoading={isLoading}
 						method="form"
-						readonly={mode === 'edit' || !canEdit}
+						readonly={!canEditImmutableTaxonomy}
 						error={errorModelId}
 						required={requiredModelId}
 						disabled={disabledModelId}

@@ -3,6 +3,8 @@ import { type BrandDto } from '@/entities/brand/domain/dto/Brand.dto'
 import { useGetAllBrands } from '@/entities/brand/infra/hooks/useGetAllBrand'
 import { type ProcessorDto } from '@/entities/devices/features/processor/domain/dto/Processor.dto'
 import { useGetAllProcessor } from '@/entities/devices/features/processor/infra/hooks/useGetAllProcessors'
+import { type OperatingSystemDto } from '@/entities/devices/features/operatingSystem/operatingSystem/domain/dto/OperatingSystem.dto'
+import { useGetAllOperatingSystem } from '@/entities/devices/features/operatingSystem/operatingSystem/infra/hook/useGetAllOperatingSystem'
 import { type CargoDto } from '@/entities/employee/cargo/domain/dto/Cargo.dto'
 import { useGetAllCargo } from '@/entities/employee/cargo/infra/hook/useGetAllCargo'
 import { type UnidadDto } from '@/entities/employee/unidad/domain/dto/Unidad.dto'
@@ -306,6 +308,40 @@ const ISPLINK_COLUMNS: CatalogColumn<ISPLinkDto>[] = [
 	}
 ]
 
+const OPERATING_SYSTEM_COLUMNS: CatalogColumn<OperatingSystemDto>[] = [
+	{
+		id: 'name',
+		header: 'Sistema Operativo',
+		size: 'xxLarge',
+		sortField: 'name',
+		renderCell: row => <span className="font-medium">{row.name}</span>
+	},
+	{
+		id: 'family',
+		header: 'Familia',
+		size: 'medium',
+		renderCell: row => row.family?.name || '—'
+	},
+	{
+		id: 'version',
+		header: 'Versión',
+		size: 'medium',
+		renderCell: row => row.version || '—'
+	},
+	{
+		id: 'buildNumber',
+		header: 'Compilación',
+		size: 'medium',
+		renderCell: row => row.buildNumber || '—'
+	},
+	{
+		id: 'updatedAt',
+		header: 'Actualización',
+		size: 'medium',
+		renderCell: row => formatCatalogDate(row.updatedAt)
+	}
+]
+
 function createCatalogPanel<T extends { id: string; name: string }>(
 	columns: CatalogColumn<T>[],
 	useQueryHook: (query: ReturnType<typeof useCatalogQueryParams>) => CatalogQueryResult<T>
@@ -333,6 +369,10 @@ const ProcessorCatalogPanel = createCatalogPanel<ProcessorDto>(
 	PROCESSOR_COLUMNS,
 	useGetAllProcessor
 )
+const OperatingSystemCatalogPanel = createCatalogPanel<OperatingSystemDto>(
+	OPERATING_SYSTEM_COLUMNS,
+	useGetAllOperatingSystem
+)
 const CargoCatalogPanel = createCatalogPanel<CargoDto>(CARGO_COLUMNS, useGetAllCargo)
 const UnidadCatalogPanel = createCatalogPanel<UnidadDto>(UNIDAD_COLUMNS, useGetAllUnidad)
 const CityCatalogPanel = createCatalogPanel<CityDto>(CITY_COLUMNS, useGetAllCity)
@@ -342,6 +382,7 @@ const ISPLinkCatalogPanel = createCatalogPanel<ISPLinkDto>(ISPLINK_COLUMNS, useG
 const CATALOG_PANEL_MAP: Record<CatalogTabId, (props: PanelProps) => ReactNode> = {
 	brand: props => <BrandCatalogPanel {...props} />,
 	processor: props => <ProcessorCatalogPanel {...props} />,
+	operatingsystem: props => <OperatingSystemCatalogPanel {...props} />,
 	cargo: props => <CargoCatalogPanel {...props} />,
 	unidad: props => <UnidadCatalogPanel {...props} />,
 	city: props => <CityCatalogPanel {...props} />,

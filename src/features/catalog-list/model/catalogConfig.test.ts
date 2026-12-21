@@ -10,12 +10,12 @@ import {
 } from './catalogConfig'
 
 describe('catalogConfig', () => {
-	it('expone las 7 pestañas de catálogos con claves de estado y rutas únicas', () => {
-		expect(CATALOG_TABS).toHaveLength(7)
+	it('expone las 8 pestañas de catálogos con claves de estado y rutas únicas', () => {
+		expect(CATALOG_TABS).toHaveLength(8)
 		const ids = new Set(CATALOG_TABS.map(tab => tab.id))
 		const addPaths = new Set(CATALOG_TABS.map(tab => tab.addPath))
-		expect(ids.size).toBe(7)
-		expect(addPaths.size).toBe(7)
+		expect(ids.size).toBe(8)
+		expect(addPaths.size).toBe(8)
 	})
 
 	it('filtra las pestañas según los permisos de listado del usuario', () => {
@@ -31,7 +31,7 @@ describe('catalogConfig', () => {
 	})
 
 	it('resuelve la pestaña solicitada o hace fallback a la primera permitida', () => {
-		const permitted = CATALOG_TABS.slice(2, 4) // cargo, unidad
+		const permitted = CATALOG_TABS.slice(3, 5) // cargo, unidad
 
 		expect(resolveActiveCatalogTab('unidad', permitted)?.id).toBe('unidad')
 		expect(resolveActiveCatalogTab('  CARGO ', permitted)?.id).toBe('cargo')

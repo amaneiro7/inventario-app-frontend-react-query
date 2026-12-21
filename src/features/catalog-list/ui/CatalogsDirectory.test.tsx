@@ -9,6 +9,7 @@ import { CatalogsDirectory } from './CatalogsDirectory'
 const mockHasPermission = vi.fn()
 const mockUseGetAllBrands = vi.fn()
 const mockUseGetAllProcessor = vi.fn()
+const mockUseGetAllOperatingSystem = vi.fn()
 const mockUseGetAllCargo = vi.fn()
 const mockUseGetAllUnidad = vi.fn()
 const mockUseGetAllCity = vi.fn()
@@ -29,6 +30,13 @@ vi.mock('@/entities/brand/infra/hooks/useGetAllBrand', () => ({
 vi.mock('@/entities/devices/features/processor/infra/hooks/useGetAllProcessors', () => ({
 	useGetAllProcessor: (query: unknown) => mockUseGetAllProcessor(query)
 }))
+
+vi.mock(
+	'@/entities/devices/features/operatingSystem/operatingSystem/infra/hook/useGetAllOperatingSystem',
+	() => ({
+		useGetAllOperatingSystem: (query: unknown) => mockUseGetAllOperatingSystem(query)
+	})
+)
 
 vi.mock('@/entities/employee/cargo/infra/hook/useGetAllCargo', () => ({
 	useGetAllCargo: (query: unknown) => mockUseGetAllCargo(query)
@@ -108,6 +116,7 @@ describe('CatalogsDirectory', () => {
 			refetch: vi.fn()
 		})
 
+		mockUseGetAllOperatingSystem.mockReturnValue(defaultResponse)
 		mockUseGetAllCargo.mockReturnValue(defaultResponse)
 		mockUseGetAllUnidad.mockReturnValue(defaultResponse)
 		mockUseGetAllCity.mockReturnValue(defaultResponse)

@@ -4,6 +4,7 @@ import { PermissionGroupId } from '@/entities/accessControl/permissionGroup/doma
 import { AccessPolicyPriority } from '../value-object/AccessPolicyPriority'
 import { UnidadId } from '@/entities/employee/unidad/domain/value-object/UnidadId'
 import { RoleId } from '@/entities/role/domain/value-object/RoleId'
+import { CategoryId } from '@/entities/category/domain/value-object/CategoryId'
 import { type AccessPolicyPrimitives } from '../dto/AccessPolicy.dto'
 import { type Primitives } from '@/entities/shared/domain/value-objects/Primitives'
 
@@ -19,15 +20,18 @@ export class AccessPolicy {
 	 * @param {AccessPolicyPriority} priority - El nombre de la marca como un Value Object.
 	 */
 	private permissionGroupIds: Set<PermissionGroupId>
+	private allowedCategoryIds: Set<CategoryId> | null
 	constructor(
 		private readonly name: AccessPolicyName,
 		private readonly roleId: RoleId | null,
 		private readonly cargoId: CargoId | null,
 		private readonly unidadId: UnidadId | null,
 		permissionGroupIds: Set<PermissionGroupId>,
-		private readonly priority: AccessPolicyPriority
+		private readonly priority: AccessPolicyPriority,
+		allowedCategoryIds: Set<CategoryId> | null = null
 	) {
 		this.permissionGroupIds = permissionGroupIds
+		this.allowedCategoryIds = allowedCategoryIds
 	}
 
 	/**
@@ -37,10 +41,18 @@ export class AccessPolicy {
 	 */
 	static create(params: AccessPolicyPrimitives): AccessPolicy {
 		const permissionGroupIds = new Set(
-			params.permissionGroupIds.map(
+			Array.from(new Set(params.permissionGroupIds)).map(
 				permissionGroupId => new PermissionGroupId(permissionGroupId)
 			)
 		)
+		const allowedCategoryIds =
+			params.allowedCategoryIds && params.allowedCategoryIds.length > 0
+				? new Set(
+						Array.from(new Set(params.allowedCategoryIds)).map(
+							categoryId => new CategoryId(categoryId)
+						)
+					)
+				: null
 
 		return new AccessPolicy(
 			new AccessPolicyName(params.name),
@@ -48,7 +60,8 @@ export class AccessPolicy {
 			params.cargoId ? new CargoId(params.cargoId) : null,
 			params.unidadId ? new UnidadId(params.unidadId) : null,
 			permissionGroupIds,
-			new AccessPolicyPriority(params.priority)
+			new AccessPolicyPriority(params.priority),
+			allowedCategoryIds
 		)
 	}
 
@@ -63,7 +76,8 @@ export class AccessPolicy {
 			cargoId: this.cargoValue,
 			unidadId: this.unidadValue,
 			permissionGroupIds: this.permissionGroupValue,
-			priority: this.priorityValue
+			priority: this.priorityValue,
+			allowedCategoryIds: this.allowedCategoryValue
 		}
 	}
 
@@ -89,5 +103,9 @@ export class AccessPolicy {
 
 	get priorityValue(): Primitives<AccessPolicyPriority> {
 		return this.priority.value
+	}
+
+	get allowedCategoryValue(): Primitives<CategoryId>[] | null {
+		return this.allowedCategoryIds ? Array.from(this.allowedCategoryIds).map(c => c.value) : null
 	}
 }

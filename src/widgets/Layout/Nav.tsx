@@ -1,7 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { usePermissionCheck } from '@/features/auth/hook/usePermissionCheck'
-import { navigationByCategory, navigationByType } from '@/app/providers/routes/navigation'
+import {
+	canAccessNavItem,
+	navigationByCategory,
+	navigationByType
+} from '@/app/providers/routes/navigation'
 import { HomeIcon } from '@/shared/ui/icon/HomeIcon'
 import Typography from '@/shared/ui/Typography'
 import { ArrowRightBadgeIcon } from '@/shared/ui/icon/ArrowRightBadge'
@@ -112,8 +116,8 @@ export function Nav() {
 			</ul>
 			{/* Dynamic Navigation Sections */}
 			{currentNav.map((navGroup, groupIndex) => {
-				const visibleNavs = navGroup.navs.filter(
-					item => !item.permission || hasPermission(item.permission)
+				const visibleNavs = navGroup.navs.filter(item =>
+					canAccessNavItem(item, hasPermission)
 				)
 
 				if (visibleNavs.length === 0) {

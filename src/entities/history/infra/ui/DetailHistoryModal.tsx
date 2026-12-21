@@ -5,6 +5,7 @@ import { Icon } from '@/shared/ui/icon/Icon'
 import { HistoryModalTitle } from './HistoryModalTitle'
 import { formatDateToUTC } from '@/shared/lib/utils/formatDateToUTC'
 import { getHistoryActionText } from './getHistoryActionText'
+import { resolveHistoryEntitySummary, resolveHistoryUserName } from '../../lib/historyEntityHelpers'
 
 const ChangeDisplay = lazy(() =>
 	import('./ChangeDisplay').then(m => ({ default: m.ChangeDisplay }))
@@ -44,19 +45,20 @@ interface DetailHistoryModalProps {
  * It is typically used within a table row to show additional details when expanded, including changes made.
  */
 export const DetailHistoryModal = memo(({ history, onClose }: DetailHistoryModalProps) => {
-	const userName =
-		history.user?.employee?.name && history.user?.employee?.lastName
-			? `${history.user?.employee?.name} ${history.user?.employee?.lastName ?? ''}`.trim()
-			: 'Sistema'
-	const deviceIdentifier = history.device?.serial ?? history.deviceId
+	const userName = resolveHistoryUserName(history)
+	const summary = resolveHistoryEntitySummary(history)
 	const actionName = getHistoryActionText(history.action)
 
 	return (
 		<DetailModalWrapper>
-			<DetailModalHeader onClose={onClose} url={`/form/device/edit/${history.deviceId}`}>
+			<DetailModalHeader
+				onClose={onClose}
+				url={summary.editUrl}
+				detailUrl={summary.detailUrl}
+			>
 				<HistoryModalTitle
 					action={history.action}
-					deviceIdentifier={deviceIdentifier}
+					deviceIdentifier={`${summary.typeLabel}: ${summary.targetLabel}`}
 					userName={userName}
 				/>
 			</DetailModalHeader>
@@ -70,7 +72,8 @@ export const DetailHistoryModal = memo(({ history, onClose }: DetailHistoryModal
 					<div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
 						<DetailItem label="Realizado por" value={userName} />
 						<DetailItem label="Acción Realizada" value={actionName} />
-						<DetailItem label="Dispositivo Afectado" value={deviceIdentifier} />
+						<DetailItem label="Tipo de Entidad" value={summary.typeLabel} />
+						<DetailItem label="Registro Afectado" value={summary.targetLabel} />
 						<DetailItem
 							label="Fecha del Cambio"
 							value={history.createdAt ? formatDateToUTC(history.createdAt) : ''}

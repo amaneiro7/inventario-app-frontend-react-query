@@ -68,9 +68,9 @@ export default function ListHstory() {
 						>
 							<FilterSection>
 								<HistoryPrimaryFilter
-									employeeId={query.employeeId}
-									deviceId={query.deviceId}
-									userId={query.userId}
+									employeeId={query.employeeId ?? undefined}
+									deviceId={query.deviceId ?? undefined}
+									userId={query.userId ?? undefined}
 									action={query.action}
 									startDate={query.startDate}
 									endDate={query.endDate}

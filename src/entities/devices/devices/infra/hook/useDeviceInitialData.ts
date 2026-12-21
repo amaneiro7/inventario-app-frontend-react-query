@@ -5,6 +5,7 @@ import { DeviceGetter } from '../../application/DeviceGetter'
 import { useFormRoutingContext } from '@/shared/lib/hooks/useFormRoutingContext'
 import { mapDeviceToState } from '../../lib/mapDeviceToState'
 import { NotFoundError } from '@/entities/shared/domain/errors/NotFoundError'
+import { ForbiddenError } from '@/entities/shared/domain/errors/ForbiddenError'
 import { type AxiosError } from 'axios'
 import { type FormMode } from '@/shared/lib/hooks/useGetFormMode'
 import { type DefaultDevice } from '../reducers/devicesFormReducer'
@@ -22,15 +23,17 @@ const get = new DeviceGetter(repository) // Getter para obtener datos de un disp
 export function useDeviceInitialData(defaultState: DefaultDevice): {
 	initialData: DefaultDevice
 	deviceData: DeviceDto | undefined
-	refreshInitialData: () => void
+	refreshInitialData: () => Promise<void>
 	mode: FormMode
 	isLoading: boolean
 	isNotFound: boolean
+	isForbidden: boolean
 	isError: boolean
 	onRetry: () => void
 } {
 	const { id, location, navigate, mode } = useFormRoutingContext()
 	const [resetCounter, setResetCounter] = useState(0)
+	const [forceApiFetch, setForceApiFetch] = useState(false)
 
 	const routeDevice = location.state?.device
 	const initialDataFromState = useMemo(
@@ -54,10 +57,15 @@ export function useDeviceInitialData(defaultState: DefaultDevice): {
 			}
 			return get.execute({ id })
 		},
-		enabled: mode === 'edit' && !!id && !initialDataFromState, // No habilitar si ya tenemos datos iniciales
+		enabled: mode === 'edit' && !!id && (!initialDataFromState || forceApiFetch),
 		retry: (failureCount, error: AxiosError) => {
-			// No reintentar si es un error 404
-			if (error.response?.status === 404) {
+			// No reintentar si es un error 403 o 404
+			if (
+				error.response?.status === 404 ||
+				error.response?.status === 403 ||
+				error instanceof NotFoundError ||
+				error instanceof ForbiddenError
+			) {
 				return false
 			}
 			// No reintentar si es un error 401 (el interceptor ya lo maneja, pero un reintento de RQ no haría daño)
@@ -91,6 +99,7 @@ export function useDeviceInitialData(defaultState: DefaultDevice): {
 	}, [mode, location.pathname, resetCounter, defaultState, deviceData, initialDataFromState])
 
 	const isNotFound = isError && error instanceof NotFoundError
+	const isForbidden = isError && error instanceof ForbiddenError
 
 	/**
 	 * Función para resetear el estado del dispositivo.
@@ -102,7 +111,8 @@ export function useDeviceInitialData(defaultState: DefaultDevice): {
 		if (mode === 'add') {
 			setResetCounter(c => c + 1)
 		} else {
-			// Si el modo es editar, vuelve a obtener los datos del dispositivo de la API y actualiza el estado.
+			// Fuerza recarga desde API incluso si inicialmente vino por router state
+			setForceApiFetch(true)
 			await refetch()
 		}
 	}, [location.pathname, mode, refetch])
@@ -120,6 +130,7 @@ export function useDeviceInitialData(defaultState: DefaultDevice): {
 		isLoading,
 		isError,
 		isNotFound,
+		isForbidden,
 		refreshInitialData,
 		onRetry
 	}

@@ -56,7 +56,8 @@ export const mapDeviceToState = (
 		memoryRamSlotQuantity,
 		memoryRamType,
 		history: device.history,
-		updatedAt: device.updatedAt
+		updatedAt: device.updatedAt,
+		version: device.version
 	}
 
 	return {

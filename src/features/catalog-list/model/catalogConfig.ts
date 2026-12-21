@@ -4,6 +4,7 @@ import { type IconName } from '@/shared/ui/icon/Icon'
 export const CATALOG_TAB_IDS = [
 	'brand',
 	'processor',
+	'operatingsystem',
 	'cargo',
 	'unidad',
 	'city',
@@ -59,6 +60,21 @@ export const CATALOG_TABS: CatalogTabMeta[] = [
 		editBasePath: '/form/processor/edit',
 		stateKey: 'processor',
 		searchPlaceholder: 'Buscar procesador por nombre...'
+	},
+	{
+		id: 'operatingsystem',
+		label: 'Sistemas Operativos',
+		singularLabel: 'sistema operativo',
+		description: 'Versiones, familias y compilaciones de sistemas operativos registrados.',
+		icon: 'sliders',
+		readListPermission: PERMISSIONS.OPERATING_SYSTEM.READ_LIST,
+		readPermission: PERMISSIONS.OPERATING_SYSTEM.READ,
+		createPermission: PERMISSIONS.OPERATING_SYSTEM.CREATE,
+		addPath: '/form/operating-system/add',
+		addLabel: 'Nuevo sistema operativo',
+		editBasePath: '/form/operating-system/edit',
+		stateKey: 'operatingSystem',
+		searchPlaceholder: 'Buscar sistema operativo por nombre...'
 	},
 	{
 		id: 'cargo',

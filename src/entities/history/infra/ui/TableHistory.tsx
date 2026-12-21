@@ -3,6 +3,7 @@ import { useTableGenericDeviceBody } from '@/entities/devices/devices/infra/ui/D
 import { getRelativeTime } from '@/shared/lib/utils/getRelativeTime'
 import { getHistoryActionText } from './getHistoryActionText'
 import { getHistoryActionColor } from './getHistoryActionColor'
+import { resolveHistoryEntitySummary, resolveHistoryUserName } from '../../lib/historyEntityHelpers'
 import { type HistoryDto } from '@/entities/history/domain/dto/History.dto'
 
 const DetailHistoryModal = lazy(() =>
@@ -51,17 +52,15 @@ export const TableHistory = memo(({ histories, isError }: TableHistoryProps) => 
 		<>
 			{histories?.map(history => {
 				const relativeTime = `${new Date(
-					history.updatedAt
-				).toLocaleDateString()} (${getRelativeTime(history.updatedAt)})`
+					history.updatedAt || history.createdAt
+				).toLocaleDateString()} (${getRelativeTime(history.updatedAt || history.createdAt)})`
+				const authorName = resolveHistoryUserName(history)
+				const summary = resolveHistoryEntitySummary(history)
 
 				return (
 					<TableRow key={history.id}>
-						<TableCell
-							aria-colindex={1}
-							size="medium"
-							value={history.user?.employee?.userName ?? ''}
-						>
-							{history.user?.employee?.userName ?? ''}
+						<TableCell aria-colindex={1} size="medium" value={authorName}>
+							{authorName}
 						</TableCell>
 						<TableCell aria-colindex={2} size="small" className="hidden md:table-cell">
 							<Tag
@@ -75,16 +74,12 @@ export const TableHistory = memo(({ histories, isError }: TableHistoryProps) => 
 							aria-colindex={3}
 							className="hidden lg:table-cell"
 							size="small"
-							value={history.device?.category?.name ?? ''}
+							value={summary.categoryOrSubLabel}
 						>
-							{history.device?.category?.name ?? ''}
+							{summary.categoryOrSubLabel}
 						</TableCell>
-						<TableCell
-							aria-colindex={4}
-							size="small"
-							value={history.device?.serial ?? ''}
-						>
-							{history.device?.serial ?? ''}
+						<TableCell aria-colindex={4} size="small" value={summary.targetLabel}>
+							{summary.targetLabel}
 						</TableCell>
 						<TableCell
 							aria-colindex={5}

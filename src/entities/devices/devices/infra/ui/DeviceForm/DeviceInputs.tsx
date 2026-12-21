@@ -39,6 +39,7 @@ interface DeviceInputsProps {
 	mode: FormMode
 	isLoading: boolean
 	canEdit: boolean
+	canEditImmutableFields?: boolean
 	handleChange: (name: Action['type'], value: any) => Promise<void>
 	handleParentDevice: (params: {
 		value: string
@@ -76,6 +77,7 @@ export function DeviceInputs({
 	required,
 	mode,
 	canEdit,
+	canEditImmutableFields = false,
 	isLoading,
 	handleChange,
 	handleLocation,
@@ -103,6 +105,7 @@ export function DeviceInputs({
 						handleLocation={handleLocation}
 						mode={mode}
 						canEdit={canEdit}
+						canEditImmutableFields={canEditImmutableFields}
 						isLoading={isLoading}
 						statusId={formData.statusId}
 						locationId={formData.locationId}
@@ -144,6 +147,7 @@ export function DeviceInputs({
 						handleModel={handleModel}
 						mode={mode}
 						canEdit={canEdit}
+						canEditImmutableFields={canEditImmutableFields}
 						isLoading={isLoading}
 						statusId={formData.statusId}
 						mainCategoryId={formData.mainCategoryId}

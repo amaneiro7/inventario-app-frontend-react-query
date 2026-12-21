@@ -16,6 +16,7 @@ import {
 } from '@/features/entity-detail/model/detailFormatters'
 import { EntityDetailShell } from '@/features/entity-detail/ui/EntityDetailShell'
 import { EntityHistoryCard } from '@/features/entity-detail/ui/EntityHistoryCard'
+import { DeviceSoftwareCard } from '@/features/software-management/ui/DeviceSoftwareCard'
 import { PERMISSIONS } from '@/shared/config/permissions'
 import { Badge } from '@/shared/ui/Badge'
 import { LinkAsButton } from '@/shared/ui/Button/LinkAsButton'
@@ -25,7 +26,15 @@ import { Icon } from '@/shared/ui/icon/Icon'
 export default function DeviceDetail() {
 	const { id = '' } = useParams<{ id: string }>()
 	const { hasPermission } = usePermissionCheck()
-	const { data: device, isLoading, isError, isNotFound, refetch } = useGetDevice({ id })
+	const {
+		data: device,
+		isLoading,
+		isError,
+		isNotFound,
+		isForbidden,
+		errorMessage,
+		refetch
+	} = useGetDevice({ id })
 
 	const displayTitle = device ? resolveDeviceDisplayTitle(device) : 'Detalle de Dispositivo'
 	const canEdit = hasPermission(PERMISSIONS.DEVICES.READ)
@@ -69,6 +78,7 @@ export default function DeviceDetail() {
 			isLoading={isLoading}
 			isError={isError}
 			isNotFound={!id || isNotFound}
+			isForbidden={isForbidden}
 			hasData={Boolean(device)}
 			onRetry={() => {
 				void refetch()
@@ -80,6 +90,10 @@ export default function DeviceDetail() {
 			canEdit={canEdit}
 			notFoundTitle="Dispositivo no encontrado"
 			notFoundMessage="El dispositivo solicitado no existe o no está disponible."
+			forbiddenMessage={
+				errorMessage ||
+				'No tienes permiso para ver este dispositivo porque su categoría está fuera de tu política de acceso.'
+			}
 		>
 			{device && (
 				<div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -212,6 +226,8 @@ export default function DeviceDetail() {
 							</div>
 						</CardDetail>
 					)}
+
+					<DeviceSoftwareCard deviceId={device.id} />
 
 					<EntityHistoryCard history={device.history} className="lg:col-span-2" />
 				</div>

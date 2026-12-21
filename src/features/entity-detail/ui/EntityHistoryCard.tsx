@@ -4,8 +4,11 @@ import { Badge } from '@/shared/ui/Badge'
 import { CardDetail } from '@/shared/ui/DescriptionList/CardDetail'
 import { Icon } from '@/shared/ui/icon/Icon'
 import {
+	resolveHistoryEntityTypeLabel,
+	resolveHistoryUserName
+} from '@/entities/history/lib/historyEntityHelpers'
+import {
 	formatDetailDateTime,
-	resolveHistoryAuthor,
 	sortHistoryEntries
 } from '../model/detailFormatters'
 
@@ -46,8 +49,13 @@ export function EntityHistoryCard({
 										<Badge variant={config?.variant ?? 'neutral'} size="sm">
 											{config?.text ?? entry.action}
 										</Badge>
+										{entry.entityType && (
+											<Badge variant="outline" size="sm">
+												{resolveHistoryEntityTypeLabel(entry.entityType)}
+											</Badge>
+										)}
 										<span className="text-foreground text-xs font-medium">
-											{resolveHistoryAuthor(entry)}
+											{resolveHistoryUserName(entry)}
 										</span>
 									</div>
 									<span className="text-muted-foreground text-[11px]">

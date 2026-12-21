@@ -8,7 +8,7 @@ export const DetailModalHeader = forwardRef<
 	HTMLDivElement,
 	React.HTMLAttributes<HTMLDivElement> & {
 		onClose: () => void
-		url: string
+		url?: string
 		detailUrl?: string
 	}
 >(({ className, children, url, detailUrl, onClose, ...props }, ref) => {
@@ -30,13 +30,15 @@ export const DetailModalHeader = forwardRef<
 						onClick={onClose}
 					/>
 				)}
-				<LinkAsButton
-					buttonSize="medium"
-					color="blue"
-					text="Editar"
-					icon={<Pencil className="h-4 w-4" />}
-					to={url}
-				/>
+				{url && (
+					<LinkAsButton
+						buttonSize="medium"
+						color="blue"
+						text="Editar"
+						icon={<Pencil className="h-4 w-4" />}
+						to={url}
+					/>
+				)}
 				<button
 					onClick={onClose}
 					title="Cerrar"

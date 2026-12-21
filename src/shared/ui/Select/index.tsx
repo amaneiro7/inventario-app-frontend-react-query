@@ -55,11 +55,15 @@ const SelectScrollDownButton = forwardRef<
 ))
 SelectScrollDownButton.displayName = SelectPrimitive.ScrollDownButton.displayName
 
+interface SelectContentProps extends React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content> {
+	usePortal?: boolean
+}
+
 const SelectContent = forwardRef<
 	React.ComponentRef<typeof SelectPrimitive.Content>,
-	React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content>
->(({ className, children, position = 'popper', ...props }, ref) => (
-	<SelectPrimitive.Portal>
+	SelectContentProps
+>(({ className, children, position = 'popper', usePortal = true, ...props }, ref) => {
+	const content = (
 		<SelectPrimitive.Content
 			ref={ref}
 			className={cn(
@@ -83,8 +87,10 @@ const SelectContent = forwardRef<
 			</SelectPrimitive.Viewport>
 			<SelectScrollDownButton />
 		</SelectPrimitive.Content>
-	</SelectPrimitive.Portal>
-))
+	)
+
+	return usePortal ? <SelectPrimitive.Portal>{content}</SelectPrimitive.Portal> : content
+})
 SelectContent.displayName = SelectPrimitive.Content.displayName
 
 // const SelectLabel = forwardRef<

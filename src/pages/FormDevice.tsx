@@ -6,6 +6,8 @@ import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
 import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
 import { InputFallback } from '@/shared/ui/Loading/InputFallback'
 import { useHasPermission } from '@/features/auth/hook/useHasPermission'
+import { useAuthStore } from '@/features/auth/model/useAuthStore'
+import { RoleOptions } from '@/entities/role/domain/entity/RoleOptions'
 import { PERMISSIONS } from '@/shared/config/permissions'
 import { HistoryTimelineSkeleton } from '@/widgets/HistoryTimeline/ui/HistoryTimelineSkeleton'
 
@@ -52,9 +54,12 @@ export default function FormDevice() {
 		isError,
 		isLoading,
 		isNotFound,
+		isForbidden,
 		hasChanges,
 		isSubmitting,
 		submitError,
+		isConflictError,
+		reloadAfterConflict,
 		deviceData,
 		onRetry,
 		handleChange,
@@ -66,10 +71,15 @@ export default function FormDevice() {
 		discardChanges
 	} = useCreateDevice()
 	const hasUpdatePermission = useHasPermission(PERMISSIONS.DEVICES.UPDATE)
+	const hasImmutableFieldsPermission = useHasPermission(
+		PERMISSIONS.DEVICES.EDIT_IMMUTABLE_FIELDS
+	)
+	const userRoleId = useAuthStore(state => state.user?.roleId)
 
 	// Si estamos en modo 'add', siempre se puede editar.
 	// Si estamos en modo 'edit', solo se puede editar si tiene el permiso de UPDATE.
-	const canEdit = mode === 'add' || hasUpdatePermission
+	const canEdit = (mode === 'add' || hasUpdatePermission) && !isForbidden
+	const canEditImmutableFields = hasImmutableFieldsPermission || userRoleId === RoleOptions.ADMIN
 	return (
 		<Tabs defaultValue="form" className="h-full space-y-4">
 			<DetailsBoxWrapper>
@@ -114,7 +124,19 @@ export default function FormDevice() {
 							onRetry={onRetry}
 							reset={mode === 'edit' ? discardChanges : undefined}
 							updatedBy={formData.history}
-							submitError={submitError}
+							submitError={
+								isForbidden
+									? 'No tienes permiso para acceder a este equipo según tu política de acceso.'
+									: submitError
+							}
+							submitErrorActionLabel={isConflictError ? 'Recargar datos' : undefined}
+							onSubmitErrorAction={
+								isConflictError
+									? () => {
+											void reloadAfterConflict()
+										}
+									: undefined
+							}
 							url="/form/device/add"
 							searchInput={
 								<Suspense fallback={<InputFallback />}>
@@ -125,6 +147,7 @@ export default function FormDevice() {
 							<Suspense fallback={<DeviceFormSkeletonLayout />}>
 								<DeviceInputs
 									canEdit={canEdit}
+									canEditImmutableFields={canEditImmutableFields}
 									formData={formData}
 									initialData={initialData}
 									deviceData={deviceData}

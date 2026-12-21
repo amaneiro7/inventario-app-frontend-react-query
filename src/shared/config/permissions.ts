@@ -65,6 +65,7 @@ export const PERMISSIONS = {
 		READ: 'devices:read',
 		CREATE: 'devices:create',
 		UPDATE: 'devices:update',
+		EDIT_IMMUTABLE_FIELDS: 'devices:edit-immutable-fields',
 		DELETE: 'devices:delete'
 	},
 	MIGRATION_RULES: {
@@ -137,16 +138,19 @@ export const PERMISSIONS = {
 		READ: 'memory-ram-types:read'
 	},
 	HARDDRIVECAPACITIES: {
-		READ_LIST: 'operating-systems:read-list',
-		READ: 'operating-systems:read'
+		READ_LIST: 'hard-drive-capacities:read-list',
+		READ: 'hard-drive-capacities:read'
 	},
 	HARDDRIVETYPES: {
 		READ_LIST: 'hard-drive-types:read-list',
 		READ: 'hard-drive-types:read'
 	},
 	OPERATING_SYSTEM: {
-		READ_LIST: 'hard-drive-capacities:read-list',
-		READ: 'hard-drive-capacities:read'
+		READ_LIST: 'operating-systems:read-list',
+		READ: 'operating-systems:read',
+		CREATE: 'operating-systems:create',
+		UPDATE: 'operating-systems:update',
+		DELETE: 'operating-systems:delete'
 	},
 	OPERATING_SYSTEM_ARQ: {
 		READ_LIST: 'operating-system-arqs:read-list',
@@ -249,7 +253,45 @@ export const PERMISSIONS = {
 	},
 	ROLES: {
 		READ_LIST: 'roles:read-list'
+	},
+	SOFTWARE: {
+		READ_LIST: 'software:read-list',
+		READ: 'software:read',
+		CREATE: 'software:create',
+		UPDATE: 'software:update',
+		DELETE: 'software:delete'
+	},
+	SOFTWARE_LICENSES: {
+		READ_LIST: 'software-licenses:read-list',
+		READ: 'software-licenses:read',
+		CREATE: 'software-licenses:create',
+		UPDATE: 'software-licenses:update',
+		DELETE: 'software-licenses:delete'
+	},
+	SOFTWARE_ASSIGNMENTS: {
+		READ_LIST: 'software-assignments:read-list',
+		READ: 'software-assignments:read',
+		ASSIGN: 'software-assignments:assign',
+		UNASSIGN: 'software-assignments:unassign'
+	},
+	MANUALS: {
+		READ_LIST: 'manuals:read-list',
+		READ: 'manuals:read',
+		DOWNLOAD: 'manuals:download',
+		CREATE: 'manuals:create',
+		UPDATE: 'manuals:update',
+		PUBLISH: 'manuals:publish',
+		DELETE: 'manuals:delete'
+	},
+	KNOWN_ERRORS: {
+		READ_LIST: 'known-errors:read-list',
+		READ: 'known-errors:read',
+		CREATE: 'known-errors:create',
+		UPDATE: 'known-errors:update',
+		VERIFY: 'known-errors:verify',
+		DELETE: 'known-errors:delete'
 	}
+
 	// ... y así sucesivamente para todos los demás permisos.
 } as const
 
