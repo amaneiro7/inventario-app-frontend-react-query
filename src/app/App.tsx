@@ -17,12 +17,7 @@ function App() {
 		<ErrorBoundary>
 			<TooltipProvider>
 				<QueryClientProvider client={queryClient}>
-					<BrowserRouter
-						future={{
-							v7_startTransition: false,
-							v7_relativeSplatPath: true
-						}}
-					>
+					<BrowserRouter>
 						<AuthContextProvider>
 							<ThemeProvider>
 								<AppRoutes />

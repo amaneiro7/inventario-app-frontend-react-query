@@ -1,5 +1,4 @@
 import { lazy, Suspense, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { useDownloadExcelService } from '@/shared/lib/hooks/useDownloadExcelService'
 import { useScreenFilter } from '@/entities/devices/devices/infra/hook/useScreenFilters'
 import { PrimaryFilterSkeleton } from '@/widgets/tables/PrimaryFilterSkeleton'
@@ -9,6 +8,10 @@ import { type FilterAsideRef } from '@/widgets/FilterAside'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
 import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
 import CollapsableBoxWrapper from '@/shared/ui/DetailsWrapper/CollapsableBoxWrapper'
+import { useGetAllScreenDevices } from '@/entities/devices/devices/infra/hook/useGetAllScreenDevices'
+import { DeviceCategoryTabs } from '@/widgets/DeviceCategoryTabs'
+import { DeviceListHeaderActions } from '@/widgets/DeviceCategoryTabs/DeviceListHeaderActions'
+import { DeviceListTotalBadge } from '@/widgets/DeviceCategoryTabs/DeviceListTotalBadge'
 
 const TableScreenWrapper = lazy(() =>
 	import('@/widgets/tables/ScreenTable').then(m => ({ default: m.TableScreenWrapper }))
@@ -43,7 +46,6 @@ const DevicePrimaryFilter = lazy(() =>
 
 export default function ListMonitor() {
 	const filterAsideRef = useRef<FilterAsideRef>(null)
-	const navigate = useNavigate()
 	const {
 		cleanFilters,
 		handlePageSize,
@@ -55,6 +57,7 @@ export default function ListMonitor() {
 		...query
 	} = useScreenFilter()
 
+	const { devices, isLoading: isTotalLoading } = useGetAllScreenDevices(query)
 	const { download, isDownloading } = useDownloadExcelService()
 
 	const handleDownloadToExcel = async () => {
@@ -63,6 +66,7 @@ export default function ListMonitor() {
 
 	return (
 		<>
+			<DeviceCategoryTabs />
 			<ErrorBoundary
 				fallback={({ onReset }) => (
 					<WidgetErrorFallback
@@ -73,7 +77,22 @@ export default function ListMonitor() {
 				)}
 			>
 				<DetailsBoxWrapper>
-					<CollapsableBoxWrapper title="Filtros de búsqueda" isDefaultOpen>
+					<CollapsableBoxWrapper
+						title="Monitores"
+						titleBadge={
+							<DeviceListTotalBadge
+								total={devices?.info?.total}
+								isLoading={isTotalLoading}
+							/>
+						}
+						isDefaultOpen
+						headerActions={
+							<DeviceListHeaderActions
+								onExportToExcel={handleDownloadToExcel}
+								isDownloading={isDownloading}
+							/>
+						}
+					>
 						<Suspense
 							fallback={
 								<>
@@ -118,12 +137,7 @@ export default function ListMonitor() {
 							</FilterSection>
 
 							<ButtonSection
-								handleExportToExcel={handleDownloadToExcel}
-								loading={isDownloading}
 								handleClear={cleanFilters}
-								handleAdd={() => {
-									navigate('/form/device/add')
-								}}
 								filterButton
 								handleFilter={() => filterAsideRef.current?.handleOpen()}
 							/>

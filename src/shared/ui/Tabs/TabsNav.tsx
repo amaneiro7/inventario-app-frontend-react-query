@@ -30,15 +30,18 @@ export const TabsNav = memo(function <T extends typeof TabNav>({
 	const { getPaginationRange } = useTabNav({ defaultPageSize, pageNumber, pageSize, total })
 
 	return (
-		<div className={cn('flex min-h-7 items-center justify-between gap-2', className)} {...props}>
-			<div className={cn('flex items-center', tabsClassName)} role="tablist">
+		<div
+			className={cn('flex min-h-7 flex-wrap items-center justify-between gap-2', className)}
+			{...props}
+		>
+			<div className={cn('flex flex-wrap items-center', tabsClassName)} role="tablist">
 				{children}
 			</div>
-			<div className="flex items-center gap-2">
+			<div className="flex flex-wrap items-center gap-2 sm:justify-end">
 				{actions}
 				{isLoading && (
 					<div
-						className="animate-pulse-medium mr-2 h-3 w-52 rounded-xl bg-gray-300 dark:bg-slate-700"
+						className="animate-pulse-medium h-3 w-36 rounded-xl bg-gray-300 sm:mr-2 sm:w-48 dark:bg-slate-700"
 						aria-label="Cargando resultados..."
 					/>
 				)}
@@ -46,7 +49,7 @@ export const TabsNav = memo(function <T extends typeof TabNav>({
 					<Typography
 						variant="span"
 						color="azul"
-						className="dark:text-azul-300 mr-2 text-shadow-xs"
+						className="dark:text-azul-300 text-xs font-medium text-shadow-xs sm:mr-2"
 					>
 						{`Mostrando ${getPaginationRange.start}-${getPaginationRange.end} de ${total} resultados`}
 					</Typography>

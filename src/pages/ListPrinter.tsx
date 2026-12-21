@@ -1,5 +1,4 @@
 import { lazy, Suspense, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { useDownloadExcelService } from '@/shared/lib/hooks/useDownloadExcelService'
 import { usePrinterFilter } from '@/entities/devices/devices/infra/hook/usePrinterFilters'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
@@ -11,6 +10,10 @@ import { TableSkeleton } from '@/widgets/tables/TableSkeleton'
 // Types
 import { type FilterAsideRef } from '@/widgets/FilterAside'
 import CollapsableBoxWrapper from '@/shared/ui/DetailsWrapper/CollapsableBoxWrapper'
+import { useGetAllPrinterDevices } from '@/entities/devices/devices/infra/hook/useGetAllPrinterDevices'
+import { DeviceCategoryTabs } from '@/widgets/DeviceCategoryTabs'
+import { DeviceListHeaderActions } from '@/widgets/DeviceCategoryTabs/DeviceListHeaderActions'
+import { DeviceListTotalBadge } from '@/widgets/DeviceCategoryTabs/DeviceListTotalBadge'
 
 const DetailsBoxWrapper = lazy(() =>
 	import('@/shared/ui/DetailsWrapper/DetailsBoxWrapper').then(m => ({
@@ -46,7 +49,6 @@ const ComputerPrimaryFilter = lazy(() =>
 )
 export default function ListPrinter() {
 	const filterAsideRef = useRef<FilterAsideRef>(null)
-	const navigate = useNavigate()
 	const {
 		cleanFilters,
 		handlePageSize,
@@ -58,6 +60,8 @@ export default function ListPrinter() {
 		...query
 	} = usePrinterFilter()
 
+	const { devices, isLoading: isTotalLoading } = useGetAllPrinterDevices(query)
+
 	const { download, isDownloading } = useDownloadExcelService()
 
 	const handleDownloadToExcel = async () => {
@@ -66,6 +70,7 @@ export default function ListPrinter() {
 
 	return (
 		<>
+			<DeviceCategoryTabs />
 			<ErrorBoundary
 				fallback={({ onReset }) => (
 					<WidgetErrorFallback
@@ -76,7 +81,22 @@ export default function ListPrinter() {
 				)}
 			>
 				<DetailsBoxWrapper>
-					<CollapsableBoxWrapper title="Filtros de búsqueda" isDefaultOpen>
+					<CollapsableBoxWrapper
+						title="Impresoras"
+						titleBadge={
+							<DeviceListTotalBadge
+								total={devices?.info?.total}
+								isLoading={isTotalLoading}
+							/>
+						}
+						isDefaultOpen
+						headerActions={
+							<DeviceListHeaderActions
+								onExportToExcel={handleDownloadToExcel}
+								isDownloading={isDownloading}
+							/>
+						}
+					>
 						<Suspense
 							fallback={
 								<>
@@ -125,12 +145,7 @@ export default function ListPrinter() {
 							</FilterSection>
 
 							<ButtonSection
-								handleExportToExcel={handleDownloadToExcel}
-								loading={isDownloading}
 								handleClear={cleanFilters}
-								handleAdd={() => {
-									navigate('/form/device/add')
-								}}
 								filterButton
 								handleFilter={() => filterAsideRef.current?.handleOpen()}
 							/>

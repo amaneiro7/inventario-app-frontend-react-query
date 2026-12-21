@@ -1,5 +1,4 @@
 import { lazy, Suspense, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { usePartsFilter } from '@/entities/devices/devices/infra/hook/usePartsFilters'
 import { useDownloadExcelService } from '@/shared/lib/hooks/useDownloadExcelService'
 //components
@@ -11,6 +10,10 @@ import { type FilterAsideRef } from '@/widgets/FilterAside'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
 import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
 import CollapsableBoxWrapper from '@/shared/ui/DetailsWrapper/CollapsableBoxWrapper'
+import { useGetAllPartsDevices } from '@/entities/devices/devices/infra/hook/useGetAllPartsDevices'
+import { DeviceCategoryTabs } from '@/widgets/DeviceCategoryTabs'
+import { DeviceListHeaderActions } from '@/widgets/DeviceCategoryTabs/DeviceListHeaderActions'
+import { DeviceListTotalBadge } from '@/widgets/DeviceCategoryTabs/DeviceListTotalBadge'
 
 const DetailsBoxWrapper = lazy(() =>
 	import('@/shared/ui/DetailsWrapper/DetailsBoxWrapper').then(m => ({
@@ -47,7 +50,6 @@ const TablePartsWrapper = lazy(() =>
 
 export default function ListParts() {
 	const filterAsideRef = useRef<FilterAsideRef>(null)
-	const navigate = useNavigate()
 	const {
 		cleanFilters,
 		handlePageSize,
@@ -59,6 +61,8 @@ export default function ListParts() {
 		...query
 	} = usePartsFilter()
 
+	const { devices, isLoading: isTotalLoading } = useGetAllPartsDevices(query)
+
 	const { download, isDownloading } = useDownloadExcelService()
 
 	const handleDownloadToExcel = async () => {
@@ -67,6 +71,7 @@ export default function ListParts() {
 
 	return (
 		<>
+			<DeviceCategoryTabs />
 			<ErrorBoundary
 				fallback={({ onReset }) => (
 					<WidgetErrorFallback
@@ -77,7 +82,22 @@ export default function ListParts() {
 				)}
 			>
 				<DetailsBoxWrapper>
-					<CollapsableBoxWrapper title="Filtros de búsqueda" isDefaultOpen>
+					<CollapsableBoxWrapper
+						title="Partes y piezas"
+						titleBadge={
+							<DeviceListTotalBadge
+								total={devices?.info?.total}
+								isLoading={isTotalLoading}
+							/>
+						}
+						isDefaultOpen
+						headerActions={
+							<DeviceListHeaderActions
+								onExportToExcel={handleDownloadToExcel}
+								isDownloading={isDownloading}
+							/>
+						}
+					>
 						<Suspense
 							fallback={
 								<>
@@ -126,12 +146,7 @@ export default function ListParts() {
 							</FilterSection>
 
 							<ButtonSection
-								handleExportToExcel={handleDownloadToExcel}
-								loading={isDownloading}
 								handleClear={cleanFilters}
-								handleAdd={() => {
-									navigate('/form/device/add')
-								}}
 								filterButton
 								handleFilter={() => filterAsideRef.current?.handleOpen()}
 							/>

@@ -16,15 +16,38 @@ export const FilterAside = forwardRef(
 	({ children, ...props }: Props, ref: React.Ref<FilterAsideRef>): React.ReactPortal | null => {
 		const asideRef = useRef<HTMLElement>(null)
 		const triggerRef = useRef<HTMLElement | null>(null)
+		const lastOutsideButtonRef = useRef<Element | null>(null)
+		const lastOutsideCloseAtRef = useRef<number>(0)
 		const [open, setOpen] = useState(false)
 
 		const handleOpen = useCallback(() => {
+			const closedJustNowByTrigger =
+				lastOutsideButtonRef.current !== null &&
+				Date.now() - lastOutsideCloseAtRef.current < 400 &&
+				(!document.activeElement ||
+					document.activeElement === document.body ||
+					document.activeElement === lastOutsideButtonRef.current)
+
+			lastOutsideButtonRef.current = null
+			lastOutsideCloseAtRef.current = 0
+
+			if (closedJustNowByTrigger) {
+				return
+			}
+
 			triggerRef.current = document.activeElement as HTMLElement
 			setOpen(true)
 			asideRef.current?.focus()
 		}, [])
 
-		const handleClose = useCallback(() => {
+		const handleClose = useCallback((event?: KeyboardEvent | MouseEvent) => {
+			if (event && 'target' in event && event.target instanceof Element && event.type === 'mousedown') {
+				lastOutsideButtonRef.current = event.target.closest('button, [role="button"]')
+				lastOutsideCloseAtRef.current = Date.now()
+			} else {
+				lastOutsideButtonRef.current = null
+				lastOutsideCloseAtRef.current = 0
+			}
 			setOpen(false)
 			triggerRef.current?.focus()
 		}, [])
@@ -37,7 +60,11 @@ export const FilterAside = forwardRef(
 			[handleOpen]
 		)
 
-		useCloseClickOrEscape({ open, onClose: handleClose, ref: asideRef })
+		useCloseClickOrEscape<KeyboardEvent | MouseEvent>({
+			open,
+			onClose: handleClose,
+			ref: asideRef
+		})
 
 		return createPortal(
 			<aside
@@ -54,7 +81,7 @@ export const FilterAside = forwardRef(
 						label="Cerrar panel de filtros"
 						color="ghost"
 						size="sm"
-						onClick={handleClose}
+						onClick={() => handleClose()}
 						icon={<CloseIcon className="h-5 w-5" />}
 					/>
 				</header>

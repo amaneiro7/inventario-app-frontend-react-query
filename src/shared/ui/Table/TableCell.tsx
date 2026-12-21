@@ -25,21 +25,26 @@ interface TableCellProps extends React.TdHTMLAttributes<HTMLTableCellElement> {
 export const TableCell = memo(
 	forwardRef<HTMLTableCellElement, TableCellProps>(
 		({ className, children, size, align = 'left', value, ...props }, ref) => {
+			const resolvedTitle =
+				props.title ??
+				(typeof value === 'string' || typeof value === 'number'
+					? String(value)
+					: typeof children === 'string' || typeof children === 'number'
+						? String(children)
+						: undefined)
+
 			return (
 				<td
 					ref={ref}
 					align={align}
 					className={cn(
 						'h-8 min-h-8 overflow-hidden border-b-2 border-b-gray-300 py-0 ps-2 text-ellipsis whitespace-nowrap text-gray-800 dark:border-b-slate-800 dark:text-slate-200',
-						// 'h-10 overflow-hidden border-b p-2 text-ellipsis whitespace-nowrap',
-						// 'text-foreground text-sm',
 						{
 							[`${Size[size]}`]: size
 						},
 						className
 					)}
-					// El title puede venir del `value` o del prop `title` directamente
-					title={props.title ?? (typeof value === 'string' ? value : undefined)}
+					title={resolvedTitle}
 					{...props}
 				>
 					{children}

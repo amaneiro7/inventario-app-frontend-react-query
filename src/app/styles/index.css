@@ -497,6 +497,13 @@ table[data-resizable='true'] tbody td:not([data-table-overlay='true']) {
 	width: auto;
 	min-width: 0;
 	max-width: none;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+table[data-resizable='true'] tbody td:not([data-table-overlay='true']) > :is(a, div, span) {
+	min-width: 0;
+	max-width: 100%;
 }
 
 .dark .recharts-default-tooltip {

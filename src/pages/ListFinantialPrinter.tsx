@@ -1,5 +1,4 @@
 import { lazy, Suspense, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { useDownloadExcelService } from '@/shared/lib/hooks/useDownloadExcelService'
 import { useFinantialPrinterFilter } from '@/entities/devices/devices/infra/hook/useFinantialPrinterFilters'
 //components
@@ -11,6 +10,10 @@ import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
 import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
 import { TableSkeleton } from '@/widgets/tables/TableSkeleton'
 import CollapsableBoxWrapper from '@/shared/ui/DetailsWrapper/CollapsableBoxWrapper'
+import { useGetAllFinantialPrinterDevices } from '@/entities/devices/devices/infra/hook/useGetAllFinantialPrinterDevices'
+import { DeviceCategoryTabs } from '@/widgets/DeviceCategoryTabs'
+import { DeviceListHeaderActions } from '@/widgets/DeviceCategoryTabs/DeviceListHeaderActions'
+import { DeviceListTotalBadge } from '@/widgets/DeviceCategoryTabs/DeviceListTotalBadge'
 
 const DetailsBoxWrapper = lazy(() =>
 	import('@/shared/ui/DetailsWrapper/DetailsBoxWrapper').then(m => ({
@@ -47,7 +50,6 @@ const TableFinantialWrapper = lazy(() =>
 
 export default function ListFinantialPrinter() {
 	const filterAsideRef = useRef<FilterAsideRef>(null)
-	const navigate = useNavigate()
 	const {
 		cleanFilters,
 		handlePageSize,
@@ -59,6 +61,8 @@ export default function ListFinantialPrinter() {
 		...query
 	} = useFinantialPrinterFilter()
 
+	const { devices, isLoading: isTotalLoading } = useGetAllFinantialPrinterDevices(query)
+
 	const { download, isDownloading } = useDownloadExcelService()
 
 	const handleDownloadToExcel = async () => {
@@ -67,6 +71,7 @@ export default function ListFinantialPrinter() {
 
 	return (
 		<>
+			<DeviceCategoryTabs />
 			<ErrorBoundary
 				fallback={({ onReset }) => (
 					<WidgetErrorFallback
@@ -77,7 +82,22 @@ export default function ListFinantialPrinter() {
 				)}
 			>
 				<DetailsBoxWrapper>
-					<CollapsableBoxWrapper title="Filtros de búsqueda" isDefaultOpen>
+					<CollapsableBoxWrapper
+						title="Impresoras financieras"
+						titleBadge={
+							<DeviceListTotalBadge
+								total={devices?.info?.total}
+								isLoading={isTotalLoading}
+							/>
+						}
+						isDefaultOpen
+						headerActions={
+							<DeviceListHeaderActions
+								onExportToExcel={handleDownloadToExcel}
+								isDownloading={isDownloading}
+							/>
+						}
+					>
 						<Suspense
 							fallback={
 								<>
@@ -124,12 +144,7 @@ export default function ListFinantialPrinter() {
 							</FilterSection>
 
 							<ButtonSection
-								handleExportToExcel={handleDownloadToExcel}
-								loading={isDownloading}
 								handleClear={cleanFilters}
-								handleAdd={() => {
-									navigate('/form/device/add')
-								}}
 								filterButton
 								handleFilter={() => filterAsideRef.current?.handleOpen()}
 							/>

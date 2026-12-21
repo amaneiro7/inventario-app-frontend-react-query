@@ -1,4 +1,4 @@
-import { type HistoryDto, type HistoryEntityType } from '../domain/dto/History.dto'
+import type { HistoryDto, HistoryEntityType } from '../domain/dto/History.dto'
 
 export const HISTORY_ENTITY_TYPE_LABELS: Record<string, string> = {
 	DEVICE: 'Dispositivo',
@@ -70,8 +70,12 @@ export function resolveHistoryEntityTypeLabel(
  * Extrae resumen legible y rutas opcionales de navegación a partir de cualquier evento polimórfico.
  */
 export function resolveHistoryEntitySummary(history: HistoryDto): HistoryEntitySummary {
-	const entityType: HistoryEntityType = history.entityType ?? (history.device ? 'DEVICE' : 'DEVICE')
-	const typeLabel = resolveHistoryEntityTypeLabel(history.entityType, Boolean(history.device || history.deviceId))
+	const entityType: HistoryEntityType =
+		history.entityType ?? (history.device ? 'DEVICE' : 'DEVICE')
+	const typeLabel = resolveHistoryEntityTypeLabel(
+		history.entityType,
+		Boolean(history.device || history.deviceId)
+	)
 	const targetId = history.entityId ?? history.deviceId ?? history.employeeId ?? undefined
 
 	if (entityType === 'DEVICE' || (!history.entityType && (history.device || history.deviceId))) {
@@ -114,14 +118,27 @@ export function resolveHistoryEntitySummary(history: HistoryDto): HistoryEntityS
 	}
 
 	const genericLabel =
-		readSnapshotString(history.newData, ['title', 'name', 'code', 'shipmentCode', 'userName']) ||
-		readSnapshotString(history.oldData, ['title', 'name', 'code', 'shipmentCode', 'userName']) ||
+		readSnapshotString(history.newData, [
+			'title',
+			'name',
+			'code',
+			'shipmentCode',
+			'userName'
+		]) ||
+		readSnapshotString(history.oldData, [
+			'title',
+			'name',
+			'code',
+			'shipmentCode',
+			'userName'
+		]) ||
 		targetId ||
 		history.id
 
 	let editUrl: string | undefined
 	if (targetId) {
-		if (entityType === 'SHIPMENT') editUrl = `/form/shipment/edit/${encodeURIComponent(targetId)}`
+		if (entityType === 'SHIPMENT')
+			editUrl = `/form/shipment/edit/${encodeURIComponent(targetId)}`
 		else if (entityType === 'ACCESS_POLICY')
 			editUrl = `/form/access-policy/edit/${encodeURIComponent(targetId)}`
 		else if (entityType === 'PERMISSION_GROUP')

@@ -1,5 +1,4 @@
 import { lazy, Suspense, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { useComputerFilter } from '@/entities/devices/devices/infra/hook/useComputerFilters'
 import { useDownloadExcelService } from '@/shared/lib/hooks/useDownloadExcelService'
 //components
@@ -12,6 +11,10 @@ import { type FilterAsideRef } from '@/widgets/FilterAside'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
 import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
 import CollapsableBoxWrapper from '@/shared/ui/DetailsWrapper/CollapsableBoxWrapper'
+import { useGetAllComputerDevices } from '@/entities/devices/devices/infra/hook/useGetAllComputerDevices'
+import { DeviceCategoryTabs } from '@/widgets/DeviceCategoryTabs'
+import { DeviceListHeaderActions } from '@/widgets/DeviceCategoryTabs/DeviceListHeaderActions'
+import { DeviceListTotalBadge } from '@/widgets/DeviceCategoryTabs/DeviceListTotalBadge'
 
 const DetailsBoxWrapper = lazy(() =>
 	import('@/shared/ui/DetailsWrapper/DetailsBoxWrapper').then(m => ({
@@ -57,7 +60,6 @@ const ComputerPrimaryFilter = lazy(() =>
 
 export default function ListComputer() {
 	const filterAsideRef = useRef<FilterAsideRef>(null)
-	const navigate = useNavigate()
 	const {
 		cleanFilters,
 		handlePageSize,
@@ -69,6 +71,7 @@ export default function ListComputer() {
 		...query
 	} = useComputerFilter()
 
+	const { devices, isLoading: isTotalLoading } = useGetAllComputerDevices({ query })
 	const { download, isDownloading } = useDownloadExcelService()
 
 	const handleDownloadToExcel = async () => {
@@ -77,6 +80,7 @@ export default function ListComputer() {
 
 	return (
 		<>
+			<DeviceCategoryTabs />
 			<ErrorBoundary
 				fallback={({ onReset }) => (
 					<WidgetErrorFallback
@@ -87,7 +91,22 @@ export default function ListComputer() {
 				)}
 			>
 				<DetailsBoxWrapper>
-					<CollapsableBoxWrapper title="Filtros de búsqueda" isDefaultOpen>
+					<CollapsableBoxWrapper
+						title="Equipos de computación"
+						titleBadge={
+							<DeviceListTotalBadge
+								total={devices?.info?.total}
+								isLoading={isTotalLoading}
+							/>
+						}
+						isDefaultOpen
+						headerActions={
+							<DeviceListHeaderActions
+								onExportToExcel={handleDownloadToExcel}
+								isDownloading={isDownloading}
+							/>
+						}
+					>
 						<Suspense
 							fallback={
 								<>
@@ -154,13 +173,8 @@ export default function ListComputer() {
 							</FilterSection>
 
 							<ButtonSection
-								handleExportToExcel={handleDownloadToExcel}
-								loading={isDownloading}
 								filterButton
 								handleClear={cleanFilters}
-								handleAdd={() => {
-									navigate('/form/device/add')
-								}}
 								handleFilter={() => filterAsideRef.current?.handleOpen()}
 							>
 								<Suspense fallback={<InputFallback />}>

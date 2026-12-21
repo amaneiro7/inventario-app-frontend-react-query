@@ -55,6 +55,7 @@ export const Input = memo(
 				transform={transform}
 				errorMessage={errorMessage}
 				required={required}
+				disabled={disabled || readOnly}
 				leftIcon={leftIcon}
 				rightIcon={rightIcon}
 				rightIconAriaLabel={rightIconAriaLabel}

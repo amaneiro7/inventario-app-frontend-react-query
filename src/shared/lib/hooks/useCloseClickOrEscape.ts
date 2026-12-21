@@ -11,20 +11,20 @@ export function useCloseClickOrEscape<T>({ open, onClose, ref }: Props<T>) {
 		if (!open) return
 		const handleKeyDown = (event: KeyboardEvent) => {
 			if (event.key === 'Escape') {
-				closeAndRemoveListener()
+				closeAndRemoveListener(event)
 			}
 		}
 
 		const handleClickOutside = (event: MouseEvent) => {
 			if (ref.current && !ref.current.contains(event.target as Node)) {
-				closeAndRemoveListener()
+				closeAndRemoveListener(event)
 			}
 		}
 
-		function closeAndRemoveListener() {
+		function closeAndRemoveListener(event: KeyboardEvent | MouseEvent) {
 			document.removeEventListener('keydown', handleKeyDown)
 			document.removeEventListener('mousedown', handleClickOutside)
-			onClose()
+			onClose(event as unknown as T)
 		}
 
 		document.addEventListener('keydown', handleKeyDown)

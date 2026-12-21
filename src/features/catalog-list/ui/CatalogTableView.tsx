@@ -1,13 +1,14 @@
-import { type ReactNode } from 'react'
+import { type ReactNode, useMemo } from 'react'
 import { type OrderType } from '@/entities/shared/domain/criteria/OrderType'
 import { type Primitives } from '@/entities/shared/domain/value-objects/Primitives'
+import { useTableColumnResize } from '@/shared/lib/hooks/useTableColumnResize'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/Alert'
 import { Badge } from '@/shared/ui/Badge'
 import Button from '@/shared/ui/Button'
 import { LinkAsButton } from '@/shared/ui/Button/LinkAsButton'
 import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
 import { Icon } from '@/shared/ui/icon/Icon'
-import { CompactInput } from '@/shared/ui/Input/CompactField'
+import { Input } from '@/shared/ui/Input/Input'
 import { PaginationBar } from '@/shared/ui/Pagination/PaginationBar'
 import { Table } from '@/shared/ui/Table/Table'
 import { TableBody } from '@/shared/ui/Table/TableBody'
@@ -17,6 +18,7 @@ import { TableCellError } from '@/shared/ui/Table/TableCellError'
 import { TableHead } from '@/shared/ui/Table/TableHead'
 import { TableHeader } from '@/shared/ui/Table/TableHeader'
 import { TablePageWrapper } from '@/shared/ui/Table/TablePageWrapper'
+import { TableResetWidthsButton } from '@/shared/ui/Table/TableResetWidthsButton'
 import { TableRow } from '@/shared/ui/Table/TableRow'
 import {
 	buildEditCatalogPath,
@@ -71,7 +73,22 @@ interface CatalogTableViewProps<T> {
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100]
 const SKELETON_ROWS = 6
 
-export function CatalogTableView<T>({
+const DEFAULT_WIDTH_BY_SIZE: Record<CatalogColumnSize, number> = {
+	xxSmall: 70,
+	xSmall: 90,
+	small: 120,
+	medium: 170,
+	large: 230,
+	xLarge: 290,
+	xxLarge: 350,
+	auto: 220
+}
+
+export function CatalogTableView<T>(props: CatalogTableViewProps<T>) {
+	return <CatalogTableViewInner key={props.tab.id} {...props} />
+}
+
+function CatalogTableViewInner<T>({
 	tab,
 	columns,
 	rows,
@@ -96,6 +113,22 @@ export function CatalogTableView<T>({
 	canEdit
 }: CatalogTableViewProps<T>) {
 	const totalColumns = columns.length + (canEdit ? 1 : 0)
+
+	const defaultWidths = useMemo(() => {
+		const widths: Record<string, number> = {}
+		for (const column of columns) {
+			widths[column.id] = DEFAULT_WIDTH_BY_SIZE[column.size]
+		}
+		if (canEdit) {
+			widths.actions = 120
+		}
+		return widths
+	}, [columns, canEdit])
+
+	const { getResizeProps, hasCustomWidths, resetAllWidths } = useTableColumnResize({
+		storageKey: `catalog-table-widths:${tab.id}`,
+		defaultWidths
+	})
 
 	return (
 		<div className="flex w-full flex-col gap-4">
@@ -128,29 +161,37 @@ export function CatalogTableView<T>({
 					)}
 				</div>
 
-				<div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+				<div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
 					<div className="w-full sm:max-w-sm">
-						<CompactInput
+						<Input
 							id={`catalog-search-${tab.id}`}
+							name={`catalog-search-${tab.id}`}
 							type="search"
 							label={`Buscar en ${tab.label}`}
 							placeholder={tab.searchPlaceholder}
+							transform
 							value={searchValue}
-							onChange={onSearchChange}
+							onChange={event => onSearchChange(event.target.value)}
 						/>
 					</div>
 
-					{searchValue && (
-						<Button
-							type="button"
-							color="gray"
-							size="content"
-							buttonSize="medium"
-							text="Limpiar búsqueda"
-							onClick={onClearSearch}
-							icon={<Icon name="x" aria-hidden="true" className="h-3.5 w-3.5" />}
+					<div className="flex flex-wrap items-center gap-2">
+						<TableResetWidthsButton
+							visible={hasCustomWidths}
+							onReset={resetAllWidths}
 						/>
-					)}
+						{searchValue && (
+							<Button
+								type="button"
+								color="gray"
+								size="content"
+								buttonSize="medium"
+								text="Limpiar búsqueda"
+								onClick={onClearSearch}
+								icon={<Icon name="x" aria-hidden="true" className="h-3.5 w-3.5" />}
+							/>
+						)}
+					</div>
 				</div>
 			</DetailsBoxWrapper>
 
@@ -174,7 +215,7 @@ export function CatalogTableView<T>({
 
 			<TablePageWrapper>
 				<div className="border-border/70 bg-card w-full overflow-x-auto rounded-xl border shadow-xs">
-					<Table className="w-full">
+					<Table resizable className="w-full">
 						<TableHeader>
 							<TableRow>
 								{columns.map(column =>
@@ -186,17 +227,26 @@ export function CatalogTableView<T>({
 											orderBy={orderBy}
 											orderType={orderType}
 											handleSort={onSort}
+											{...getResizeProps(column.id, column.header)}
 										>
 											{column.header}
 										</TableHead>
 									) : (
-										<TableHead key={column.id} size={column.size}>
+										<TableHead
+											key={column.id}
+											size={column.size}
+											{...getResizeProps(column.id, column.header)}
+										>
 											{column.header}
 										</TableHead>
 									)
 								)}
 								{canEdit && (
-									<TableHead size="small" className="text-right">
+									<TableHead
+										size="small"
+										className="text-right"
+										{...getResizeProps('actions', 'Acciones')}
+									>
 										Acciones
 									</TableHead>
 								)}
