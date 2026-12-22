@@ -1,6 +1,6 @@
-import { memo } from 'react'
+import { memo, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Download, Truck, X } from 'lucide-react'
+import { Check, Copy, Download, Truck, X } from 'lucide-react'
 import { PERMISSIONS } from '@/shared/config/permissions'
 import { Badge } from '@/shared/ui/Badge'
 import Button from '@/shared/ui/Button'
@@ -18,10 +18,25 @@ export const DeviceBulkActionsBar = memo(
 	({ selectedCount, selectedDevices, onClearSelection }: DeviceBulkActionsBarProps) => {
 		const navigate = useNavigate()
 		const canCreateShipment = useHasPermission(PERMISSIONS.SHIPMENTS.CREATE)
+		const [copiedSerials, setCopiedSerials] = useState(false)
+
+		useEffect(() => {
+			if (!copiedSerials) return
+			const timer = setTimeout(() => setCopiedSerials(false), 2000)
+			return () => clearTimeout(timer)
+		}, [copiedSerials])
 
 		if (selectedCount === 0) {
 			return null
 		}
+
+		const serialsToCopy = Array.from(
+			new Set(
+				selectedDevices
+					.map(device => device.serial?.trim())
+					.filter((serial): serial is string => Boolean(serial))
+			)
+		)
 
 		const handleCreateShipment = () => {
 			if (selectedDevices.length === 0) return
@@ -30,6 +45,12 @@ export const DeviceBulkActionsBar = memo(
 					preselectedDeviceIds: selectedDevices.map(device => device.id)
 				}
 			})
+		}
+
+		const handleCopySerials = async () => {
+			if (serialsToCopy.length === 0 || !navigator.clipboard?.writeText) return
+			await navigator.clipboard.writeText(serialsToCopy.join('\n'))
+			setCopiedSerials(true)
 		}
 
 		const handleExportCsv = () => {
@@ -63,6 +84,25 @@ export const DeviceBulkActionsBar = memo(
 							onClick={handleCreateShipment}
 							className="rounded-full font-semibold"
 							icon={<Truck className="h-3.5 w-3.5" aria-hidden="true" />}
+						/>
+					)}
+
+					{serialsToCopy.length > 0 && (
+						<Button
+							type="button"
+							text={copiedSerials ? 'Seriales copiados' : 'Copiar seriales'}
+							color="ghost"
+							size="content"
+							buttonSize="small"
+							onClick={handleCopySerials}
+							className="rounded-full bg-white/15 text-white hover:bg-white/25 hover:text-white"
+							icon={
+								copiedSerials ? (
+									<Check className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
+								) : (
+									<Copy className="h-3.5 w-3.5" aria-hidden="true" />
+								)
+							}
 						/>
 					)}
 

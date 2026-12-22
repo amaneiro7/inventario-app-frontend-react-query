@@ -24,7 +24,7 @@ import {
 import { useDebounce } from '@/shared/lib/hooks/useDebounce'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/Alert'
 import { Badge } from '@/shared/ui/Badge'
-import Button from '@/shared/ui/Button'
+import Button, { IconButton } from '@/shared/ui/Button'
 import { Checkbox } from '@/shared/ui/Checkbox'
 import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
 import { Icon } from '@/shared/ui/icon/Icon'
@@ -451,32 +451,24 @@ export function SoftwareCatalogPanel({
 											<TableCell size="small" align="right" className="pe-2">
 												<div className="flex items-center justify-end gap-1">
 													{canUpdate && (
-														<button
-															type="button"
-															aria-label={`Editar ${item.name}`}
+														<IconButton
+															label={`Editar ${item.name}`}
+															size="sm"
+															color="ghost"
 															onClick={() => openEditModal(item)}
-															className="text-azul hover:bg-azul/10 dark:text-azul-300 rounded-md p-1.5 transition"
-														>
-															<Icon
-																name="edit"
-																aria-hidden="true"
-																className="h-4 w-4"
-															/>
-														</button>
+															className="border-transparent text-azul hover:bg-azul/10 dark:text-azul-300"
+															icon={<Icon name="edit" className="h-4 w-4" />}
+														/>
 													)}
 													{canDelete && (
-														<button
-															type="button"
-															aria-label={`Eliminar ${item.name}`}
+														<IconButton
+															label={`Eliminar ${item.name}`}
+															size="sm"
+															color="ghost"
 															onClick={() => openDeleteModal(item)}
-															className="text-rojo hover:bg-rojo/10 rounded-md p-1.5 transition"
-														>
-															<Icon
-																name="trash"
-																aria-hidden="true"
-																className="h-4 w-4"
-															/>
-														</button>
+															className="border-transparent text-rojo hover:bg-rojo/10"
+															icon={<Icon name="trash" className="h-4 w-4" />}
+														/>
 													)}
 												</div>
 											</TableCell>

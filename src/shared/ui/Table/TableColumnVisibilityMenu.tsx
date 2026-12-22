@@ -68,7 +68,7 @@ export const TableColumnVisibilityMenu = memo(
 								<span className="inline-flex h-4 w-4 items-center justify-center">
 									{visible && (
 										<Check
-											className="text-azul h-3.5 w-3.5"
+											className="text-azul-600 h-3.5 w-3.5"
 											aria-hidden="true"
 										/>
 									)}

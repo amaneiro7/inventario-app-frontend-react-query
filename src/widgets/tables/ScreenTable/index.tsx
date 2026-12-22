@@ -2,6 +2,7 @@ import { memo } from 'react'
 import { useGetAllScreenDevices } from '@/entities/devices/devices/infra/hook/useGetAllScreenDevices'
 import { DeviceScreenFilter } from '@/entities/devices/devices/application/screenFilter/DeviceScreenFilter'
 import { useTableGenericDeviceBody } from '@/entities/devices/devices/infra/ui/DeviceTable/useTableGenericDeviceBody'
+import { useTableSelection } from '@/shared/lib/hooks/useTableSelection'
 import { type DeviceBaseFilters } from '@/entities/devices/devices/application/createDeviceQueryParams'
 import { type DeviceDto } from '@/entities/devices/devices/domain/dto/Device.dto'
 
@@ -28,6 +29,16 @@ export const TableScreenWrapper = memo(
 		const { devices, isError, isLoading } = useGetAllScreenDevices(query)
 		const { dialogRef, handleCloseModal, handleViewDetails, selectedDevice } =
 			useTableGenericDeviceBody<DeviceDto>()
+		const {
+			selectedItems,
+			selectedCount,
+			allOnPageSelected,
+			someOnPageSelected,
+			isSelected,
+			toggleItem,
+			toggleAllOnPage,
+			clearSelection
+		} = useTableSelection<DeviceDto>(devices?.data ?? [])
 		return (
 			<TableLayout
 				storageKey="screen-table-column-widths-v1"
@@ -48,6 +59,15 @@ export const TableScreenWrapper = memo(
 				totalPage={devices?.info?.totalPage}
 				pageSize={query?.pageSize}
 				total={devices?.info?.total}
+				selection={{
+					selectedCount,
+					selectedItems,
+					allOnPageSelected,
+					someOnPageSelected,
+					hasRows: Boolean(devices?.data?.length),
+					onToggleAllOnPage: toggleAllOnPage,
+					onClearSelection: clearSelection
+				}}
 			>
 				<TableGenericDeviceBody
 					dialogRef={dialogRef}
@@ -60,6 +80,8 @@ export const TableScreenWrapper = memo(
 						<TableGenericDeviceCell
 							handleViewDetails={handleViewDetails}
 							devices={devices.data}
+							isSelected={isSelected}
+							onToggleItem={toggleItem}
 						/>
 					)}
 				</TableGenericDeviceBody>

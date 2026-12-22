@@ -24,6 +24,19 @@ import { TabsNav } from '@/shared/ui/Tabs/TabsNav'
 import { TypeOfSiteTabNav } from '@/features/type-of-site-tab-nav/ui/TypeOfSiteTabNav'
 import { PaginationBar } from '@/shared/ui/Pagination/PaginationBar'
 import { TableHeader } from '@/shared/ui/Table/TableHeader'
+import { TableSelectionHead } from '@/shared/ui/Table/TableSelectionCheckbox'
+import { DeviceBulkActionsBar } from '@/features/device-bulk-actions/ui/DeviceBulkActionsBar'
+import { type DeviceDto } from '@/entities/devices/devices/domain/dto/Device.dto'
+
+interface TableLayoutSelection {
+	selectedCount: number
+	selectedItems: DeviceDto[]
+	allOnPageSelected: boolean
+	someOnPageSelected: boolean
+	hasRows: boolean
+	onToggleAllOnPage: () => void
+	onClearSelection: () => void
+}
 
 interface TableLayoutProps<T> {
 	children?: React.ReactElement<T>
@@ -45,6 +58,7 @@ interface TableLayoutProps<T> {
 	handleChange: (name: string, value: string) => void
 	handlePageClick: ({ selected }: { selected: number }) => void
 	handlePageSize: (pageSize: number) => void
+	selection?: TableLayoutSelection
 }
 
 export function TableLayout<T>({
@@ -66,7 +80,8 @@ export function TableLayout<T>({
 	handleChange,
 	handleSort,
 	handlePageClick,
-	handlePageSize
+	handlePageSize,
+	selection
 }: TableLayoutProps<T>) {
 	const { hasCustomWidths, resetAllWidths, getResizeProps } = useTableColumnResize({
 		storageKey,
@@ -100,8 +115,19 @@ export function TableLayout<T>({
 					<Table resizable>
 						<TableHeader>
 							<TableRow>
+								{selection && (
+									<TableSelectionHead
+										checked={selection.allOnPageSelected}
+										indeterminate={
+											selection.someOnPageSelected &&
+											!selection.allOnPageSelected
+										}
+										disabled={!selection.hasRows}
+										onChange={selection.onToggleAllOnPage}
+									/>
+								)}
 								<TableHead
-									aria-colindex={1}
+									aria-colindex={selection ? 2 : 1}
 									isTab
 									{...getResizeProps('employeeId', 'Usuario')}
 									handleSort={eventManager(handleSort)}
@@ -212,6 +238,13 @@ export function TableLayout<T>({
 					pageSize={pageSize}
 					handlePageClick={handlePageClick}
 					handlePageSize={handlePageSize}
+				/>
+			)}
+			{selection && (
+				<DeviceBulkActionsBar
+					selectedCount={selection.selectedCount}
+					selectedDevices={selection.selectedItems}
+					onClearSelection={selection.onClearSelection}
 				/>
 			)}
 		</>

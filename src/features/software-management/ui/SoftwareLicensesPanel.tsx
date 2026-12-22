@@ -20,7 +20,7 @@ import {
 import { useDebounce } from '@/shared/lib/hooks/useDebounce'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/Alert'
 import { Badge } from '@/shared/ui/Badge'
-import Button from '@/shared/ui/Button'
+import Button, { IconButton } from '@/shared/ui/Button'
 import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
 import { Icon } from '@/shared/ui/icon/Icon'
 import { CompactInput, CompactTextarea } from '@/shared/ui/Input/CompactField'
@@ -366,22 +366,23 @@ export function SoftwareLicensesPanel({
 																? lic.licenseKey
 																: maskLicenseKey(lic.licenseKey)}
 														</span>
-														<button
-															type="button"
-															aria-label={
+														<IconButton
+															label={
 																isRevealed
 																	? `Ocultar clave de ${swName}`
 																	: `Mostrar clave de ${swName}`
 															}
+															size="sm"
+															color="ghost"
 															onClick={() => toggleKeyVisibility(lic.id)}
-															className="text-muted-foreground hover:text-foreground rounded p-1"
-														>
-															<Icon
-																name={isRevealed ? 'eyeOff' : 'eye'}
-																aria-hidden="true"
-																className="h-3.5 w-3.5"
-															/>
-														</button>
+															className="h-6 w-6 border-transparent text-muted-foreground hover:text-foreground"
+															icon={
+																<Icon
+																	name={isRevealed ? 'eyeOff' : 'eye'}
+																	className="h-3.5 w-3.5"
+																/>
+															}
+														/>
 													</div>
 												) : (
 													<span className="text-muted-foreground">—</span>
@@ -412,32 +413,24 @@ export function SoftwareLicensesPanel({
 												<TableCell size="small" align="right" className="pe-2">
 													<div className="flex items-center justify-end gap-1">
 														{canUpdate && (
-															<button
-																type="button"
-																aria-label={`Editar licencia ${lic.contractCode || swName}`}
+															<IconButton
+																label={`Editar licencia ${lic.contractCode || swName}`}
+																size="sm"
+																color="ghost"
 																onClick={() => openEditModal(lic)}
-																className="text-azul hover:bg-azul/10 dark:text-azul-300 rounded-md p-1.5 transition"
-															>
-																<Icon
-																	name="edit"
-																	aria-hidden="true"
-																	className="h-4 w-4"
-																/>
-															</button>
+																className="border-transparent text-azul hover:bg-azul/10 dark:text-azul-300"
+																icon={<Icon name="edit" className="h-4 w-4" />}
+															/>
 														)}
 														{canDelete && (
-															<button
-																type="button"
-																aria-label={`Eliminar licencia ${lic.contractCode || swName}`}
+															<IconButton
+																label={`Eliminar licencia ${lic.contractCode || swName}`}
+																size="sm"
+																color="ghost"
 																onClick={() => openDeleteModal(lic)}
-																className="text-rojo hover:bg-rojo/10 rounded-md p-1.5 transition"
-															>
-																<Icon
-																	name="trash"
-																	aria-hidden="true"
-																	className="h-4 w-4"
-																/>
-															</button>
+																className="border-transparent text-rojo hover:bg-rojo/10"
+																icon={<Icon name="trash" className="h-4 w-4" />}
+															/>
 														)}
 													</div>
 												</TableCell>

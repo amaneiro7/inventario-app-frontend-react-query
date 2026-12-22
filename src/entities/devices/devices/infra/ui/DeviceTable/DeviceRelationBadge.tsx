@@ -17,7 +17,7 @@ export const DeviceRelationBadge = memo(({ device }: DeviceRelationBadgeProps) =
 		return (
 			<span
 				title={`Periféricos vinculados (${peripherals.length}): ${summary}`}
-				className="bg-azul/10 text-azul inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold"
+				className="border-azul/20 bg-azul/10 text-azul dark:border-azul-400/35 dark:bg-azul-500/20 dark:text-azul-200 inline-flex shrink-0 items-center gap-0.5 rounded-full border px-1.5 py-0.5 text-[10px] font-semibold"
 			>
 				<Monitor className="h-3 w-3 shrink-0" />
 				<span>+{peripherals.length}</span>
@@ -31,7 +31,7 @@ export const DeviceRelationBadge = memo(({ device }: DeviceRelationBadgeProps) =
 		return (
 			<span
 				title={`Vinculado a equipo principal: ${parentLabel}`}
-				className="inline-flex shrink-0 items-center rounded-full bg-sky-100 p-1 text-sky-800"
+				className="inline-flex shrink-0 items-center rounded-full border border-sky-200 bg-sky-100 p-1 text-sky-800 dark:border-sky-500/35 dark:bg-sky-500/20 dark:text-sky-200"
 			>
 				<Link2 className="h-3 w-3 shrink-0" />
 			</span>

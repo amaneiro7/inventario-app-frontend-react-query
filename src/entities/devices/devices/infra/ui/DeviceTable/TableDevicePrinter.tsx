@@ -2,22 +2,33 @@ import { memo } from 'react'
 import { TableCellOpenIcon } from '@/shared/ui/Table/TableCellOpenIcon'
 import { TableCell } from '@/shared/ui/Table/TableCell'
 import { TableRow } from '@/shared/ui/Table/TableRow'
+import { TableSelectionCell } from '@/shared/ui/Table/TableSelectionCheckbox'
 import { DeviceRelationBadge } from './DeviceRelationBadge'
 import { type DeviceDto } from '@/entities/devices/devices/domain/dto/Device.dto'
 
 interface TableDevicePrinterProps {
 	devices?: DeviceDto[]
 	handleViewDetails: (device: DeviceDto) => void
+	isSelected?: (id: string) => boolean
+	onToggleItem?: (device: DeviceDto) => void
 }
 
 export const TableDevicePrinter = memo(
-	({ devices, handleViewDetails }: TableDevicePrinterProps) => {
+	({ devices, handleViewDetails, isSelected, onToggleItem }: TableDevicePrinterProps) => {
+		const showSelection = Boolean(isSelected && onToggleItem)
 		return (
 			<>
 				{devices?.map(device => (
 					<TableRow key={device.id}>
+						{showSelection && (
+							<TableSelectionCell
+								checked={isSelected?.(device.id) ?? false}
+								onChange={() => onToggleItem?.(device)}
+								ariaLabel={`Seleccionar equipo ${device.serial ?? device.id}`}
+							/>
+						)}
 						<TableCell
-							aria-colindex={1}
+							aria-colindex={showSelection ? 2 : 1}
 							className="2lg:table-cell hidden"
 							size="small"
 							value={device.employee?.userName ?? ''}

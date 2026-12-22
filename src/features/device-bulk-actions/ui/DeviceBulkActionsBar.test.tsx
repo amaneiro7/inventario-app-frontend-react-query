@@ -52,7 +52,17 @@ describe('DeviceBulkActionsBar', () => {
 
 		expect(screen.getByText('1 equipo seleccionado')).toBeInTheDocument()
 		expect(screen.getByRole('button', { name: 'Crear envío' })).toBeInTheDocument()
+		expect(screen.getByRole('button', { name: 'Copiar seriales' })).toBeInTheDocument()
 		expect(screen.getByRole('button', { name: 'Exportar CSV' })).toBeInTheDocument()
+
+		const writeText = vi.fn().mockResolvedValue(undefined)
+		Object.defineProperty(navigator, 'clipboard', {
+			value: { writeText },
+			configurable: true
+		})
+
+		await user.click(screen.getByRole('button', { name: 'Copiar seriales' }))
+		expect(writeText).toHaveBeenCalledWith('SER-1')
 
 		await user.click(screen.getByRole('button', { name: 'Limpiar' }))
 		expect(handleClear).toHaveBeenCalledTimes(1)

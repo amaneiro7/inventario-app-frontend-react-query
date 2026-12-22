@@ -1,6 +1,6 @@
 import { type ReactNode, useId } from 'react'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/Alert'
-import Button from '@/shared/ui/Button'
+import Button, { IconButton } from '@/shared/ui/Button'
 import { Icon } from '@/shared/ui/icon/Icon'
 import { Dialog, type ModalRef } from '@/shared/ui/Modal/Modal'
 import Typography from '@/shared/ui/Typography'
@@ -53,14 +53,14 @@ export function SoftwareModalFrame({
 						<p className="mt-0.5 text-xs text-white/80">{subtitle}</p>
 					)}
 				</div>
-				<button
-					type="button"
-					aria-label="Cerrar diálogo"
+				<IconButton
+					label="Cerrar diálogo"
+					size="sm"
+					color="ghost"
 					onClick={onClose}
-					className="rounded-md p-1 text-white/80 transition hover:bg-white/10 hover:text-white"
-				>
-					<Icon name="x" aria-hidden="true" className="h-4 w-4" />
-				</button>
+					className="border-transparent text-white/80 hover:bg-white/10 hover:text-white"
+					icon={<Icon name="x" className="h-4 w-4" />}
+				/>
 			</div>
 
 			<form onSubmit={onSubmit} className="space-y-4 p-5">

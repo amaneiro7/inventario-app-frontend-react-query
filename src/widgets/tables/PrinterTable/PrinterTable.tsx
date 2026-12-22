@@ -4,7 +4,10 @@ import { useTableGenericDeviceBody } from '@/entities/devices/devices/infra/ui/D
 import { useGetAllPrinterDevices } from '@/entities/devices/devices/infra/hook/useGetAllPrinterDevices'
 import { DevicePrinterFilter } from '@/entities/devices/devices/application/printer/DevicePrinterFilter'
 import { useTableColumnResize } from '@/shared/lib/hooks/useTableColumnResize'
+import { useTableSelection } from '@/shared/lib/hooks/useTableSelection'
+import { DeviceBulkActionsBar } from '@/features/device-bulk-actions/ui/DeviceBulkActionsBar'
 import { TableResetWidthsButton } from '@/shared/ui/Table/TableResetWidthsButton'
+import { TableSelectionHead } from '@/shared/ui/Table/TableSelectionCheckbox'
 import { LoadingPrinterRow } from './LoadingPrinterRow'
 import { type DeviceBaseFilters } from '@/entities/devices/devices/application/createDeviceQueryParams'
 import { type DeviceDto } from '@/entities/devices/devices/domain/dto/Device.dto'
@@ -54,6 +57,16 @@ export const TablePrinterWrapper = memo(
 			storageKey: 'printer-table-column-widths-v1',
 			defaultWidths: PRINTER_TABLE_DEFAULT_WIDTHS
 		})
+		const {
+			selectedItems,
+			selectedCount,
+			allOnPageSelected,
+			someOnPageSelected,
+			isSelected,
+			toggleItem,
+			toggleAllOnPage,
+			clearSelection
+		} = useTableSelection<DeviceDto>(devices?.data ?? [])
 
 		const SkeletonFallback = useMemo(() => {
 			return Array.from({
@@ -82,8 +95,14 @@ export const TablePrinterWrapper = memo(
 						<Table resizable>
 							<TableHeader>
 								<TableRow>
+									<TableSelectionHead
+										checked={allOnPageSelected}
+										indeterminate={someOnPageSelected && !allOnPageSelected}
+										disabled={!devices?.data?.length}
+										onChange={toggleAllOnPage}
+									/>
 									<TableHead
-										aria-colindex={1}
+										aria-colindex={2}
 										isTab
 										{...getResizeProps('employeeId', 'Usuario')}
 										handleSort={eventManager(handleSort)}
@@ -203,6 +222,8 @@ export const TablePrinterWrapper = memo(
 											<TableDevicePrinter
 												handleViewDetails={handleViewDetails}
 												devices={devices.data}
+												isSelected={isSelected}
+												onToggleItem={toggleItem}
 											/>
 										)}
 									</TableGenericDeviceBody>
@@ -222,6 +243,11 @@ export const TablePrinterWrapper = memo(
 						handlePageSize={handlePageSize}
 					/>
 				)}
+				<DeviceBulkActionsBar
+					selectedCount={selectedCount}
+					selectedDevices={selectedItems}
+					onClearSelection={clearSelection}
+				/>
 			</>
 		)
 	}
