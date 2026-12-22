@@ -1,0 +1,89 @@
+# Stack independiente de GlitchTip (compatible con Sentry SDK) para monitoreo de errores.
+# Uso:
+#   docker compose -f docker-compose.glitchtip.yml up -d
+#   (Si aún no existe la red externa: docker network create inventory-net)
+
+x-glitchtip-env: &glitchtip-env
+    DATABASE_URL: postgres://postgres:${GLITCHTIP_DB_PASSWORD:-glitchtip_secret_password}@glitchtip-postgres:5432/postgres
+    REDIS_URL: redis://glitchtip-redis:6379/0
+    SECRET_KEY: ${GLITCHTIP_SECRET_KEY:-cambia-esta-clave-secreta-larga-en-produccion}
+    GLITCHTIP_DOMAIN: ${GLITCHTIP_DOMAIN:-http://localhost:8080}
+    ENABLE_USER_REGISTRATION: ${GLITCHTIP_ENABLE_REGISTRATION:-True}
+    ENABLE_ORGANIZATION_CREATION: ${GLITCHTIP_ENABLE_ORG_CREATION:-True}
+    DEFAULT_FROM_EMAIL: ${GLITCHTIP_FROM_EMAIL:-soporte@localhost}
+    EMAIL_URL: ${GLITCHTIP_EMAIL_URL:-consolemail://}
+
+services:
+    glitchtip-postgres:
+        image: postgres:16-alpine
+        container_name: glitchtip-postgres
+        restart: unless-stopped
+        environment:
+            POSTGRES_PASSWORD: ${GLITCHTIP_DB_PASSWORD:-glitchtip_secret_password}
+        volumes:
+            - glitchtip-pgdata:/var/lib/postgresql/data
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -U postgres']
+            interval: 10s
+            timeout: 5s
+            retries: 5
+        networks:
+            - inventory-net
+
+    glitchtip-redis:
+        image: redis:7-alpine
+        container_name: glitchtip-redis
+        restart: unless-stopped
+        healthcheck:
+            test: ['CMD', 'redis-cli', 'ping']
+            interval: 10s
+            timeout: 5s
+            retries: 5
+        networks:
+            - inventory-net
+
+    glitchtip-migrate:
+        image: glitchtip/glitchtip:latest
+        container_name: glitchtip-migrate
+        command: ./manage.py migrate
+        environment: *glitchtip-env
+        depends_on:
+            glitchtip-postgres:
+                condition: service_healthy
+            glitchtip-redis:
+                condition: service_healthy
+        restart: 'no'
+        networks:
+            - inventory-net
+
+    glitchtip-web:
+        image: glitchtip/glitchtip:latest
+        container_name: glitchtip-web
+        restart: unless-stopped
+        ports:
+            - '${GLITCHTIP_PORT:-8080}:8080'
+        environment: *glitchtip-env
+        depends_on:
+            glitchtip-migrate:
+                condition: service_completed_successfully
+        networks:
+            - inventory-net
+
+    glitchtip-worker:
+        image: glitchtip/glitchtip:latest
+        container_name: glitchtip-worker
+        command: ./bin/run-celery-with-beat.sh
+        restart: unless-stopped
+        environment: *glitchtip-env
+        depends_on:
+            glitchtip-migrate:
+                condition: service_completed_successfully
+        networks:
+            - inventory-net
+
+volumes:
+    glitchtip-pgdata:
+
+networks:
+    inventory-net:
+        external: true
