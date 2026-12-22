@@ -61,19 +61,7 @@ services:
         container_name: glitchtip-web
         restart: unless-stopped
         ports:
-            - '${GLITCHTIP_PORT:-8080}:8080'
-        environment: *glitchtip-env
-        depends_on:
-            glitchtip-migrate:
-                condition: service_completed_successfully
-        networks:
-            - inventory-net
-
-    glitchtip-worker:
-        image: glitchtip/glitchtip:latest
-        container_name: glitchtip-worker
-        command: ./bin/run-celery-with-beat.sh
-        restart: unless-stopped
+            - '${GLITCHTIP_PORT:-8090}:8090'
         environment: *glitchtip-env
         depends_on:
             glitchtip-migrate:
