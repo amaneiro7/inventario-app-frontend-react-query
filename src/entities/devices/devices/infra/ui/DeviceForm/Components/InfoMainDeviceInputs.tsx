@@ -105,6 +105,7 @@ export const InfoMainDeviceInputs = memo(
 		handleChange
 	}: InfoMainDeviceInputsProps) => {
 		const canEditSerial = canEdit && (mode === 'add' || canEditImmutableFields)
+		
 		return (
 			<>
 				<div className="flex items-start gap-2">
