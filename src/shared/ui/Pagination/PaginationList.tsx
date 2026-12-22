@@ -1,7 +1,6 @@
 import { ArrowRightBadgeIcon } from '@/shared/ui/icon/ArrowRightBadge'
 import { PaginateComponent } from './Paginate'
 import { ErrorBoundary } from '../ErrorBoundary/ErrorBoundary'
-import { WidgetErrorFallback } from '../ErrorBoundary/WidgetErrorFallback'
 import './PaginationList.css'
 
 /**
@@ -40,13 +39,8 @@ export const PaginationList = ({
 	}
 	return (
 		<ErrorBoundary
-			fallback={({ onReset }) => (
-				<WidgetErrorFallback
-					onReset={onReset}
-					variant="default"
-					message="No se pudo cargar la barra de paginación."
-				/>
-			)}
+			fallbackMessage="No se pudo cargar la barra de paginación."
+					fallbackVariant="default"
 		>
 			<PaginateComponent
 				pageCount={totalPages}

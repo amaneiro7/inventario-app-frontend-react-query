@@ -1,4 +1,10 @@
-import { lazy, memo } from 'react'
+import { memo } from 'react'
+import { StatusCombobox } from '@/entities/status/status/infra/ui/StatusComboBox'
+import { MainCategoryCombobox } from '@/entities/mainCategory/infra/ui/MainCategoryComboBox'
+import { CategoryCombobox } from '@/entities/category/infra/ui/CategoryComboBox'
+import { BrandCombobox } from '@/entities/brand/infra/ui/BrandComboBox'
+import { ModelCombobox } from '@/entities/model/models/infra/ui/ModelComboBox'
+import { HelpTooltip } from '@/shared/ui/HelpTooltip'
 import {
 	type DeviceRequired,
 	type DevicesDisabled,
@@ -7,37 +13,11 @@ import {
 	type DevicesErrors
 } from '@/entities/devices/devices/infra/reducers/devicesFormReducer'
 import { type FormMode } from '@/shared/lib/hooks/useGetFormMode'
-
-const StatusCombobox = lazy(() =>
-	import('@/entities/status/status/infra/ui/StatusComboBox').then(m => ({
-		default: m.StatusCombobox
-	}))
-)
-const MainCategoryCombobox = lazy(() =>
-	import('@/entities/mainCategory/infra/ui/MainCategoryComboBox').then(m => ({
-		default: m.MainCategoryCombobox
-	}))
-)
-const CategoryCombobox = lazy(() =>
-	import('@/entities/category/infra/ui/CategoryComboBox').then(m => ({
-		default: m.CategoryCombobox
-	}))
-)
-const BrandCombobox = lazy(() =>
-	import('@/entities/brand/infra/ui/BrandComboBox').then(m => ({ default: m.BrandCombobox }))
-)
-const ModelCombobox = lazy(() =>
-	import('@/entities/model/models/infra/ui/ModelComboBox').then(m => ({
-		default: m.ModelCombobox
-	}))
-)
-const HelpTooltip = lazy(() =>
-	import('@/shared/ui/HelpTooltip').then(m => ({ default: m.HelpTooltip }))
-)
 interface ClasifyMainDeviceInputsProps {
 	mode: FormMode
 	isLoading: boolean
 	canEdit: boolean
+	canEditImmutableFields?: boolean
 	statusId: DefaultDevice['statusId']
 	mainCategoryId: DefaultDevice['mainCategoryId']
 	categoryId: DefaultDevice['categoryId']
@@ -77,6 +57,7 @@ export const ClasifyMainDeviceInputs = memo(
 		mode,
 		isLoading,
 		canEdit,
+		canEditImmutableFields = false,
 		statusId,
 		mainCategoryId,
 		categoryId,
@@ -100,6 +81,7 @@ export const ClasifyMainDeviceInputs = memo(
 		handleChange,
 		handleModel
 	}: ClasifyMainDeviceInputsProps) => {
+		const canEditImmutableTaxonomy = canEdit && (mode === 'add' || canEditImmutableFields)
 		return (
 			<>
 				<div className="flex items-start gap-2">
@@ -125,7 +107,7 @@ export const ClasifyMainDeviceInputs = memo(
 						error={errorMainCategoryId}
 						required={requiredMainCategoryId}
 						disabled={disabledMainCategoryId}
-						readonly={mode === 'edit' || !canEdit}
+						readonly={!canEditImmutableTaxonomy}
 					/>
 					<HelpTooltip text="Agrupación principal del equipo (Computadoras, Monitores, Impresoras, etc.). Determina la sección de características adicionales." />
 				</div>
@@ -140,7 +122,7 @@ export const ClasifyMainDeviceInputs = memo(
 						error={errorCategoryId}
 						required={requiredCategoryId}
 						disabled={disabledCategoryId}
-						readonly={mode === 'edit' || !canEdit}
+						readonly={!canEditImmutableTaxonomy}
 					/>
 					<HelpTooltip text="Tipo específico de dispositivo dentro de la categoría principal seleccionada." />
 				</div>
@@ -155,7 +137,7 @@ export const ClasifyMainDeviceInputs = memo(
 						required={requiredBrandId}
 						disabled={disabledBrandId}
 						categoryId={categoryId}
-						readonly={mode === 'edit' || !canEdit}
+						readonly={!canEditImmutableTaxonomy}
 					/>
 					<HelpTooltip text="Fabricante del equipo, filtrado según la categoría elegida." />
 				</div>
@@ -169,7 +151,7 @@ export const ClasifyMainDeviceInputs = memo(
 						name="modelId"
 						isLoading={isLoading}
 						method="form"
-						readonly={mode === 'edit' || !canEdit}
+						readonly={!canEditImmutableTaxonomy}
 						error={errorModelId}
 						required={requiredModelId}
 						disabled={disabledModelId}

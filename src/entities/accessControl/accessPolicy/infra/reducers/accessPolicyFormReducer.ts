@@ -40,6 +40,7 @@ export const initialAccessPolicyState: State = {
 		unidadId: '',
 		permissionGroupIds: [],
 		priority: 1,
+		allowedCategoryIds: null,
 		updatedAt: undefined
 	},
 	errors: {
@@ -79,6 +80,9 @@ export type Action =
 	| { type: 'priority'; payload: { value: AccessPolicyParams['priority'] } }
 	| { type: 'addPermissionGroup'; payload: { value: string } }
 	| { type: 'removePermissionGroup'; payload: { value: string } }
+	| { type: 'allowedCategoryIds'; payload: { value: string[] | null } }
+	| { type: 'addCategory'; payload: { value: string } }
+	| { type: 'removeCategory'; payload: { value: string } }
 
 /**
  * `AccessPolicyFormReducer`
@@ -165,6 +169,38 @@ export const accessPolicyFormReducer = (state: State, action: Action): State => 
 					permissionGroupIds: state.formData.permissionGroupIds.filter(
 						c => c !== permissionsGroups
 					)
+				}
+			}
+		}
+		case 'allowedCategoryIds': {
+			return {
+				...state,
+				formData: {
+					...state.formData,
+					allowedCategoryIds: action.payload.value
+				}
+			}
+		}
+		case 'addCategory': {
+			const categoryId = action.payload.value
+			const current = state.formData.allowedCategoryIds ?? []
+			if (current.includes(categoryId)) return state
+			return {
+				...state,
+				formData: {
+					...state.formData,
+					allowedCategoryIds: [...current, categoryId]
+				}
+			}
+		}
+		case 'removeCategory': {
+			const categoryId = action.payload.value
+			const current = state.formData.allowedCategoryIds ?? []
+			return {
+				...state,
+				formData: {
+					...state.formData,
+					allowedCategoryIds: current.filter(c => c !== categoryId)
 				}
 			}
 		}

@@ -27,16 +27,14 @@ export function Label<T extends string | number | readonly string[]>({
 	id,
 	...props
 }: Props<T>) {
-	const labelClasses = twMerge(
-		cn({
-			['group-focus-within:text-focus']: !disabled,
-			['transform']: (value && !disabled) || transform,
-			['text-error!']: error,
-			['text-success!']: valid,
-			['with-left-icon']: leftIcon
-		}),
-		className
-	)
+	const baseClasses = cn({
+		['group-focus-within:text-focus']: !disabled,
+		['transform']: (value && !disabled) || transform,
+		['text-error!']: error,
+		['text-success!']: valid,
+		['with-left-icon']: leftIcon
+	})
+	const labelClasses = className ? twMerge(baseClasses, className) : baseClasses
 	return (
 		<label className={labelClasses} htmlFor={id} {...props}>
 			{`${label} ${required ? '*' : ''}`}

@@ -14,6 +14,7 @@ interface InputProps<T extends string | number | readonly string[]>
 	errorMessage?: string
 	leftIcon?: React.ReactNode
 	rightIcon?: React.ReactNode
+	rightIconAriaLabel?: string
 	selectInput?: React.ReactNode
 	rightAdorment?: React.ReactNode
 	onRightIconClick?: () => void
@@ -33,6 +34,7 @@ export const Input = memo(
 		label,
 		leftIcon,
 		rightIcon,
+		rightIconAriaLabel,
 		rightAdorment,
 		type,
 		name,
@@ -53,8 +55,10 @@ export const Input = memo(
 				transform={transform}
 				errorMessage={errorMessage}
 				required={required}
+				disabled={disabled || readOnly}
 				leftIcon={leftIcon}
 				rightIcon={rightIcon}
+				rightIconAriaLabel={rightIconAriaLabel}
 				selectInput={selectInput}
 				rightAdorment={rightAdorment}
 				onRightIconClick={onRightIconClick}

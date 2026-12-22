@@ -1,6 +1,5 @@
 import { useCallback, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { useAuthStore } from '@/features/auth/model/useAuthStore'
-import { usePrevious } from '@/shared/lib/hooks/usePrevious'
 import { queryClient } from '@/shared/lib/queryClient'
 import { useUserInitialState } from '../../../entities/user/infra/hooks/useUsersInitialState'
 import { UserCreator } from '../../../entities/user/application/UserCreator'
@@ -30,7 +29,6 @@ export function useUserProfile(defaultState?: DefaultUsers) {
 	const { initialState, mode, resetState, isError, isLoading, isNotFound, onRetry } =
 		useUserInitialState(defaultState ?? initialUserState.formData)
 
-	const prevState = usePrevious(initialState)
 	const [{ formData }, dispatch] = useReducer(userFormReducer, initialUserState)
 
 	useLayoutEffect(() => {
@@ -43,9 +41,9 @@ export function useUserProfile(defaultState?: DefaultUsers) {
 	const resetForm = useCallback(() => {
 		dispatch({
 			type: 'reset',
-			payload: { formData: structuredClone(prevState ?? initialState) }
+			payload: { formData: structuredClone(initialState) }
 		})
-	}, [prevState, initialState])
+	}, [initialState])
 
 	const handleChange = useCallback((name: Action['type'], value: any) => {
 		if (name === 'init' || name === 'reset') return

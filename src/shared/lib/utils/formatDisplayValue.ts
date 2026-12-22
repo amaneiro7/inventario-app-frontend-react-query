@@ -1,9 +1,26 @@
 /**
- * Helper function to render a value, handling arrays by joining them with ' / '.
+ * Helper function to render a history or detail value safely, handling arrays (comma-separated),
+ * booleans, nullish values, and plain objects without `[object Object]`.
  * @param value - The value to render.
- * @returns A string representation of the value.
+ * @returns A human-readable string representation of the value.
  */
-// eslint_disable-next-line @typescript-eslint/no-explicit-any
-export const formatDisplayValue = (value: any): string => {
-	return Array.isArray(value) ? value.join(' / ') : String(value ?? 'Sin asignar')
+export const formatDisplayValue = (value: unknown): string => {
+	if (value === null || value === undefined || value === '') {
+		return 'Sin asignar'
+	}
+	if (Array.isArray(value)) {
+		if (value.length === 0) return 'Sin asignar'
+		return value.map(item => formatDisplayValue(item)).join(', ')
+	}
+	if (typeof value === 'boolean') {
+		return value ? 'Sí' : 'No'
+	}
+	if (typeof value === 'object') {
+		try {
+			return JSON.stringify(value)
+		} catch {
+			return 'Valor complejo'
+		}
+	}
+	return String(value)
 }

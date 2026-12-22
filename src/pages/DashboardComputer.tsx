@@ -5,12 +5,8 @@ import { Seo } from '@/shared/ui/Seo'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/Tabs'
 import { Loading } from '@/shared/ui/Loading'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
-import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
-import { InventorySummarySkeleton } from '@/widgets/InventorySummary/InventorySummarySkeleton'
+import { InventorySummary } from '@/widgets/InventorySummary'
 
-const InventorySummary = lazy(() =>
-	import('@/widgets/InventorySummary').then(m => ({ default: m.InventorySummary }))
-)
 const InventoryOverview = lazy(() =>
 	import('@/widgets/dashboard/InventoryOverview/ui/InventoryOverview').then(m => ({
 		default: m.InventoryOverview
@@ -91,16 +87,9 @@ export default function DashboardComputer() {
 			<Seo title={title} description={description} />
 			<section className="fade-in mb-6">
 				<ErrorBoundary
-					fallback={({ onReset }) => (
-						<WidgetErrorFallback
-							message="No se pudo cargar el resumen del inventario."
-							onReset={onReset}
-						/>
-					)}
+					fallbackMessage="No se pudo cargar el resumen del inventario."
 				>
-					<Suspense fallback={<InventorySummarySkeleton />}>
-						<InventorySummary />
-					</Suspense>
+					<InventorySummary />
 				</ErrorBoundary>
 			</section>
 			<Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-4">
@@ -120,12 +109,7 @@ export default function DashboardComputer() {
 
 				<TabsContent value="overview" className="space-y-4">
 					<ErrorBoundary
-						fallback={({ onReset }) => (
-							<WidgetErrorFallback
-								message="No se pudo cargar la vista general."
-								onReset={onReset}
-							/>
-						)}
+						fallbackMessage="No se pudo cargar la vista general."
 					>
 						<Suspense
 							fallback={<div className="min-h-80 w-full animate-pulse bg-gray-200" />}
@@ -140,12 +124,7 @@ export default function DashboardComputer() {
 
 				<TabsContent value="brands" className="space-y-4">
 					<ErrorBoundary
-						fallback={({ onReset }) => (
-							<WidgetErrorFallback
-								message="No se pudo cargar la distribución por marcas."
-								onReset={onReset}
-							/>
-						)}
+						fallbackMessage="No se pudo cargar la distribución por marcas."
 					>
 						<Suspense
 							fallback={<div className="min-h-80 w-full animate-pulse bg-gray-200" />}
@@ -157,12 +136,7 @@ export default function DashboardComputer() {
 
 				<TabsContent value="models" className="space-y-4">
 					<ErrorBoundary
-						fallback={({ onReset }) => (
-							<WidgetErrorFallback
-								message="No se pudo cargar el desglose por modelos."
-								onReset={onReset}
-							/>
-						)}
+						fallbackMessage="No se pudo cargar el desglose por modelos."
 					>
 						<Suspense
 							fallback={<div className="min-h-80 w-full animate-pulse bg-gray-200" />}
@@ -174,12 +148,7 @@ export default function DashboardComputer() {
 
 				<TabsContent value="geographical" className="space-y-4">
 					<ErrorBoundary
-						fallback={({ onReset }) => (
-							<WidgetErrorFallback
-								message="No se pudo cargar la distribución geográfica."
-								onReset={onReset}
-							/>
-						)}
+						fallbackMessage="No se pudo cargar la distribución geográfica."
 					>
 						<Suspense
 							fallback={<div className="min-h-80 w-full animate-pulse bg-gray-200" />}
@@ -191,12 +160,7 @@ export default function DashboardComputer() {
 
 				<TabsContent value="harddrive" className="space-y-4">
 					<ErrorBoundary
-						fallback={({ onReset }) => (
-							<WidgetErrorFallback
-								message="No se pudo cargar el análisis de discos duros."
-								onReset={onReset}
-							/>
-						)}
+						fallbackMessage="No se pudo cargar el análisis de discos duros."
 					>
 						<Suspense
 							fallback={<div className="min-h-80 w-full animate-pulse bg-gray-200" />}
@@ -208,12 +172,7 @@ export default function DashboardComputer() {
 
 				<TabsContent value="operatingSystem" className="space-y-4">
 					<ErrorBoundary
-						fallback={({ onReset }) => (
-							<WidgetErrorFallback
-								message="No se pudo cargar el análisis de sistemas operativos."
-								onReset={onReset}
-							/>
-						)}
+						fallbackMessage="No se pudo cargar el análisis de sistemas operativos."
 					>
 						<Suspense
 							fallback={<div className="min-h-80 w-full animate-pulse bg-gray-200" />}
@@ -225,12 +184,7 @@ export default function DashboardComputer() {
 
 				<TabsContent value="operatingSystemByRegion" className="space-y-4">
 					<ErrorBoundary
-						fallback={({ onReset }) => (
-							<WidgetErrorFallback
-								message="No se pudo cargar la distribución de S.O. por región."
-								onReset={onReset}
-							/>
-						)}
+						fallbackMessage="No se pudo cargar la distribución de S.O. por región."
 					>
 						<Suspense
 							fallback={<div className="min-h-80 w-full animate-pulse bg-gray-200" />}
@@ -244,12 +198,7 @@ export default function DashboardComputer() {
 
 				<TabsContent value="memoryRam" className="space-y-4">
 					<ErrorBoundary
-						fallback={({ onReset }) => (
-							<WidgetErrorFallback
-								message="No se pudo cargar el análisis de memoria RAM."
-								onReset={onReset}
-							/>
-						)}
+						fallbackMessage="No se pudo cargar el análisis de memoria RAM."
 					>
 						<Suspense
 							fallback={<div className="min-h-80 w-full animate-pulse bg-gray-200" />}
@@ -260,12 +209,7 @@ export default function DashboardComputer() {
 				</TabsContent>
 				<TabsContent value="inventory" className="space-y-4">
 					<ErrorBoundary
-						fallback={({ onReset }) => (
-							<WidgetErrorFallback
-								message="No se pudo cargar la tabla de inventario."
-								onReset={onReset}
-							/>
-						)}
+						fallbackMessage="No se pudo cargar la tabla de inventario."
 					>
 						<Suspense
 							fallback={<div className="min-h-80 w-full animate-pulse bg-gray-200" />}

@@ -1,35 +1,20 @@
 import { lazy, Suspense, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { useShipmentFilter } from '@/entities/shipment/infra/hooks/useShipmentFilter'
-import { PrimaryFilterSkeleton } from '@/widgets/tables/PrimaryFilterSkeleton'
-import { ButtonSectionSkeleton } from '@/shared/ui/ButttonSection/ButtonSectionSkeleton'
-import { TableSkeleton } from '@/widgets/tables/TableSkeleton'
+import { useGetAllShipments } from '@/entities/shipment/infra/hooks/useGetAllShipment'
+import { ListTotalBadge } from '@/shared/ui/Badge/ListTotalBadge'
+import { ListHeaderActions } from '@/shared/ui/ButttonSection/ListHeaderActions'
 import { type FilterAsideRef } from '@/widgets/FilterAside'
-import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
 import CollapsableBoxWrapper from '@/shared/ui/DetailsWrapper/CollapsableBoxWrapper'
-// import { useDownloadExcelService } from '@/hooks/useDownloadExcelService'
-//components
-const DetailsBoxWrapper = lazy(() =>
-	import('@/shared/ui/DetailsWrapper/DetailsBoxWrapper').then(m => ({
-		default: m.DetailsBoxWrapper
-	}))
-)
-const FilterSection = lazy(() =>
-	import('@/shared/ui/FilterSection').then(m => ({ default: m.FilterSection }))
-)
+import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
+import { FilterSection } from '@/shared/ui/FilterSection'
+import { ButtonSection } from '@/shared/ui/ButttonSection/ButtonSection'
+import { SavedFiltersBar } from '@/features/saved-filters/ui/SavedFiltersBar'
+import { ShipmentPrimaryFilter } from '@/features/shipment-filter/ui/ShipmentPrimaryFilter'
+import { TableShipmentWrapper } from '@/widgets/tables/ShipmentTable'
 
 const FilterAside = lazy(() =>
 	import('@/widgets/FilterAside').then(m => ({ default: m.FilterAside }))
-)
-const ButtonSection = lazy(() =>
-	import('@/shared/ui/ButttonSection/ButtonSection').then(m => ({ default: m.ButtonSection }))
-)
-
-const ShipmentPrimaryFilter = lazy(() =>
-	import('@/features/shipment-filter/ui/ShipmentPrimaryFilter').then(m => ({
-		default: m.ShipmentPrimaryFilter
-	}))
 )
 const ShipmentOtherFilter = lazy(() =>
 	import('@/features/shipment-filter/ui/ShipmentOtherFilter').then(m => ({
@@ -37,98 +22,89 @@ const ShipmentOtherFilter = lazy(() =>
 	}))
 )
 
-const TableShipmentWrapper = lazy(() =>
-	import('@/widgets/tables/ShipmentTable').then(m => ({ default: m.TableShipmentWrapper }))
-)
-
 export default function ListShipment() {
 	const filterAsideRef = useRef<FilterAsideRef>(null)
-	const navigate = useNavigate()
-	const { cleanFilters, handlePageSize, handlePageClick, handleSort, handleChange, handleMultipleChange: _handleMultipleChange, ...query } =
-		useShipmentFilter()
+	const {
+		cleanFilters,
+		applySavedFilters,
+		handlePageSize,
+		handlePageClick,
+		handleSort,
+		handleChange,
+		handleMultipleChange: _handleMultipleChange,
+		...query
+	} = useShipmentFilter()
 
-	// const { download, isDownloading } = useDownloadExcelService()
-
-	// const handleDownloadToExcel = async () => {
-	//     await download({ source: 'computer', query })
-	// }
+	const { data: shipments, isLoading: isTotalLoading } = useGetAllShipments(query)
 
 	return (
 		<>
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						onReset={onReset}
-						variant="default"
-						message="Error al cargar los filtros."
-					/>
-				)}
+				fallbackMessage="Error al cargar los filtros."
+					fallbackVariant="default"
 			>
 				<DetailsBoxWrapper>
-					<CollapsableBoxWrapper title="Filtros de búsqueda" isDefaultOpen>
-						<Suspense
-							fallback={
-								<>
-									<PrimaryFilterSkeleton inputQuantity={6} />
-									<ButtonSectionSkeleton hasDownloadButton={false} />
-								</>
-							}
-						>
-							<FilterSection>
-								<ShipmentPrimaryFilter
-									handleChange={handleChange}
-									shipmentCode={query.shipmentCode}
-									status={query.status}
-									destination={query.destination}
-									shipmentDate={query.shipmentDate}
-									deliveryDate={query.deliveryDate}
-									sentBy={query.sentBy}
-								/>
-
-								<Suspense fallback={null}>
-									<FilterAside ref={filterAsideRef}>
-										<ShipmentOtherFilter
-											reason={query.reason}
-											origin={query.origin}
-											receivedBy={query.receivedBy}
-											trackingNumber={query.trackingNumber}
-											observation={query.observation}
-											deviceId={query.deviceId}
-											handleChange={handleChange}
-										/>
-									</FilterAside>
-								</Suspense>
-							</FilterSection>
-
-							<ButtonSection
-								handleClear={cleanFilters}
-								filterButton
-								handleAdd={() => {
-									navigate('/form/shipment/add')
-								}}
-								handleFilter={() => filterAsideRef.current?.handleOpen()}
+					<CollapsableBoxWrapper
+						title="Envíos"
+						titleBadge={
+							<ListTotalBadge
+								total={shipments?.info?.total}
+								isLoading={isTotalLoading}
 							/>
-						</Suspense>
+						}
+						isDefaultOpen
+						headerActions={<ListHeaderActions addUrl="/form/shipment/add" />}
+					>
+						<FilterSection>
+							<ShipmentPrimaryFilter
+								handleChange={handleChange}
+								shipmentCode={query.shipmentCode}
+								status={query.status}
+								destination={query.destination}
+								shipmentDate={query.shipmentDate}
+								deliveryDate={query.deliveryDate}
+								sentBy={query.sentBy}
+							/>
+
+							<Suspense fallback={null}>
+								<FilterAside ref={filterAsideRef}>
+									<ShipmentOtherFilter
+										reason={query.reason}
+										origin={query.origin}
+										receivedBy={query.receivedBy}
+										trackingNumber={query.trackingNumber}
+										observation={query.observation}
+										deviceId={query.deviceId}
+										handleChange={handleChange}
+									/>
+								</FilterAside>
+							</Suspense>
+						</FilterSection>
+
+						<ButtonSection
+							handleClear={cleanFilters}
+							filterButton
+							handleFilter={() => filterAsideRef.current?.handleOpen()}
+						/>
+						<SavedFiltersBar
+							scope="shipment"
+							routePath="/list/shipment"
+							query={query}
+							onApply={applySavedFilters}
+						/>
 					</CollapsableBoxWrapper>
 				</DetailsBoxWrapper>
 			</ErrorBoundary>
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						onReset={onReset}
-						variant="default"
-						message="No se pudo cargar la tabla de datos."
-					/>
-				)}
+				fallbackMessage="No se pudo cargar la tabla de datos."
+					fallbackVariant="default"
 			>
-				<Suspense fallback={<TableSkeleton />}>
-					<TableShipmentWrapper
-						handlePageSize={handlePageSize}
-						handlePageClick={handlePageClick}
-						handleSort={handleSort}
-						query={query}
-					/>
-				</Suspense>
+				<TableShipmentWrapper
+					handlePageSize={handlePageSize}
+					handlePageClick={handlePageClick}
+					handleSort={handleSort}
+					query={query}
+				/>
 			</ErrorBoundary>
 		</>
 	)

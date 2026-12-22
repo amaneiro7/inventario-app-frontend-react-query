@@ -1,47 +1,30 @@
-import { lazy, memo } from 'react'
+import { memo } from 'react'
 import { Input } from '@/shared/ui/Input/Input'
+import { Checkbox } from '@/shared/ui/Checkbox'
+import Typography from '@/shared/ui/Typography'
+import { PermissionGroupTrasnferList } from '@/features/permissions-group-transfer-list/ui/PermissionGroupTransferList'
+import { CategoryTransferList } from '@/entities/category/infra/ui/CategoryTransferList'
+import { RoleCombobox } from '@/entities/role/infra/ui/RoleComboBox'
+import { CargoCombobox } from '@/entities/employee/cargo/infra/ui/CargoComboBox'
+import { UnidadCombobox } from '@/entities/employee/unidad/infra/ui/UnidadComboBox'
+import { HelpTooltip } from '@/shared/ui/HelpTooltip'
 import {
 	type AccessPolicyErrors,
 	type Action,
 	type DefaultAccessPolicy
 } from '@/entities/accessControl/accessPolicy/infra/reducers/accessPolicyFormReducer'
 
-const PermissionGroupTrasnferList = lazy(() =>
-	import('@/features/permissions-group-transfer-list/ui/PermissionGroupTransferList').then(m => ({
-		default: m.PermissionGroupTrasnferList
-	}))
-)
-
-const RoleCombobox = lazy(() =>
-	import('@/entities/role/infra/ui/RoleComboBox').then(m => ({
-		default: m.RoleCombobox
-	}))
-)
-
-const CargoCombobox = lazy(() =>
-	import('@/entities/employee/cargo/infra/ui/CargoComboBox').then(m => ({
-		default: m.CargoCombobox
-	}))
-)
-const UnidadCombobox = lazy(() =>
-	import('@/entities/employee/unidad/infra/ui/UnidadComboBox').then(m => ({
-		default: m.UnidadCombobox
-	}))
-)
-const HelpTooltip = lazy(() =>
-	import('@/shared/ui/HelpTooltip').then(m => ({ default: m.HelpTooltip }))
-)
-
 interface AccessPolicyInputsProps {
 	formData: DefaultAccessPolicy
 	errors?: AccessPolicyErrors
 	isLoading: boolean
 	canEdit?: boolean
-	handleChange: (name: Action['type'], value: string | number) => void
+	handleChange: (name: Action['type'], value: string | number | string[] | null) => void
 }
 
 export const AccessPolicyInputs = memo(
 	({ errors, canEdit, isLoading, formData, handleChange }: AccessPolicyInputsProps) => {
+		const isCategoryRestricted = Array.isArray(formData.allowedCategoryIds)
 		return (
 			<>
 				<div className="grid gap-4 md:grid-cols-2">
@@ -127,6 +110,49 @@ export const AccessPolicyInputs = memo(
 					onAddPermissionGroup={handleChange}
 					onRemovePermissionGroup={handleChange}
 				/>
+
+				<div className="space-y-3 rounded-lg border border-gray-300 p-4">
+					<div className="flex items-start justify-between gap-2">
+						<div className="flex items-center gap-2">
+							<Checkbox
+								id="access-policy-restrict-categories"
+								name="allowedCategoryIds"
+								value={isCategoryRestricted}
+								text="Restringir alcance a categorías de equipos específicas"
+								readOnly={!canEdit}
+								onChange={e =>
+									handleChange(
+										'allowedCategoryIds',
+										e.target.checked ? [] : null
+									)
+								}
+							/>
+							<HelpTooltip text="Permite limitar qué categorías de equipos puede consultar o modificar esta política. Si está desactivado, aplica a todas las categorías (sin restricción)." />
+						</div>
+					</div>
+					{isCategoryRestricted ? (
+						<div className="space-y-2">
+							{formData.allowedCategoryIds?.length === 0 && (
+								<Typography variant="p" option="small" color="gris">
+									Si no seleccionas ninguna categoría, la política se guardará sin
+									restricción (todas las categorías permitidas).
+								</Typography>
+							)}
+							<CategoryTransferList
+								isLoading={isLoading}
+								value={formData.allowedCategoryIds ?? []}
+								name="allowedCategoryIds"
+								readonly={!canEdit}
+								onAddCategory={handleChange}
+								onRemoveCategory={handleChange}
+							/>
+						</div>
+					) : (
+						<Typography variant="p" option="small" color="gris">
+							Alcance actual: Todas / Sin restricción de categorías.
+						</Typography>
+					)}
+				</div>
 			</>
 		)
 	}

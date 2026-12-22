@@ -1,4 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
+import { NotFoundError } from '@/entities/shared/domain/errors/NotFoundError'
+import { ForbiddenError } from '@/entities/shared/domain/errors/ForbiddenError'
 import { DeviceGetter } from '../../application/DeviceGetter'
 import { DeviceGetService } from '../service/deviceGet.service'
 import { type Primitives } from '@/entities/shared/domain/value-objects/Primitives'
@@ -13,26 +15,35 @@ const get = new DeviceGetter(repository)
  * @function
  * @description Hook personalizado para obtener un dispositivo específico por su ID.
  * Utiliza `react-query` para la gestión de la caché y el estado de la petición.
- * @param {object} props - Las propiedades del hook.
- * @param {Primitives<DeviceId>} props.id - El ID del dispositivo a obtener.
- * @returns {object} Un objeto con el estado de la consulta (`data`, `isLoading`, `isError`).
- * @property {import('../../domain/dto/Device.dto').DeviceDto | undefined} data - Los datos del dispositivo obtenidos de la consulta.
- * @property {boolean} isLoading - Indica si la consulta está en curso.
- * @property {boolean} isError - Indica si la consulta ha resultado en un error.
  */
 export function useGetDevice({ id }: { id: Primitives<DeviceId> }): {
 	data: DeviceDto | undefined
 	isLoading: boolean
 	isError: boolean
+	isNotFound: boolean
+	isForbidden: boolean
+	errorMessage?: string
+	refetch: () => Promise<unknown>
 } {
-	const { data, isLoading, isError } = useQuery({
+	const { data, isLoading, isError, error, refetch } = useQuery({
 		queryKey: ['device', id],
-		queryFn: () => get.execute({ id })
+		queryFn: () => get.execute({ id }),
+		enabled: Boolean(id),
+		retry: (failureCount, err) => {
+			if (err instanceof NotFoundError || err instanceof ForbiddenError) {
+				return false
+			}
+			return failureCount < 3
+		}
 	})
 
 	return {
 		data,
 		isLoading,
-		isError
+		isError,
+		isNotFound: isError && error instanceof NotFoundError,
+		isForbidden: isError && error instanceof ForbiddenError,
+		errorMessage: error instanceof Error ? error.message : undefined,
+		refetch
 	}
 }

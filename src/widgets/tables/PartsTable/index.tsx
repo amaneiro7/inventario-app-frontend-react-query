@@ -1,24 +1,13 @@
-import { lazy, memo } from 'react'
+import { memo } from 'react'
 import { useGetAllPartsDevices } from '@/entities/devices/devices/infra/hook/useGetAllPartsDevices'
 import { DevicePartsFilter } from '@/entities/devices/devices/application/parts/DevicePartsFilter'
 import { useTableGenericDeviceBody } from '@/entities/devices/devices/infra/ui/DeviceTable/useTableGenericDeviceBody'
 import { type DeviceBaseFilters } from '@/entities/devices/devices/application/createDeviceQueryParams'
 import { type DeviceDto } from '@/entities/devices/devices/domain/dto/Device.dto'
 
-const TableLayout = lazy(() =>
-	import('@/shared/ui/layouts/TableLayout').then(m => ({ default: m.TableLayout }))
-)
-const TableGenericDeviceBody = lazy(() =>
-	import('@/entities/devices/devices/infra/ui/DeviceTable/TableGenericDeviceBody').then(m => ({
-		default: m.TableGenericDeviceBody
-	}))
-)
-
-const TableGenericDeviceCell = lazy(() =>
-	import('@/entities/devices/devices/infra/ui/DeviceTable/TableGenericDeviceCell').then(m => ({
-		default: m.TableGenericDeviceCell
-	}))
-)
+import { TableLayout } from '@/shared/ui/layouts/TableLayout'
+import { TableGenericDeviceBody } from '@/entities/devices/devices/infra/ui/DeviceTable/TableGenericDeviceBody'
+import { TableGenericDeviceCell } from '@/entities/devices/devices/infra/ui/DeviceTable/TableGenericDeviceCell'
 interface TablePartsWrapperProps {
 	query: DeviceBaseFilters
 	handlePageSize: (pageSize: number) => void

@@ -56,8 +56,12 @@ export class DeviceCreator {
 					device = Device.create(params)
 			}
 
-			// Crea el payload del device.
-			const payload = device.toPrimitives()
+			// Crea el payload del device e incluye version para control de concurrencia optimista al actualizar.
+			const basePayload = device.toPrimitives()
+			const payload =
+				params.id && typeof params.version === 'number'
+					? { ...basePayload, version: params.version }
+					: basePayload
 			// Guarda o actualiza el device basado en si existe un ID.
 			const result = params.id
 				? await this.repository.update({ id: new DeviceId(params.id).value, payload })

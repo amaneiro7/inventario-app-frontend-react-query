@@ -1,22 +1,10 @@
-import { lazy, memo, useState } from 'react'
+import { memo, useState } from 'react'
 import { useEffectAfterMount } from '@/shared/lib/hooks/useEffectAfterMount'
 import { Input } from '@/shared/ui/Input/Input'
 
-const RoleCombobox = lazy(() =>
-	import('@/entities/role/infra/ui/RoleComboBox').then(m => ({
-		default: m.RoleCombobox
-	}))
-)
-const CargoCombobox = lazy(() =>
-	import('@/entities/employee/cargo/infra/ui/CargoComboBox').then(m => ({
-		default: m.CargoCombobox
-	}))
-)
-const UnidadCombobox = lazy(() =>
-	import('@/entities/employee/unidad/infra/ui/UnidadComboBox').then(m => ({
-		default: m.UnidadCombobox
-	}))
-)
+import { RoleCombobox } from '@/entities/role/infra/ui/RoleComboBox'
+import { CargoCombobox } from '@/entities/employee/cargo/infra/ui/CargoComboBox'
+import { UnidadCombobox } from '@/entities/employee/unidad/infra/ui/UnidadComboBox'
 
 interface AccessPolicyFilterProps {
 	name?: string

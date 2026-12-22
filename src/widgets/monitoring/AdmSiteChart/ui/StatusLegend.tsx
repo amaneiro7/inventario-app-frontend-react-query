@@ -5,7 +5,7 @@ import { MapLegendList } from '../../MapChart/ui/MapLegend'
 
 export const StatusLegend = memo(() => {
 	return (
-		<figcaption className="w-fit rounded-lg border bg-white p-3 shadow-md">
+		<figcaption className="border-border bg-card text-card-foreground w-fit rounded-lg border p-3 shadow-md">
 			<Typography
 				id="legend-title"
 				weight="medium"

@@ -7,7 +7,7 @@ export const NetworkLinkListSkeleton = () => {
 				{Array.from({ length: 5 }).map((_, index) => (
 					<div
 						key={index}
-						className="flex items-center justify-between rounded border border-gray-200 p-2 text-xs"
+						className="border-border flex items-center justify-between rounded border p-2 text-xs"
 					>
 						<div className="h-3 w-2/3 rounded bg-gray-200"></div>
 						<div className="h-4 w-12 rounded-full bg-gray-200"></div>

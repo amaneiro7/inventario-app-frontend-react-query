@@ -9,8 +9,7 @@ import { type History } from '@/entities/history/domain/dto/History.dto'
 
 interface ChangeDisplayProps {
 	className?: HTMLElement['className']
-	changes: Record<string, { oldValue: Record<string, any>; newValue: Record<string, any> }>
-
+	changes?: Record<string, { oldValue: unknown; newValue: unknown }> | null
 	action: History['action']
 }
 
@@ -20,7 +19,11 @@ interface ChangeDisplayProps {
  * for display, using a `ASSET_FIELD_LABELS` to provide user-friendly labels for field names.
  */
 export const ChangeDisplay = memo(({ changes, action, className }: ChangeDisplayProps) => {
-	return Object.entries(changes).map(([key, { oldValue, newValue }]) => {
+	const entries = Object.entries(changes ?? {})
+	if (entries.length === 0) {
+		return <p className="text-muted-foreground text-xs">Sin detalle de cambios de campos.</p>
+	}
+	return entries.map(([key, { oldValue, newValue }]) => {
 		const title = ASSET_FIELD_LABELS[key] ?? key
 		const hasChanged = action !== HistoryActionTypes.CREATE
 		return (

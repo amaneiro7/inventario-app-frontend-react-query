@@ -12,13 +12,13 @@ interface Props
 const Color = {
 	orange: 'naranja-400',
 	blue: 'azul',
-	green: 'verder',
+	green: 'verde',
 	red: 'rojo'
 } as const
 
 export const DetailsWrapper = memo(({ borderColor = 'blue', children, ...props }: Props) => {
 	const classes = twMerge(
-		'w-full h-full mx-auto flex flex-col gap-4 p-4 mb-5 border-t-2 rounded bg-gray-200',
+		'mx-auto mb-5 flex h-full w-full flex-col gap-4 rounded border-t-2 bg-gray-200 p-4 dark:bg-slate-900/60',
 		cn({
 			[`border-${Color[borderColor]}`]: borderColor
 		}),

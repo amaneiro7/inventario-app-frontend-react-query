@@ -14,7 +14,7 @@ export function EvaluationHardwarePieChart({
 }) {
 	const { apto, noApto, pieChartData, total } = useEvaluationHardwareChart({ summary })
 	return (
-		<section className="h-100 rounded-lg border bg-slate-100 shadow-lg">
+		<section className="border-border h-100 rounded-lg border bg-slate-100 shadow-lg dark:bg-slate-900/70">
 			<h2 className="sr-only">Resumen de Aptitud de Equipos</h2>
 
 			<p className="sr-only">

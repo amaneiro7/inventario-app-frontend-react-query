@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { DeviceGetAllService } from '@/entities/devices/devices/infra/service/deviceGetAll.service'
 import { DeviceFinantialPrinterFilter } from '../../application/finantialPrinter/DeviceFinantialPrinterFilter'
 import { REFETCH_INTERVAL_IN_MS } from '../../domain/entity/refetchIntervalInMs'
@@ -17,7 +17,8 @@ export const useGetAllFinantialPrinterDevices = (query: DeviceBaseFilters) => {
 		queryFn: () => getAll.search(query),
 		staleTime: 60 * 1000,
 		refetchOnMount: true,
-		refetchInterval: REFETCH_INTERVAL_IN_MS
+		refetchInterval: REFETCH_INTERVAL_IN_MS,
+		placeholderData: keepPreviousData
 	})
 
 	return {

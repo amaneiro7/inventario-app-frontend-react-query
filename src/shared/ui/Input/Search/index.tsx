@@ -70,12 +70,15 @@ export function SearchInput<
 	}
 
 	const onHandleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+		if (value) {
+			onChangeValue('')
+		}
 		handleChange(event.target.value)
 	}
 
 	return (
-		<div className="relative flex h-16 w-full items-end md:max-w-sm lg:max-w-md">
-			<Typography className="mt-3 self-start pr-2" variant="p" color="gris">
+		<div className="relative flex w-full items-start pt-1 md:max-w-sm lg:max-w-md">
+			<Typography className="mt-2 shrink-0 pr-2" variant="p" color="gris">
 				Buscar:
 			</Typography>
 			<InputBase
@@ -115,10 +118,11 @@ export function SearchInput<
 			<SearchLink
 				onClick={() => {
 					handleChange('')
+					onChangeValue('')
 				}}
 				title={title}
 				to={url}
-				isDisabled={!search}
+				isDisabled={!value}
 			/>
 		</div>
 	)

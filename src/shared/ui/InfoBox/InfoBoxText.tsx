@@ -21,13 +21,12 @@ export const InfoBoxText = memo(({ desc, text, className }: InfoBoxTextProps) =>
 	return (
 		<Typography
 			variant="p"
-			color="gray-600"
 			align="left"
 			weight="normal"
 			option="small"
-			className={cn('text-pretty', className)}
+			className={cn('text-muted-foreground text-pretty', className)}
 		>
-			<b>{`${desc}: `}</b>
+			<b className="text-foreground">{`${desc}: `}</b>
 			{text}
 		</Typography>
 	)

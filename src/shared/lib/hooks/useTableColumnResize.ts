@@ -189,6 +189,25 @@ export function useTableColumnResize<K extends string>({
 		[defaultWidths, persistWidths]
 	)
 
+	const autoFitColumnWidth = useCallback(
+		(column: K, measuredWidth: number) => {
+			const fitted = clampColumnWidth(measuredWidth, minWidth, maxWidth)
+			setWidths(prev => {
+				const currentWidth = prev[column] ?? defaultWidths[column]
+				const nextWidth =
+					Math.abs(currentWidth - fitted) <= 2 ? defaultWidths[column] : fitted
+				if (nextWidth === currentWidth) {
+					return prev
+				}
+				const updated = { ...prev, [column]: nextWidth }
+				widthsRef.current = updated
+				persistWidths(updated)
+				return updated
+			})
+		},
+		[defaultWidths, maxWidth, minWidth, persistWidths]
+	)
+
 	const resetAllWidths = useCallback(() => {
 		const reset = { ...defaultWidths }
 		widthsRef.current = reset
@@ -220,6 +239,7 @@ export function useTableColumnResize<K extends string>({
 				startResize(column, event),
 			onResizeNudge: (deltaPx: number) => nudgeColumnWidth(column, deltaPx),
 			onResizeReset: () => resetColumnWidth(column),
+			onResizeAutoFit: (measuredWidth: number) => autoFitColumnWidth(column, measuredWidth),
 			shouldIgnoreSortClick: shouldIgnoreHeaderClick,
 			resizeLabel: `Redimensionar columna ${label}`
 		}),
@@ -229,6 +249,7 @@ export function useTableColumnResize<K extends string>({
 			startResize,
 			nudgeColumnWidth,
 			resetColumnWidth,
+			autoFitColumnWidth,
 			shouldIgnoreHeaderClick
 		]
 	)
@@ -240,6 +261,7 @@ export function useTableColumnResize<K extends string>({
 		startResize,
 		nudgeColumnWidth,
 		resetColumnWidth,
+		autoFitColumnWidth,
 		resetAllWidths,
 		shouldIgnoreHeaderClick,
 		getResizeProps

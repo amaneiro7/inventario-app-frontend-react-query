@@ -2,7 +2,6 @@ import { lazy, Suspense } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/Tabs'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
-import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
 import { TableSkeleton } from '@/widgets/tables/TableSkeleton'
 
 const AccessPolicyList = lazy(() =>
@@ -33,13 +32,8 @@ export default function ListAccessControl() {
 	return (
 		<>
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						onReset={onReset}
-						variant="default"
-						message="Error al cargar los filtros."
-					/>
-				)}
+				fallbackMessage="Error al cargar los filtros."
+					fallbackVariant="default"
 			>
 				<Tabs
 					value={activeTab}
@@ -53,12 +47,7 @@ export default function ListAccessControl() {
 					</TabsList>
 					<TabsContent value="policies">
 						<ErrorBoundary
-							fallback={({ onReset }) => (
-								<WidgetErrorFallback
-									onReset={onReset}
-									message="No se pudieron cargar las políticas de acceso."
-								/>
-							)}
+							fallbackMessage="No se pudieron cargar las políticas de acceso."
 						>
 							<Suspense fallback={<TableSkeleton />}>
 								<AccessPolicyList />
@@ -67,12 +56,7 @@ export default function ListAccessControl() {
 					</TabsContent>
 					<TabsContent value="groups">
 						<ErrorBoundary
-							fallback={({ onReset }) => (
-								<WidgetErrorFallback
-									onReset={onReset}
-									message="No se pudieron cargar los grupos de permisos."
-								/>
-							)}
+							fallbackMessage="No se pudieron cargar los grupos de permisos."
 						>
 							<Suspense fallback={<TableSkeleton />}>
 								<PermissionGroupList />
@@ -81,12 +65,7 @@ export default function ListAccessControl() {
 					</TabsContent>
 					<TabsContent value="permissions">
 						<ErrorBoundary
-							fallback={({ onReset }) => (
-								<WidgetErrorFallback
-									onReset={onReset}
-									message="No se pudieron cargar los permisos."
-								/>
-							)}
+							fallbackMessage="No se pudieron cargar los permisos."
 						>
 							<Suspense fallback={<TableSkeleton />}>
 								<PermissionList />

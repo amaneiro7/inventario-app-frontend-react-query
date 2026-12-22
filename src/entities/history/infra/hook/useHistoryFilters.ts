@@ -11,6 +11,7 @@ export function useHistoryFilter() {
 	return useGenericFilter<HistoryFilters>({
 		defaultPageSize: HistoryGetByCriteria.defaultPageSize,
 		filterKeys: [
+			'entityType',
 			'action',
 			'deviceId',
 			'employeeId',

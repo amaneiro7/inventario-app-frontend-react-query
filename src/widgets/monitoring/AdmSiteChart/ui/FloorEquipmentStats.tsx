@@ -50,7 +50,7 @@ export const FloorEquipmentStats = ({ selectedFloor, allFloors }: FloorEquipment
 
 							<div className="flex items-center justify-between">
 								<span className="text-sm">Mejor piso (% online):</span>
-								<span className="font-semibold text-green-600">
+								<span className="font-semibold text-green-600 dark:text-emerald-400">
 									Piso{' '}
 									{
 										allFloors.reduce((best, floor) =>
@@ -87,12 +87,12 @@ export const FloorEquipmentStats = ({ selectedFloor, allFloors }: FloorEquipment
 									return (
 										<div
 											key={floor.floor}
-											className="flex items-center justify-between rounded bg-gray-50 p-2"
+											className="bg-muted/60 flex items-center justify-between rounded p-2"
 										>
 											<span className="text-sm font-medium">
 												#{index + 1} - Piso {floor.floor}
 											</span>
-											<span className="text-sm font-semibold text-green-600">
+											<span className="text-sm font-semibold text-green-600 dark:text-emerald-400">
 												{percentage}%
 											</span>
 										</div>
@@ -125,22 +125,22 @@ export const FloorEquipmentStats = ({ selectedFloor, allFloors }: FloorEquipment
 				</CardHeader>
 				<CardContent className="space-y-4">
 					<div className="grid grid-cols-2 gap-4">
-						<div className="rounded-lg bg-green-50 p-3 text-center">
-							<Power className="mx-auto mb-1 h-6 w-6 text-green-600" />
-							<div className="text-2xl font-bold text-green-600">
+						<div className="rounded-lg border border-green-200/70 bg-green-50 p-3 text-center dark:border-emerald-900/60 dark:bg-emerald-950/40">
+							<Power className="mx-auto mb-1 h-6 w-6 text-green-600 dark:text-emerald-400" />
+							<div className="text-2xl font-bold text-green-600 dark:text-emerald-400">
 								{selectedFloor.onlineEquipment}
 							</div>
-							<div className="text-sm text-green-700">
+							<div className="text-sm text-green-700 dark:text-emerald-300">
 								Online ({onlinePercentage}%)
 							</div>
 						</div>
 
-						<div className="rounded-lg bg-red-50 p-3 text-center">
-							<PowerOff className="mx-auto mb-1 h-6 w-6 text-red-600" />
-							<div className="text-2xl font-bold text-red-600">
+						<div className="rounded-lg border border-red-200/70 bg-red-50 p-3 text-center dark:border-rose-900/60 dark:bg-rose-950/40">
+							<PowerOff className="mx-auto mb-1 h-6 w-6 text-red-600 dark:text-rose-400" />
+							<div className="text-2xl font-bold text-red-600 dark:text-rose-400">
 								{selectedFloor.offlineEquipment}
 							</div>
-							<div className="text-sm text-red-700">
+							<div className="text-sm text-red-700 dark:text-rose-300">
 								Offline ({offlinePercentage}%)
 							</div>
 						</div>
@@ -173,7 +173,7 @@ export const FloorEquipmentStats = ({ selectedFloor, allFloors }: FloorEquipment
 				</CardHeader>
 				<CardContent>
 					<div className="space-y-3">
-						<div className="h-3 w-full rounded-full bg-gray-200">
+						<div className="h-3 w-full rounded-full bg-gray-200 dark:bg-slate-800">
 							<div
 								className="h-3 rounded-full bg-green-500 transition-all duration-300"
 								style={{ width: `${onlinePercentage}%` }}
@@ -181,15 +181,19 @@ export const FloorEquipmentStats = ({ selectedFloor, allFloors }: FloorEquipment
 						</div>
 
 						<div className="flex justify-between text-sm">
-							<span className="text-green-600">Online: {onlinePercentage}%</span>
-							<span className="text-red-600">Offline: {offlinePercentage}%</span>
+							<span className="text-green-600 dark:text-emerald-400">
+								Online: {onlinePercentage}%
+							</span>
+							<span className="text-red-600 dark:text-rose-400">
+								Offline: {offlinePercentage}%
+							</span>
 						</div>
 
-						<div className="mt-4 rounded-lg bg-blue-50 p-3">
+						<div className="mt-4 rounded-lg border border-blue-200/70 bg-blue-50 p-3 dark:border-blue-900/60 dark:bg-blue-950/40">
 							<div className="text-sm">
 								<strong>Estado General:</strong>
 								<span
-									className={`ml-2 ${parseFloat(onlinePercentage) >= 85 ? 'text-green-600' : parseFloat(onlinePercentage) >= 70 ? 'text-yellow-600' : 'text-red-600'}`}
+									className={`ml-2 ${parseFloat(onlinePercentage) >= 85 ? 'text-green-600 dark:text-emerald-400' : parseFloat(onlinePercentage) >= 70 ? 'text-yellow-600 dark:text-amber-400' : 'text-red-600 dark:text-rose-400'}`}
 								>
 									{parseFloat(onlinePercentage) >= 85
 										? 'Excelente'

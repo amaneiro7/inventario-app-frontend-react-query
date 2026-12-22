@@ -1,4 +1,5 @@
-import { lazy, memo } from 'react'
+import { memo } from 'react'
+import { Link } from 'react-router-dom'
 import { MapPin } from 'lucide-react'
 import { useGetAllLocations } from '@/entities/locations/locations/infra/hook/useGetAllLocation'
 import { cn } from '@/shared/lib/utils'
@@ -8,19 +9,11 @@ import { LOCATION_STATUS_CONFIG } from './locationStatusConfig'
 import { type LocationStatusByName } from '@/entities/locations/locationStatus/domain/entity/LocationStatusOptionsByName'
 import { type LocationFilters } from '@/entities/locations/locations/application/CreateLocationQueryParams'
 
-const InfoBox = lazy(() =>
-	import('@/shared/ui/InfoBox/InfoBox').then(m => ({ default: m.InfoBox }))
-)
-const InfoBoxTitle = lazy(() =>
-	import('@/shared/ui/InfoBox/InfoBoxTitle').then(m => ({ default: m.InfoBoxTitle }))
-)
-const InfoBoxText = lazy(() =>
-	import('@/shared/ui/InfoBox/InfoBoxText').then(m => ({ default: m.InfoBoxText }))
-)
-const PaginationBar = lazy(() =>
-	import('@/shared/ui/Pagination/PaginationBar').then(m => ({ default: m.PaginationBar }))
-)
-const TabsNav = lazy(() => import('@/shared/ui/Tabs/TabsNav').then(m => ({ default: m.TabsNav })))
+import { InfoBox } from '@/shared/ui/InfoBox/InfoBox'
+import { InfoBoxTitle } from '@/shared/ui/InfoBox/InfoBoxTitle'
+import { InfoBoxText } from '@/shared/ui/InfoBox/InfoBoxText'
+import { PaginationBar } from '@/shared/ui/Pagination/PaginationBar'
+import { TabsNav } from '@/shared/ui/Tabs/TabsNav'
 
 interface LocationDataWrapperProps {
 	query: LocationFilters
@@ -81,9 +74,9 @@ export const LocationDataWrapper = memo(
 							<LocationInfoBoxSkeleton key={`location-skeleton-${index}`} />
 						))
 					) : displayLocations.length === 0 ? (
-						<output className="col-span-full block py-8 text-center text-gray-600">
+						<output className="text-muted-foreground col-span-full block py-8 text-center">
 							<MapPin
-								className="mx-auto mb-4 h-12 w-12 text-gray-400"
+								className="text-muted-foreground/70 mx-auto mb-4 h-12 w-12"
 								aria-hidden="true"
 							/>
 							<p className="mb-2 text-lg font-semibold">
@@ -97,8 +90,9 @@ export const LocationDataWrapper = memo(
 							const statusConfig = LOCATION_STATUS_CONFIG[
 								statusName as LocationStatusByName
 							] || {
-								colorClass: 'bg-gray-50 border-gray-300', // Default if status is unknown
-								textColorClass: 'text-gray-700',
+								colorClass:
+									'bg-gray-50 border-gray-300 dark:bg-card dark:border-border', // Default if status is unknown
+								textColorClass: 'text-gray-700 dark:text-slate-300',
 								icon: MapPin, // Default icon
 								displayName: statusName // Fallback name
 							}
@@ -170,6 +164,16 @@ export const LocationDataWrapper = memo(
 									)}
 
 									<InfoBoxText desc="Subnet" text={location?.subnet ?? 'N/A'} />
+									{location?.id && (
+										<div className="mt-2 flex justify-end border-t border-black/10 pt-2 dark:border-white/10">
+											<Link
+												to={`/location/${encodeURIComponent(location.id)}`}
+												className="text-azul dark:text-azul-300 text-xs font-semibold hover:underline"
+											>
+												Ver ficha completa
+											</Link>
+										</div>
+									)}
 								</InfoBox>
 							)
 						})

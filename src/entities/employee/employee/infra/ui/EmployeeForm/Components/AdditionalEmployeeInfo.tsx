@@ -1,6 +1,12 @@
-import { lazy, memo } from 'react'
+import { memo } from 'react'
 import Typography from '@/shared/ui/Typography'
 import { StatusOptions } from '@/entities/status/status/domain/entity/StatusOptions'
+import { CargoCombobox } from '@/entities/employee/cargo/infra/ui/CargoComboBox'
+import { LocationCombobox } from '@/entities/locations/locations/infra/ui/LocationComboBox'
+import { UnidadCombobox } from '@/entities/employee/unidad/infra/ui/UnidadComboBox'
+import { PhoneSection } from './PhoneSection'
+import { ExtensionSection } from './ExtensionSection'
+import { HelpTooltip } from '@/shared/ui/HelpTooltip'
 import {
 	type DefaultEmployee,
 	type EmployeeRequired,
@@ -8,30 +14,6 @@ import {
 	type EmployeeDisabled,
 	type Helpers
 } from '@/entities/employee/employee/infra/reducers/employeeFormReducer'
-
-const CargoCombobox = lazy(() =>
-	import('@/entities/employee/cargo/infra/ui/CargoComboBox').then(m => ({
-		default: m.CargoCombobox
-	}))
-)
-const LocationCombobox = lazy(() =>
-	import('@/entities/locations/locations/infra/ui/LocationComboBox').then(m => ({
-		default: m.LocationCombobox
-	}))
-)
-const UnidadCombobox = lazy(() =>
-	import('@/entities/employee/unidad/infra/ui/UnidadComboBox').then(m => ({
-		default: m.UnidadCombobox
-	}))
-)
-
-const PhoneSection = lazy(() => import('./PhoneSection').then(m => ({ default: m.PhoneSection })))
-const ExtensionSection = lazy(() =>
-	import('./ExtensionSection').then(m => ({ default: m.ExtensionSection }))
-)
-const HelpTooltip = lazy(() =>
-	import('@/shared/ui/HelpTooltip').then(m => ({ default: m.HelpTooltip }))
-)
 interface AdditionalEmployeeInfoProps {
 	isLoading: boolean
 	canEdit: boolean

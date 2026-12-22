@@ -2,7 +2,6 @@ import { lazy, Suspense } from 'react'
 import { useCreateCity } from '@/entities/locations/city/infra/hook/useCreateCity'
 import { FormSkeletonLayout } from '@/widgets/FormContainer/FormSkeletonLayout'
 import { CityFormSkeletonLayout } from '@/entities/locations/city/infra/ui/CityFormSkeletonLayout'
-import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
 import { useHasPermission } from '@/features/auth/hook/useHasPermission'
 import { PERMISSIONS } from '@/shared/config/permissions'
@@ -49,13 +48,8 @@ export default function FormCity() {
 			}
 		>
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						onReset={onReset}
-						variant="default"
-						message="No se pudo cargar el formulario."
-					/>
-				)}
+				fallbackMessage="No se pudo cargar el formulario."
+					fallbackVariant="default"
 			>
 				<FormLayout
 					id={key}

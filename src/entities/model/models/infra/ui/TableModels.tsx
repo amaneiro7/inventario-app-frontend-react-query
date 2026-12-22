@@ -1,24 +1,13 @@
 import { lazy, memo, Suspense } from 'react'
 import { useTableGenericDeviceBody } from '@/entities/devices/devices/infra/ui/DeviceTable/useTableGenericDeviceBody'
+import { TableCell } from '@/shared/ui/Table/TableCell'
+import { TableRow } from '@/shared/ui/Table/TableRow'
+import { TableCellOpenIcon } from '@/shared/ui/Table/TableCellOpenIcon'
+import { TableCellError } from '@/shared/ui/Table/TableCellError'
+import { TableCellEmpty } from '@/shared/ui/Table/TableCellEmpty'
+import { Dialog } from '@/shared/ui/Modal/Modal'
 import { type ModelDto } from '@/entities/model/models/domain/dto/Model.dto'
 
-const TableCell = lazy(() =>
-	import('@/shared/ui/Table/TableCell').then(m => ({ default: m.TableCell }))
-)
-const TableRow = lazy(() =>
-	import('@/shared/ui/Table/TableRow').then(m => ({ default: m.TableRow }))
-)
-const TableCellOpenIcon = lazy(() =>
-	import('@/shared/ui/Table/TableCellOpenIcon').then(m => ({ default: m.TableCellOpenIcon }))
-)
-const TableCellError = lazy(() =>
-	import('@/shared/ui/Table/TableCellError').then(m => ({ default: m.TableCellError }))
-)
-const TableCellEmpty = lazy(() =>
-	import('@/shared/ui/Table/TableCellEmpty').then(m => ({ default: m.TableCellEmpty }))
-)
-
-const Dialog = lazy(() => import('@/shared/ui/Modal/Modal').then(m => ({ default: m.Dialog })))
 const DetailsModelModal = lazy(() =>
 	import('./DetailsModelModal').then(m => ({ default: m.DetailsModelModal }))
 )

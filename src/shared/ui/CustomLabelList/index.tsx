@@ -23,7 +23,7 @@ export const CustomLabelList: React.FC<CustomLabelListProps> = ({
 		<text
 			x={Number(x) + Number(width) + 5}
 			y={Number(y) + Number(height) / 2}
-			fill="#666"
+			fill="hsl(var(--muted-foreground))"
 			fontSize={10}
 			textAnchor="start"
 			dominantBaseline="middle"

@@ -10,6 +10,13 @@ interface DetailsPanelCardProps extends React.DetailedHTMLProps<
 	value: string
 	color: ColorType
 }
+const darkValueClassByColor: Partial<Record<ColorType, string>> = {
+	black: 'text-foreground',
+	azul: 'dark:text-azul-300',
+	verde: 'dark:text-emerald-400',
+	rojo: 'dark:text-rose-400'
+}
+
 export const DetailsPanelCard = memo(
 	({ value, color, className, id, title, ...props }: DetailsPanelCardProps) => {
 		return (
@@ -17,7 +24,7 @@ export const DetailsPanelCard = memo(
 				aria-labelledby={id}
 				aria-atomic="true"
 				className={cn(
-					'flex min-h-min flex-col rounded-lg border bg-white p-3 shadow-sm',
+					'border-border bg-card text-card-foreground flex min-h-min flex-col rounded-lg border p-3 shadow-sm',
 					className
 				)}
 				{...props}
@@ -25,10 +32,16 @@ export const DetailsPanelCard = memo(
 				<p id={id} className="sr-only">
 					{title}
 				</p>
-				<Typography variant="p" option="medium" weight="bold" color={color}>
+				<Typography
+					variant="p"
+					option="medium"
+					weight="bold"
+					color={color}
+					className={darkValueClassByColor[color]}
+				>
 					{value}
 				</Typography>
-				<Typography variant="p" option="tiny" color="gray-600">
+				<Typography variant="p" option="tiny" className="text-muted-foreground">
 					{title}
 				</Typography>
 			</output>

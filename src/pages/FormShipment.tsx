@@ -5,7 +5,6 @@ import { FormSkeletonLayout } from '@/widgets/FormContainer/FormSkeletonLayout'
 import { ShipmentFormSkeletonLayout } from '@/entities/shipment/infra/ui/ShipmentFormLayoutSkeleton'
 import { ShipmentDetailsSkeletonLayout } from '@/entities/shipment/infra/ui/ShipmentDetailsLayoutSkeleton'
 import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
-import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
 import { InputFallback } from '@/shared/ui/Loading/InputFallback'
 import { useHasPermission } from '@/features/auth/hook/useHasPermission'
@@ -72,13 +71,8 @@ export default function FormShipment() {
 						}
 					>
 						<ErrorBoundary
-							fallback={({ onReset }) => (
-								<WidgetErrorFallback
-									onReset={onReset}
-									variant="default"
-									message="No se pudo cargar el formulario."
-								/>
-							)}
+							fallbackMessage="No se pudo cargar el formulario."
+					fallbackVariant="default"
 						>
 							<FormLayout
 								id={key}
@@ -122,13 +116,8 @@ export default function FormShipment() {
 				<TabsContent value="details">
 					<DetailsBoxWrapper className="space-y-6 p-6 pt-4 sm:p-8 sm:pt-4">
 						<ErrorBoundary
-							fallback={({ onReset }) => (
-								<WidgetErrorFallback
-									onReset={onReset}
-									variant="default"
-									message="Los detalles del envío no están disponibles."
-								/>
-							)}
+							fallbackMessage="Los detalles del envío no están disponibles."
+					fallbackVariant="default"
 						>
 							<Suspense fallback={<ShipmentDetailsSkeletonLayout />}>
 								<ShipmentDetails data={shipmentData} />

@@ -1,8 +1,8 @@
 import { memo, useState } from 'react'
+import { Plus } from 'lucide-react'
 import { Badge } from '@/shared/ui/Badge'
-import { X, Plus } from 'lucide-react'
+import { IconButton } from '@/shared/ui/Button'
 import { Input } from '@/shared/ui/Input/Input'
-import { AuxiliarButton } from '@/shared/ui/Button/AuxiliarButton'
 import { cleanStringToArray } from '@/shared/lib/utils/cleanStringToArray'
 
 interface SettingArrayInputProps {
@@ -12,8 +12,6 @@ interface SettingArrayInputProps {
 
 export const SettingArrayInput = memo(({ onChange, value }: SettingArrayInputProps) => {
 	const [newItem, setNewItem] = useState('')
-	// Parse the array value (format: "['item1','item2']")
-
 	const arrayItems = cleanStringToArray(value)
 
 	const handleAddItem = () => {
@@ -31,23 +29,22 @@ export const SettingArrayInput = memo(({ onChange, value }: SettingArrayInputPro
 	return (
 		<div className="max-w-md space-y-3">
 			<div className="flex flex-wrap gap-2">
-				{arrayItems.map(item => (
-					<Badge key={item} variant="secondary" className="gap-1">
+				{arrayItems.map((item, index) => (
+					<Badge
+						key={`${item}-${index}`}
+						variant="secondary"
+						onRemove={() => handleRemoveItem(index)}
+						removeLabel={`Eliminar dominio ${item}`}
+					>
 						{item}
-						<button
-							onClick={() => handleRemoveItem(arrayItems.indexOf(item))}
-							className="hover:text-destructive ml-1 transition-colors"
-							type="button"
-						>
-							<X className="h-3 w-3" />
-						</button>
 					</Badge>
 				))}
 			</div>
-			<div className="flex gap-2">
+			<div className="flex items-center gap-2">
 				<Input
 					id="domain-inputs"
 					label=""
+					aria-label="Agregar nuevo dominio"
 					name="Dominios"
 					transform
 					value={newItem}
@@ -60,9 +57,13 @@ export const SettingArrayInput = memo(({ onChange, value }: SettingArrayInputPro
 					}}
 					placeholder="Agregar nuevo dominio..."
 				/>
-				<AuxiliarButton type="button" onClick={handleAddItem} size="icon" variant="outline">
-					<Plus className="h-4 w-4" />
-				</AuxiliarButton>
+				<IconButton
+					label="Agregar dominio"
+					color="outline"
+					size="md"
+					onClick={handleAddItem}
+					icon={<Plus className="h-4 w-4" />}
+				/>
 			</div>
 		</div>
 	)

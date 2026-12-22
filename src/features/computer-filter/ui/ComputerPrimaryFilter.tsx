@@ -1,39 +1,12 @@
-import { lazy, memo } from 'react'
+import { memo } from 'react'
 import { Input } from '@/shared/ui/Input/Input'
+import { CategoryCombobox } from '@/entities/category/infra/ui/CategoryComboBox'
+import { EmployeeCombobox } from '@/entities/employee/employee/infra/ui/EmployeeComboBox'
+import { LocationCombobox } from '@/entities/locations/locations/infra/ui/LocationComboBox'
+import { RegionCombobox } from '@/entities/locations/region/infra/ui/RegionComboBox'
+import { AdministrativeRegionCombobox } from '@/entities/locations/administrativeRegion/infra/ui/AdministrativeRegionComboBox'
+import { UnidadCombobox } from '@/entities/employee/unidad/infra/ui/UnidadComboBox'
 import { useComputerPrimaryFilter } from '../model/useComputerPrimaryFilter'
-
-const CategoryCombobox = lazy(() =>
-	import('@/entities/category/infra/ui/CategoryComboBox').then(m => ({
-		default: m.CategoryCombobox
-	}))
-)
-const EmployeeCombobox = lazy(() =>
-	import('@/entities/employee/employee/infra/ui/EmployeeComboBox').then(m => ({
-		default: m.EmployeeCombobox
-	}))
-)
-const LocationCombobox = lazy(() =>
-	import('@/entities/locations/locations/infra/ui/LocationComboBox').then(m => ({
-		default: m.LocationCombobox
-	}))
-)
-const RegionCombobox = lazy(() =>
-	import('@/entities/locations/region/infra/ui/RegionComboBox').then(m => ({
-		default: m.RegionCombobox
-	}))
-)
-const AdministrativeRegionCombobox = lazy(() =>
-	import('@/entities/locations/administrativeRegion/infra/ui/AdministrativeRegionComboBox').then(
-		m => ({
-			default: m.AdministrativeRegionCombobox
-		})
-	)
-)
-const UnidadCombobox = lazy(() =>
-	import('@/entities/employee/unidad/infra/ui/UnidadComboBox').then(m => ({
-		default: m.UnidadCombobox
-	}))
-)
 
 export const ComputerPrimaryFilter = memo(
 	({

@@ -3,7 +3,6 @@ import { useCreateBrand } from '@/entities/brand/infra/hooks/useCreateBrand'
 import { FormSkeletonLayout } from '@/widgets/FormContainer/FormSkeletonLayout'
 import { BrandFormSkeletonLayout } from '@/entities/brand/infra/ui/BrandFormLayoutSkeleton'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
-import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
 import { InputFallback } from '@/shared/ui/Loading/InputFallback'
 import { useHasPermission } from '@/features/auth/hook/useHasPermission'
 import { PERMISSIONS } from '@/shared/config/permissions'
@@ -49,13 +48,8 @@ export default function FormBrand() {
 			}
 		>
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						onReset={onReset}
-						variant="default"
-						message="No se pudo cargar el formulario."
-					/>
-				)}
+				fallbackMessage="No se pudo cargar el formulario."
+					fallbackVariant="default"
 			>
 				<FormLayout
 					id={key}

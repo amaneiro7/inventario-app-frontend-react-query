@@ -2,7 +2,6 @@ import { lazy, Suspense, useMemo } from 'react'
 import { useInventoryOverview } from '../model/useInventoryOverview'
 import { BASIC_COLORS_MAP } from '@/shared/lib/utils/colores'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
-import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
 import { InventoryOverviewSkeleton } from './InventoryOverviewSkeleton'
 import { type ComputerDashboardDto } from '@/entities/devices/dashboard/domain/dto/ComputerDashboard.dto'
 
@@ -45,12 +44,7 @@ export const InventoryOverview = ({ categoryData, statusData }: InventoryOvervie
 	return (
 		<div className="grid grid-cols-[repeat(auto-fit,minmax(450px,1fr))] gap-4">
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						message="No se pudo cargar la distribución por tipo de sitio."
-						onReset={onReset}
-					/>
-				)}
+				fallbackMessage="No se pudo cargar la distribución por tipo de sitio."
 			>
 				<DeviceByTypeOfSite
 					categoryData={categoryData}
@@ -62,12 +56,7 @@ export const InventoryOverview = ({ categoryData, statusData }: InventoryOvervie
 				/>
 			</ErrorBoundary>
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						message="No se pudo cargar la distribución por estatus."
-						onReset={onReset}
-					/>
-				)}
+				fallbackMessage="No se pudo cargar la distribución por estatus."
 			>
 				<Suspense fallback={<InventoryOverviewSkeleton />}>
 					<PieCard
@@ -81,12 +70,7 @@ export const InventoryOverview = ({ categoryData, statusData }: InventoryOvervie
 				</Suspense>
 			</ErrorBoundary>
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						message="No se pudo cargar la distribución por categoría."
-						onReset={onReset}
-					/>
-				)}
+				fallbackMessage="No se pudo cargar la distribución por categoría."
 			>
 				<Suspense fallback={<InventoryOverviewSkeleton />}>
 					<DeviceDistributionByCategory categoryData={categoryData} />
@@ -94,12 +78,7 @@ export const InventoryOverview = ({ categoryData, statusData }: InventoryOvervie
 			</ErrorBoundary>
 			{/* New Triple Bar Chart showing all equipment by category and site type */}
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						message="No se pudo cargar la distribución detallada por sitio."
-						onReset={onReset}
-					/>
-				)}
+				fallbackMessage="No se pudo cargar la distribución detallada por sitio."
 			>
 				<Suspense fallback={<InventoryOverviewSkeleton />}>
 					<DistributionByTypeOfSite

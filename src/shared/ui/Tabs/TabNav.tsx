@@ -12,10 +12,10 @@ interface Props
 export function TabNav({ displayName, id, value, active, handleClick, ...props }: Props) {
 	return (
 		<button
-			className={`flex h-7 items-center justify-center rounded-t-md p-4 px-4 text-center text-xs will-change-auto ${
+			className={`flex h-7 items-center justify-center rounded-t-md p-4 px-4 text-center text-xs transition-colors will-change-auto ${
 				active
-					? 'bg-azul cursor-default font-bold text-white'
-					: 'bg-azul/10 text-azul cursor-pointer font-medium hover:bg-slate-200'
+					? 'bg-azul dark:bg-azul-700 cursor-default font-bold text-white'
+					: 'bg-azul/10 text-azul cursor-pointer font-medium hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
 			}`}
 			{...props}
 			value={value}

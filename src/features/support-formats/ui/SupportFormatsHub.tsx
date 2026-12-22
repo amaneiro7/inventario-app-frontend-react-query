@@ -13,29 +13,24 @@ const CapacityAnalysisTab = lazy(() =>
 
 export function SupportFormatsHub() {
 	return (
-		<div className="mx-auto max-w-6xl space-y-6 pb-8">
-			<header className="space-y-1">
-				<Typography variant="h1" color="azul" weight="bold">
-					Formatos de Soporte Técnico
-				</Typography>
-				<Typography variant="p" color="gris" option="small">
-					Genera e imprime los formatos oficiales de BNC autocompletando información desde
-					el inventario y los usuarios registrados.
-				</Typography>
-			</header>
+		<div className="mx-auto w-full max-w-6xl space-y-5 pb-8">
+			<Typography variant="p" color="gris" option="small">
+				Autocompleta información desde el inventario y los usuarios registrados, o ajusta
+				los campos manualmente antes de imprimir.
+			</Typography>
 
 			<Tabs defaultValue="installation" className="w-full space-y-4">
 				<TabsList className="grid h-auto w-full grid-cols-1 gap-1 sm:grid-cols-3">
 					<TabsTrigger value="installation" className="gap-2 py-2">
-						<Laptop className="h-4 w-4 shrink-0" />
+						<Laptop className="h-4 w-4 shrink-0" aria-hidden="true" />
 						<span>Control de Instalación de Equipos</span>
 					</TabsTrigger>
 					<TabsTrigger value="transfer" className="gap-2 py-2">
-						<Truck className="h-4 w-4 shrink-0" />
+						<Truck className="h-4 w-4 shrink-0" aria-hidden="true" />
 						<span>Traslado de Activos</span>
 					</TabsTrigger>
 					<TabsTrigger value="capacity" className="gap-2 py-2">
-						<FileSpreadsheet className="h-4 w-4 shrink-0" />
+						<FileSpreadsheet className="h-4 w-4 shrink-0" aria-hidden="true" />
 						<span>Análisis de Capacidad</span>
 					</TabsTrigger>
 				</TabsList>
@@ -47,7 +42,7 @@ export function SupportFormatsHub() {
 				<TabsContent value="transfer">
 					<Suspense
 						fallback={
-							<div className="h-64 animate-pulse rounded-xl bg-slate-100" />
+							<div className="bg-muted h-64 animate-pulse rounded-xl" />
 						}
 					>
 						<AssetTransferTab />
@@ -57,7 +52,7 @@ export function SupportFormatsHub() {
 				<TabsContent value="capacity">
 					<Suspense
 						fallback={
-							<div className="h-64 animate-pulse rounded-xl bg-slate-100" />
+							<div className="bg-muted h-64 animate-pulse rounded-xl" />
 						}
 					>
 						<CapacityAnalysisTab />

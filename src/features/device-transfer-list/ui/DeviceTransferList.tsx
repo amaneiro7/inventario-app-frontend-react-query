@@ -65,7 +65,7 @@ export function DeviceTransferList({
 			))}
 
 			{!readonly && (
-				<label className="mb-2 inline-flex cursor-pointer items-center gap-2 text-xs text-slate-700">
+				<label className="mb-2 inline-flex cursor-pointer items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
 					<input
 						type="checkbox"
 						checked={autoIncludePeripherals}
@@ -76,7 +76,9 @@ export function DeviceTransferList({
 						Incluir periféricos vinculados automáticamente al seleccionar un equipo
 					</span>
 					{isFetchingLinked && (
-						<span className="text-azul text-[11px]">(Buscando vínculos...)</span>
+						<span className="text-azul dark:text-azul-300 text-[11px]">
+							(Buscando vínculos...)
+						</span>
 					)}
 				</label>
 			)}
@@ -104,7 +106,7 @@ export function DeviceTransferList({
 					readOnly={readonly}
 					renderOption={DeviceRenderOption}
 				/>
-				<div className="rounded shadow-lg shadow-slate-400">
+				<div className="border-border bg-card overflow-hidden rounded-lg border shadow-sm dark:shadow-black/30">
 					<Typography color="white" className="bg-azul w-full rounded-t px-4 py-2">
 						Dispositivos Seleccionados
 					</Typography>
@@ -153,8 +155,8 @@ export function DeviceTransferList({
 			</div>
 
 			{!readonly && suggestedPeripherals.length > 0 && (
-				<Alert className="mt-3 border-sky-300 bg-sky-50 text-sky-900">
-					<Monitor className="h-4 w-4 text-sky-700!" />
+				<Alert className="mt-3 border-sky-300 bg-sky-50 text-sky-900 dark:border-sky-900/60 dark:bg-sky-950/40 dark:text-sky-100">
+					<Monitor className="h-4 w-4 text-sky-700! dark:text-sky-400!" />
 					<AlertTitle className="flex flex-wrap items-center justify-between gap-2">
 						<span>Equipos y periféricos vinculados detectados</span>
 						{suggestedPeripherals.length > 1 && (
@@ -177,11 +179,11 @@ export function DeviceTransferList({
 							{suggestedPeripherals.map(item => (
 								<li
 									key={item.id}
-									className="flex flex-wrap items-center justify-between gap-2 rounded border border-sky-200 bg-white/80 px-2.5 py-1.5 text-xs"
+									className="flex flex-wrap items-center justify-between gap-2 rounded border border-sky-200 bg-white/80 px-2.5 py-1.5 text-xs dark:border-sky-900/60 dark:bg-slate-900/70"
 								>
 									<span>
 										<strong>{item.categoryName}</strong> · {item.serial}{' '}
-										<span className="text-sky-700">
+										<span className="text-sky-700 dark:text-sky-300">
 											(
 											{item.relationType === 'peripheral'
 												? `vinculado a ${item.relatedToSerial}`
@@ -192,7 +194,7 @@ export function DeviceTransferList({
 									<button
 										type="button"
 										onClick={() => handleAddSuggestedPeripheral(item.id)}
-										className="inline-flex cursor-pointer items-center gap-1 rounded border border-sky-300 bg-white px-2 py-0.5 font-medium text-sky-800 transition-colors hover:bg-sky-100"
+										className="inline-flex cursor-pointer items-center gap-1 rounded border border-sky-300 bg-white px-2 py-0.5 font-medium text-sky-800 transition-colors hover:bg-sky-100 dark:border-sky-800 dark:bg-slate-800 dark:text-sky-200 dark:hover:bg-sky-900/60"
 									>
 										<Plus className="h-3 w-3" />
 										<span>Agregar</span>

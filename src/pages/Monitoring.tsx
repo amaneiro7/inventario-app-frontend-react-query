@@ -1,42 +1,11 @@
-import { useOutletContext } from 'react-router-dom'
-import { LinkCard } from '@/shared/ui/LinkCard'
-import Typography from '@/shared/ui/Typography'
-import { type IconName } from '@/shared/ui/icon/Icon'
-import { type RouterMetadata } from '@/app/layouts/types/metaData'
+import { ModuleDirectory } from '@/shared/ui/ModuleDirectory'
 
-const Monitoring = () => {
-	const outletContext = useOutletContext<RouterMetadata[]>()
-	// Mapear los metadatos de las rutas permitidas al formato de LinkCard
-	const monitorings: {
-		title: string
-		description: string
-		iconName: IconName
-		to: string
-	}[] = outletContext.map(metadata => ({
-		title: metadata.title.split(' | ')[0], // Título limpio
-		description: metadata.description.split('.')[0] + '.', // Descripción limpia
-		iconName: metadata?.iconName ?? 'box',
-		to: metadata.pathSegment ?? '' // La ruta relativa
-	}))
+const Monitoring = () => (
+	<ModuleDirectory
+		accent="emerald"
+		emptyMessage="No hay paneles de monitoreo disponibles para tu perfil de usuario."
+		searchPlaceholder="Buscar panel de monitoreo..."
+	/>
+)
 
-	if (monitorings.length === 0) {
-		return (
-			<div className="rounded-lg border border-yellow-200 bg-yellow-50 p-8 text-center">
-				<Typography variant="p" color="amarillo">
-					No hay paneles de monitoreo disponibles para tu perfil de usuario.
-				</Typography>
-			</div>
-		)
-	}
-
-	return (
-		<>
-			<div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-				{monitorings.map(monitoring => (
-					<LinkCard key={monitoring.title} {...monitoring} />
-				))}
-			</div>
-		</>
-	)
-}
 export default Monitoring

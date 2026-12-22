@@ -2,7 +2,6 @@ import { lazy, Suspense } from 'react'
 import { useCreateISPLink } from '@/entities/locations/ispLinks/infra/hook/useCreateISPLink'
 import { FormSkeletonLayout } from '@/widgets/FormContainer/FormSkeletonLayout'
 import { ISPLinkFormSkeletonLayout } from '@/entities/locations/ispLinks/infra/ui/ISPLinkFormSkeletonLayout'
-import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
 import { useHasPermission } from '@/features/auth/hook/useHasPermission'
 import { PERMISSIONS } from '@/shared/config/permissions'
@@ -51,13 +50,8 @@ export default function FormISPLink() {
 			}
 		>
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						onReset={onReset}
-						variant="default"
-						message="No se pudo cargar el formulario."
-					/>
-				)}
+				fallbackMessage="No se pudo cargar el formulario."
+					fallbackVariant="default"
 			>
 				<FormLayout
 					id={key}

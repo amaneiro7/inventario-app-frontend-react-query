@@ -20,7 +20,7 @@ const BreadcrumbList = React.forwardRef<HTMLOListElement, React.ComponentPropsWi
 		<ol
 			ref={ref}
 			className={cn(
-				'text-azul-800 wrap-break-words flex flex-wrap items-center gap-1.5 text-sm sm:gap-2.5',
+				'text-azul-800 wrap-break-words flex flex-wrap items-center gap-1.5 text-sm sm:gap-2.5 dark:text-slate-400',
 				className
 			)}
 			{...props}
@@ -47,7 +47,10 @@ const BreadcrumbLink = React.forwardRef<
 	return (
 		<Comp
 			ref={ref}
-			className={cn('hover:text-azul-900 transition-colors hover:font-medium', className)}
+			className={cn(
+				'hover:text-azul-900 dark:hover:text-azul-300 transition-colors hover:font-medium',
+				className
+			)}
 			{...props}
 		/>
 	)
@@ -60,7 +63,7 @@ const BreadcrumbPage = React.forwardRef<HTMLSpanElement, React.ComponentPropsWit
 			ref={ref}
 			aria-disabled="true"
 			aria-current="page"
-			className={cn('text-azul font-bold', className)}
+			className={cn('text-azul dark:text-azul-300 font-bold', className)}
 			{...props}
 		/>
 	)

@@ -1,11 +1,14 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import ErrorPage from '@/pages/500'
+import { WidgetErrorFallback } from './WidgetErrorFallback'
 
 // Definimos las props que nuestro ErrorBoundary aceptará
 interface Props {
 	children?: ReactNode // Los componentes hijos que este límite protegerá
 	// El fallback puede ser un componente o una función que recibe `onReset` y devuelve un componente
 	fallback?: ReactNode | ((props: { onReset: () => void }) => ReactNode)
+	fallbackMessage?: string
+	fallbackVariant?: 'default' | 'compact'
 }
 
 // Definimos el estado interno del componente
@@ -71,6 +74,20 @@ export class ErrorBoundary extends Component<Props, State> {
 			// Si es un componente de React, lo renderizamos directamente
 			if (this.props.fallback) {
 				return this.props.fallback
+			}
+
+			// Si se especificó un mensaje o variante de fallback, usamos WidgetErrorFallback con onReset estable
+			if (
+				this.props.fallbackMessage !== undefined ||
+				this.props.fallbackVariant !== undefined
+			) {
+				return (
+					<WidgetErrorFallback
+						onReset={this.handleReset}
+						message={this.props.fallbackMessage}
+						variant={this.props.fallbackVariant}
+					/>
+				)
 			}
 
 			// Si no se proporciona fallback, usamos la página de error por defecto

@@ -1,30 +1,14 @@
 import { Plus, Trash2 } from 'lucide-react'
+import Button, { IconButton } from '@/shared/ui/Button'
+import {
+	CompactInput,
+	CompactTextarea,
+	compactFieldControlClass
+} from '@/shared/ui/Input/CompactField'
 import {
 	type InstallationControlData,
 	type InstallationControlDeviceRow
 } from '../model/buildInstallationControlHtml'
-
-interface FieldInputProps {
-	label: string
-	value: string
-	onChange: (value: string) => void
-	placeholder?: string
-}
-
-function FieldInput({ label, value, onChange, placeholder }: FieldInputProps) {
-	return (
-		<label className="flex flex-col gap-1 text-xs">
-			<span className="font-medium text-slate-700">{label}</span>
-			<input
-				type="text"
-				value={value}
-				placeholder={placeholder}
-				onChange={event => onChange(event.target.value)}
-				className="focus:border-azul focus:ring-azul/20 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 transition-colors focus:ring-2 focus:outline-hidden"
-			/>
-		</label>
-	)
-}
 
 interface InstallationControlFieldsProps {
 	data: InstallationControlData
@@ -112,7 +96,7 @@ export function InstallationControlFields({
 	return (
 		<div className="space-y-5">
 			<div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
-				<FieldInput
+				<CompactInput
 					label="Fecha del documento"
 					value={data.fecha}
 					placeholder="DD/MM/YYYY"
@@ -125,18 +109,18 @@ export function InstallationControlFields({
 						})
 					}
 				/>
-				<FieldInput
+				<CompactInput
 					label="Analista responsable"
 					value={data.analistaResponsable}
 					placeholder="Nombre del analista"
 					onChange={value => onChange({ ...data, analistaResponsable: value })}
 				/>
-				<FieldInput
+				<CompactInput
 					label="Fecha firma analista"
 					value={data.fechaFirmaAnalista}
 					onChange={value => onChange({ ...data, fechaFirmaAnalista: value })}
 				/>
-				<FieldInput
+				<CompactInput
 					label="Fecha firma usuario"
 					value={data.fechaFirmaUsuario}
 					onChange={value => onChange({ ...data, fechaFirmaUsuario: value })}
@@ -144,19 +128,20 @@ export function InstallationControlFields({
 			</div>
 
 			{allowEditEquipmentRows && (
-				<section className="rounded-lg border border-slate-200 bg-slate-50/70 p-3">
+				<section className="border-border bg-surface-subtle rounded-lg border p-3">
 					<div className="mb-2 flex items-center justify-between gap-2">
-						<h4 className="text-azul text-xs font-bold uppercase">
+						<h2 className="text-azul dark:text-azul-300 text-xs font-bold uppercase">
 							Equipos incluidos en la constancia
-						</h4>
-						<button
+						</h2>
+						<Button
 							type="button"
+							text="Agregar fila"
+							color="blanco"
+							size="content"
+							buttonSize="small"
 							onClick={handleAddRow}
-							className="border-azul text-azul hover:bg-azul inline-flex cursor-pointer items-center gap-1 rounded border bg-white px-2 py-1 text-xs font-semibold transition-colors hover:text-white"
-						>
-							<Plus className="h-3.5 w-3.5" />
-							Agregar fila
-						</button>
+							icon={<Plus className="h-3.5 w-3.5" aria-hidden="true" />}
+						/>
 					</div>
 					<div className="space-y-2">
 						{data.equipos.map((row, idx) => (
@@ -166,57 +151,61 @@ export function InstallationControlFields({
 							>
 								<input
 									type="text"
+									aria-label={`Descripción fila ${idx + 1}`}
 									placeholder="Descripción"
 									value={row.descripcion}
 									onChange={event =>
 										handleRowChange(idx, 'descripcion', event.target.value)
 									}
-									className="rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+									className={compactFieldControlClass}
 								/>
 								<input
 									type="text"
+									aria-label={`Marca fila ${idx + 1}`}
 									placeholder="Marca"
 									value={row.marca}
 									onChange={event =>
 										handleRowChange(idx, 'marca', event.target.value)
 									}
-									className="rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+									className={compactFieldControlClass}
 								/>
 								<input
 									type="text"
+									aria-label={`Modelo fila ${idx + 1}`}
 									placeholder="Modelo"
 									value={row.modelo}
 									onChange={event =>
 										handleRowChange(idx, 'modelo', event.target.value)
 									}
-									className="rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+									className={compactFieldControlClass}
 								/>
 								<input
 									type="text"
+									aria-label={`Serial fila ${idx + 1}`}
 									placeholder="Serial"
 									value={row.serial}
 									onChange={event =>
 										handleRowChange(idx, 'serial', event.target.value)
 									}
-									className="rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+									className={compactFieldControlClass}
 								/>
 								<input
 									type="text"
+									aria-label={`Activo fila ${idx + 1}`}
 									placeholder="Activo"
 									value={row.activo}
 									onChange={event =>
 										handleRowChange(idx, 'activo', event.target.value)
 									}
-									className="rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+									className={compactFieldControlClass}
 								/>
-								<button
-									type="button"
+								<IconButton
+									label={`Eliminar fila ${idx + 1}`}
+									color="blancoRed"
+									size="sm"
 									onClick={() => handleRemoveRow(idx)}
-									aria-label="Eliminar fila"
-									className="inline-flex cursor-pointer items-center justify-center rounded border border-red-200 bg-white px-2 py-1 text-red-600 transition-colors hover:bg-red-50"
-								>
-									<Trash2 className="h-3.5 w-3.5" />
-								</button>
+									icon={<Trash2 className="h-3.5 w-3.5" />}
+								/>
 							</div>
 						))}
 					</div>
@@ -224,72 +213,74 @@ export function InstallationControlFields({
 			)}
 
 			<div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-				<section className="space-y-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3.5">
-					<h4 className="text-azul text-xs font-bold uppercase">Ubicación</h4>
+				<section className="border-border bg-surface-subtle space-y-3 rounded-lg border p-3.5">
+					<h2 className="text-azul dark:text-azul-300 text-xs font-bold uppercase">
+						Ubicación
+					</h2>
 					<div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-						<FieldInput
+						<CompactInput
 							label="Zona"
 							value={data.ubicacion.zona}
 							onChange={value => updateUbicacion('zona', value)}
 						/>
-						<FieldInput
+						<CompactInput
 							label="Oficina"
 							value={data.ubicacion.oficina}
 							onChange={value => updateUbicacion('oficina', value)}
 						/>
-						<FieldInput
+						<CompactInput
 							label="Torres"
 							value={data.ubicacion.torres}
 							onChange={value => updateUbicacion('torres', value)}
 						/>
-						<FieldInput
+						<CompactInput
 							label="Extensiones"
 							value={data.ubicacion.extensiones}
 							onChange={value => updateUbicacion('extensiones', value)}
 						/>
-						<FieldInput
+						<CompactInput
 							label="Piso"
 							value={data.ubicacion.piso}
 							placeholder="Ej. Piso 5"
 							onChange={value => updateUbicacion('piso', value)}
 						/>
-						<FieldInput
+						<CompactInput
 							label="Dirección"
 							value={data.ubicacion.direccion}
 							onChange={value => updateUbicacion('direccion', value)}
 						/>
 					</div>
 
-					<h4 className="text-azul pt-2 text-xs font-bold uppercase">
+					<h3 className="text-azul dark:text-azul-300 pt-2 text-xs font-bold uppercase">
 						Datos del Usuario
-					</h4>
+					</h3>
 					<div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-						<FieldInput
+						<CompactInput
 							label="Nombre"
 							value={data.datosUsuario.nombre}
 							onChange={value => updateDatosUsuario('nombre', value)}
 						/>
-						<FieldInput
+						<CompactInput
 							label="Cédula"
 							value={data.datosUsuario.cedula}
 							onChange={value => updateDatosUsuario('cedula', value)}
 						/>
-						<FieldInput
+						<CompactInput
 							label="Vicepresidencia"
 							value={data.datosUsuario.vicepresidencia}
 							onChange={value => updateDatosUsuario('vicepresidencia', value)}
 						/>
-						<FieldInput
+						<CompactInput
 							label="Gerencia"
 							value={data.datosUsuario.gerencia}
 							onChange={value => updateDatosUsuario('gerencia', value)}
 						/>
-						<FieldInput
+						<CompactInput
 							label="Extensión"
 							value={data.datosUsuario.extension}
 							onChange={value => updateDatosUsuario('extension', value)}
 						/>
-						<FieldInput
+						<CompactInput
 							label="Cuenta de Red"
 							value={data.datosUsuario.cuentaRed}
 							onChange={value => updateDatosUsuario('cuentaRed', value)}
@@ -297,63 +288,61 @@ export function InstallationControlFields({
 					</div>
 				</section>
 
-				<section className="space-y-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3.5">
-					<h4 className="text-azul text-xs font-bold uppercase">Datos del Equipo</h4>
+				<section className="border-border bg-surface-subtle space-y-3 rounded-lg border p-3.5">
+					<h2 className="text-azul dark:text-azul-300 text-xs font-bold uppercase">
+						Datos del Equipo
+					</h2>
 					<div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-						<FieldInput
+						<CompactInput
 							label="Memoria RAM"
 							value={data.datosEquipo.memoriaRam}
 							onChange={value => updateDatosEquipo('memoriaRam', value)}
 						/>
-						<FieldInput
+						<CompactInput
 							label="Capacidad DD"
 							value={data.datosEquipo.capacidadDd}
 							onChange={value => updateDatosEquipo('capacidadDd', value)}
 						/>
-						<FieldInput
+						<CompactInput
 							label="Dirección IP"
 							value={data.datosEquipo.direccionIp}
 							onChange={value => updateDatosEquipo('direccionIp', value)}
 						/>
-						<FieldInput
+						<CompactInput
 							label="Mac Address"
 							value={data.datosEquipo.macAddress}
 							onChange={value => updateDatosEquipo('macAddress', value)}
 						/>
-						<FieldInput
+						<CompactInput
 							label="Sist. Operativo"
 							value={data.datosEquipo.sistemaOperativo}
 							onChange={value => updateDatosEquipo('sistemaOperativo', value)}
 						/>
-						<FieldInput
+						<CompactInput
 							label="Nombre PC"
 							value={data.datosEquipo.nombrePc}
 							onChange={value => updateDatosEquipo('nombrePc', value)}
 						/>
-						<FieldInput
+						<CompactInput
 							label="Velocidad PC"
 							value={data.datosEquipo.velocidadPc}
 							onChange={value => updateDatosEquipo('velocidadPc', value)}
 						/>
-						<FieldInput
+						<CompactInput
 							label="Otros"
 							value={data.datosEquipo.otros}
 							onChange={value => updateDatosEquipo('otros', value)}
 						/>
 					</div>
 
-					<label className="flex flex-col gap-1 pt-1 text-xs">
-						<span className="text-azul font-bold uppercase">Observaciones</span>
-						<textarea
-							rows={4}
-							value={data.observaciones}
-							placeholder="Detalles adicionales de la instalación o accesorios entregados..."
-							onChange={event =>
-								onChange({ ...data, observaciones: event.target.value })
-							}
-							className="focus:border-azul focus:ring-azul/20 w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 transition-colors focus:ring-2 focus:outline-hidden"
-						/>
-					</label>
+					<CompactTextarea
+						label="Observaciones"
+						labelClassName="text-azul dark:text-azul-300 font-bold uppercase"
+						rows={4}
+						value={data.observaciones}
+						placeholder="Detalles adicionales de la instalación o accesorios entregados..."
+						onChange={value => onChange({ ...data, observaciones: value })}
+					/>
 				</section>
 			</div>
 		</div>

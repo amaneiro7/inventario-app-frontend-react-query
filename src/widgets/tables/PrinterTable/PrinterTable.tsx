@@ -1,4 +1,4 @@
-import { lazy, memo, Suspense, useMemo } from 'react'
+import { memo, useMemo } from 'react'
 import { eventManager } from '@/shared/lib/utils/eventManager'
 import { useTableGenericDeviceBody } from '@/entities/devices/devices/infra/ui/DeviceTable/useTableGenericDeviceBody'
 import { useGetAllPrinterDevices } from '@/entities/devices/devices/infra/hook/useGetAllPrinterDevices'
@@ -20,43 +20,17 @@ const PRINTER_TABLE_DEFAULT_WIDTHS = {
 	observation: 220
 } as const
 
-const Table = lazy(() => import('@/shared/ui/Table/Table').then(m => ({ default: m.Table })))
-const TableBody = lazy(() =>
-	import('@/shared/ui/Table/TableBody').then(m => ({ default: m.TableBody }))
-)
-const TableHead = lazy(() =>
-	import('@/shared/ui/Table/TableHead').then(m => ({ default: m.TableHead }))
-)
-const TablePageWrapper = lazy(() =>
-	import('@/shared/ui/Table/TablePageWrapper').then(m => ({ default: m.TablePageWrapper }))
-)
-const TableRow = lazy(() =>
-	import('@/shared/ui/Table/TableRow').then(m => ({ default: m.TableRow }))
-)
-const TabsNav = lazy(() => import('@/shared/ui/Tabs/TabsNav').then(m => ({ default: m.TabsNav })))
-const TypeOfSiteTabNav = lazy(() =>
-	import('@/features/type-of-site-tab-nav/ui/TypeOfSiteTabNav').then(m => ({
-		default: m.TypeOfSiteTabNav
-	}))
-)
-const PaginationBar = lazy(() =>
-	import('@/shared/ui/Pagination/PaginationBar').then(m => ({ default: m.PaginationBar }))
-)
-const TableHeader = lazy(() =>
-	import('@/shared/ui/Table/TableHeader').then(m => ({ default: m.TableHeader }))
-)
-
-const TableGenericDeviceBody = lazy(() =>
-	import('@/entities/devices/devices/infra/ui/DeviceTable/TableGenericDeviceBody').then(m => ({
-		default: m.TableGenericDeviceBody
-	}))
-)
-
-const TableDevicePrinter = lazy(() =>
-	import('@/entities/devices/devices/infra/ui/DeviceTable/TableDevicePrinter').then(m => ({
-		default: m.TableDevicePrinter
-	}))
-)
+import { Table } from '@/shared/ui/Table/Table'
+import { TableBody } from '@/shared/ui/Table/TableBody'
+import { TableHead } from '@/shared/ui/Table/TableHead'
+import { TablePageWrapper } from '@/shared/ui/Table/TablePageWrapper'
+import { TableRow } from '@/shared/ui/Table/TableRow'
+import { TabsNav } from '@/shared/ui/Tabs/TabsNav'
+import { TypeOfSiteTabNav } from '@/features/type-of-site-tab-nav/ui/TypeOfSiteTabNav'
+import { PaginationBar } from '@/shared/ui/Pagination/PaginationBar'
+import { TableHeader } from '@/shared/ui/Table/TableHeader'
+import { TableGenericDeviceBody } from '@/entities/devices/devices/infra/ui/DeviceTable/TableGenericDeviceBody'
+import { TableDevicePrinter } from '@/entities/devices/devices/infra/ui/DeviceTable/TableDevicePrinter'
 interface TablePrinterWrapperProps {
 	query: DeviceBaseFilters
 	handlePageSize: (pageSize: number) => void
@@ -218,22 +192,20 @@ export const TablePrinterWrapper = memo(
 							<TableBody>
 								{isLoading && SkeletonFallback}
 								{
-									<Suspense fallback={SkeletonFallback}>
-										<TableGenericDeviceBody
-											dialogRef={dialogRef}
-											handleCloseModal={handleCloseModal}
-											selectedDevice={selectedDevice}
-											isError={isError}
-											devices={devices?.data}
-										>
-											{devices !== undefined && (
-												<TableDevicePrinter
-													handleViewDetails={handleViewDetails}
-													devices={devices.data}
-												/>
-											)}
-										</TableGenericDeviceBody>
-									</Suspense>
+									<TableGenericDeviceBody
+										dialogRef={dialogRef}
+										handleCloseModal={handleCloseModal}
+										selectedDevice={selectedDevice}
+										isError={isError}
+										devices={devices?.data}
+									>
+										{devices !== undefined && (
+											<TableDevicePrinter
+												handleViewDetails={handleViewDetails}
+												devices={devices.data}
+											/>
+										)}
+									</TableGenericDeviceBody>
 								}
 							</TableBody>
 						</Table>

@@ -5,8 +5,6 @@ import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
 import { UserRegisterHeader } from '@/features/user-register-management/ui/UserRegisterHeader'
 import { UserRegisterForm } from '@/features/user-register-management/ui/UserRegisterForm'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
-import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
-
 const Dialog = lazy(() =>
 	import('@/shared/ui/Modal/Modal').then(m => ({
 		default: m.Dialog
@@ -45,12 +43,7 @@ export default function UserManagementRegister() {
 				</Card>
 			</DetailsBoxWrapper>
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						message="No se pudo abrir el diálogo de confirmación."
-						onReset={onReset}
-					/>
-				)}
+				fallbackMessage="No se pudo abrir el diálogo de confirmación."
 			>
 				<Suspense fallback={null}>
 					<Dialog ref={createDialogRef}>

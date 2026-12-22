@@ -13,7 +13,7 @@ import type { OperatingSystemFamilyDto } from '../../../operatingSystemFamily/do
  * @property {Primitives<OperatingSystemName>} name - El nombre del sistema operativo.
  * @property {Primitives<OperatingSystemBuildNumber>} buildNumber - La build number del sistema operativo.
  * @property {Primitives<OperatingSystemVersion>} version - La version del sistema operativo.
- * @property {Primitives<OperatingSystemFamilyId>} operatingSystemFamily - La version del sistema operativo.
+ * @property {Primitives<OperatingSystemFamilyId>} operatingSystemFamilyId - El ID de la familia del sistema operativo.
  */
 export interface OperatingSystem {
 	id: Primitives<OperatingSystemId>
@@ -23,6 +23,12 @@ export interface OperatingSystem {
 	operatingSystemFamilyId: Primitives<OperatingSystemFamilyId>
 }
 
+export type OperatingSystemPrimitives = Omit<OperatingSystem, 'id'>
+
+export type OperatingSystemParams = Omit<OperatingSystem, 'id'> & {
+	id?: Primitives<OperatingSystemId>
+}
+
 /**
  * @typedef {Object} OperatingSystemDto
  * @description Data Transfer Object (DTO) para una entidad `OperatingSystem`.
@@ -30,4 +36,5 @@ export interface OperatingSystem {
  */
 export type OperatingSystemDto = OperatingSystem & {
 	family: OperatingSystemFamilyDto
+	updatedAt?: string
 }

@@ -10,6 +10,7 @@ import { SearchSection } from './SearchSection'
 import { type HistoryDto } from '@/entities/history/domain/dto/History.dto'
 import { FormPermissionBanner } from './FormPermissionBanner'
 import { FormErrorBanner } from './FormErrorBanner'
+import { FormDraftBanner } from './FormDraftBanner'
 
 interface FormLayoutProps {
 	id: string
@@ -33,6 +34,12 @@ interface FormLayoutProps {
 	submitLabel?: string
 	cancelLabel?: string
 	submitError?: string | null
+	submitErrorActionLabel?: string
+	onSubmitErrorAction?: () => void
+	hasDraft?: boolean
+	draftSavedAt?: string | null
+	onRestoreDraft?: () => void
+	onDiscardDraft?: () => void
 	handleSubmit: (event: React.SubmitEvent) => Promise<void>
 	handleClose?: () => void
 	reset?: () => void
@@ -62,6 +69,12 @@ export const FormLayout = memo(
 		submitLabel,
 		cancelLabel,
 		submitError,
+		submitErrorActionLabel,
+		onSubmitErrorAction,
+		hasDraft,
+		draftSavedAt,
+		onRestoreDraft,
+		onDiscardDraft,
 		readOnlyMessage,
 		handleSubmit,
 		handleClose,
@@ -91,7 +104,17 @@ export const FormLayout = memo(
 
 					<SearchSection searchInput={searchInput} url={url} isEdit={!isAddForm} />
 				</DetailsBoxWrapper>
-				<FormErrorBanner message={submitError} />
+				<FormErrorBanner
+					message={submitError}
+					actionLabel={submitErrorActionLabel}
+					onAction={onSubmitErrorAction}
+				/>
+				<FormDraftBanner
+					hasDraft={hasDraft}
+					draftSavedAt={draftSavedAt}
+					onRestoreDraft={onRestoreDraft}
+					onDiscardDraft={onDiscardDraft}
+				/>
 				{isReadOnly && <FormPermissionBanner readOnlyMessage={readOnlyMessage} />}
 				{!standBy && (
 					<DetailsBoxWrapper position="center">

@@ -1,7 +1,6 @@
 import { lazy, memo } from 'react'
 import { useBrandDistribution } from '../model/useBrandDistribution'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
-import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
 import { type ComputerDashboardDto } from '@/entities/devices/dashboard/domain/dto/ComputerDashboard.dto'
 interface BrandDistributionProps {
 	brandData: ComputerDashboardDto['brand']
@@ -25,23 +24,13 @@ export const BrandDistribution = memo(({ brandData: data }: BrandDistributionPro
 	return (
 		<div className="grid grid-cols-[repeat(auto-fit,minmax(650px,1fr))] gap-4">
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						message="Error al cargar la cantidad por marca."
-						onReset={onReset}
-					/>
-				)}
+				fallbackMessage="Error al cargar la cantidad por marca."
 			>
 				<QuantityByBrand brandData={brandData} />
 			</ErrorBoundary>
 
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						message="Error al cargar el gráfico de distribución por marca."
-						onReset={onReset}
-					/>
-				)}
+				fallbackMessage="Error al cargar el gráfico de distribución por marca."
 			>
 				<PieCard
 					data={brandData}
@@ -52,12 +41,7 @@ export const BrandDistribution = memo(({ brandData: data }: BrandDistributionPro
 				/>
 			</ErrorBoundary>
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						message="Error al cargar la distribución por modelos."
-						onReset={onReset}
-					/>
-				)}
+				fallbackMessage="Error al cargar la distribución por modelos."
 			>
 				<DistributionByQuantityModels brandData={brandData} />
 			</ErrorBoundary>

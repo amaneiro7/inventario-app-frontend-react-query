@@ -2,6 +2,8 @@ import { memo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Download, Truck, X } from 'lucide-react'
 import { PERMISSIONS } from '@/shared/config/permissions'
+import { Badge } from '@/shared/ui/Badge'
+import Button from '@/shared/ui/Button'
 import { useHasPermission } from '@/features/auth/hook/useHasPermission'
 import { downloadSelectedDevicesCsv } from '../model/exportSelectedDevicesCsv'
 import { type DeviceDto } from '@/entities/devices/devices/domain/dto/Device.dto'
@@ -39,42 +41,52 @@ export const DeviceBulkActionsBar = memo(
 				aria-label="Acciones en lote para equipos seleccionados"
 				className="fade-in border-azul-800/80 bg-azul-950/95 fixed bottom-5 left-1/2 z-40 flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-2 rounded-full border px-3 py-2 text-xs text-white shadow-xl backdrop-blur-sm"
 			>
-				<span className="rounded-full bg-white/15 px-2.5 py-1 font-semibold whitespace-nowrap text-white">
+				<Badge
+					variant="neutral"
+					size="md"
+					className="border-white/20 bg-white/15 font-semibold whitespace-nowrap text-white"
+				>
 					{selectedCount}{' '}
 					{selectedCount === 1 ? 'equipo seleccionado' : 'equipos seleccionados'}
-				</span>
+				</Badge>
 
 				<span aria-hidden="true" className="hidden h-4 w-px bg-white/20 sm:block" />
 
 				<div className="flex flex-wrap items-center gap-1.5">
 					{canCreateShipment && (
-						<button
+						<Button
 							type="button"
+							text="Crear envío"
+							color="accent"
+							size="content"
+							buttonSize="small"
 							onClick={handleCreateShipment}
-							className="bg-naranja hover:bg-naranja-500 inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 font-semibold text-white transition-colors"
-						>
-							<Truck className="h-3.5 w-3.5" aria-hidden="true" />
-							Crear envío
-						</button>
+							className="rounded-full font-semibold"
+							icon={<Truck className="h-3.5 w-3.5" aria-hidden="true" />}
+						/>
 					)}
 
-					<button
+					<Button
 						type="button"
+						text="Exportar CSV"
+						color="ghost"
+						size="content"
+						buttonSize="small"
 						onClick={handleExportCsv}
-						className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 font-medium text-white transition-colors hover:bg-white/25"
-					>
-						<Download className="h-3.5 w-3.5" aria-hidden="true" />
-						Exportar CSV
-					</button>
+						className="rounded-full bg-white/15 text-white hover:bg-white/25 hover:text-white"
+						icon={<Download className="h-3.5 w-3.5" aria-hidden="true" />}
+					/>
 
-					<button
+					<Button
 						type="button"
+						text="Limpiar"
+						color="ghost"
+						size="content"
+						buttonSize="small"
 						onClick={onClearSelection}
-						className="inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1.5 font-medium text-white/80 transition-colors hover:bg-white/15 hover:text-white"
-					>
-						<X className="h-3.5 w-3.5" aria-hidden="true" />
-						Limpiar
-					</button>
+						className="rounded-full text-white/85 hover:bg-white/15 hover:text-white"
+						icon={<X className="h-3.5 w-3.5" aria-hidden="true" />}
+					/>
 				</div>
 			</section>
 		)

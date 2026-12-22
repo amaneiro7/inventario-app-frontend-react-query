@@ -5,7 +5,7 @@ import Typography from '@/shared/ui/Typography'
 export const MapLegend = memo(() => {
 	return (
 		<figcaption
-			className="absolute bottom-4 left-4 rounded-lg border bg-white p-3 shadow-md"
+			className="border-border bg-card/95 text-card-foreground absolute bottom-4 left-4 rounded-lg border p-3 shadow-md backdrop-blur-xs"
 			aria-labelledby="legend-title"
 		>
 			<Typography

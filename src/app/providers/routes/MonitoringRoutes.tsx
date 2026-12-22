@@ -15,10 +15,7 @@ export default function MonitoringRoutes() {
 	return (
 		<Routes>
 			<Route element={suspended(MonitoringWrapper)}>
-				<Route index element={suspended(Monitoring)} />
-				{/* Device Evaluation Hardware */}
-
-				{/* Device Monitoring */}
+				<Route index element={<Monitoring />} />
 				<Route
 					element={
 						<ProtectedByPermissionRoute
@@ -26,9 +23,8 @@ export default function MonitoringRoutes() {
 						/>
 					}
 				>
-					<Route path="device" element={suspended(MonitoringDevice)} />
+					<Route path="device" element={<MonitoringDevice />} />
 				</Route>
-				{/* Location Monitoring */}
 				<Route
 					element={
 						<ProtectedByPermissionRoute
@@ -36,11 +32,11 @@ export default function MonitoringRoutes() {
 						/>
 					}
 				>
-					<Route path="location" element={suspended(MonitoringLocation)} />
-					<Route path="agencymap" element={suspended(AgencyMapPage)} />
+					<Route path="location" element={<MonitoringLocation />} />
+					<Route path="agencymap" element={<AgencyMapPage />} />
 					<Route
 						path="administrativesitemap"
-						element={suspended(AdministrativeSiteMapPage)}
+						element={<AdministrativeSiteMapPage />}
 					/>
 				</Route>
 			</Route>

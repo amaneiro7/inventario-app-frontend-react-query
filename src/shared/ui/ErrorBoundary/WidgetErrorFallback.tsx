@@ -4,30 +4,25 @@ import { cn } from '@/shared/lib/utils'
 import Typography from '@/shared/ui/Typography'
 import Button from '../Button'
 
-// 1. Se definen las variantes que el componente aceptará
 type FallbackVariant = 'default' | 'compact'
 
 interface WidgetErrorFallbackProps {
 	message?: string
 	onReset: () => void
-	variant?: FallbackVariant // 2. Se añade la nueva prop 'variant'
+	variant?: FallbackVariant
 }
 
 export const WidgetErrorFallback = memo(
 	({
 		message = 'Ocurrió un error al cargar este módulo.',
 		onReset,
-		variant = 'default' // 3. Se establece 'default' como la variante por defecto
+		variant = 'default'
 	}: WidgetErrorFallbackProps) => {
 		const isCompact = variant === 'compact'
 
-		// 4. Se definen clases condicionales basadas en la variante
 		const containerClasses = cn(
-			'flex w-full flex-col items-center justify-center space-y-2 rounded-lg border border-dashed p-4 text-center',
-			{
-				'border-rojo-300 bg-rojo-50 p-8 space-y-4': !isCompact, // Estilos para la variante 'default'
-				'border-red-500/30 bg-red-500/10 text-red-700': isCompact // Estilos para la variante 'compact'
-			}
+			'border-status-danger/40 bg-status-danger-soft text-status-danger flex w-full flex-col items-center justify-center rounded-lg border border-dashed text-center',
+			isCompact ? 'space-y-2 p-4' : 'space-y-4 p-8'
 		)
 
 		const iconSize = isCompact ? 'h-8 w-8' : 'h-10 w-10'
@@ -36,7 +31,7 @@ export const WidgetErrorFallback = memo(
 
 		return (
 			<div className={containerClasses} role="alert">
-				<AlertTriangle className={cn('text-rojo-500', iconSize)} aria-hidden="true" />
+				<AlertTriangle className={cn('text-status-danger', iconSize)} aria-hidden="true" />
 				<Typography variant={titleVariant} weight="semibold" color="rojo">
 					Algo salió mal
 				</Typography>
@@ -44,6 +39,7 @@ export const WidgetErrorFallback = memo(
 					{message}
 				</Typography>
 				<Button
+					type="button"
 					onClick={onReset}
 					buttonSize={buttonSize}
 					size="content"

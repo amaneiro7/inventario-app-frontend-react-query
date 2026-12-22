@@ -29,7 +29,7 @@ export function EvaluationComponentBreakdownCard({
 				</CardDescription>
 			</CardHeader>
 			<CardContent>
-				<section className="h-100 rounded-lg border bg-slate-100 shadow-lg">
+				<section className="border-border h-100 rounded-lg border bg-slate-100 shadow-lg dark:bg-slate-900/70">
 					<h2 className="sr-only">Detalle de compatibilidad por componente</h2>
 
 					<p className="sr-only">

@@ -23,7 +23,7 @@ export const MapChartStates = memo(
 					<div className="h-full w-full p-4">
 						<MapChartSkeleton />
 					</div>
-					<Typography variant="p" className="mt-4 text-slate-500">
+					<Typography variant="p" className="text-muted-foreground mt-4">
 						Cargando mapa...
 					</Typography>
 				</MapChartStatesCard>
@@ -49,7 +49,7 @@ export const MapChartStates = memo(
 		if (hasNoData) {
 			return (
 				<MapChartStatesCard>
-					<Typography variant="p" weight="semibold" className="mb-2" color="black">
+					<Typography variant="p" weight="semibold" className="text-foreground mb-2">
 						No hay datos de monitoreo de ubicaciones disponibles.
 					</Typography>
 					<Typography variant="p" color="gris">
@@ -69,7 +69,7 @@ const MapChartStatesCard = memo((props: React.ComponentProps<'div'>) => {
 	const { className, children, ...rest } = props
 	return (
 		<div
-			className={`min-h-withoutHeader flex h-full flex-col items-center justify-center rounded-lg border bg-slate-50 p-8 text-center shadow-2xs ${
+			className={`min-h-withoutHeader border-border bg-card text-card-foreground flex h-full flex-col items-center justify-center rounded-lg border p-8 text-center shadow-2xs ${
 				className ?? ''
 			}`}
 			{...rest}

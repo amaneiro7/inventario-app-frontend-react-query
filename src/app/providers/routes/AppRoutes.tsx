@@ -3,6 +3,7 @@ import { Routes, Route } from 'react-router-dom'
 import { ProtectedByPermissionRoute } from './ProtectedByPermissionRoute'
 import { suspended } from './suspendedComponent'
 import { PERMISSIONS } from '@/shared/config/permissions'
+import { FEATURE_FLAGS } from '@/shared/config/featureFlags'
 import { Loading } from '@/shared/ui/Loading'
 
 import UnauthorizedPage from '@/pages/403'
@@ -25,6 +26,13 @@ const Profile = lazy(() => import('@/pages/Profile'))
 const Settings = lazy(() => import('@/pages/Settings'))
 const PaymentSchedules = lazy(() => import('@/pages/PaymentSchedules'))
 const SupportFormats = lazy(() => import('@/pages/SupportFormats'))
+const DeviceDetail = lazy(() => import('@/pages/DeviceDetail'))
+const EmployeeDetail = lazy(() => import('@/pages/EmployeeDetail'))
+const LocationDetail = lazy(() => import('@/pages/LocationDetail'))
+const InventoryAudit = lazy(() => import('@/pages/InventoryAudit'))
+const Tickets = lazy(() => import('@/pages/Tickets'))
+const SoftwareManagement = lazy(() => import('@/pages/SoftwareManagement'))
+const KnowledgeBase = lazy(() => import('@/pages/KnowledgeBase'))
 /**
  * `AppRoutes`
  * @component
@@ -48,6 +56,17 @@ export function AppRoutes(): JSX.Element {
 					<Route index element={suspended(Home)} />
 					<Route path="profile" element={suspended(Profile)} />
 					<Route path="support-formats" element={suspended(SupportFormats)} />
+					{FEATURE_FLAGS.tickets && (
+						<Route
+							element={
+								<ProtectedByPermissionRoute
+									permission={PERMISSIONS.ADMIN.CLEAR_CACHE}
+								/>
+							}
+						>
+							<Route path="tickets" element={suspended(Tickets)} />
+						</Route>
+					)}
 					<Route
 						element={
 							<ProtectedByPermissionRoute permission={PERMISSIONS.SETTINGS.UPDATE} />
@@ -56,6 +75,59 @@ export function AppRoutes(): JSX.Element {
 						<Route path="settings" element={suspended(Settings)} />
 					</Route>
 
+					<Route
+						element={<ProtectedByPermissionRoute permission={PERMISSIONS.DEVICES.READ} />}
+					>
+						<Route path="device/:id" element={suspended(DeviceDetail)} />
+					</Route>
+					<Route
+						element={
+							<ProtectedByPermissionRoute permission={PERMISSIONS.EMPLOYEES.READ} />
+						}
+					>
+						<Route path="employee/:id" element={suspended(EmployeeDetail)} />
+					</Route>
+					<Route
+						element={
+							<ProtectedByPermissionRoute permission={PERMISSIONS.LOCATIONS.READ} />
+						}
+					>
+						<Route path="location/:id" element={suspended(LocationDetail)} />
+					</Route>
+					<Route
+						element={
+							<ProtectedByPermissionRoute
+								permission={PERMISSIONS.DEVICES.READ_LIST}
+							/>
+						}
+					>
+						<Route path="audit" element={suspended(InventoryAudit)} />
+					</Route>
+					<Route
+						element={
+							<ProtectedByPermissionRoute
+								anyOfPermissions={[
+									PERMISSIONS.SOFTWARE.READ_LIST,
+									PERMISSIONS.SOFTWARE_LICENSES.READ_LIST,
+									PERMISSIONS.SOFTWARE_ASSIGNMENTS.READ_LIST
+								]}
+							/>
+						}
+					>
+						<Route path="software" element={suspended(SoftwareManagement)} />
+					</Route>
+					<Route
+						element={
+							<ProtectedByPermissionRoute
+								anyOfPermissions={[
+									PERMISSIONS.MANUALS.READ_LIST,
+									PERMISSIONS.KNOWN_ERRORS.READ_LIST
+								]}
+							/>
+						}
+					>
+						<Route path="knowledge-base" element={suspended(KnowledgeBase)} />
+					</Route>
 					<Route path="list/*" element={suspended(ListRoutes)} />
 					<Route path="form/*" element={suspended(FormRoutes)} />
 					<Route path="monitoring/*" element={suspended(MonitoringRoutes)} />

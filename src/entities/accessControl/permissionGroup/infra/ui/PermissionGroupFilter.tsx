@@ -1,12 +1,8 @@
-import { lazy, memo, useState } from 'react'
+import { memo, useState } from 'react'
 import { useEffectAfterMount } from '@/shared/lib/hooks/useEffectAfterMount'
 import { Input } from '@/shared/ui/Input/Input'
 
-const PermissionCombobox = lazy(() =>
-	import('@/entities/accessControl/permission/infra/ui/PermissionComboBox').then(m => ({
-		default: m.PermissionCombobox
-	}))
-)
+import { PermissionCombobox } from '@/entities/accessControl/permission/infra/ui/PermissionComboBox'
 
 interface PermissionGroupFilterProps {
 	name?: string

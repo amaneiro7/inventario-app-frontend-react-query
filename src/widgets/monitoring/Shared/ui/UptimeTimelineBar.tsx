@@ -64,13 +64,13 @@ export const UptimeTimelineBar = memo(
 		}, [from, to, outages, totalOnlineSeconds])
 		return (
 			<div className="space-y-1.5">
-				<div className="flex items-center justify-between text-xs text-gray-500">
+				<div className="flex items-center justify-between text-xs text-gray-500 dark:text-slate-400">
 					<span>{formatDateTime(from)}</span>
 					<span>Línea de tiempo de disponibilidad</span>
 					<span>{formatDateTime(to)}</span>
 				</div>
 				<TooltipProvider delayDuration={100}>
-					<div className="relative h-6 w-full overflow-hidden rounded-md bg-gray-200 shadow-inner">
+					<div className="relative h-6 w-full overflow-hidden rounded-md bg-gray-200 shadow-inner dark:bg-slate-800">
 						{/* Segmento en línea (si hubo tiempo online en el período) */}
 						{totalOnlineSeconds > 0 && onlineWidthPct > 0 && (
 							<Tooltip>
@@ -121,7 +121,7 @@ export const UptimeTimelineBar = memo(
 						))}
 					</div>
 				</TooltipProvider>
-				<div className="flex items-center gap-4 text-xs text-gray-500">
+				<div className="flex items-center gap-4 text-xs text-gray-500 dark:text-slate-400">
 					<span className="flex items-center gap-1.5">
 						<span className="bg-verde inline-block h-2.5 w-2.5 rounded-xs" /> En línea
 					</span>

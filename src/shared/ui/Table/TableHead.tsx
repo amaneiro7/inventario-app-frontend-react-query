@@ -24,6 +24,7 @@ type BaseProps = React.ThHTMLAttributes<HTMLTableCellElement> & {
 	onResizeStart?: (event: React.PointerEvent<HTMLButtonElement>) => void
 	onResizeNudge?: (deltaPx: number) => void
 	onResizeReset?: () => void
+	onResizeAutoFit?: (measuredWidth: number) => void
 	resizeLabel?: string
 	shouldIgnoreSortClick?: () => boolean
 }
@@ -61,6 +62,7 @@ export const TableHead = forwardRef<HTMLTableCellElement, Props>(
 			onResizeStart,
 			onResizeNudge,
 			onResizeReset,
+			onResizeAutoFit,
 			resizeLabel,
 			shouldIgnoreSortClick,
 			style,
@@ -120,6 +122,33 @@ export const TableHead = forwardRef<HTMLTableCellElement, Props>(
 			}
 		}
 
+		const handleResizeDoubleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+			event.stopPropagation()
+			const thElement = event.currentTarget.closest('th')
+			const tableElement = thElement?.closest('table')
+			if (!thElement || !tableElement || !onResizeAutoFit) {
+				onResizeReset?.()
+				return
+			}
+
+			const columnIndex = thElement.cellIndex
+			let maxContentWidth = thElement.scrollWidth
+
+			const bodyRows = tableElement.tBodies[0]?.rows
+			if (bodyRows) {
+				for (const row of Array.from(bodyRows)) {
+					if (row.dataset.tableOverlay === 'true') continue
+					const cell = row.cells[columnIndex]
+					if (!cell || cell.colSpan > 1 || cell.dataset.tableOverlay === 'true') {
+						continue
+					}
+					maxContentWidth = Math.max(maxContentWidth, cell.scrollWidth)
+				}
+			}
+
+			onResizeAutoFit(maxContentWidth + 16)
+		}
+
 		return (
 			<th
 				data-sortable={handleSort ? 'true' : 'false'}
@@ -163,13 +192,10 @@ export const TableHead = forwardRef<HTMLTableCellElement, Props>(
 					<button
 						type="button"
 						aria-label={resizeLabel ?? 'Redimensionar columna'}
-						title="Arrastra para ajustar el ancho (doble clic para restablecer)"
+						title="Arrastra para ajustar el ancho (doble clic para autoajustar al contenido)"
 						onPointerDown={onResizeStart}
 						onClick={event => event.stopPropagation()}
-						onDoubleClick={event => {
-							event.stopPropagation()
-							onResizeReset?.()
-						}}
+						onDoubleClick={handleResizeDoubleClick}
 						onKeyDown={handleResizeKeyDown}
 						className="group/resizer focus-visible:outline-naranja-400 absolute top-0 right-0 z-20 flex h-full w-2.5 cursor-col-resize items-center justify-center border-0 bg-transparent p-0 focus-visible:outline-2"
 					>

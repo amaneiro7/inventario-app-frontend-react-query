@@ -1,22 +1,31 @@
 .modalDialog {
 	margin: auto;
 	transition:
-		scale 0.5s ease,
-		translate 0.5s ease,
-		display 0.5s ease allow-discrete;
-	scale: 0;
-	translate: 0px -384px;
+		scale 0.25s ease,
+		translate 0.25s ease,
+		display 0.25s ease allow-discrete;
+	scale: 0.96;
+	translate: 0px -24px;
 
 	&[open] {
 		scale: 1;
 		transition:
-			scale 0.5s ease-in-out,
-			translate 0.5s ease;
+			scale 0.25s ease-in-out,
+			translate 0.25s ease;
 		translate: 0px 0px;
 
 		@starting-style {
-			scale: 0;
-			translate: 0px -384px;
+			scale: 0.96;
+			translate: 0px -24px;
 		}
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.modalDialog,
+	.modalDialog[open] {
+		transition: none;
+		scale: 1;
+		translate: 0px 0px;
 	}
 }

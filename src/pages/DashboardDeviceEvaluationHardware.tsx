@@ -3,7 +3,6 @@ import { useEvaluationHardwareDashboardFilter } from '@/entities/devices/deviceE
 import { useGetEvaluationHardwareDashboard } from '@/entities/devices/deviceEvaluation/infra/hook/useGetEvaluationHardwareDashboard'
 import { type EvaluationHardwareDashboardFilters } from '@/entities/devices/deviceEvaluation/application/createEvaluationHardwareQueryParams'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
-import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
 import { Tabs, TabsTrigger, TabsList } from '@/shared/ui/Tabs'
 import CollapsableBoxWrapper from '@/shared/ui/DetailsWrapper/CollapsableBoxWrapper'
 import { PrimaryFilterSkeleton } from '@/widgets/tables/PrimaryFilterSkeleton'
@@ -54,6 +53,7 @@ export default function DashboardDeviceEvaluationHardware() {
 		handleSort,
 		handleChange,
 		handleMultipleChange,
+		applySavedFilters: _applySavedFilters,
 		...query
 	} = useEvaluationHardwareDashboardFilter()
 	const [activeTab, setActiveTab] = useState('chart')
@@ -80,13 +80,8 @@ export default function DashboardDeviceEvaluationHardware() {
 	return (
 		<DetailsWrapper>
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						onReset={onReset}
-						variant="compact"
-						message="Los datos de resumen no están disponibles."
-					/>
-				)}
+				fallbackMessage="Los datos de resumen no están disponibles."
+				fallbackVariant="compact"
 			>
 				<EvaluationHardwareDashboardSummary
 					dataUpdatedAt={dataUpdatedAt}
@@ -100,13 +95,8 @@ export default function DashboardDeviceEvaluationHardware() {
 				/>
 			</ErrorBoundary>
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						onReset={onReset}
-						variant="default"
-						message="No se pudieron cargar los filtros."
-					/>
-				)}
+				fallbackMessage="No se pudieron cargar los filtros."
+				fallbackVariant="default"
 			>
 				<DetailsBoxWrapper>
 					<CollapsableBoxWrapper title="Filtros de búsqueda" isDefaultOpen>

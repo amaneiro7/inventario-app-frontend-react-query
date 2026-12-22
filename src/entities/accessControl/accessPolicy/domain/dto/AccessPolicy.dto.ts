@@ -10,6 +10,7 @@ import { type RoleDto } from '@/entities/role/domain/dto/Role.dto'
 import { type PermissionGroupDto } from '@/entities/accessControl/permissionGroup/domain/dto/PermissionGroup.dto'
 import type { UnidadDto } from '@/entities/employee/unidad/domain/dto/Unidad.dto'
 import type { UnidadId } from '@/entities/employee/unidad/domain/value-object/UnidadId'
+import type { CategoryId } from '@/entities/category/domain/value-object/CategoryId'
 
 export interface AccessPolicy {
 	id: Primitives<AccessPolicyId>
@@ -18,6 +19,7 @@ export interface AccessPolicy {
 	cargoId: Primitives<CargoId> | null
 	unidadId: Primitives<UnidadId> | null
 	priority: Primitives<AccessPolicyPriority>
+	allowedCategoryIds?: Primitives<CategoryId>[] | null
 }
 
 export type AccessPolicyParams = AccessPolicyPrimitives & {

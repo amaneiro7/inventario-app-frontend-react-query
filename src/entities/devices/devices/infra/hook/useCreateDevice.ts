@@ -1,8 +1,8 @@
 import { useCallback, useLayoutEffect, useMemo, useReducer, useState } from 'react'
 import { useAuthStore } from '@/features/auth/model/useAuthStore'
-import { usePrevious } from '@/shared/lib/hooks/usePrevious'
 import { isDeepEqual } from '@/shared/lib/utils/isDeepEqual'
 import { queryClient } from '@/shared/lib/queryClient'
+import { useFormDraft } from '@/shared/lib/hooks/useFormDraft'
 import {
 	type Action,
 	type DefaultDevice,
@@ -13,6 +13,7 @@ import { DeviceCreator } from '../../application/DeviceCreator'
 import { DeviceSaveService } from '../service/deviceSave.service'
 import { useDeviceInitialData } from './useDeviceInitialData'
 import { type ParentDeviceValidationContext } from '../../domain/value-object/DeviceParentDevice'
+import { ConflictError } from '@/entities/shared/domain/errors/ConflictError'
 
 const repository = new DeviceSaveService()
 const deviceCreator = new DeviceCreator(repository, useAuthStore.getState().events)
@@ -40,6 +41,7 @@ const deviceCreator = new DeviceCreator(repository, useAuthStore.getState().even
 export function useCreateDevice(defaultState?: DefaultDevice) {
 	const [isSubmitting, setIsSubmitting] = useState(false)
 	const [submitError, setSubmitError] = useState<string | null>(null)
+	const [isConflictError, setIsConflictError] = useState(false)
 	const {
 		initialData,
 		deviceData,
@@ -48,11 +50,11 @@ export function useCreateDevice(defaultState?: DefaultDevice) {
 		isError,
 		isLoading,
 		isNotFound,
+		isForbidden,
 		onRetry
 	} = useDeviceInitialData(defaultState ?? initialDeviceState.formData)
 
 	const key = `device-${initialData?.id ? initialData.id : 'new'}`
-	const prevState = usePrevious(initialData)
 
 	const [{ errors, required, disabled, formData }, dispatch] = useReducer(
 		devicesFormReducer,
@@ -66,12 +68,12 @@ export function useCreateDevice(defaultState?: DefaultDevice) {
 		})
 	}, [initialData])
 
-	const discardChanges = useCallback(() => {
-		dispatch({
-			type: 'reset',
-			payload: { formData: structuredClone(prevState ?? initialData) }
-		})
-	}, [prevState, initialData])
+	const reloadAfterConflict = useCallback(async () => {
+		setSubmitError(null)
+		setIsConflictError(false)
+		await queryClient.invalidateQueries({ queryKey: ['device'] })
+		await refreshInitialData()
+	}, [refreshInitialData])
 
 	const hasChanges: boolean = useMemo(() => {
 		if (!initialData || !formData) {
@@ -80,6 +82,33 @@ export function useCreateDevice(defaultState?: DefaultDevice) {
 
 		return !isDeepEqual(formData, initialData)
 	}, [formData, initialData])
+
+	const handleRestoreDraft = useCallback((draftData: DefaultDevice) => {
+		dispatch({
+			type: 'init',
+			payload: { formData: draftData }
+		})
+	}, [])
+
+	const { hasDraft, draftSavedAt, restoreDraft, discardDraft, clearDraft } = useFormDraft({
+		draftKey: `device:${initialData?.id ? initialData.id : 'new'}`,
+		formData,
+		baselineData: initialData,
+		hasChanges,
+		enabled: !isLoading && (mode === 'add' || Boolean(initialData?.id)),
+		isSubmitting,
+		onRestore: handleRestoreDraft
+	})
+
+	const discardChanges = useCallback(() => {
+		clearDraft()
+		setSubmitError(null)
+		setIsConflictError(false)
+		dispatch({
+			type: 'reset',
+			payload: { formData: structuredClone(initialData) }
+		})
+	}, [clearDraft, initialData])
 
 	// eslint_disable-next-line @typescript-eslint/no-explicit-any
 	const handleChange = useCallback(async (name: Action['type'], value: any) => {
@@ -157,6 +186,7 @@ export function useCreateDevice(defaultState?: DefaultDevice) {
 			event.stopPropagation()
 			setIsSubmitting(true)
 			setSubmitError(null)
+			setIsConflictError(false)
 
 			const hasValidationErrors = Object.values(errors).some(error => error !== '')
 
@@ -174,12 +204,16 @@ export function useCreateDevice(defaultState?: DefaultDevice) {
 			}
 			try {
 				await deviceCreator.create(formData as never)
+				clearDraft()
 				queryClient.invalidateQueries({ queryKey: ['devices'] })
 				queryClient.invalidateQueries({ queryKey: ['device'] })
 				queryClient.invalidateQueries({ queryKey: ['employee'] })
 				queryClient.invalidateQueries({ queryKey: ['employees'] })
 				refreshInitialData()
 			} catch (error) {
+				if (error instanceof ConflictError) {
+					setIsConflictError(true)
+				}
 				const message =
 					error instanceof Error ? error.message : 'Ha ocurrido un error inesperado.'
 				setSubmitError(message)
@@ -187,7 +221,7 @@ export function useCreateDevice(defaultState?: DefaultDevice) {
 				setIsSubmitting(false)
 			}
 		},
-		[formData, errors, hasChanges, refreshInitialData]
+		[clearDraft, formData, errors, hasChanges, refreshInitialData]
 	)
 
 	return {
@@ -202,9 +236,16 @@ export function useCreateDevice(defaultState?: DefaultDevice) {
 		isError,
 		isLoading,
 		isNotFound,
+		isForbidden,
 		isSubmitting,
 		hasChanges,
+		hasDraft,
+		draftSavedAt,
+		restoreDraft,
+		discardDraft,
 		submitError,
+		isConflictError,
+		reloadAfterConflict,
 		onRetry,
 		discardChanges,
 		handleSubmit,

@@ -30,7 +30,7 @@ export const TowerVisualization = ({
 				<div className="w-fit">
 					<div className="h-3 rounded-t-md bg-slate-600 shadow-inner" />
 
-					<div className="rounded-b-md border-2 border-slate-500 bg-slate-200">
+					<div className="rounded-b-md border-2 border-slate-500 bg-slate-200 dark:bg-slate-800">
 						{locations.toReversed().map(location => {
 							const { color, onlinePercentage } = getLocationStatus(location)
 							const isSelected = selectedLocationName === location.name
@@ -48,7 +48,7 @@ export const TowerVisualization = ({
 											className={cn(
 												'relative flex h-10 w-full cursor-pointer items-center justify-between gap-4 px-3 text-white transition-all duration-300 ease-in-out',
 												{
-													'scale-110 rounded border border-black shadow-lg':
+													'scale-110 rounded border border-black shadow-lg dark:border-white':
 														isSelected,
 													'hover:scale-105 hover:shadow-lg': !isSelected
 												}
@@ -87,10 +87,20 @@ export const TowerVisualization = ({
 											<Typography variant="p" option="tiny">
 												Total: {location.total} equipos
 											</Typography>
-											<Typography variant="p" option="tiny" color="verde">
+											<Typography
+												variant="p"
+												option="tiny"
+												color="verde"
+												className="dark:text-emerald-400"
+											>
 												En línea: {location.onlineCount}
 											</Typography>
-											<Typography variant="p" option="tiny" color="rojo">
+											<Typography
+												variant="p"
+												option="tiny"
+												color="rojo"
+												className="dark:text-rose-400"
+											>
 												Fuera de línea: {location.offlineCount}
 											</Typography>
 										</div>

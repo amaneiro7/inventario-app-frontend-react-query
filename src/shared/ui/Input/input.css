@@ -8,8 +8,30 @@
 	--bg-color-disabled: rgba(0, 0, 0, 0.1);
 	--border-color-readonly: rgba(0, 0, 0, 0.2);
 	--border-color-hover: rgba(0, 0, 0, 0.87);
-	--input-padding: 8.5px 14px;
+	--input-bg: #ffffff;
+	--input-popover-bg: #ffffff;
+	--input-label-disabled-bg: rgb(229, 229, 229);
+	--input-hover-bg: rgba(0, 0, 0, 0.04);
+	--input-error-bg: hsl(2, 93%, 94%);
+	--input-padding: 7px 12px;
 	--label-translate: 10px;
+}
+
+.dark {
+	--text-color-primary: rgba(241, 245, 249, 0.92);
+	--text-color-secondary: rgba(148, 163, 184, 0.9);
+	--text-color-disabled: rgba(148, 163, 184, 0.45);
+	--text-color-readonly: rgba(148, 163, 184, 0.65);
+	--border-color: rgba(148, 163, 184, 0.3);
+	--border-color-disabled: rgba(148, 163, 184, 0.16);
+	--bg-color-disabled: rgba(30, 41, 59, 0.7);
+	--border-color-readonly: rgba(148, 163, 184, 0.25);
+	--border-color-hover: rgba(148, 163, 184, 0.75);
+	--input-bg: hsl(222, 40%, 13%);
+	--input-popover-bg: hsl(222, 40%, 15%);
+	--input-label-disabled-bg: hsl(217, 33%, 18%);
+	--input-hover-bg: rgba(255, 255, 255, 0.06);
+	--input-error-bg: hsla(353, 75%, 30%, 0.32);
 }
 
 .inputBox {
@@ -22,7 +44,7 @@
 	flex-direction: column;
 	position: relative;
 	width: 100%;
-	height: 3.75rem;
+	height: 3.35rem;
 	min-width: 0;
 	vertical-align: top;
 	border: 0;
@@ -45,8 +67,10 @@
 		height: fit-content;
 		text-overflow: ellipsis;
 		overflow: hidden;
-		background-color: hsl(2, 93%, 94%);
-		transition: all 0.2s ease-in-out;
+		background-color: var(--input-error-bg);
+		transition:
+			opacity 0.2s ease-in-out,
+			transform 0.2s ease-in-out;
 	}
 }
 .inputBox:hover::after {
@@ -91,17 +115,18 @@
 }
 
 .inputBox:has(input:disabled) label {
-	color: rgba(0, 0, 0, 0.3);
+	color: var(--text-color-disabled);
 }
 
 .inputBox input:read-only + fieldset {
-	background-color: ver(--bg-color-disabled);
+	background-color: var(--bg-color-disabled);
 	transform: none;
 }
 
 .div-popover {
 	display: none;
-	background-color: white;
+	background-color: var(--input-popover-bg);
+	color: var(--text-color-primary);
 	z-index: 100;
 	position: absolute;
 	overflow: auto;
@@ -113,8 +138,8 @@
 	top: 0;
 	right: 0;
 	transform: translateY(2.25rem);
-	border: 1px solid rgba(0, 0, 0, 0.23);
-	border-radius: 0.5rem;
+	border: 1px solid var(--border-color);
+	border-radius: 0.625rem;
 	padding-inline: 0.5rem;
 }
 .div-popover.open {
@@ -147,14 +172,21 @@
 	border-color: var(--border-color-readonly);
 }
 
-.inputBox:has(input:disabled) fieldset {
+.inputBox:has(input:disabled) fieldset,
+.inputBox:has(select:disabled) fieldset {
 	color: var(--text-color-disabled);
 	border-color: var(--border-color-disabled);
 	background-color: var(--bg-color-disabled);
 }
 .inputBox input:focus-visible,
+.inputBox select:focus-visible,
 .inputBox .button-popover:focus-visible {
 	outline: none;
+}
+
+.inputBox select option {
+	background-color: var(--input-popover-bg);
+	color: var(--text-color-primary);
 }
 
 .inputBox label {
@@ -175,10 +207,10 @@
 	overflow: hidden;
 	text-overflow: ellipsis;
 	max-width: calc(100% - 24px);
-	-webkit-transform: translate(var(--label-translate), 10px) scale(1);
-	-moz-transform: translate(var(--label-translate), 10px) scale(1);
-	-ms-transform: translate(var(--label-translate), 10px) scale(1);
-	transform: translate(var(--label-translate), 10px) scale(1);
+	-webkit-transform: translate(var(--label-translate), 8px) scale(1);
+	-moz-transform: translate(var(--label-translate), 8px) scale(1);
+	-ms-transform: translate(var(--label-translate), 8px) scale(1);
+	transform: translate(var(--label-translate), 8px) scale(1);
 	-webkit-transition:
 		color 200ms cubic-bezier(0, 0, 0.2, 1) 0ms,
 		-webkit-transform 200ms cubic-bezier(0, 0, 0.2, 1) 0ms,
@@ -191,10 +223,10 @@
 	pointer-events: none;
 }
 .inputBox label.with-left-icon {
-	-webkit-transform: translate(calc(var(--label-translate) + 45px), 10px) scale(1);
-	-moz-transform: translate(calc(var(--label-translate) + 45px), 10px) scale(1);
-	-ms-transform: translate(calc(var(--label-translate) + 45px), 10px) scale(1);
-	transform: translate(calc(var(--label-translate) + 45px), 10px) scale(1);
+	-webkit-transform: translate(calc(var(--label-translate) + 40px), 8px) scale(1);
+	-moz-transform: translate(calc(var(--label-translate) + 40px), 8px) scale(1);
+	-ms-transform: translate(calc(var(--label-translate) + 40px), 8px) scale(1);
+	transform: translate(calc(var(--label-translate) + 40px), 8px) scale(1);
 }
 .inputBox:has(input:autofill) label,
 .inputBox:focus-within label,
@@ -204,7 +236,7 @@
 	border-style: solid;
 	border-top: 1px;
 	color: var(--text-color-primary);
-	background-color: white;
+	background-color: var(--input-bg);
 	padding-inline: 6px;
 	padding-block: 1px;
 	box-shadow: 0 0 2px rgba(0, 0, 0, 0.3);
@@ -220,18 +252,18 @@
 }
 
 .inputBox:has(input:disabled):focus-within label {
-	-webkit-transform: translate(var(--label-translate), 10px) scale(1);
-	-moz-transform: translate(var(--label-translate), 10px) scale(1);
-	-ms-transform: translate(var(--label-translate), 10px) scale(1);
-	transform: translate(var(--label-translate), 10px) scale(1);
+	-webkit-transform: translate(var(--label-translate), 8px) scale(1);
+	-moz-transform: translate(var(--label-translate), 8px) scale(1);
+	-ms-transform: translate(var(--label-translate), 8px) scale(1);
+	transform: translate(var(--label-translate), 8px) scale(1);
 }
 .inputBox:has(input:disabled) label.transform {
-	background-color: rgba(229, 229, 229);
-	color: black;
+	background-color: var(--input-label-disabled-bg);
+	color: var(--text-color-disabled);
 }
 
 .inputBox .inputArea {
-	height: 2.5rem;
+	height: 2.25rem;
 	font-size: 0.75rem;
 	line-height: 1.4375em;
 	letter-spacing: 0.00938em;
@@ -249,8 +281,8 @@
 	-ms-flex-align: center;
 	align-items: center;
 	width: 100%;
-	background-color: white;
-	border-radius: 0.25rem;
+	background-color: var(--input-bg);
+	border-radius: 0.5rem;
 }
 
 .inputBox .inputArea.isLoading {
@@ -324,23 +356,23 @@
 	text-align: center;
 	justify-content: center;
 	height: 100%;
-	min-height: 2.5rem;
+	min-height: 2.25rem;
 	width: fit-content;
-	min-width: 45px;
+	width: 42px;
 	&:focus {
 		outline: none;
 	}
 	&:hover {
-		background-color: rgba(0, 0, 0, 0.04);
+		background-color: var(--input-hover-bg);
 	}
 }
 
 .leftIcon {
-	border-right: 1px solid rgba(0, 0, 0, 0.23);
+	border-right: 1px solid var(--border-color);
 }
 .rightIcon,
 .rightAdorment {
-	border-left: 1px solid rgba(0, 0, 0, 0.23);
+	border-left: 1px solid var(--border-color);
 }
 .rightIcon {
 	cursor: pointer;

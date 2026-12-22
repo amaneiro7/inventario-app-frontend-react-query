@@ -18,6 +18,7 @@ interface EmployeeInputsProps {
 	required: EmployeeRequired
 	isLoading: boolean
 	canEdit: boolean
+	canEditImmutableFields?: boolean
 	disabled: EmployeeDisabled
 	mode: FormMode
 	handleChange: (name: Action['type'], value: any) => void
@@ -56,6 +57,7 @@ export const EmployeeInputs = memo(
 		mode,
 		isLoading,
 		canEdit,
+		canEditImmutableFields = false,
 		helpers,
 		handleChange,
 		handleAddPhones,
@@ -79,6 +81,7 @@ export const EmployeeInputs = memo(
 						nationality={formData.nationality}
 						mode={mode}
 						canEdit={canEdit}
+						canEditImmutableFields={canEditImmutableFields}
 						isLoading={isLoading}
 						userNameRequired={required.userName}
 						typeRequired={required.type}

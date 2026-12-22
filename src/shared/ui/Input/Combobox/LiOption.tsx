@@ -43,8 +43,8 @@ export function LiOption<O extends { id: string | number }>({
 			// oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role, jsx-a11y/prefer-tag-over-role
 			role="option"
 			tabIndex={isSelected ? 0 : -1}
-			className={`w-full cursor-pointer rounded py-1 pl-2 hover:bg-slate-200 ${
-				isSelected ? 'bg-slate-300' : ''
+			className={`w-full cursor-pointer rounded py-1 pl-2 hover:bg-slate-200 dark:hover:bg-slate-800 ${
+				isSelected ? 'bg-slate-300 dark:bg-slate-700' : ''
 			}`}
 			{...props}
 		>

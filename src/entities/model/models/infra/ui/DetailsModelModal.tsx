@@ -1,35 +1,15 @@
-import { lazy, memo } from 'react'
+import { memo } from 'react'
 import { getRelativeTime } from '@/shared/lib/utils/getRelativeTime'
 import { formatDateToUTC } from '@/shared/lib/utils/formatDateToUTC'
-
+import { DetailModalWrapper } from '@/shared/ui/DescriptionList/DetailModalWrapper'
+import { DetailModalHeader } from '@/shared/ui/DescriptionList/DetailModalHeader'
+import { DetailModalContent } from '@/shared/ui/DescriptionList/DetailModalContent'
+import { DetailItem } from '@/shared/ui/DescriptionList/DetailItem'
+import { CardDetail } from '@/shared/ui/DescriptionList/CardDetail'
+import { Icon } from '@/shared/ui/icon/Icon'
+import { Tag } from '@/shared/ui/Tag'
+import { ModelModalTitle } from './ModelModalTitle'
 import { type ModelDto } from '../../domain/dto/Model.dto'
-
-const DetailModalWrapper = lazy(() =>
-	import('@/shared/ui/DescriptionList/DetailModalWrapper').then(m => ({
-		default: m.DetailModalWrapper
-	}))
-)
-const DetailModalHeader = lazy(() =>
-	import('@/shared/ui/DescriptionList/DetailModalHeader').then(m => ({
-		default: m.DetailModalHeader
-	}))
-)
-const DetailModalContent = lazy(() =>
-	import('@/shared/ui/DescriptionList/DetailModalContent').then(m => ({
-		default: m.DetailModalContent
-	}))
-)
-const ModelModalTitle = lazy(() =>
-	import('./ModelModalTitle').then(m => ({ default: m.ModelModalTitle }))
-)
-const DetailItem = lazy(() =>
-	import('@/shared/ui/DescriptionList/DetailItem').then(m => ({ default: m.DetailItem }))
-)
-const CardDetail = lazy(() =>
-	import('@/shared/ui/DescriptionList/CardDetail').then(m => ({ default: m.CardDetail }))
-)
-const Icon = lazy(() => import('@/shared/ui/icon/Icon').then(m => ({ default: m.Icon })))
-const Tag = lazy(() => import('@/shared/ui/Tag').then(m => ({ default: m.Tag })))
 
 interface DetailsModelModalProps {
 	model: ModelDto

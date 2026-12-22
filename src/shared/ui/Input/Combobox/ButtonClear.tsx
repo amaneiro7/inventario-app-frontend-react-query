@@ -5,7 +5,7 @@ type Props = React.DetailedHTMLProps<
 export function ButtonClear({ onClick, ...props }: Props) {
 	return (
 		<button
-			className="w-6 aspect-square rounded-full flex items-center justify-center hover:bg-slate-200"
+			className="flex aspect-square w-6 cursor-pointer items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-200 hover:text-red-600 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-rose-400"
 			tabIndex={-1}
 			type="button"
 			aria-label="Limpiar"
@@ -14,9 +14,9 @@ export function ButtonClear({ onClick, ...props }: Props) {
 			{...props}
 		>
 			<svg
-				className="w-4 aspect-square text-center text-black/50"
+				className="aspect-square w-4 text-center"
+				fill="currentColor"
 				focusable="false"
-				color="currentColor"
 				aria-hidden="true"
 				viewBox="0 0 24 24"
 				data-testid="CloseIcon"

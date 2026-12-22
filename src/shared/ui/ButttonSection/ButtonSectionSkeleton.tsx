@@ -10,37 +10,29 @@ export const ButtonSectionSkeleton = ({
 	hasClearButton?: boolean
 }) => {
 	return (
-		<div className="my-4 flex min-h-8 w-full items-start justify-start gap-2">
+		<div className="border-border/60 mt-3 flex w-full flex-wrap items-center justify-start gap-2 border-t pt-3">
 			{hasDownloadButton && (
 				<div
-					className="mb-7 h-8 animate-pulse rounded-md bg-gray-300"
-					style={{
-						width: '116px'
-					}}
+					className="h-10 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-700/80"
+					style={{ width: '116px' }}
 				/>
 			)}
 			{hasAddButton && (
 				<div
-					className="mb-7 h-8 animate-pulse rounded-md bg-gray-300"
-					style={{
-						width: '91px'
-					}}
+					className="h-10 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-700/80"
+					style={{ width: '91px' }}
 				/>
 			)}
 			{hasClearButton && (
 				<div
-					className="mb-7 h-8 animate-pulse rounded-md bg-gray-300"
-					style={{
-						width: '72px'
-					}}
+					className="h-10 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-700/80"
+					style={{ width: '88px' }}
 				/>
 			)}
 			{hasFilterButton && (
 				<div
-					className="mb-7 h-8 animate-pulse rounded-md bg-gray-300"
-					style={{
-						width: '83px'
-					}}
+					className="h-10 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-700/80"
+					style={{ width: '96px' }}
 				/>
 			)}
 		</div>

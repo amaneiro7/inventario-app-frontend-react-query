@@ -6,8 +6,6 @@ import { Skeleton } from '@/shared/ui/skeletons/Skeleton'
 import { StatusLegend } from '@/widgets/monitoring/AdmSiteChart/ui/StatusLegend'
 import Typography from '@/shared/ui/Typography'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
-import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
-
 const TowerVisualization = lazy(() =>
 	import('@/widgets/monitoring/AdmSiteChart/ui/TowerVisualization').then(m => ({
 		default: m.TowerVisualization
@@ -96,18 +94,13 @@ const MonitoringSiteMapChart = () => {
 									align="center"
 									weight="semibold"
 									color="azul"
-									className="mb-2"
+									className="dark:text-azul-300 mb-2"
 								>
 									{site.name}
 								</Typography>
 								<ErrorBoundary
-									fallback={({ onReset }) => (
-										<WidgetErrorFallback
-											onReset={onReset}
-											variant="default"
-											message="No se pudo cargar el mapa de visualización de datos."
-										/>
-									)}
+									fallbackMessage="No se pudo cargar el mapa de visualización de datos."
+					fallbackVariant="default"
 								>
 									<Suspense
 										fallback={
@@ -132,13 +125,8 @@ const MonitoringSiteMapChart = () => {
 					{/* Columna 2: Panel de Detalles. Crecerá para llenar el espacio sobrante y tiene un ancho mínimo. */}
 					<div className="max-w-xl min-w-md flex-1">
 						<ErrorBoundary
-							fallback={({ onReset }) => (
-								<WidgetErrorFallback
-									onReset={onReset}
-									variant="default"
-									message="No se pudo cargar los datos."
-								/>
-							)}
+							fallbackMessage="No se pudo cargar los datos."
+					fallbackVariant="default"
 						>
 							<Suspense>
 								<LocationDetailsPanel

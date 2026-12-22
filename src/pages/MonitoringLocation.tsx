@@ -1,19 +1,12 @@
 import { lazy, Suspense } from 'react'
 import { Tabs, TabsTrigger, TabsList } from '@/shared/ui/Tabs'
 import { useLocationMonitoringFilter } from '@/entities/locations/locationMonitoring/infra/hook/useLocationMonitoringFilters'
-import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
 import CollapsableBoxWrapper from '@/shared/ui/DetailsWrapper/CollapsableBoxWrapper'
+import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
+import { FilterSection } from '@/shared/ui/FilterSection'
 import { PrimaryFilterSkeleton } from '@/widgets/tables/PrimaryFilterSkeleton'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
 
-const DetailsBoxWrapper = lazy(() =>
-	import('@/shared/ui/DetailsWrapper/DetailsBoxWrapper').then(m => ({
-		default: m.DetailsBoxWrapper
-	}))
-)
-const FilterSection = lazy(() =>
-	import('@/shared/ui/FilterSection').then(m => ({ default: m.FilterSection }))
-)
 const LocationMonitoringSummary = lazy(() =>
 	import('@/widgets/monitoring/MonitoringSummary/ui/LocationMonitoringSummary').then(m => ({
 		default: m.LocationMonitoringSummary
@@ -32,30 +25,20 @@ const MainLocationMonitoringFilter = lazy(() =>
 )
 
 export default function MonitoringLocation() {
-	const { cleanFilters: _cleanFilters, handlePageSize, handlePageClick, handleSort, handleChange, handleMultipleChange: _handleMultipleChange, ...query } =
+	const { cleanFilters: _cleanFilters, handlePageSize, handlePageClick, handleSort, handleChange, handleMultipleChange: _handleMultipleChange, applySavedFilters: _applySavedFilters, ...query } =
 		useLocationMonitoringFilter()
 	return (
 		<>
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						onReset={onReset}
-						variant="compact"
-						message="Los datos totales no están disponibles."
-					/>
-				)}
+				fallbackMessage="Los datos totales no están disponibles."
+					fallbackVariant="compact"
 			>
 				<LocationMonitoringSummary query={query} />
 			</ErrorBoundary>
 			<DetailsBoxWrapper>
 				<ErrorBoundary
-					fallback={({ onReset }) => (
-						<WidgetErrorFallback
-							onReset={onReset}
-							variant="default"
-							message="No se pudieron cargar los filtros."
-						/>
-					)}
+					fallbackMessage="No se pudieron cargar los filtros."
+					fallbackVariant="default"
 				>
 					<CollapsableBoxWrapper title="Filtros de búsqueda" isDefaultOpen>
 						<Suspense fallback={<PrimaryFilterSkeleton inputQuantity={8} />}>

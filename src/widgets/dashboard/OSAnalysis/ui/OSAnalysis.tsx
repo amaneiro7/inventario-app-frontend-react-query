@@ -1,7 +1,6 @@
 import { lazy, memo } from 'react'
 import { MapPin } from 'lucide-react'
 import { useOperatingSystemAnalysis } from '../model/useOperatingSystemAnalysis'
-import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
 import { type ComputerDashboardDto } from '@/entities/devices/dashboard/domain/dto/ComputerDashboard.dto'
 
@@ -24,12 +23,7 @@ export const OSAnalysis: React.FC<OSAnalysisProps> = memo(({ data }) => {
 		<>
 			<div className="grid grid-cols-[repeat(auto-fit,minmax(550px,1fr))] gap-4">
 				<ErrorBoundary
-					fallback={({ onReset }) => (
-						<WidgetErrorFallback
-							message="Error al cargar la distribución de sistemas operativos."
-							onReset={onReset}
-						/>
-					)}
+					fallbackMessage="Error al cargar la distribución de sistemas operativos."
 				>
 					<PieCard
 						data={data}
@@ -41,12 +35,7 @@ export const OSAnalysis: React.FC<OSAnalysisProps> = memo(({ data }) => {
 					/>
 				</ErrorBoundary>
 				<ErrorBoundary
-					fallback={({ onReset }) => (
-						<WidgetErrorFallback
-							message="Error al cargar la distribución por arquitectura de S.O."
-							onReset={onReset}
-						/>
-					)}
+					fallbackMessage="Error al cargar la distribución por arquitectura de S.O."
 				>
 					<PieCard
 						data={arqData}
@@ -58,12 +47,7 @@ export const OSAnalysis: React.FC<OSAnalysisProps> = memo(({ data }) => {
 					/>
 				</ErrorBoundary>
 				<ErrorBoundary
-					fallback={({ onReset }) => (
-						<WidgetErrorFallback
-							message="Error al cargar la cantidad por arquitectura de S.O."
-							onReset={onReset}
-						/>
-					)}
+					fallbackMessage="Error al cargar la cantidad por arquitectura de S.O."
 				>
 					<QuantityByOSArq
 						arqData={arqData}

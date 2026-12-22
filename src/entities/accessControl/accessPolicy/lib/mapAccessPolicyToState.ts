@@ -16,6 +16,7 @@ export const mapAccessPolicyToState = (data: AccessPolicyDto): DefaultAccessPoli
 		unidadId: data.unidadId ?? '',
 		permissionGroupIds,
 		priority: data.priority,
+		allowedCategoryIds: data.allowedCategoryIds ?? null,
 		updatedAt: data?.updatedAt
 	}
 }

@@ -8,37 +8,62 @@ import { type DeviceDto } from '@/entities/devices/devices/domain/dto/Device.dto
 import { type LoginUserDto } from '@/entities/user/domain/dto/LoginUser.dto'
 import { type EmployeeDto } from '@/entities/employee/employee/domain/dto/Employee.dto'
 
+export type HistoryEntityType =
+	| 'DEVICE'
+	| 'EMPLOYEE'
+	| 'USER'
+	| 'SOFTWARE'
+	| 'SOFTWARE_LICENSE'
+	| 'SOFTWARE_ASSIGNMENT'
+	| 'MANUAL'
+	| 'KNOWN_ERROR'
+	| 'SHIPMENT'
+	| 'ACCESS_POLICY'
+	| 'PERMISSION_GROUP'
+	| (string & {})
+
+export interface HistoryTargetEntity {
+	id: string
+	entityType: HistoryEntityType
+	label: string
+	sublabel?: string | null
+	exists: boolean
+}
+
 /**
  * Represents a change in a historical record, showing old and new values.
  */
 interface Cambio {
-	oldValue: any
-	newValue: any
+	oldValue: unknown
+	newValue: unknown
 }
 
 /**
- * Represents the core properties of a History entity.
+ * Represents the core properties of a polymorphic History entity.
  */
 export interface History {
 	id: Primitives<HistoryId>
-	cambios: Record<string, Cambio>
-	deviceId: Primitives<DeviceId>
-	userId: Primitives<UserId>
-	employeeId: Primitives<EmployeeId>
+	entityType?: HistoryEntityType
+	entityId?: string
+	cambios?: Record<string, Cambio>
+	deviceId: Primitives<DeviceId> | null
+	userId: Primitives<UserId> | null
+	employeeId: Primitives<EmployeeId> | null
 	action: HistoryActionTypes
-	oldData: object
-	newData: object
-	formattedDate: string
+	oldData: Record<string, unknown>
+	newData: Record<string, unknown>
+	formattedDate?: string
 	createdAt: string
 	updatedAt: string
 }
 
 /**
  * Represents the Data Transfer Object (DTO) for a History entity,
- * including full details of the associated device, user, and employee.
+ * including optional details of associated device, user, and employee.
  */
 export type HistoryDto = History & {
-	device: DeviceDto
-	user: LoginUserDto
-	employee: EmployeeDto
+	device: DeviceDto | null
+	user: LoginUserDto | null
+	employee: EmployeeDto | null
+	targetEntity?: HistoryTargetEntity
 }

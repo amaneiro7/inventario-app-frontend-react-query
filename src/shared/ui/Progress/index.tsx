@@ -14,7 +14,7 @@ const Progress = forwardRef<React.ComponentRef<typeof ProgressPrimitive.Root>, P
 			ref={ref}
 			className={cn(
 				'relative h-2 w-full overflow-hidden rounded-full',
-				backgroundColor ?? 'bg-gris',
+				backgroundColor ?? 'bg-gris/40 dark:bg-slate-800',
 				className
 			)}
 			{...props}

@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { HistoryGetAllService } from '../service/historyGetAll.service'
 import { HistoryGetByCriteria } from '../../application/HistoryGetByCriteria'
 import { type HistoryFilters } from '../../application/createHistoryQueryParams'
@@ -17,7 +17,8 @@ export const useGetAllHistorys = (query: HistoryFilters) => {
 	const { isLoading, refetch, isError, data } = useQuery({
 		queryKey: ['histories', query],
 		queryFn: () => getAll.search(query),
-		staleTime: 5 * 1000
+		staleTime: 5 * 1000,
+		placeholderData: keepPreviousData
 	})
 
 	return {

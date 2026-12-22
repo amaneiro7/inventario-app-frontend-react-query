@@ -2,7 +2,6 @@ import { lazy, Suspense } from 'react'
 import { useCreateRegion } from '@/entities/locations/region/infra/hook/useCreateRegion'
 import { RegionFormLayoutSkeleton } from '@/entities/locations/region/infra/ui/RegionFormLayoutSkeleton'
 import { RegionFormInputSkeleton } from '@/entities/locations/region/infra/ui/RegionFormInputSkeleton'
-import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
 import { InputFallback } from '@/shared/ui/Loading/InputFallback'
 import { useHasPermission } from '@/features/auth/hook/useHasPermission'
@@ -48,13 +47,8 @@ export default function FormRegion() {
 	return (
 		<Suspense fallback={<RegionFormLayoutSkeleton />}>
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						onReset={onReset}
-						variant="default"
-						message="No se pudo cargar el formulario."
-					/>
-				)}
+				fallbackMessage="No se pudo cargar el formulario."
+					fallbackVariant="default"
 			>
 				<FormLayout
 					id={key}

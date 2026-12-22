@@ -1,16 +1,17 @@
 import { forwardRef } from 'react'
 import { cn } from '@/shared/lib/utils'
 import { LinkAsButton } from '../Button/LinkAsButton'
-import { Pencil } from 'lucide-react'
+import { ExternalLink, Pencil } from 'lucide-react'
 import { CloseIcon } from '../icon/CloseIcon'
 
 export const DetailModalHeader = forwardRef<
 	HTMLDivElement,
 	React.HTMLAttributes<HTMLDivElement> & {
 		onClose: () => void
-		url: string
+		url?: string
+		detailUrl?: string
 	}
->(({ className, children, url, onClose, ...props }, ref) => {
+>(({ className, children, url, detailUrl, onClose, ...props }, ref) => {
 	return (
 		<header
 			ref={ref}
@@ -19,13 +20,25 @@ export const DetailModalHeader = forwardRef<
 		>
 			{children}
 			<div className="flex items-center gap-2">
-				<LinkAsButton
-					buttonSize="medium"
-					color="blue"
-					text="Editar"
-					icon={<Pencil className="h-4 w-4" />}
-					to={url}
-				/>
+				{detailUrl && (
+					<LinkAsButton
+						buttonSize="medium"
+						color="blanco"
+						text="Ficha"
+						icon={<ExternalLink className="h-4 w-4" />}
+						to={detailUrl}
+						onClick={onClose}
+					/>
+				)}
+				{url && (
+					<LinkAsButton
+						buttonSize="medium"
+						color="blue"
+						text="Editar"
+						icon={<Pencil className="h-4 w-4" />}
+						to={url}
+					/>
+				)}
 				<button
 					onClick={onClose}
 					title="Cerrar"

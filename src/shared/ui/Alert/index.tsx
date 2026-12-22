@@ -9,7 +9,12 @@ const alertVariants = cva(
 			variant: {
 				default: 'bg-background text-foreground',
 				destructive:
-					'border-destructive/50 text-destructive dark:border-destructive [&>svg]:text-destructive'
+					'border-status-danger/40 bg-status-danger-soft text-status-danger [&>svg]:text-status-danger',
+				success:
+					'border-status-success/40 bg-status-success-soft text-status-success [&>svg]:text-status-success',
+				warning:
+					'border-status-warning/40 bg-status-warning-soft text-amber-950 dark:text-amber-100 [&>svg]:text-status-warning',
+				info: 'border-status-info/40 bg-status-info-soft text-status-info [&>svg]:text-status-info'
 			}
 		},
 		defaultVariants: {
@@ -26,25 +31,31 @@ const Alert = React.forwardRef<
 ))
 Alert.displayName = 'Alert'
 
-const AlertTitle = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLHeadingElement>>(
-	({ className, children, ...props }, ref) => (
-		<h5
+type AlertTitleTag = 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'p' | 'div'
+
+interface AlertTitleProps extends React.HTMLAttributes<HTMLHeadingElement> {
+	as?: AlertTitleTag
+}
+
+const AlertTitle = React.forwardRef<HTMLHeadingElement, AlertTitleProps>(
+	({ className, children, as: Component = 'h5', ...props }, ref) => (
+		<Component
 			ref={ref}
 			className={cn('mb-1 leading-none font-medium tracking-tight', className)}
 			{...props}
 		>
 			{children || <span className="sr-only">Notificación</span>}
-		</h5>
+		</Component>
 	)
 )
 AlertTitle.displayName = 'AlertTitle'
 
 const AlertDescription = React.forwardRef<
-	HTMLParagraphElement,
-	React.HTMLAttributes<HTMLParagraphElement>
+	HTMLDivElement,
+	React.HTMLAttributes<HTMLDivElement>
 >(({ className, ...props }, ref) => (
 	<div ref={ref} className={cn('text-sm [&_p]:leading-relaxed', className)} {...props} />
 ))
 AlertDescription.displayName = 'AlertDescription'
 
-export { Alert, AlertTitle, AlertDescription }
+export { Alert, AlertTitle, AlertDescription, alertVariants }

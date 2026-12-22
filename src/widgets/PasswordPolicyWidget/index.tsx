@@ -9,7 +9,7 @@ type PolicyItemProps = {
 }
 
 const PolicyItem = ({ isValid, text }: PolicyItemProps) => (
-	<li className={cn(isValid && 'text-verde-600')}>
+	<li className={cn(isValid && 'text-verde-600 dark:text-verde-400')}>
 		{isValid ? '✓' : '○'} {text}
 	</li>
 )

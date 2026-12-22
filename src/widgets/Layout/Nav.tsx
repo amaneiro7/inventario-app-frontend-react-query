@@ -1,7 +1,12 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { usePermissionCheck } from '@/features/auth/hook/usePermissionCheck'
-import { navigationByCategory, navigationByType } from '@/app/providers/routes/navigation'
+import {
+	canAccessNavItem,
+	navigationByCategory,
+	navigationByType
+} from '@/app/providers/routes/navigation'
+import { prefetchRoute } from '@/app/providers/routes/routePrefetch'
 import { HomeIcon } from '@/shared/ui/icon/HomeIcon'
 import Typography from '@/shared/ui/Typography'
 import { ArrowRightBadgeIcon } from '@/shared/ui/icon/ArrowRightBadge'
@@ -45,6 +50,8 @@ export function Nav() {
 					<Link
 						to="/"
 						aria-current="page"
+						onMouseEnter={() => prefetchRoute('/')}
+						onFocus={() => prefetchRoute('/')}
 						className="group/navli font-body hover:text-naranja flex items-center text-center text-base font-semibold tracking-wide transition-colors"
 					>
 						<HomeIcon className="group-hover/navli:fill-naranja mr-4 h-4 w-4 fill-white transition-colors" />
@@ -55,6 +62,8 @@ export function Nav() {
 				<li>
 					<Link
 						to="/payment-schedules"
+						onMouseEnter={() => prefetchRoute('/payment-schedules')}
+						onFocus={() => prefetchRoute('/payment-schedules')}
 						className="group/navli font-body hover:text-naranja flex items-center text-center text-base font-semibold tracking-wide transition-colors"
 					>
 						<Icon
@@ -68,6 +77,8 @@ export function Nav() {
 				<li>
 					<Link
 						to="/employee-signature"
+						onMouseEnter={() => prefetchRoute('/employee-signature')}
+						onFocus={() => prefetchRoute('/employee-signature')}
 						className="group/navli font-body hover:text-naranja flex items-center text-center text-base font-semibold tracking-wide transition-colors"
 					>
 						<Icon
@@ -81,6 +92,8 @@ export function Nav() {
 				<li>
 					<Link
 						to="/support-formats"
+						onMouseEnter={() => prefetchRoute('/support-formats')}
+						onFocus={() => prefetchRoute('/support-formats')}
 						className="group/navli font-body hover:text-naranja flex items-center text-center text-base font-semibold tracking-wide transition-colors"
 					>
 						<Icon
@@ -112,8 +125,8 @@ export function Nav() {
 			</ul>
 			{/* Dynamic Navigation Sections */}
 			{currentNav.map((navGroup, groupIndex) => {
-				const visibleNavs = navGroup.navs.filter(
-					item => !item.permission || hasPermission(item.permission)
+				const visibleNavs = navGroup.navs.filter(item =>
+					canAccessNavItem(item, hasPermission)
 				)
 
 				if (visibleNavs.length === 0) {
@@ -130,6 +143,8 @@ export function Nav() {
 								<li key={itemindex}>
 									<Link
 										to={item.path}
+										onMouseEnter={() => prefetchRoute(item.path)}
+										onFocus={() => prefetchRoute(item.path)}
 										className="font-body hover:text-naranja flex h-8 items-center px-4 py-2 text-left text-xs font-semibold tracking-wide transition-colors"
 										aria-label={item.title}
 										aria-description={item.desc}

@@ -1,5 +1,4 @@
 import { useCallback, useLayoutEffect, useMemo, useReducer } from 'react'
-import { usePrevious } from './usePrevious'
 import { isDeepEqual } from '../utils/isDeepEqual'
 
 export type TStateWithId = { id?: string | number; [key: string]: any }
@@ -36,7 +35,6 @@ export function useGenericFormState<
 	reducer: (state: typeof initialState, action: TAction) => typeof initialState
 	initialData: TState
 }) {
-	const prevState = usePrevious(initialData)
 	const [{ errors, formData, disabled, required }, dispatch] = useReducer(reducer, initialState)
 
 	// 1. Sincronización del estado de la API (initialData) con el estado local del reducer
@@ -60,9 +58,9 @@ export function useGenericFormState<
 	const discardChanges = useCallback(() => {
 		dispatch({
 			type: 'reset' as TAction['type'],
-			payload: { formData: structuredClone(prevState ?? initialData) }
+			payload: { formData: structuredClone(initialData) }
 		} as TAction)
-	}, [initialData, prevState])
+	}, [initialData])
 
 	// 4. Función de Manejo de Cambios (genérica, puede ser extendida)
 	const handleChange = useCallback(

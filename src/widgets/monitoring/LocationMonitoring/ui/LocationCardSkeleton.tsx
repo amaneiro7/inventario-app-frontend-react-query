@@ -1,6 +1,6 @@
 export const LocationCardSkeleton = () => (
 	<div
-		className="relative flex h-24 animate-pulse flex-col items-center justify-center rounded-md border border-gray-200 bg-gray-50 p-2" // Fixed height for skeleton uniformity
+		className="border-border bg-card relative flex h-24 animate-pulse flex-col items-center justify-center rounded-md border p-2" // Fixed height for skeleton uniformity
 		aria-hidden="true" // Hide from screen readers during loading
 	>
 		<div className="mb-1 h-6 w-6 rounded-full bg-gray-200"></div> {/* Icon skeleton */}

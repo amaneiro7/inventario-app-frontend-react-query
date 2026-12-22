@@ -17,7 +17,7 @@ export const TableResetWidthsButton = memo(
 				onClick={onReset}
 				title="Restablecer anchos de columnas"
 				className={cn(
-					'border-azul-200 text-azul-900 hover:bg-azul-50 inline-flex h-6 cursor-pointer items-center gap-1 rounded-md border bg-white px-2 py-0.5 text-[11px] leading-none font-medium shadow-xs transition-colors',
+					'border-azul-200 text-azul-900 hover:bg-azul-50 inline-flex h-6 cursor-pointer items-center gap-1 rounded-md border bg-white px-2 py-0.5 text-[11px] leading-none font-medium shadow-xs transition-colors dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700',
 					variant === 'inline' && className
 				)}
 			>

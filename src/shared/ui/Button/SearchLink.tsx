@@ -11,6 +11,8 @@ export const SearchLink = memo(function Component({
 	to,
 	title,
 	isDisabled = true,
+	onClick,
+	tabIndex,
 	...props
 }: Props) {
 	const { iconClasses, linkClasses, spanClasses } = useSearchClasses({ isDisabled })
@@ -21,6 +23,14 @@ export const SearchLink = memo(function Component({
 				to={isDisabled ? '#' : to}
 				title={title}
 				aria-disabled={isDisabled}
+				tabIndex={isDisabled ? -1 : tabIndex}
+				onClick={event => {
+					if (isDisabled) {
+						event.preventDefault()
+						return
+					}
+					onClick?.(event)
+				}}
 				{...props}
 			/>
 			<SearchIcon className={iconClasses} />

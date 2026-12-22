@@ -75,18 +75,20 @@ export const NetworkStateLinkMonitoring = memo(
 			return (
 				<>
 					<div className="flex min-w-0 flex-1 items-center gap-1 truncate">
-						<MapPin className="h-5 w-5 shrink-0 text-gray-500" aria-hidden="true" />
+						<MapPin
+							className="text-muted-foreground h-5 w-5 shrink-0"
+							aria-hidden="true"
+						/>
 						<Typography
 							variant="span"
 							option="tiny"
-							className="flex flex-col truncate"
-							color="gray-600"
+							className="text-muted-foreground flex flex-col truncate"
 							weight="medium"
 						>
-							<span className="leading-tight font-bold text-gray-900">
+							<span className="text-foreground leading-tight font-bold">
 								{link.name}
 							</span>
-							<span className="mt-0.5 text-xs leading-none text-gray-500">
+							<span className="text-muted-foreground mt-0.5 text-xs leading-none">
 								{link.subDetail}
 							</span>
 						</Typography>

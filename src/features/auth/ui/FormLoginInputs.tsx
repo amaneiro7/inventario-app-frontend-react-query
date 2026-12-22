@@ -54,9 +54,11 @@ export const FormLoginInputs = ({ greeting }: { greeting: string }) => {
 						name="password"
 						value={formData.password}
 						type={isPasswordVisible ? 'text' : 'password'}
-						autoComplete="currentpassword"
+						autoComplete="current-password"
 						onChange={handleChange}
-						aria-label={isPasswordVisible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+						rightIconAriaLabel={
+							isPasswordVisible ? 'Ocultar contraseña' : 'Mostrar contraseña'
+						}
 						errorMessage={errors.password}
 						error={!!errors.password}
 						required

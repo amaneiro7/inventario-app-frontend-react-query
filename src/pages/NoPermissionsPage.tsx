@@ -2,11 +2,12 @@ import { Suspense, use, useRef, type JSX } from 'react'
 import { Navigate } from 'react-router-dom'
 import { AuthContext } from '@/app/providers/AuthContext'
 import { useUserPermissions } from '@/features/auth/hook/useUserPermissions'
-import { Seo } from '@/shared/ui/Seo'
+import { Badge } from '@/shared/ui/Badge'
 import Button from '@/shared/ui/Button'
-import { Dialog, type ModalRef } from '@/shared/ui/Modal/Modal'
-import { ConfirmationModal } from '@/shared/ui/Modal/ConfirmationModal'
 import { LogoutIcon } from '@/shared/ui/icon/LogoutIcon'
+import { ConfirmationModal } from '@/shared/ui/Modal/ConfirmationModal'
+import { Dialog, type ModalRef } from '@/shared/ui/Modal/Modal'
+import { Seo } from '@/shared/ui/Seo'
 
 /**
  * `NoPermissionsPage`
@@ -34,7 +35,6 @@ const NoPermissionsPage = (): JSX.Element => {
 		return <Navigate to={'/'} />
 	}
 
-	// Preparar el asunto del correo dinámicamente
 	const mailSubject = `Solicitud de Acceso - ${user?.userName || 'Usuario Nuevo'}`
 
 	return (
@@ -43,31 +43,35 @@ const NoPermissionsPage = (): JSX.Element => {
 				title="403 - Acceso Denegado"
 				description="No tienes permisos para ver este contenido."
 			/>
-			<main className="grid min-h-full place-items-center bg-white px-6 py-24 sm:py-32 lg:px-8">
-				<div className="text-center">
-					<p className="text-base font-semibold text-indigo-600">403</p>
+			<main className="bg-background text-foreground row-span-3 grid min-h-dvh place-items-center px-6 py-24 sm:py-32 lg:px-8">
+				<div className="max-w-lg text-center">
+					<Badge variant="danger-soft" size="lg">
+						Error 403
+					</Badge>
 
-					<h1 className="mt-4 text-3xl font-bold tracking-tight text-gray-900 sm:text-5xl">
+					<h1 className="text-foreground mt-4 text-3xl font-bold tracking-tight sm:text-5xl">
 						Acceso Denegado
 					</h1>
-					<div className="mt-6 text-base leading-7 text-pretty text-gray-600">
+					<div className="text-muted-foreground mt-6 space-y-3 text-base leading-7 text-pretty">
 						<p>
 							Tu cuenta ha sido creada, pero aún no tienes{' '}
-							<strong>roles ni permisos</strong> asignados en el sistema.
+							<strong className="text-foreground">roles ni permisos</strong> asignados
+							en el sistema.
 						</p>
 						{user?.userName && (
-							<p className="mt-2 inline-block rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-sm text-gray-500">
-								Logueado como:{' '}
-								<span className="font-medium text-gray-900">{user.userName}</span>
-							</p>
+							<div>
+								<Badge variant="neutral" size="lg">
+									Logueado como: {user.userName}
+								</Badge>
+							</div>
 						)}
 					</div>
-					<p className="mt-6 text-sm text-gray-600">
+					<p className="text-muted-foreground mt-6 text-sm">
 						Si crees que esto es un error o necesitas acceso inmediato,
 						<br />
 						por favor contacta a tu supervisor o al administrador de TI.
 					</p>
-					<div className="mt-10 flex items-center justify-center gap-x-6">
+					<div className="mt-10 flex flex-wrap items-center justify-center gap-4">
 						<Button
 							aria-label="Botón para cerrar sesión del usuario"
 							buttonSize="medium"
@@ -80,7 +84,7 @@ const NoPermissionsPage = (): JSX.Element => {
 						/>
 						<a
 							href={`mailto:soporte@tuempresa.com?subject=${encodeURIComponent(mailSubject)}`}
-							className="text-sm font-semibold text-gray-900 transition-colors hover:text-indigo-600"
+							className="text-foreground hover:text-azul dark:hover:text-azul-300 text-sm font-semibold transition-colors"
 						>
 							Contactar soporte <span aria-hidden="true">&rarr;</span>
 						</a>
@@ -88,8 +92,9 @@ const NoPermissionsPage = (): JSX.Element => {
 				</div>
 			</main>
 			<Suspense>
-				<Dialog ref={dialogExitRef}>
+				<Dialog ref={dialogExitRef} ariaLabel="Confirmar cierre de sesión" size="sm">
 					<ConfirmationModal
+						title="Cerrar sesión"
 						onCancel={handleClose}
 						onConfirm={handleLogout}
 						description={

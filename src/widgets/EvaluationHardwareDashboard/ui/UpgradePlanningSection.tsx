@@ -1,5 +1,7 @@
 import { memo } from 'react'
 import { ArrowRight, Cpu, HardDrive, MemoryStick, Wrench } from 'lucide-react'
+import { Badge } from '@/shared/ui/Badge'
+import Button from '@/shared/ui/Button'
 import Typography from '@/shared/ui/Typography'
 import { type EvaluationHardwareDashboardFilters } from '@/entities/devices/deviceEvaluation/application/createEvaluationHardwareQueryParams'
 import { type EvaluationHardwareDashboardResponse } from '@/entities/devices/deviceEvaluation/domain/dto/EvaluationHardwareDashboard.dto'
@@ -30,47 +32,57 @@ export const UpgradePlanningSection = memo(
 		return (
 			<section
 				aria-label="Planificación de Upgrades y Reemplazos"
-				className="rounded-lg border border-slate-200 bg-white p-4 shadow-xs"
+				className="border-border bg-card rounded-lg border p-4 shadow-xs"
 			>
 				<div className="mb-3 flex flex-wrap items-center justify-between gap-2">
 					<div className="flex items-center gap-2">
-						<Wrench className="text-azul h-4 w-4 shrink-0" />
+						<Wrench
+							className="text-azul dark:text-azul-300 h-4 w-4 shrink-0"
+							aria-hidden="true"
+						/>
 						<Typography
 							variant="h4"
-							className="text-xs font-bold tracking-wider text-slate-700 uppercase"
+							className="text-xs font-bold tracking-wider text-slate-700 uppercase dark:text-slate-200"
 						>
 							Planificación de Upgrades y Reemplazos
 						</Typography>
 					</div>
-					<span className="text-xs text-slate-500">
-						Base evaluada: <strong className="text-slate-800">{total}</strong> equipo(s)
+					<span className="text-muted-foreground text-xs">
+						Base evaluada: <strong className="text-foreground">{total}</strong>{' '}
+						equipo(s)
 					</span>
 				</div>
 
 				<div className="grid grid-cols-1 gap-3 md:grid-cols-3">
 					{/* Tarjeta 1: Recuperables por Upgrade */}
-					<div className="flex flex-col justify-between rounded-lg border border-amber-200 bg-amber-50/70 p-3.5">
+					<div className="border-status-warning/35 bg-status-warning-soft flex flex-col justify-between rounded-lg border p-3.5">
 						<div>
 							<div className="flex items-center justify-between gap-2">
-								<span className="text-xs font-semibold text-amber-900">
+								<span className="text-xs font-semibold text-amber-900 dark:text-amber-200">
 									Recuperables por Upgrade
 								</span>
-								<span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800">
+								<Badge variant="warning-soft" size="sm">
 									{recoverablePct}%
-								</span>
+								</Badge>
 							</div>
-							<p className="mt-1 text-2xl font-bold text-amber-950">
+							<p className="mt-1 text-2xl font-bold text-amber-950 dark:text-amber-100">
 								{isLoading ? '...' : recoverable}
 							</p>
-							<p className="mt-1 text-xs text-amber-800">
+							<p className="mt-1 text-xs text-amber-900 dark:text-amber-300">
 								CPU aprobado; solo requieren ampliar RAM y/o Disco.
 							</p>
 						</div>
 
 						{onApplyFilter && (
-							<button
+							<Button
 								type="button"
+								text="Ver en tabla"
+								color="ghost"
+								size="content"
+								buttonSize="small"
 								disabled={isLoading || recoverable === 0}
+								icon={<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />}
+								className="mt-3 flex-row-reverse px-1 text-xs font-semibold text-amber-950 hover:bg-amber-200/40 dark:text-amber-200 dark:hover:bg-amber-900/40"
 								onClick={() =>
 									onApplyFilter({
 										isProcessorApto: 'true',
@@ -79,38 +91,40 @@ export const UpgradePlanningSection = memo(
 										isDiskApto: undefined
 									})
 								}
-								className="mt-3 inline-flex w-fit cursor-pointer items-center gap-1 text-xs font-semibold text-amber-900 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
-							>
-								<span>Ver en tabla</span>
-								<ArrowRight className="h-3.5 w-3.5" />
-							</button>
+							/>
 						)}
 					</div>
 
 					{/* Tarjeta 2: Requieren Reemplazo */}
-					<div className="flex flex-col justify-between rounded-lg border border-rose-200 bg-rose-50/70 p-3.5">
+					<div className="border-status-danger/35 bg-status-danger-soft flex flex-col justify-between rounded-lg border p-3.5">
 						<div>
 							<div className="flex items-center justify-between gap-2">
-								<span className="flex items-center gap-1 text-xs font-semibold text-rose-900">
-									<Cpu className="h-3.5 w-3.5" />
+								<span className="flex items-center gap-1 text-xs font-semibold text-rose-900 dark:text-rose-200">
+									<Cpu className="h-3.5 w-3.5" aria-hidden="true" />
 									<span>Requieren Reemplazo</span>
 								</span>
-								<span className="rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-bold text-rose-800">
+								<Badge variant="danger-soft" size="sm">
 									{replacementPct}%
-								</span>
+								</Badge>
 							</div>
-							<p className="mt-1 text-2xl font-bold text-rose-950">
+							<p className="mt-1 text-2xl font-bold text-rose-950 dark:text-rose-100">
 								{isLoading ? '...' : needsReplacement}
 							</p>
-							<p className="mt-1 text-xs text-rose-800">
+							<p className="mt-1 text-xs text-rose-900 dark:text-rose-300">
 								Procesador fuera de la lista aprobada.
 							</p>
 						</div>
 
 						{onApplyFilter && (
-							<button
+							<Button
 								type="button"
+								text="Ver en tabla"
+								color="ghost"
+								size="content"
+								buttonSize="small"
 								disabled={isLoading || needsReplacement === 0}
+								icon={<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />}
+								className="mt-3 flex-row-reverse px-1 text-xs font-semibold text-rose-950 hover:bg-rose-200/40 dark:text-rose-200 dark:hover:bg-rose-900/40"
 								onClick={() =>
 									onApplyFilter({
 										isProcessorApto: 'false',
@@ -119,36 +133,38 @@ export const UpgradePlanningSection = memo(
 										isDiskApto: undefined
 									})
 								}
-								className="mt-3 inline-flex w-fit cursor-pointer items-center gap-1 text-xs font-semibold text-rose-900 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
-							>
-								<span>Ver en tabla</span>
-								<ArrowRight className="h-3.5 w-3.5" />
-							</button>
+							/>
 						)}
 					</div>
 
 					{/* Tarjeta 3: Focos de Insumos (RAM / Disco) */}
-					<div className="flex flex-col justify-between rounded-lg border border-slate-200 bg-slate-50/80 p-3.5">
+					<div className="border-border bg-surface-subtle flex flex-col justify-between rounded-lg border p-3.5">
 						<div>
-							<span className="text-xs font-semibold text-slate-800">
+							<span className="text-foreground text-xs font-semibold">
 								Focos de Insumos (RAM / Disco)
 							</span>
 							<div className="mt-2 space-y-1.5 text-xs">
 								<div className="flex items-center justify-between">
-									<span className="flex items-center gap-1.5 text-slate-600">
-										<MemoryStick className="h-3.5 w-3.5 text-sky-700" />
+									<span className="text-muted-foreground flex items-center gap-1.5">
+										<MemoryStick
+											className="h-3.5 w-3.5 text-sky-700 dark:text-sky-400"
+											aria-hidden="true"
+										/>
 										<span>RAM &lt; {rules?.minRamGb ?? '-'} GB</span>
 									</span>
-									<strong className="text-slate-900">
+									<strong className="text-foreground">
 										{isLoading ? '...' : ramDeficit} equipo(s)
 									</strong>
 								</div>
 								<div className="flex items-center justify-between">
-									<span className="flex items-center gap-1.5 text-slate-600">
-										<HardDrive className="h-3.5 w-3.5 text-sky-700" />
+									<span className="text-muted-foreground flex items-center gap-1.5">
+										<HardDrive
+											className="h-3.5 w-3.5 text-sky-700 dark:text-sky-400"
+											aria-hidden="true"
+										/>
 										<span>Disco &lt; {rules?.minDiskGb ?? '-'} GB</span>
 									</span>
-									<strong className="text-slate-900">
+									<strong className="text-foreground">
 										{isLoading ? '...' : diskDeficit} equipo(s)
 									</strong>
 								</div>
@@ -157,9 +173,14 @@ export const UpgradePlanningSection = memo(
 
 						{onApplyFilter && (
 							<div className="mt-3 flex flex-wrap gap-2">
-								<button
+								<Button
 									type="button"
+									text="CPU OK + Falta RAM"
+									color="outline"
+									size="content"
+									buttonSize="small"
 									disabled={isLoading || recoverable === 0}
+									className="text-[11px]"
 									onClick={() =>
 										onApplyFilter({
 											isProcessorApto: 'true',
@@ -168,13 +189,15 @@ export const UpgradePlanningSection = memo(
 											isDiskApto: undefined
 										})
 									}
-									className="cursor-pointer rounded border border-sky-300 bg-white px-2 py-0.5 text-[11px] font-semibold text-sky-800 transition-colors hover:bg-sky-50 disabled:cursor-not-allowed disabled:opacity-50"
-								>
-									CPU OK + Falta RAM
-								</button>
-								<button
+								/>
+								<Button
 									type="button"
+									text="CPU OK + Falta Disco"
+									color="outline"
+									size="content"
+									buttonSize="small"
 									disabled={isLoading || recoverable === 0}
+									className="text-[11px]"
 									onClick={() =>
 										onApplyFilter({
 											isProcessorApto: 'true',
@@ -183,10 +206,7 @@ export const UpgradePlanningSection = memo(
 											isRamApto: undefined
 										})
 									}
-									className="cursor-pointer rounded border border-sky-300 bg-white px-2 py-0.5 text-[11px] font-semibold text-sky-800 transition-colors hover:bg-sky-50 disabled:cursor-not-allowed disabled:opacity-50"
-								>
-									CPU OK + Falta Disco
-								</button>
+								/>
 							</div>
 						)}
 					</div>

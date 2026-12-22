@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useState } from 'react'
 import { queryClient } from '@/shared/lib/queryClient'
 import { useAuthStore } from '@/features/auth/model/useAuthStore'
-import { usePrevious } from '@/shared/lib/hooks/usePrevious'
 import { useEmployeeInitialData } from './useEmployeeInitialData'
 import {
 	type DefaultEmployee,
@@ -12,6 +11,7 @@ import {
 import { EmployeeSaveService } from '../service/employeeSave.service'
 import { EmployeeCreator } from '../../application/EmployeeCreator'
 import { isDeepEqual } from '@/shared/lib/utils/isDeepEqual'
+import { useFormDraft } from '@/shared/lib/hooks/useFormDraft'
 import { useGetAllowedDomainsAppSettings } from '@/entities/appSettings/infra/hook/useGeAllowedDomainsAppSettings'
 
 const repository = new EmployeeSaveService()
@@ -39,7 +39,6 @@ export function useCreateEmployee(defaultState?: DefaultEmployee) {
 		onRetry
 	} = useEmployeeInitialData(defaultState ?? initialEmployeeState.formData)
 
-	const prevState = usePrevious(initialData)
 	const [{ errors, formData, helpers, required, disabled }, dispatch] = useReducer(
 		employeeFormReducer,
 		initialEmployeeState
@@ -78,15 +77,33 @@ export function useCreateEmployee(defaultState?: DefaultEmployee) {
 		return !isDeepEqual(formData, initialData)
 	}, [formData, initialData])
 
+	const handleRestoreDraft = useCallback((draftData: DefaultEmployee) => {
+		dispatch({
+			type: 'init',
+			payload: { formData: draftData }
+		})
+	}, [])
+
+	const { hasDraft, draftSavedAt, restoreDraft, discardDraft, clearDraft } = useFormDraft({
+		draftKey: `employee:${initialData?.id ? initialData.id : 'new'}`,
+		formData,
+		baselineData: initialData,
+		hasChanges,
+		enabled: !isLoading && (mode === 'add' || Boolean(initialData?.id)),
+		isSubmitting,
+		onRestore: handleRestoreDraft
+	})
+
 	/**
 	 * Resets the form to its initial state.
 	 */
 	const discardChanges = useCallback(() => {
+		clearDraft()
 		dispatch({
 			type: 'reset',
-			payload: { formData: structuredClone(prevState ?? initialData) }
+			payload: { formData: structuredClone(initialData) }
 		})
-	}, [prevState, initialData])
+	}, [clearDraft, initialData])
 
 	/**
 	 * Handles changes to form input fields.
@@ -201,6 +218,7 @@ export function useCreateEmployee(defaultState?: DefaultEmployee) {
 			}
 			try {
 				await employeeCreator.create(formData as never)
+				clearDraft()
 				await queryClient.invalidateQueries({ queryKey: ['employees'] })
 				refreshInitialData()
 			} catch (error) {
@@ -211,7 +229,7 @@ export function useCreateEmployee(defaultState?: DefaultEmployee) {
 				setIsSubmitting(false)
 			}
 		},
-		[errors, formData, hasChanges, refreshInitialData]
+		[clearDraft, errors, formData, hasChanges, refreshInitialData]
 	)
 
 	return {
@@ -226,6 +244,10 @@ export function useCreateEmployee(defaultState?: DefaultEmployee) {
 		isLoading,
 		isNotFound,
 		hasChanges,
+		hasDraft,
+		draftSavedAt,
+		restoreDraft,
+		discardDraft,
 		isSubmitting,
 		submitError,
 		helpers,

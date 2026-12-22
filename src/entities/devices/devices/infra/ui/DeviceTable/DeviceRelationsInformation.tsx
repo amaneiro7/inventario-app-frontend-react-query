@@ -31,7 +31,7 @@ export const DeviceRelationsInformation = ({
 							<Link
 								to={`/form/device/edit/${parentDevice.id}`}
 								onClick={onClose}
-								className="text-azul inline-flex items-center gap-1 font-medium hover:underline"
+								className="text-azul dark:text-azul-300 inline-flex items-center gap-1 font-medium hover:underline"
 							>
 								<span>{parentDevice.serial || parentDevice.id}</span>
 								<ExternalLink className="h-3.5 w-3.5 shrink-0" />
@@ -49,7 +49,7 @@ export const DeviceRelationsInformation = ({
 					title={`Periféricos Vinculados (${peripherals.length})`}
 					icon={<Monitor className="h-5 w-5" />}
 				>
-					<ul className="divide-y divide-slate-100">
+					<ul className="divide-border divide-y">
 						{peripherals.map(peripheral => (
 							<li
 								key={peripheral.id}
@@ -59,12 +59,12 @@ export const DeviceRelationsInformation = ({
 									<Link
 										to={`/form/device/edit/${peripheral.id}`}
 										onClick={onClose}
-										className="text-azul inline-flex items-center gap-1 text-xs font-semibold hover:underline"
+										className="text-azul dark:text-azul-300 inline-flex items-center gap-1 text-xs font-semibold hover:underline"
 									>
 										<span>{peripheral.serial || peripheral.id}</span>
 										<ExternalLink className="h-3 w-3 shrink-0" />
 									</Link>
-									<p className="text-xs text-gray-500">
+									<p className="text-muted-foreground text-xs">
 										{[
 											peripheral.category?.name,
 											peripheral.activo ? `Activo: ${peripheral.activo}` : undefined

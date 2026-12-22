@@ -46,3 +46,22 @@
   width: 100%;
   text-align: center;
 }
+
+.dark .page,
+.dark .page-break {
+  background-color: hsl(222, 40%, 14%);
+  color: hsl(200, 100%, 70%);
+}
+
+.dark .page:not(.active):hover {
+  background-color: rgba(56, 189, 248, 0.16);
+}
+
+.dark .page.active {
+  background-color: hsl(205, 100%, 45%);
+  color: white;
+}
+
+.dark .page.active:hover {
+  color: white;
+}

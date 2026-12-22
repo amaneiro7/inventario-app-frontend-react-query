@@ -3,7 +3,6 @@ import { useCreatePermission } from '@/entities/accessControl/permission/infra/h
 import { FormSkeletonLayout } from '@/widgets/FormContainer/FormSkeletonLayout'
 import { PermissionFormSkeletonLayout } from '@/entities/accessControl/permission/infra/ui/PermissionFormLayoutSkeleton'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
-import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
 import { InputFallback } from '@/shared/ui/Loading/InputFallback'
 import { useHasPermission } from '@/features/auth/hook/useHasPermission'
 import { PERMISSIONS } from '@/shared/config/permissions'
@@ -55,13 +54,8 @@ export default function FormPermission() {
 			}
 		>
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						onReset={onReset}
-						variant="default"
-						message="No se pudo cargar el formulario."
-					/>
-				)}
+				fallbackMessage="No se pudo cargar el formulario."
+					fallbackVariant="default"
 			>
 				<FormLayout
 					id={key}

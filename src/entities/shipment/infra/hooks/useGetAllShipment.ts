@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { ShipmentGetAllService } from '../service/shipmentGetAll.service'
 import { ShipmentGetByCriteria } from '../../application/ShipmentGetByCriteria'
 import { type ShipmentFilters } from '../../application/createShipmentQueryParams'
@@ -21,7 +21,8 @@ export const useGetAllShipments = (query: ShipmentFilters) => {
 	const getAll = useMemo(() => new ShipmentGetByCriteria(repository), [repository])
 	const { isLoading, refetch, isError, data } = useQuery({
 		queryKey: ['shipments', query],
-		queryFn: () => getAll.search(query)
+		queryFn: () => getAll.search(query),
+		placeholderData: keepPreviousData
 	})
 
 	return {

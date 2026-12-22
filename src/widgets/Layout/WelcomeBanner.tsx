@@ -31,7 +31,7 @@ export const WelcomeBanner = memo(({ user }: WelcomeBannerProps) => {
 	const { greeting } = useGreetings()
 	return (
 		<>
-			<section className="border-naranja flex w-full items-center justify-between gap-4 overflow-visible border-b bg-gray-200 px-4 py-2 shadow-lg md:text-sm">
+			<section className="border-naranja dark:border-naranja/70 flex w-full items-center justify-between gap-4 overflow-visible border-b bg-gray-200 px-4 py-2 shadow-lg md:text-sm dark:bg-slate-950 dark:text-slate-200">
 				{/* Contenedor principal para alinear elementos */}
 				<div className="flex flex-1 items-center justify-between">
 					{/* Información del usuario (se apila en móvil, flexible en escritorio) */}

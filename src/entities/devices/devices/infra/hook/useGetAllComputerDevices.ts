@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { DeviceComputerFilter } from '@/entities/devices/devices/application/computerFilter/DeviceComputerFilter'
 import { DeviceGetAllService } from '@/entities/devices/devices/infra/service/deviceGetAll.service'
 import { REFETCH_INTERVAL_IN_MS } from '@/entities/devices/devices/domain/entity/refetchIntervalInMs'
@@ -44,7 +44,8 @@ export const useGetAllComputerDevices = ({
 		queryFn: () => getAll.search(query),
 		staleTime: 30 * 1000,
 		refetchOnMount: true,
-		refetchInterval: REFETCH_INTERVAL_IN_MS
+		refetchInterval: REFETCH_INTERVAL_IN_MS,
+		placeholderData: keepPreviousData
 	})
 
 	return {

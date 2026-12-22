@@ -1,29 +1,33 @@
-import { Link } from 'react-router-dom'
-import { Seo } from '../shared/ui/Seo'
+import { Badge } from '@/shared/ui/Badge'
+import { LinkAsButton } from '@/shared/ui/Button/LinkAsButton'
+import { Seo } from '@/shared/ui/Seo'
 
 export default function NotFound() {
 	return (
 		<>
 			<Seo title="404 - Página no encontrada" description="La página que buscas no existe." />
-			<main className="grid min-h-full place-items-center bg-white px-6 py-24 sm:py-32 lg:px-8">
-				<div className="text-center">
-					<p className="text-base font-semibold text-indigo-600">404</p>
-					<h1 className="mt-4 text-3xl font-bold tracking-tight text-gray-900 sm:text-5xl">
+			<main className="bg-background text-foreground row-span-3 grid min-h-dvh place-items-center px-6 py-24 sm:py-32 lg:px-8">
+				<div className="max-w-lg text-center">
+					<Badge variant="info-soft" size="lg">
+						Error 404
+					</Badge>
+					<h1 className="text-foreground mt-4 text-3xl font-bold tracking-tight sm:text-5xl">
 						Página no encontrada
 					</h1>
-					<p className="mt-6 text-base leading-7 text-gray-600">
+					<p className="text-muted-foreground mt-6 text-base leading-7">
 						Lo sentimos, no pudimos encontrar la página que estás buscando.
 					</p>
-					<div className="mt-10 flex items-center justify-center gap-x-6">
-						<Link
+					<div className="mt-10 flex flex-wrap items-center justify-center gap-4">
+						<LinkAsButton
 							to="/"
-							className="rounded-md bg-indigo-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-						>
-							Volver al inicio
-						</Link>
+							text="Volver al inicio"
+							color="primary"
+							size="content"
+							buttonSize="large"
+						/>
 						<a
 							href="mailto:support@example.com"
-							className="text-sm font-semibold text-gray-900"
+							className="text-foreground hover:text-azul dark:hover:text-azul-300 text-sm font-semibold transition-colors"
 						>
 							Contactar soporte <span aria-hidden="true">&rarr;</span>
 						</a>

@@ -2,23 +2,15 @@ import { lazy, Suspense } from 'react'
 import { Tabs, TabsTrigger, TabsList } from '@/shared/ui/Tabs'
 import { useDeviceMonitoringFilter } from '@/entities/devices/deviceMonitoring/infra/hook/useDeviceMonitoringFilters'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
-import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
 import CollapsableBoxWrapper from '@/shared/ui/DetailsWrapper/CollapsableBoxWrapper'
+import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
+import { FilterSection } from '@/shared/ui/FilterSection'
 import { PrimaryFilterSkeleton } from '@/widgets/tables/PrimaryFilterSkeleton'
 
 const MainDeviceMonitoringFilter = lazy(() =>
 	import('@/widgets/monitoring/DeviceMonitoring/ui/MainDeviceMonitoringFilter').then(m => ({
 		default: m.MainDeviceMonitoringFilter
 	}))
-)
-
-const DetailsBoxWrapper = lazy(() =>
-	import('@/shared/ui/DetailsWrapper/DetailsBoxWrapper').then(m => ({
-		default: m.DetailsBoxWrapper
-	}))
-)
-const FilterSection = lazy(() =>
-	import('@/shared/ui/FilterSection').then(m => ({ default: m.FilterSection }))
 )
 const DeviceMonitoringSummary = lazy(() =>
 	import('@/widgets/monitoring/MonitoringSummary/ui/DeviceMonitoringSummary').then(m => ({
@@ -32,34 +24,24 @@ const DeviceMonitoringTabsContent = lazy(() =>
 )
 
 export default function MonitoringDevice() {
-	const { cleanFilters: _cleanFilters, handlePageSize, handlePageClick, handleSort, handleChange, handleMultipleChange: _handleMultipleChange, ...query } =
+	const { cleanFilters: _cleanFilters, handlePageSize, handlePageClick, handleSort, handleChange, handleMultipleChange: _handleMultipleChange, applySavedFilters: _applySavedFilters, ...query } =
 		useDeviceMonitoringFilter()
 	return (
 		<>
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						onReset={onReset}
-						variant="compact"
-						message="Los datos Totales no estan disponibles."
-					/>
-				)}
+				fallbackMessage="Los datos Totales no estan disponibles."
+					fallbackVariant="compact"
 			>
 				<DeviceMonitoringSummary query={query} />
 			</ErrorBoundary>
 			<DetailsBoxWrapper>
 				<ErrorBoundary
-					fallback={({ onReset }) => (
-						<WidgetErrorFallback
-							onReset={onReset}
-							variant="default"
-							message="No se pudieron cargar los filtros."
-						/>
-					)}
+					fallbackMessage="No se pudieron cargar los filtros."
+					fallbackVariant="default"
 				>
 					<CollapsableBoxWrapper title="Filtros de búsqueda" isDefaultOpen>
-						<FilterSection>
-							<Suspense fallback={<PrimaryFilterSkeleton inputQuantity={9} />}>
+						<Suspense fallback={<PrimaryFilterSkeleton inputQuantity={9} />}>
+							<FilterSection>
 								<MainDeviceMonitoringFilter
 									ipAddress={query.ipAddress}
 									status={query.status}
@@ -72,8 +54,8 @@ export default function MonitoringDevice() {
 									administrativeRegionId={query.administrativeRegionId}
 									handleChange={handleChange}
 								/>
-							</Suspense>
-						</FilterSection>
+							</FilterSection>
+						</Suspense>
 					</CollapsableBoxWrapper>
 				</ErrorBoundary>
 			</DetailsBoxWrapper>

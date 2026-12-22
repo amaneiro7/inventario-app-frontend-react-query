@@ -1,11 +1,8 @@
-import { lazy, memo } from 'react'
+import { memo } from 'react'
 import { Navigate, useLocation, useOutletContext } from 'react-router-dom'
 import { listIndexPath } from './constants/LIST_ROUTES_METADATA'
+import { ListWrapperRender } from './ListWrapperRender'
 import { type RouterMetadata } from './types/metaData'
-
-const ListWrapperRender = lazy(() =>
-	import('./ListWrapperRender').then(m => ({ default: m.ListWrapperRender }))
-)
 
 const ListWrapper = memo(() => {
 	const { pathname } = useLocation()

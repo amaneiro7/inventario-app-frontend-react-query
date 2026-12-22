@@ -1,78 +1,55 @@
-import { lazy, Suspense } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { useAccessPolicyFilter } from '../hooks/useAccessPolicyFilter'
+import { useGetAllAccessPolicies } from '../hooks/useGetAllAccessPolicy'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
-import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
-import { TableSkeleton } from '@/widgets/tables/TableSkeleton'
-import { ButtonSectionSkeleton } from '@/shared/ui/ButttonSection/ButtonSectionSkeleton'
-
-const AccessPolicyTableWrapper = lazy(() =>
-	import('./AccessPolicyTableWrapper').then(m => ({ default: m.AccessPolicyTableWrapper }))
-)
-
-const AccessPolicyFilter = lazy(() =>
-	import('./AccessPolicyFilter').then(m => ({ default: m.AccessPolicyFilter }))
-)
-
-const DetailsBoxWrapper = lazy(() =>
-	import('@/shared/ui/DetailsWrapper/DetailsBoxWrapper').then(m => ({
-		default: m.DetailsBoxWrapper
-	}))
-)
-const FilterSection = lazy(() =>
-	import('@/shared/ui/FilterSection').then(m => ({ default: m.FilterSection }))
-)
-
-const ButtonSection = lazy(() =>
-	import('@/shared/ui/ButttonSection/ButtonSection').then(m => ({ default: m.ButtonSection }))
-)
+import { AccessPolicyTableWrapper } from './AccessPolicyTableWrapper'
+import { AccessPolicyFilter } from './AccessPolicyFilter'
+import CollapsableBoxWrapper from '@/shared/ui/DetailsWrapper/CollapsableBoxWrapper'
+import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
+import { FilterSection } from '@/shared/ui/FilterSection'
+import { ButtonSection } from '@/shared/ui/ButttonSection/ButtonSection'
+import { ListTotalBadge } from '@/shared/ui/Badge/ListTotalBadge'
+import { ListHeaderActions } from '@/shared/ui/ButttonSection/ListHeaderActions'
 
 export const AccessPolicyList = () => {
-	const navigate = useNavigate()
-	const { cleanFilters, handlePageSize, handlePageClick, handleSort, handleChange, handleMultipleChange,...query } =
+	const { cleanFilters, handlePageSize, handlePageClick, handleSort, handleChange, handleMultipleChange: _handleMultipleChange, applySavedFilters: _applySavedFilters, ...query } =
 		useAccessPolicyFilter()
+	const { data: accessPolicies, isLoading: isTotalLoading } = useGetAllAccessPolicies(query)
+
 	return (
 		<>
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						onReset={onReset}
-						variant="default"
-						message="Error al cargar los filtros."
-					/>
-				)}
+				fallbackMessage="Error al cargar los filtros."
+				fallbackVariant="default"
 			>
 				<DetailsBoxWrapper>
-					<FilterSection>
-						<AccessPolicyFilter handleChange={handleChange} {...query} />
-					</FilterSection>
-					<Suspense fallback={<ButtonSectionSkeleton />}>
-						<ButtonSection
-							handleClear={cleanFilters}
-							handleAdd={() => {
-								navigate('/form/access-policy/add')
-							}}
-						/>
-					</Suspense>
+					<CollapsableBoxWrapper
+						title="Políticas de acceso"
+						titleBadge={
+							<ListTotalBadge
+								total={accessPolicies?.info?.total}
+								isLoading={isTotalLoading}
+							/>
+						}
+						isDefaultOpen
+						headerActions={<ListHeaderActions addUrl="/form/access-policy/add" />}
+					>
+						<FilterSection>
+							<AccessPolicyFilter handleChange={handleChange} {...query} />
+						</FilterSection>
+						<ButtonSection handleClear={cleanFilters} />
+					</CollapsableBoxWrapper>
 				</DetailsBoxWrapper>
 			</ErrorBoundary>
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						onReset={onReset}
-						variant="default"
-						message="No se pudo cargar la tabla de datos."
-					/>
-				)}
+				fallbackMessage="No se pudo cargar la tabla de datos."
+				fallbackVariant="default"
 			>
-				<Suspense fallback={<TableSkeleton />}>
-					<AccessPolicyTableWrapper
-						handlePageSize={handlePageSize}
-						handlePageClick={handlePageClick}
-						handleSort={handleSort}
-						query={query}
-					/>
-				</Suspense>
+				<AccessPolicyTableWrapper
+					handlePageSize={handlePageSize}
+					handlePageClick={handlePageClick}
+					handleSort={handleSort}
+					query={query}
+				/>
 			</ErrorBoundary>
 		</>
 	)

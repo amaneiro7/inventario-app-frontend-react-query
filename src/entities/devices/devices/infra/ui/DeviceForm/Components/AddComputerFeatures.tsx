@@ -1,5 +1,13 @@
-import { lazy, memo } from 'react'
+import { memo } from 'react'
 import { Input } from '@/shared/ui/Input/Input'
+import { OperatingSystemArqCombobox } from '@/entities/devices/features/operatingSystem/operatingSystemArq/infra/ui/OperatingSystemArqComboBox'
+import { OperatingSystemCombobox } from '@/entities/devices/features/operatingSystem/operatingSystem/infra/ui/OperatingSystemComboBox'
+import { OperatingSystemFamilyCombobox } from '@/entities/devices/features/operatingSystem/operatingSystemFamily/infra/ui/OperatingSystemFamilyComboBox'
+import { HardDriveTypeCombobox } from '@/entities/devices/features/hardDrive/hardDriveType/infra/ui/HardDriveTypeComboBox'
+import { HardDriveCapacityCombobox } from '@/entities/devices/features/hardDrive/hardDriveCapacity/infra/ui/HardDriveCapacityComboBox'
+import { MemoryRamCapacitySlot } from './MemoryRamCapacitySlot'
+import { ProcessorCombobox } from '@/entities/devices/features/processor/infra/ui/ProcessorComboBox'
+import { HelpTooltip } from '@/shared/ui/HelpTooltip'
 import {
 	type DeviceRequired,
 	type DevicesDisabled,
@@ -7,42 +15,6 @@ import {
 	type DefaultDevice,
 	type DevicesErrors
 } from '@/entities/devices/devices/infra/reducers/devicesFormReducer'
-const OperatingSystemArqCombobox = lazy(() =>
-	import('@/entities/devices/features/operatingSystem/operatingSystemArq/infra/ui/OperatingSystemArqComboBox').then(
-		m => ({ default: m.OperatingSystemArqCombobox })
-	)
-)
-const OperatingSystemCombobox = lazy(() =>
-	import('@/entities/devices/features/operatingSystem/operatingSystem/infra/ui/OperatingSystemComboBox').then(
-		m => ({ default: m.OperatingSystemCombobox })
-	)
-)
-const OperatingSystemFamilyCombobox = lazy(() =>
-	import('@/entities/devices/features/operatingSystem/operatingSystemFamily/infra/ui/OperatingSystemFamilyComboBox').then(
-		m => ({ default: m.OperatingSystemFamilyCombobox })
-	)
-)
-const HardDriveTypeCombobox = lazy(() =>
-	import('@/entities/devices/features/hardDrive/hardDriveType/infra/ui/HardDriveTypeComboBox').then(
-		m => ({ default: m.HardDriveTypeCombobox })
-	)
-)
-const HardDriveCapacityCombobox = lazy(() =>
-	import('@/entities/devices/features/hardDrive/hardDriveCapacity/infra/ui/HardDriveCapacityComboBox').then(
-		m => ({ default: m.HardDriveCapacityCombobox })
-	)
-)
-const MemoryRamCapacitySlot = lazy(() =>
-	import('./MemoryRamCapacitySlot').then(m => ({ default: m.MemoryRamCapacitySlot }))
-)
-const ProcessorCombobox = lazy(() =>
-	import('@/entities/devices/features/processor/infra/ui/ProcessorComboBox').then(m => ({
-		default: m.ProcessorCombobox
-	}))
-)
-const HelpTooltip = lazy(() =>
-	import('@/shared/ui/HelpTooltip').then(m => ({ default: m.HelpTooltip }))
-)
 
 interface AddComputerFeaturesProps {
 	computerName: DefaultDevice['computerName']

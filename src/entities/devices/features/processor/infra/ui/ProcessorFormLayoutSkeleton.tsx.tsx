@@ -1,19 +1,16 @@
-export const ProcessorFormSkeletonLayout = () => (
-	<>
-		{/* Inputs */}
-		<div className="flex w-full flex-col gap-4">
-			<div className="mb-5 h-10 animate-pulse rounded bg-gray-200" />
-			<div className="mb-5 h-10 animate-pulse rounded bg-gray-200" />
-			<div className="mb-5 grid grid-cols-[1fr_1fr_auto] items-center gap-4">
-				<div className="h-10 animate-pulse rounded bg-gray-200" />
-				<div className="h-10 animate-pulse rounded bg-gray-200" />
+import { InputSkeleton } from '@/shared/ui/skeletons/InputSkeleton'
 
-				{/* checkbox */}
-				<div className="flex w-36 flex-row gap-2">
-					<div className="border-gray h-5 w-5 rounded border p-1" />
-					<div className="h-5 w-full animate-pulse rounded bg-gray-200" />
-				</div>
+export const ProcessorFormSkeletonLayout = () => (
+	<div className="flex w-full flex-col gap-4">
+		<InputSkeleton withHelpTooltip />
+		<InputSkeleton withHelpTooltip />
+		<div className="grid grid-cols-1 items-center gap-4 md:grid-cols-[1fr_1fr_auto]">
+			<InputSkeleton />
+			<InputSkeleton />
+			<div className="flex w-36 flex-row items-center gap-2">
+				<div className="border-border h-5 w-5 rounded border bg-slate-200 dark:bg-slate-700/80" />
+				<div className="h-5 w-full animate-pulse rounded bg-slate-200 dark:bg-slate-700/80" />
 			</div>
 		</div>
-	</>
+	</div>
 )

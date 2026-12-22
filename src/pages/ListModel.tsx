@@ -1,42 +1,33 @@
-import { lazy, Suspense } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { useDownloadExcelService } from '@/shared/lib/hooks/useDownloadExcelService'
 import { useModelsFilter } from '@/entities/model/models/infra/hook/useModelsFilters'
-//components
-import { PrimaryFilterSkeleton } from '@/widgets/tables/PrimaryFilterSkeleton'
-import { ButtonSectionSkeleton } from '@/shared/ui/ButttonSection/ButtonSectionSkeleton'
-import { TableSkeleton } from '@/widgets/tables/TableSkeleton'
+import { useGetAllModel } from '@/entities/model/models/infra/hook/useGetAllModel'
+import { ListTotalBadge } from '@/shared/ui/Badge/ListTotalBadge'
+import { ListHeaderActions } from '@/shared/ui/ButttonSection/ListHeaderActions'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
-import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
 import CollapsableBoxWrapper from '@/shared/ui/DetailsWrapper/CollapsableBoxWrapper'
-
-const TableModelWrapper = lazy(() =>
-	import('@/widgets/tables/ModelTable').then(m => ({ default: m.TableModelWrapper }))
-)
-
-const DetailsBoxWrapper = lazy(() =>
-	import('@/shared/ui/DetailsWrapper/DetailsBoxWrapper').then(m => ({
-		default: m.DetailsBoxWrapper
-	}))
-)
-const FilterSection = lazy(() =>
-	import('@/shared/ui/FilterSection').then(m => ({ default: m.FilterSection }))
-)
-const ButtonSection = lazy(() =>
-	import('@/shared/ui/ButttonSection/ButtonSection').then(m => ({ default: m.ButtonSection }))
-)
-
-const ModelPrimaryFilter = lazy(() =>
-	import('@/features/model-filter/ui/ModelPrimaryFilter').then(m => ({
-		default: m.ModelPrimaryFilter
-	}))
-)
+import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
+import { FilterSection } from '@/shared/ui/FilterSection'
+import { ButtonSection } from '@/shared/ui/ButttonSection/ButtonSection'
+import { SavedFiltersBar } from '@/features/saved-filters/ui/SavedFiltersBar'
+import { ModelPrimaryFilter } from '@/features/model-filter/ui/ModelPrimaryFilter'
+import { TableModelWrapper } from '@/widgets/tables/ModelTable'
 
 export default function ListModel() {
-	const navigate = useNavigate()
-	const { cleanFilters, handlePageSize, handlePageClick, handleSort, handleChange, handleMultipleChange: _handleMultipleChange, ...query } =
-		useModelsFilter()
+	const {
+		cleanFilters,
+		applySavedFilters,
+		handlePageSize,
+		handlePageClick,
+		handleSort,
+		handleChange,
+		handleMultipleChange: _handleMultipleChange,
+		...query
+	} = useModelsFilter()
 
+	const { data: models, isLoading: isTotalLoading } = useGetAllModel({
+		query,
+		refetchInterval: 60000
+	})
 	const { download, isDownloading } = useDownloadExcelService()
 
 	const handleDownloadToExcel = async () => {
@@ -46,63 +37,54 @@ export default function ListModel() {
 	return (
 		<>
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						onReset={onReset}
-						variant="default"
-						message="Error al cargar los filtros."
-					/>
-				)}
+				fallbackMessage="Error al cargar los filtros."
+					fallbackVariant="default"
 			>
 				<DetailsBoxWrapper>
-					<CollapsableBoxWrapper title="Filtros de búsqueda" isDefaultOpen>
-						<Suspense
-							fallback={
-								<>
-									<PrimaryFilterSkeleton inputQuantity={4} />
-									<ButtonSectionSkeleton hasFilterButton={false} />
-								</>
-							}
-						>
-							<FilterSection>
-								<ModelPrimaryFilter
-									handleChange={handleChange}
-									categoryId={query.categoryId}
-									mainCategoryId={query.mainCategoryId}
-									brandId={query.brandId}
-									id={query.id}
-								/>
-							</FilterSection>
-
-							<ButtonSection
-								handleExportToExcel={handleDownloadToExcel}
-								loading={isDownloading}
-								handleClear={cleanFilters}
-								handleAdd={() => {
-									navigate('/form/model/add')
-								}}
+					<CollapsableBoxWrapper
+						title="Modelos"
+						titleBadge={
+							<ListTotalBadge total={models?.info?.total} isLoading={isTotalLoading} />
+						}
+						isDefaultOpen
+						headerActions={
+							<ListHeaderActions
+								onExportToExcel={handleDownloadToExcel}
+								isDownloading={isDownloading}
+								addUrl="/form/model/add"
 							/>
-						</Suspense>
+						}
+					>
+						<FilterSection>
+							<ModelPrimaryFilter
+								handleChange={handleChange}
+								categoryId={query.categoryId}
+								mainCategoryId={query.mainCategoryId}
+								brandId={query.brandId}
+								id={query.id}
+							/>
+						</FilterSection>
+
+						<ButtonSection handleClear={cleanFilters} />
+						<SavedFiltersBar
+							scope="model"
+							routePath="/list/model"
+							query={query}
+							onApply={applySavedFilters}
+						/>
 					</CollapsableBoxWrapper>
 				</DetailsBoxWrapper>
 			</ErrorBoundary>
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						onReset={onReset}
-						variant="default"
-						message="No se pudo cargar la tabla de datos."
-					/>
-				)}
+				fallbackMessage="No se pudo cargar la tabla de datos."
+					fallbackVariant="default"
 			>
-				<Suspense fallback={<TableSkeleton />}>
-					<TableModelWrapper
-						handlePageSize={handlePageSize}
-						handlePageClick={handlePageClick}
-						handleSort={handleSort}
-						query={query}
-					/>
-				</Suspense>
+				<TableModelWrapper
+					handlePageSize={handlePageSize}
+					handlePageClick={handlePageClick}
+					handleSort={handleSort}
+					query={query}
+				/>
 			</ErrorBoundary>
 		</>
 	)

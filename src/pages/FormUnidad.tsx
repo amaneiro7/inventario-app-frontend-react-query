@@ -3,7 +3,6 @@ import { useCreateUnidad } from '@/entities/employee/unidad/infra/hook/useCreate
 import { FormSkeletonLayout } from '@/widgets/FormContainer/FormSkeletonLayout'
 import { UnidadFormSkeletonLayout } from '@/entities/employee/unidad/infra/ui/UnidadFormLayoutSkeleton.tsx'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
-import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
 import { InputFallback } from '@/shared/ui/Loading/InputFallback'
 import { useHasPermission } from '@/features/auth/hook/useHasPermission'
 import { PERMISSIONS } from '@/shared/config/permissions'
@@ -56,13 +55,8 @@ export default function FormUnidad() {
 			}
 		>
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						onReset={onReset}
-						variant="default"
-						message="No se pudo cargar el formulario."
-					/>
-				)}
+				fallbackMessage="No se pudo cargar el formulario."
+					fallbackVariant="default"
 			>
 				<FormLayout
 					id={key}

@@ -13,10 +13,15 @@ interface StateMonitoringListProps {
 export const StateMonitoringList = memo(({ statesData }: StateMonitoringListProps) => {
 	return (
 		<section
-			className="flex h-100 flex-col gap-1.5 rounded-lg border bg-slate-100 p-6 pb-0.5 shadow-lg"
+			className="border-border flex h-100 flex-col gap-1.5 rounded-lg border bg-slate-100 p-6 pb-0.5 shadow-lg dark:bg-slate-900/70"
 			aria-labelledby="state-details-title"
 		>
-			<Typography variant="h4" color="azul" id="state-details-title">
+			<Typography
+				variant="h4"
+				color="azul"
+				id="state-details-title"
+				className="dark:text-azul-300"
+			>
 				Estado de ubicaciones por Estado
 			</Typography>
 			{statesData && statesData.length > 0 ? (

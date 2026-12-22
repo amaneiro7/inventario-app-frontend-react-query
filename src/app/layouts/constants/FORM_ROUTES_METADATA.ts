@@ -52,6 +52,13 @@ export const FORM_ROUTES_METADATA: Record<string, RouterMetadata> = {
 		pathSegment: 'processor/add',
 		iconName: 'cpu'
 	},
+	[`${formIndexPath}/operating-system`]: {
+		title: 'Versión de Sistema Operativo',
+		description: 'Formulario para registrar o editar una versión de sistema operativo.',
+		permission: PERMISSIONS.OPERATING_SYSTEM.CREATE,
+		pathSegment: 'operating-system/add',
+		iconName: 'settings'
+	},
 	[`${formIndexPath}/employee`]: {
 		title: 'Empleado',
 		description: 'Formulario para registrar o editar un empleado.',

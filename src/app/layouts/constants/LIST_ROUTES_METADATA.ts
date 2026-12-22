@@ -93,5 +93,11 @@ export const LIST_ROUTES_METADATA: Record<string, RouterMetadata> = {
 			'Gestiona los roles, permisos y grupos de permisos para controlar el acceso de los usuarios a las funcionalidades del sistema.',
 		permission: PERMISSIONS.ACCESS_POLICIES.READ_LIST,
 		pathSegment: 'access-control'
+	},
+	[`${listIndexPath}/catalogs`]: {
+		title: 'Catálogos del Sistema | Listado',
+		description:
+			'Consulta, busca y administra los catálogos maestros de marcas, procesadores, cargos, unidades, ciudades, sitios y enlaces ISP.',
+		pathSegment: 'catalogs'
 	}
 }

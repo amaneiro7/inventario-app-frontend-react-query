@@ -1,39 +1,21 @@
 import { lazy, Suspense, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { useDownloadExcelService } from '@/shared/lib/hooks/useDownloadExcelService'
 import { useScreenFilter } from '@/entities/devices/devices/infra/hook/useScreenFilters'
-import { PrimaryFilterSkeleton } from '@/widgets/tables/PrimaryFilterSkeleton'
-import { ButtonSectionSkeleton } from '@/shared/ui/ButttonSection/ButtonSectionSkeleton'
-import { TableSkeleton } from '@/widgets/tables/TableSkeleton'
 import { type FilterAsideRef } from '@/widgets/FilterAside'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
-import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
 import CollapsableBoxWrapper from '@/shared/ui/DetailsWrapper/CollapsableBoxWrapper'
-
-const TableScreenWrapper = lazy(() =>
-	import('@/widgets/tables/ScreenTable').then(m => ({ default: m.TableScreenWrapper }))
-)
-
-const DetailsBoxWrapper = lazy(() =>
-	import('@/shared/ui/DetailsWrapper/DetailsBoxWrapper').then(m => ({
-		default: m.DetailsBoxWrapper
-	}))
-)
-const FilterSection = lazy(() =>
-	import('@/shared/ui/FilterSection').then(m => ({ default: m.FilterSection }))
-)
-const ButtonSection = lazy(() =>
-	import('@/shared/ui/ButttonSection/ButtonSection').then(m => ({ default: m.ButtonSection }))
-)
+import { useGetAllScreenDevices } from '@/entities/devices/devices/infra/hook/useGetAllScreenDevices'
+import { DeviceCategoryTabs } from '@/widgets/DeviceCategoryTabs'
+import { DeviceListHeaderActions } from '@/widgets/DeviceCategoryTabs/DeviceListHeaderActions'
+import { DeviceListTotalBadge } from '@/widgets/DeviceCategoryTabs/DeviceListTotalBadge'
+import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
+import { FilterSection } from '@/shared/ui/FilterSection'
+import { ButtonSection } from '@/shared/ui/ButttonSection/ButtonSection'
+import { ComputerPrimaryFilter } from '@/features/computer-filter/ui/ComputerPrimaryFilter'
+import { TableScreenWrapper } from '@/widgets/tables/ScreenTable'
 
 const FilterAside = lazy(() =>
 	import('@/widgets/FilterAside').then(m => ({ default: m.FilterAside }))
-)
-
-const ComputerPrimaryFilter = lazy(() =>
-	import('@/features/computer-filter/ui/ComputerPrimaryFilter').then(m => ({
-		default: m.ComputerPrimaryFilter
-	}))
 )
 const DevicePrimaryFilter = lazy(() =>
 	import('@/features/device-filter/ui/DevicePrimaryFilter').then(m => ({
@@ -43,7 +25,6 @@ const DevicePrimaryFilter = lazy(() =>
 
 export default function ListMonitor() {
 	const filterAsideRef = useRef<FilterAsideRef>(null)
-	const navigate = useNavigate()
 	const {
 		cleanFilters,
 		handlePageSize,
@@ -51,10 +32,12 @@ export default function ListMonitor() {
 		handleSort,
 		handleChange,
 		handleMultipleChange: _handleMultipleChange,
+		applySavedFilters: _applySavedFilters,
 		mainCategoryId,
 		...query
 	} = useScreenFilter()
 
+	const { devices, isLoading: isTotalLoading } = useGetAllScreenDevices(query)
 	const { download, isDownloading } = useDownloadExcelService()
 
 	const handleDownloadToExcel = async () => {
@@ -63,92 +46,82 @@ export default function ListMonitor() {
 
 	return (
 		<>
+			<DeviceCategoryTabs />
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						onReset={onReset}
-						variant="default"
-						message="Error al cargar los filtros."
-					/>
-				)}
+				fallbackMessage="Error al cargar los filtros."
+					fallbackVariant="default"
 			>
 				<DetailsBoxWrapper>
-					<CollapsableBoxWrapper title="Filtros de búsqueda" isDefaultOpen>
-						<Suspense
-							fallback={
-								<>
-									<PrimaryFilterSkeleton inputQuantity={7} />
-									<ButtonSectionSkeleton />
-								</>
-							}
-						>
-							<FilterSection>
-								<ComputerPrimaryFilter
-									categoryId={query.categoryId}
-									employeeId={query.employeeId}
-									serial={query.serial}
-									locationId={query.locationId}
-									cityId={query.cityId}
-									stateId={query.stateId}
-									regionId={query.regionId}
-									administrativeRegionId={query.administrativeRegionId}
-									mainCategoryId={mainCategoryId}
-									typeOfSiteId={query.typeOfSiteId}
-									unidadId={query.unidadId}
-									handleChange={handleChange}
-								/>
-
-								<Suspense fallback={null}>
-									<FilterAside ref={filterAsideRef}>
-										<DevicePrimaryFilter
-											activo={query.activo}
-											statusId={query.statusId}
-											brandId={query.brandId}
-											modelId={query.modelId}
-											categoryId={query.categoryId}
-											mainCategoryId={mainCategoryId}
-											stateId={query.stateId}
-											regionId={query.regionId}
-											administrativeRegionId={query.administrativeRegionId}
-											cityId={query.cityId}
-											handleChange={handleChange}
-										/>
-									</FilterAside>
-								</Suspense>
-							</FilterSection>
-
-							<ButtonSection
-								handleExportToExcel={handleDownloadToExcel}
-								loading={isDownloading}
-								handleClear={cleanFilters}
-								handleAdd={() => {
-									navigate('/form/device/add')
-								}}
-								filterButton
-								handleFilter={() => filterAsideRef.current?.handleOpen()}
+					<CollapsableBoxWrapper
+						title="Monitores"
+						titleBadge={
+							<DeviceListTotalBadge
+								total={devices?.info?.total}
+								isLoading={isTotalLoading}
 							/>
-						</Suspense>
+						}
+						isDefaultOpen
+						headerActions={
+							<DeviceListHeaderActions
+								onExportToExcel={handleDownloadToExcel}
+								isDownloading={isDownloading}
+							/>
+						}
+					>
+						<FilterSection>
+							<ComputerPrimaryFilter
+								categoryId={query.categoryId}
+								employeeId={query.employeeId}
+								serial={query.serial}
+								locationId={query.locationId}
+								cityId={query.cityId}
+								stateId={query.stateId}
+								regionId={query.regionId}
+								administrativeRegionId={query.administrativeRegionId}
+								mainCategoryId={mainCategoryId}
+								typeOfSiteId={query.typeOfSiteId}
+								unidadId={query.unidadId}
+								handleChange={handleChange}
+							/>
+
+							<Suspense fallback={null}>
+								<FilterAside ref={filterAsideRef}>
+									<DevicePrimaryFilter
+										activo={query.activo}
+										statusId={query.statusId}
+										brandId={query.brandId}
+										modelId={query.modelId}
+										categoryId={query.categoryId}
+										mainCategoryId={mainCategoryId}
+										stateId={query.stateId}
+										regionId={query.regionId}
+										administrativeRegionId={query.administrativeRegionId}
+										cityId={query.cityId}
+										handleChange={handleChange}
+									/>
+								</FilterAside>
+							</Suspense>
+						</FilterSection>
+
+						<ButtonSection
+							handleClear={cleanFilters}
+							filterButton
+							handleFilter={() => filterAsideRef.current?.handleOpen()}
+						/>
 					</CollapsableBoxWrapper>
 				</DetailsBoxWrapper>
 			</ErrorBoundary>
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						onReset={onReset}
-						variant="default"
-						message="No se pudo cargar la tabla de datos."
-					/>
-				)}
+				fallbackMessage="No se pudo cargar la tabla de datos."
+					fallbackVariant="default"
 			>
-				<Suspense fallback={<TableSkeleton withTab />}>
-					<TableScreenWrapper
-						handlePageSize={handlePageSize}
-						handlePageClick={handlePageClick}
-						handleChange={handleChange}
-						handleSort={handleSort}
-						query={query}
-					/>
-				</Suspense>
+				<TableScreenWrapper
+					handlePageSize={handlePageSize}
+					handlePageClick={handlePageClick}
+					handleChange={handleChange}
+					handleSort={handleSort}
+					query={query}
+				/>
 			</ErrorBoundary>
 		</>
 	)

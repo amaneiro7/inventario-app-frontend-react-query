@@ -1,13 +1,11 @@
-import { lazy, memo } from 'react'
+import { memo } from 'react'
 import { useGetAllPermissionGroups } from '../hooks/useGetAllPermissionGroup'
 import { type PermissionGroupFilters } from '../../application/createPermissionGroupQueryParams'
 import { PermissionGroupGetByCriteria } from '../../application/PermissionGroupGetByCriteria'
 import { PermissionGroupCard } from './PermissionGroupCard'
 
-const PaginationBar = lazy(() =>
-	import('@/shared/ui/Pagination/PaginationBar').then(m => ({ default: m.PaginationBar }))
-)
-const TabsNav = lazy(() => import('@/shared/ui/Tabs/TabsNav').then(m => ({ default: m.TabsNav })))
+import { PaginationBar } from '@/shared/ui/Pagination/PaginationBar'
+import { TabsNav } from '@/shared/ui/Tabs/TabsNav'
 
 interface PermissionGroupDataWrapperProps {
 	query: PermissionGroupFilters

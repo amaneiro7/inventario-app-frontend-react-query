@@ -1,7 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { DynamicBreadcrumb } from '@/shared/ui/DynamicBreadcrumb'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
-import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
 import { PageTitle } from '@/shared/ui/PageTitle'
 import { Seo } from '@/shared/ui/Seo'
 import { AppSettingsSkeleton } from '@/widgets/AppSettingsForm/ui/AppSettingsSkeleton'
@@ -22,13 +21,8 @@ export default function Settings() {
 			<DynamicBreadcrumb segments={['Configuración']} />
 			<PageTitle title="Configuración del Sistema" />
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						onReset={onReset}
-						variant="default"
-						message="No se pudo cargar el formulario."
-					/>
-				)}
+				fallbackMessage="No se pudo cargar el formulario."
+					fallbackVariant="default"
 			>
 				<Suspense fallback={<AppSettingsSkeleton />}>
 					<AppSettingsForm />

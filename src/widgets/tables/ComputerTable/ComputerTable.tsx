@@ -1,4 +1,4 @@
-import { lazy, memo, Suspense, useMemo } from 'react'
+import { memo, useMemo } from 'react'
 import { useGetAllComputerDevices } from '@/entities/devices/devices/infra/hook/useGetAllComputerDevices'
 import { eventManager } from '@/shared/lib/utils/eventManager'
 import { DeviceComputerFilter } from '@/entities/devices/devices/application/computerFilter/DeviceComputerFilter'
@@ -7,9 +7,26 @@ import { useTableColumnResize } from '@/shared/lib/hooks/useTableColumnResize'
 import { useTableSelection } from '@/shared/lib/hooks/useTableSelection'
 import { DeviceBulkActionsBar } from '@/features/device-bulk-actions/ui/DeviceBulkActionsBar'
 import { TableResetWidthsButton } from '@/shared/ui/Table/TableResetWidthsButton'
+import { TableColumnVisibilityMenu } from '@/shared/ui/Table/TableColumnVisibilityMenu'
+import { TableExportCsvButton } from '@/shared/ui/Table/TableExportCsvButton'
+import { useTableColumnVisibility } from '@/shared/lib/hooks/useTableColumnVisibility'
+import { downloadSelectedDevicesCsv } from '@/features/device-bulk-actions/model/exportSelectedDevicesCsv'
 import { LoadingComputerRow } from './LoadingComputerRow'
 import { type DeviceBaseFilters } from '@/entities/devices/devices/application/createDeviceQueryParams'
 import { type DeviceDto } from '@/entities/devices/devices/domain/dto/Device.dto'
+
+const COMPUTER_TABLE_COLUMNS = [
+	{ id: 'employeeId', label: 'Usuario', alwaysVisible: true },
+	{ id: 'locationId', label: 'Ubicación' },
+	{ id: 'ipAddress', label: 'Dirección IP' },
+	{ id: 'serial', label: 'Serial', alwaysVisible: true },
+	{ id: 'categoryId', label: 'Categoría' },
+	{ id: 'brandId', label: 'Marca' },
+	{ id: 'modelId', label: 'Modelo' },
+	{ id: 'computerName', label: 'Nombre de Equipo' },
+	{ id: 'operatingSystemId', label: 'Sistema Operativo' },
+	{ id: 'observation', label: 'Observaciones' }
+] as const
 
 const COMPUTER_TABLE_DEFAULT_WIDTHS = {
 	employeeId: 120,
@@ -24,43 +41,18 @@ const COMPUTER_TABLE_DEFAULT_WIDTHS = {
 	observation: 160
 } as const
 
-const Table = lazy(() => import('@/shared/ui/Table/Table').then(m => ({ default: m.Table })))
-const TableBody = lazy(() =>
-	import('@/shared/ui/Table/TableBody').then(m => ({ default: m.TableBody }))
-)
-const TableHead = lazy(() =>
-	import('@/shared/ui/Table/TableHead').then(m => ({ default: m.TableHead }))
-)
-const TableHeader = lazy(() =>
-	import('@/shared/ui/Table/TableHeader').then(m => ({ default: m.TableHeader }))
-)
-const TablePageWrapper = lazy(() =>
-	import('@/shared/ui/Table/TablePageWrapper').then(m => ({ default: m.TablePageWrapper }))
-)
-const TableRow = lazy(() =>
-	import('@/shared/ui/Table/TableRow').then(m => ({ default: m.TableRow }))
-)
+import { Table } from '@/shared/ui/Table/Table'
+import { TableBody } from '@/shared/ui/Table/TableBody'
+import { TableHead } from '@/shared/ui/Table/TableHead'
+import { TableHeader } from '@/shared/ui/Table/TableHeader'
+import { TablePageWrapper } from '@/shared/ui/Table/TablePageWrapper'
+import { TableRow } from '@/shared/ui/Table/TableRow'
+import { TabsNav } from '@/shared/ui/Tabs/TabsNav'
+import { PaginationBar } from '@/shared/ui/Pagination/PaginationBar'
 
-const TabsNav = lazy(() => import('@/shared/ui/Tabs/TabsNav').then(m => ({ default: m.TabsNav })))
-const PaginationBar = lazy(() =>
-	import('@/shared/ui/Pagination/PaginationBar').then(m => ({ default: m.PaginationBar }))
-)
-
-const TypeOfSiteTabNav = lazy(() =>
-	import('@/features/type-of-site-tab-nav/ui/TypeOfSiteTabNav').then(m => ({
-		default: m.TypeOfSiteTabNav
-	}))
-)
-const TableDeviceComputer = lazy(() =>
-	import('@/entities/devices/devices/infra/ui/DeviceTable/TableDeviceComputer').then(m => ({
-		default: m.TableDeviceComputer
-	}))
-)
-const TableGenericDeviceBody = lazy(() =>
-	import('@/entities/devices/devices/infra/ui/DeviceTable/TableGenericDeviceBody').then(m => ({
-		default: m.TableGenericDeviceBody
-	}))
-)
+import { TypeOfSiteTabNav } from '@/features/type-of-site-tab-nav/ui/TypeOfSiteTabNav'
+import { TableDeviceComputer } from '@/entities/devices/devices/infra/ui/DeviceTable/TableDeviceComputer'
+import { TableGenericDeviceBody } from '@/entities/devices/devices/infra/ui/DeviceTable/TableGenericDeviceBody'
 
 interface TableWrapperProps {
 	query: DeviceBaseFilters
@@ -80,6 +72,20 @@ export const TableWrapper = memo(
 			storageKey: 'computer-table-column-widths-v1',
 			defaultWidths: COMPUTER_TABLE_DEFAULT_WIDTHS
 		})
+		const {
+			columns: visibilityColumns,
+			isColumnVisible,
+			toggleColumn,
+			resetColumns,
+			hiddenCount
+		} = useTableColumnVisibility({
+			storageKey: 'computer-table-v1',
+			columns: COMPUTER_TABLE_COLUMNS
+		})
+
+		const handleExportVisibleCsv = () => {
+			downloadSelectedDevicesCsv(devices?.data ?? [], 'equipos-computacion')
+		}
 
 		const {
 			selectedItems,
@@ -108,10 +114,23 @@ export const TableWrapper = memo(
 						pageNumber={query.pageNumber}
 						defaultPageSize={DeviceComputerFilter.defaultPageSize}
 						actions={
-							<TableResetWidthsButton
-								visible={hasCustomWidths}
-								onReset={resetAllWidths}
-							/>
+							<>
+								<TableExportCsvButton
+									disabled={!devices?.data?.length}
+									onClick={handleExportVisibleCsv}
+								/>
+								<TableColumnVisibilityMenu
+									columns={visibilityColumns}
+									isColumnVisible={isColumnVisible}
+									toggleColumn={toggleColumn}
+									resetColumns={resetColumns}
+									hiddenCount={hiddenCount}
+								/>
+								<TableResetWidthsButton
+									visible={hasCustomWidths}
+									onReset={resetAllWidths}
+								/>
+							</>
 						}
 					>
 						<TypeOfSiteTabNav handleChange={handleChange} value={query.typeOfSiteId} />
@@ -141,134 +160,154 @@ export const TableWrapper = memo(
 											className="accent-naranja-500 h-4 w-4 cursor-pointer rounded align-middle disabled:cursor-not-allowed disabled:opacity-50"
 										/>
 									</TableHead>
-									<TableHead
-										aria-colindex={2}
-										isTab
-										{...getResizeProps('employeeId', 'Usuario')}
-										handleSort={eventManager(handleSort)}
-										orderBy={query.orderBy}
-										orderType={query.orderType}
-										orderByField="employeeId"
-										size="small"
-									>
-										Usuario
-									</TableHead>
-									<TableHead
-										aria-colindex={3}
-										isTab
-										{...getResizeProps('locationId', 'Ubicación')}
-										handleSort={eventManager(handleSort)}
-										orderBy={query.orderBy}
-										orderType={query.orderType}
-										orderByField="locationId"
-										size="xLarge"
-										className="hidden xl:table-cell"
-									>
-										Ubicación
-									</TableHead>
-									<TableHead
-										aria-colindex={4}
-										isTab
-										{...getResizeProps('ipAddress', 'Dirección IP')}
-										handleSort={eventManager(handleSort)}
-										orderBy={query.orderBy}
-										orderType={query.orderType}
-										orderByField="ipAddress"
-										size="small"
-									>
-										Dirección IP
-									</TableHead>
-									<TableHead
-										aria-colindex={5}
-										className="hidden md:table-cell"
-										isTab
-										{...getResizeProps('serial', 'Serial')}
-										handleSort={eventManager(handleSort)}
-										orderBy={query.orderBy}
-										orderType={query.orderType}
-										orderByField="serial"
-										size="small"
-									>
-										Serial
-									</TableHead>
-									<TableHead
-										aria-colindex={6}
-										isTab
-										{...getResizeProps('categoryId', 'Categoría')}
-										handleSort={eventManager(handleSort)}
-										orderBy={query.orderBy}
-										orderType={query.orderType}
-										orderByField="categoryId"
-										size="small"
-										className="1xl:table-cell hidden"
-									>
-										Categoria
-									</TableHead>
-									<TableHead
-										aria-colindex={7}
-										isTab
-										{...getResizeProps('brandId', 'Marca')}
-										handleSort={eventManager(handleSort)}
-										orderBy={query.orderBy}
-										orderType={query.orderType}
-										orderByField="brandId"
-										size="small"
-										className="hidden lg:table-cell"
-									>
-										Marca
-									</TableHead>
-									<TableHead
-										aria-colindex={8}
-										className="hidden sm:table-cell"
-										isTab
-										{...getResizeProps('modelId', 'Modelo')}
-										handleSort={eventManager(handleSort)}
-										orderBy={query.orderBy}
-										orderType={query.orderType}
-										orderByField="modelId"
-										size="xLarge"
-									>
-										Modelo
-									</TableHead>
-									<TableHead
-										aria-colindex={9}
-										isTab
-										{...getResizeProps('computerName', 'Nombre de Equipo')}
-										handleSort={eventManager(handleSort)}
-										orderBy={query.orderBy}
-										orderType={query.orderType}
-										orderByField="computerName"
-										size="small"
-										className="hidden lg:table-cell"
-									>
-										Nombre de Equipo
-									</TableHead>
-									<TableHead
-										aria-colindex={10}
-										isTab
-										{...getResizeProps('operatingSystemId', 'Sistema Operativo')}
-										handleSort={eventManager(handleSort)}
-										orderBy={query.orderBy}
-										orderType={query.orderType}
-										orderByField="operatingSystemId"
-										size="medium"
-										className="hidden 2xl:table-cell"
-									>
-										Sistema Operativo
-									</TableHead>
-									<TableHead
-										aria-colindex={11}
-										isTab
-										{...getResizeProps('observation', 'Observaciones')}
-										handleSort={eventManager(handleSort)}
-										orderBy={query.orderBy}
-										orderType={query.orderType}
-										orderByField="observation"
-										size="medium"
-										className="3xl:table-cell hidden"
-									>
-										Observaciones
-									</TableHead>
+									{isColumnVisible('employeeId') && (
+										<TableHead
+											aria-colindex={2}
+											isTab
+											{...getResizeProps('employeeId', 'Usuario')}
+											handleSort={eventManager(handleSort)}
+											orderBy={query.orderBy}
+											orderType={query.orderType}
+											orderByField="employeeId"
+											size="small"
+										>
+											Usuario
+										</TableHead>
+									)}
+									{isColumnVisible('locationId') && (
+										<TableHead
+											aria-colindex={3}
+											isTab
+											{...getResizeProps('locationId', 'Ubicación')}
+											handleSort={eventManager(handleSort)}
+											orderBy={query.orderBy}
+											orderType={query.orderType}
+											orderByField="locationId"
+											size="xLarge"
+											className="hidden xl:table-cell"
+										>
+											Ubicación
+										</TableHead>
+									)}
+									{isColumnVisible('ipAddress') && (
+										<TableHead
+											aria-colindex={4}
+											isTab
+											{...getResizeProps('ipAddress', 'Dirección IP')}
+											handleSort={eventManager(handleSort)}
+											orderBy={query.orderBy}
+											orderType={query.orderType}
+											orderByField="ipAddress"
+											size="small"
+										>
+											Dirección IP
+										</TableHead>
+									)}
+									{isColumnVisible('serial') && (
+										<TableHead
+											aria-colindex={5}
+											className="hidden md:table-cell"
+											isTab
+											{...getResizeProps('serial', 'Serial')}
+											handleSort={eventManager(handleSort)}
+											orderBy={query.orderBy}
+											orderType={query.orderType}
+											orderByField="serial"
+											size="small"
+										>
+											Serial
+										</TableHead>
+									)}
+									{isColumnVisible('categoryId') && (
+										<TableHead
+											aria-colindex={6}
+											isTab
+											{...getResizeProps('categoryId', 'Categoría')}
+											handleSort={eventManager(handleSort)}
+											orderBy={query.orderBy}
+											orderType={query.orderType}
+											orderByField="categoryId"
+											size="small"
+											className="1xl:table-cell hidden"
+										>
+											Categoria
+										</TableHead>
+									)}
+									{isColumnVisible('brandId') && (
+										<TableHead
+											aria-colindex={7}
+											isTab
+											{...getResizeProps('brandId', 'Marca')}
+											handleSort={eventManager(handleSort)}
+											orderBy={query.orderBy}
+											orderType={query.orderType}
+											orderByField="brandId"
+											size="small"
+											className="hidden lg:table-cell"
+										>
+											Marca
+										</TableHead>
+									)}
+									{isColumnVisible('modelId') && (
+										<TableHead
+											aria-colindex={8}
+											className="hidden sm:table-cell"
+											isTab
+											{...getResizeProps('modelId', 'Modelo')}
+											handleSort={eventManager(handleSort)}
+											orderBy={query.orderBy}
+											orderType={query.orderType}
+											orderByField="modelId"
+											size="xLarge"
+										>
+											Modelo
+										</TableHead>
+									)}
+									{isColumnVisible('computerName') && (
+										<TableHead
+											aria-colindex={9}
+											isTab
+											{...getResizeProps('computerName', 'Nombre de Equipo')}
+											handleSort={eventManager(handleSort)}
+											orderBy={query.orderBy}
+											orderType={query.orderType}
+											orderByField="computerName"
+											size="small"
+											className="hidden lg:table-cell"
+										>
+											Nombre de Equipo
+										</TableHead>
+									)}
+									{isColumnVisible('operatingSystemId') && (
+										<TableHead
+											aria-colindex={10}
+											isTab
+											{...getResizeProps('operatingSystemId', 'Sistema Operativo')}
+											handleSort={eventManager(handleSort)}
+											orderBy={query.orderBy}
+											orderType={query.orderType}
+											orderByField="operatingSystemId"
+											size="medium"
+											className="hidden 2xl:table-cell"
+										>
+											Sistema Operativo
+										</TableHead>
+									)}
+									{isColumnVisible('observation') && (
+										<TableHead
+											aria-colindex={11}
+											isTab
+											{...getResizeProps('observation', 'Observaciones')}
+											handleSort={eventManager(handleSort)}
+											orderBy={query.orderBy}
+											orderType={query.orderType}
+											orderByField="observation"
+											size="medium"
+											className="3xl:table-cell hidden"
+										>
+											Observaciones
+										</TableHead>
+									)}
 									<TableHead aria-colindex={12} isTab size="xSmall" width={64}>
 										<span className="sr-only">Acciones</span>
 									</TableHead>
@@ -286,14 +325,13 @@ export const TableWrapper = memo(
 											devices={devices?.data}
 										>
 											{devices !== undefined && (
-												<Suspense fallback={SkeletonFallback}>
-													<TableDeviceComputer
-														handleViewDetails={handleViewDetails}
-														devices={devices.data}
-														isSelected={isSelected}
-														onToggleSelect={toggleItem}
-													/>
-												</Suspense>
+												<TableDeviceComputer
+													handleViewDetails={handleViewDetails}
+													devices={devices.data}
+													isSelected={isSelected}
+													onToggleSelect={toggleItem}
+													isColumnVisible={isColumnVisible}
+												/>
 											)}
 										</TableGenericDeviceBody>
 									}

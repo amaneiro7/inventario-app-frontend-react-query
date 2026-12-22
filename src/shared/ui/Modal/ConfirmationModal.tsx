@@ -10,12 +10,13 @@ const CancelIcon = lazy(async () =>
 
 interface ConfirmationModalProps {
 	formId?: string
+	titleId?: string
 	title?: string
 	description?: React.ReactNode
 	confirmText?: string
 	cancelText?: string
-	handle?: () => void
-	onConfirm?: () => Promise<void>
+	isLoading?: boolean
+	onConfirm?: () => Promise<void> | void
 	onCancel: () => void
 }
 
@@ -23,27 +24,30 @@ export function ConfirmationModal({
 	onConfirm,
 	onCancel,
 	formId,
+	titleId,
 	title = 'Confirmación',
 	description = '¿Estás seguro?',
 	confirmText = 'Sí',
-	cancelText = 'No'
+	cancelText = 'No',
+	isLoading = false
 }: ConfirmationModalProps) {
 	return (
 		<>
-			<div className="bg-azul rounded-t p-4 text-white">
-				<Typography variant="h3" color="white">
+			<div className="bg-azul rounded-t-xl p-4 text-white dark:bg-slate-900">
+				<Typography id={titleId} variant="h3" color="white">
 					{title}
 				</Typography>
 			</div>
 			<div className="p-4">
 				<Typography variant="p">{description}</Typography>
-				<div className="mt-6 flex justify-end gap-4">
+				<div className="mt-6 flex flex-wrap justify-end gap-3">
 					<Button
 						form={formId}
 						color="blue"
 						type={!onConfirm ? 'submit' : 'button'}
 						onClick={onConfirm}
-						text={confirmText}
+						disabled={isLoading}
+						text={isLoading ? 'Procesando...' : confirmText}
 						buttonSize="large"
 						size="content"
 						hoverTranslation
@@ -60,6 +64,7 @@ export function ConfirmationModal({
 					<Button
 						type="button"
 						color="red"
+						disabled={isLoading}
 						text={cancelText}
 						buttonSize="large"
 						size="content"

@@ -26,7 +26,7 @@ export const useDeviceHistoryTimeline = ({ history, deviceData }: UseDeviceHisto
 
 			allEvents.push({
 				type: entry.action,
-				deviceId: entry.deviceId,
+				deviceId: entry.deviceId ?? deviceData?.id ?? entry.entityId ?? entry.id,
 				categoryName: categoryName,
 				deviceInfo: deviceInfo,
 				date: entry.formattedDate || new Date(entry.createdAt).toLocaleDateString('es-ES'),

@@ -21,6 +21,7 @@ interface UseGenericFilterOutput<T> {
 	cleanFilters: () => void
 	handleChange: (name: string, value: string | number) => void
 	handleMultipleChange: (updates: Partial<T>) => void
+	applySavedFilters: (filters: Record<string, string | number | boolean>) => void
 	handlePageSize: (pageSize: number) => void
 	handlePageClick: ({ selected }: { selected: number }) => void
 }
@@ -52,26 +53,6 @@ export function useGenericFilter<T>(config: UseFilterConfig<T>): T & UseGenericF
 		[searchParams]
 	)
 	/**
-	 * @function setFilters
-	 * @param {Partial<T>} filters - An object containing the filter values to set in the URL query parameters.
-	 * Values of `null`, `undefined`, or empty strings will remove the corresponding parameter.
-	 */
-	const setFilters = useCallback(
-		(filters: Partial<T>) => {
-			setSearchParams(params => {
-				Object.entries(filters).forEach(([key, value]) => {
-					if (!value) {
-						params.delete(key)
-					} else {
-						params.set(key, String(value))
-					}
-				})
-				return params
-			})
-		},
-		[setSearchParams]
-	)
-	/**
 	 * @function setPageNumber
 	 * @param {number | undefined} page - The page number to set in the URL. If undefined, the 'pageNumber' parameter is removed.
 	 */
@@ -83,20 +64,6 @@ export function useGenericFilter<T>(config: UseFilterConfig<T>): T & UseGenericF
 				} else {
 					params.set('pageNumber', page.toString())
 				}
-				return params
-			})
-		},
-		[setSearchParams]
-	)
-
-	/**
-	 * @function setPageSize
-	 * @param {number} pageSize - The number of items per page to set in the URL.
-	 */
-	const setPageSize = useCallback(
-		(pageSize: number) => {
-			setSearchParams(params => {
-				params.set('pageSize', pageSize.toString())
 				return params
 			})
 		},
@@ -150,10 +117,17 @@ export function useGenericFilter<T>(config: UseFilterConfig<T>): T & UseGenericF
 	 */
 	const handleChange = useCallback(
 		(name: string, value: string | number) => {
-			setFilters({ [name]: value } as Partial<T>)
-			setPageNumber(undefined)
+			setSearchParams(params => {
+				if (!value) {
+					params.delete(name)
+				} else {
+					params.set(name, String(value))
+				}
+				params.delete('pageNumber')
+				return params
+			})
 		},
-		[setFilters, setPageNumber]
+		[setSearchParams]
 	)
 
 	const handleMultipleChange = useCallback(
@@ -173,16 +147,38 @@ export function useGenericFilter<T>(config: UseFilterConfig<T>): T & UseGenericF
 		[setSearchParams]
 	)
 
+	const applySavedFilters = useCallback(
+		(filters: Record<string, string | number | boolean>) => {
+			setSearchParams(params => {
+				const next = new URLSearchParams()
+				const currentPageSize = params.get('pageSize')
+				if (currentPageSize) {
+					next.set('pageSize', currentPageSize)
+				}
+				Object.entries(filters).forEach(([key, value]) => {
+					if (value !== '' && value !== undefined && value !== null) {
+						next.set(key, String(value))
+					}
+				})
+				return next
+			})
+		},
+		[setSearchParams]
+	)
+
 	/**
 	 * @function handlePageSize
 	 * @param {number} pageSize - The new number of items per page. Updates the URL and resets the page number to 1.
 	 */
 	const handlePageSize = useCallback(
 		(pageSize: number) => {
-			setPageSize(pageSize)
-			setPageNumber(1)
+			setSearchParams(params => {
+				params.set('pageSize', pageSize.toString())
+				params.set('pageNumber', '1')
+				return params
+			})
 		},
-		[setPageSize, setPageNumber]
+		[setSearchParams]
 	)
 
 	/**
@@ -229,6 +225,7 @@ export function useGenericFilter<T>(config: UseFilterConfig<T>): T & UseGenericF
 		cleanFilters,
 		handleChange,
 		handleMultipleChange,
+		applySavedFilters,
 		handlePageSize,
 		handlePageClick
 	}

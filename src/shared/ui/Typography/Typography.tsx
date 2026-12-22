@@ -23,6 +23,19 @@ type Props = VariantType & {
 	weight?: WeightType
 }
 
+const COLOR_CLASSES: Record<ColorType, string> = {
+	azul: 'text-azul dark:text-azul-300',
+	black: 'text-black dark:text-slate-100',
+	'gray-600': 'text-gray-600 dark:text-slate-400',
+	verde: 'text-verde dark:text-emerald-400',
+	rojo: 'text-rojo dark:text-rose-400',
+	naranja: 'text-naranja dark:text-naranja-400',
+	amarillo: 'text-amarillo dark:text-amarillo-400',
+	gris: 'text-gris',
+	white: 'text-white',
+	foreground: 'text-foreground'
+}
+
 const Typography = forwardRef<HTMLElement, Props>(
 	(
 		{
@@ -45,9 +58,8 @@ const Typography = forwardRef<HTMLElement, Props>(
 			: typography[variant].classes
 
 		const classes = twMerge(
-			cn({
+			cn(color ? COLOR_CLASSES[color] : undefined, {
 				[variantStyle]: variant,
-				[`text-${color}`]: color,
 				[`bg-${background}`]: background,
 				[`${transform}`]: transform,
 				[`text-${align}`]: align,

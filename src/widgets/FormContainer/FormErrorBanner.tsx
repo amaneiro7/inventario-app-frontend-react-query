@@ -1,14 +1,33 @@
+import { memo } from 'react'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/Alert'
 import { Icon } from '@/shared/ui/icon/Icon'
-import { memo } from 'react'
+import Button from '@/shared/ui/Button'
 
-export const FormErrorBanner = memo(({ message }: { message?: string | null }) => {
+interface FormErrorBannerProps {
+	message?: string | null
+	actionLabel?: string
+	onAction?: () => void
+}
+
+export const FormErrorBanner = memo(({ message, actionLabel, onAction }: FormErrorBannerProps) => {
 	if (!message) return null
 	return (
-		<Alert className="border-red-500/50 bg-red-500/10">
-			<Icon name="alertCircle" className="h-4 w-4 text-red-500" />
-			<AlertTitle className="text-red-900">Error</AlertTitle>
-			<AlertDescription className="text-red-800">{message}</AlertDescription>
+		<Alert variant="destructive">
+			<Icon name="alertCircle" className="h-4 w-4" aria-hidden="true" />
+			<AlertTitle>Error</AlertTitle>
+			<AlertDescription className="flex flex-wrap items-center justify-between gap-3">
+				<span>{message}</span>
+				{actionLabel && onAction ? (
+					<Button
+						type="button"
+						color="blancoRed"
+						size="content"
+						buttonSize="small"
+						text={actionLabel}
+						onClick={onAction}
+					/>
+				) : null}
+			</AlertDescription>
 		</Alert>
 	)
 })

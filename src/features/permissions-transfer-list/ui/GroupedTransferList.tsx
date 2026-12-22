@@ -11,14 +11,14 @@ export const GroupedTransferList = memo(
 			<Accordion
 				type="single"
 				collapsible
-				className="my-2 w-full rounded-lg border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:shadow-md"
+				className="border-border bg-card my-2 w-full rounded-lg border shadow-sm transition-all duration-300 hover:shadow-md"
 			>
 				<AccordionItem value={title} className="border-b-0">
-					<AccordionTrigger className='group cursor-pointer rounded-lg px-4 py-3 text-left font-semibold text-gray-800 transition-colors ease-in-out hover:bg-gray-50 hover:no-underline data-[state="open"]:rounded-t-lg data-[state="open"]:rounded-b-none'>
+					<AccordionTrigger className='text-foreground hover:bg-accent/50 group cursor-pointer rounded-lg px-4 py-3 text-left font-semibold transition-colors ease-in-out hover:no-underline data-[state="open"]:rounded-t-lg data-[state="open"]:rounded-b-none'>
 						{title}
 					</AccordionTrigger>
 					<AccordionContent className="p-0">
-						<ul className="flex w-full flex-col divide-y divide-gray-100 border-t border-gray-200">
+						<ul className="divide-border border-border flex w-full flex-col divide-y border-t">
 							{children}
 						</ul>
 					</AccordionContent>
