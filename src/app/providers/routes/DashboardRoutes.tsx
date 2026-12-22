@@ -10,6 +10,7 @@ const DashboardComputer = lazy(() => import('@/pages/DashboardComputer'))
 const DashboardDeviceEvaluationHardware = lazy(
 	() => import('@/pages/DashboardDeviceEvaluationHardware')
 )
+const DashboardShipments = lazy(() => import('@/pages/DashboardShipments'))
 
 export default function DashboardRoutes() {
 	return (
@@ -32,6 +33,13 @@ export default function DashboardRoutes() {
 						path="evaluationhardware"
 						element={<DashboardDeviceEvaluationHardware />}
 					/>
+				</Route>
+				<Route
+					element={
+						<ProtectedByPermissionRoute permission={PERMISSIONS.SHIPMENTS.READ_LIST} />
+					}
+				>
+					<Route path="shipments" element={<DashboardShipments />} />
 				</Route>
 			</Route>
 		</Routes>

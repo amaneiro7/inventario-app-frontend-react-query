@@ -4,6 +4,7 @@ import { type Response } from '@/entities/shared/domain/methods/Response'
 import { fetching } from '@/shared/api/api'
 import { api } from '@/shared/api/axios.config'
 import {
+	type KnowledgeBaseDashboardDto,
 	type KnowledgeBaseQueryParams,
 	type KnownErrorDto,
 	type KnownErrorPayload,
@@ -51,6 +52,13 @@ function resolveDownloadFilename(
 }
 
 export const knowledgeBaseApi = {
+	async getDashboard(): Promise<KnowledgeBaseDashboardDto> {
+		return await fetching<KnowledgeBaseDashboardDto>({
+			method: 'GET',
+			url: 'knowledge-base/dashboard'
+		})
+	},
+
 	// --- Manuales ---
 	async listManuals(params: KnowledgeBaseQueryParams = {}): Promise<Response<ManualDto>> {
 		const raw = await fetching<Response<ManualDto> | ManualDto[]>({

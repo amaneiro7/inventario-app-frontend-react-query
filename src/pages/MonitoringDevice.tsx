@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Tabs, TabsTrigger, TabsList } from '@/shared/ui/Tabs'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/Tabs'
 import { useDeviceMonitoringFilter } from '@/entities/devices/deviceMonitoring/infra/hook/useDeviceMonitoringFilters'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
 import CollapsableBoxWrapper from '@/shared/ui/DetailsWrapper/CollapsableBoxWrapper'
@@ -20,6 +20,11 @@ const DeviceMonitoringSummary = lazy(() =>
 const DeviceMonitoringTabsContent = lazy(() =>
 	import('@/widgets/monitoring/DeviceMonitoring/ui/DeviceMonitoringTabsContent').then(m => ({
 		default: m.DeviceMonitoringTabsContent
+	}))
+)
+const GlobalUptimeDashboard = lazy(() =>
+	import('@/widgets/monitoring/GlobalUptimeDashboard').then(m => ({
+		default: m.GlobalUptimeDashboard
 	}))
 )
 
@@ -62,7 +67,7 @@ export default function MonitoringDevice() {
 
 			<Tabs defaultValue="chart">
 				{/* <DetailsBoxWrapper> */}
-				<TabsList className="grid max-w-fit grid-cols-3">
+				<TabsList className="grid max-w-fit grid-cols-2 sm:grid-cols-4">
 					<TabsTrigger bgColor="darkBlue" value="chart">
 						Gráficos
 					</TabsTrigger>
@@ -72,15 +77,23 @@ export default function MonitoringDevice() {
 					<TabsTrigger bgColor="darkBlue" value="map">
 						Mapa
 					</TabsTrigger>
+					<TabsTrigger bgColor="darkBlue" value="uptime">
+						Uptime Global
+					</TabsTrigger>
 				</TabsList>
 				{/* </DetailsBoxWrapper> */}
 				<DeviceMonitoringTabsContent
 					query={query}
 					handleSort={handleSort}
 					handleChange={handleChange}
-					handlePageSize={handlePageSize}
 					handlePageClick={handlePageClick}
+					handlePageSize={handlePageSize}
 				/>
+				<TabsContent value="uptime">
+					<Suspense fallback={null}>
+						<GlobalUptimeDashboard scope="devices" />
+					</Suspense>
+				</TabsContent>
 			</Tabs>
 		</>
 	)

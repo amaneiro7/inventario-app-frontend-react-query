@@ -410,3 +410,34 @@ export function resolveAvailableSeatsLabel(license: SoftwareLicenseDto): string 
 	const used = license.usedSeats ?? license.activeAssignmentsCount ?? 0
 	return `${Math.max(0, license.totalSeats - used)} / ${license.totalSeats}`
 }
+
+export interface SoftwareDashboardDto {
+	totals: {
+		totalSoftware: number
+		activeSoftware: number
+		totalLicenses: number
+		activeLicenses: number
+		expiredLicenses: number
+		expiringSoon30Days: number
+		activeAssignments: number
+		totalSeats: number
+		usedSeats: number
+		availableSeats: number
+	}
+	licensesByStatus: Array<{ status: string; count: number }>
+	expiringLicenses: Array<{
+		id: string
+		softwareId: string
+		softwareName: string
+		contractCode: string | null
+		expirationDate: string
+		totalSeats: number | null
+		usedSeats: number
+	}>
+	topAssignedSoftware: Array<{
+		softwareId: string
+		softwareName: string
+		publisher: string
+		activeAssignments: number
+	}>
+}

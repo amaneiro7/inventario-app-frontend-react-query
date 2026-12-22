@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Tabs, TabsTrigger, TabsList } from '@/shared/ui/Tabs'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/Tabs'
 import { useLocationMonitoringFilter } from '@/entities/locations/locationMonitoring/infra/hook/useLocationMonitoringFilters'
 import CollapsableBoxWrapper from '@/shared/ui/DetailsWrapper/CollapsableBoxWrapper'
 import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
@@ -21,6 +21,11 @@ const LocationMonitoringTabsContent = lazy(() =>
 const MainLocationMonitoringFilter = lazy(() =>
 	import('@/widgets/monitoring/LocationMonitoring/ui/MainLocationMonitoringFilter').then(m => ({
 		default: m.MainLocationMonitoringFilter
+	}))
+)
+const GlobalUptimeDashboard = lazy(() =>
+	import('@/widgets/monitoring/GlobalUptimeDashboard').then(m => ({
+		default: m.GlobalUptimeDashboard
 	}))
 )
 
@@ -63,7 +68,7 @@ export default function MonitoringLocation() {
 
 			<Tabs defaultValue="chart">
 				{/* <DetailsBoxWrapper> */}
-				<TabsList className="grid max-w-fit grid-cols-3">
+				<TabsList className="grid max-w-fit grid-cols-2 sm:grid-cols-4">
 					<TabsTrigger bgColor="darkBlue" value="chart">
 						Gráficos
 					</TabsTrigger>
@@ -73,15 +78,23 @@ export default function MonitoringLocation() {
 					<TabsTrigger bgColor="darkBlue" value="map">
 						Mapa
 					</TabsTrigger>
+					<TabsTrigger bgColor="darkBlue" value="uptime">
+						Uptime Global
+					</TabsTrigger>
 				</TabsList>
 				{/* </DetailsBoxWrapper> */}
 				<LocationMonitoringTabsContent
 					query={query}
 					handleSort={handleSort}
 					handleChange={handleChange}
-					handlePageSize={handlePageSize}
 					handlePageClick={handlePageClick}
+					handlePageSize={handlePageSize}
 				/>
+				<TabsContent value="uptime">
+					<Suspense fallback={null}>
+						<GlobalUptimeDashboard scope="locations" />
+					</Suspense>
+				</TabsContent>
 			</Tabs>
 		</>
 	)

@@ -78,6 +78,13 @@ const ITEMS = {
 		permission: PERMISSIONS.DASHBOARD.READ_HARDWARE_EVALUATION_DASHBOARD,
 		icon: 'cpu' as IconName
 	},
+	DASH_SHIPMENTS: {
+		title: 'Dashboard Logístico',
+		path: '/dashboard/shipments',
+		desc: 'Métricas de envíos, destinos y carga en tránsito.',
+		permission: PERMISSIONS.SHIPMENTS.READ_LIST,
+		icon: 'truck' as IconName
+	},
 
 	// Listas
 	LIST_COMPUTER: {
@@ -384,6 +391,7 @@ export const navigationByCategory: Navigation[] = [
 		navs: [
 			ITEMS.DASH_COMPUTER,
 			ITEMS.DASH_HARDWARE,
+			ITEMS.DASH_SHIPMENTS,
 			ITEMS.MON_LOCATION,
 			ITEMS.MON_DEVICE,
 			ITEMS.MAP_AGENCY,
@@ -460,6 +468,7 @@ export const navigationByType: Navigation[] = [
 		navs: [
 			ITEMS.DASH_COMPUTER,
 			ITEMS.DASH_HARDWARE,
+			ITEMS.DASH_SHIPMENTS,
 			ITEMS.MON_LOCATION,
 			ITEMS.MON_DEVICE,
 			ITEMS.MAP_AGENCY,
@@ -534,6 +543,7 @@ export const glpiNavigationGroups: GlpiNavigationGroup[] = [
 		navs: [
 			ITEMS.DASH_COMPUTER,
 			ITEMS.DASH_HARDWARE,
+			ITEMS.DASH_SHIPMENTS,
 			ITEMS.MON_LOCATION,
 			ITEMS.MON_DEVICE,
 			ITEMS.MAP_AGENCY,

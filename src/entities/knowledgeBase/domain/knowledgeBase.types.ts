@@ -364,3 +364,36 @@ export function buildKnownErrorPayload(values: KnownErrorFormValues): KnownError
 	if (values.workaround.trim()) payload.workaround = values.workaround.trim()
 	return payload
 }
+
+export interface KnowledgeBaseDashboardDto {
+	totals: {
+		totalManuals: number
+		publishedManuals: number
+		draftManuals: number
+		archivedManuals: number
+		totalKnownErrors: number
+		verifiedKnownErrors: number
+		unverifiedKnownErrors: number
+		totalOccurrences: number
+	}
+	manualsByStatus: Array<{ key: string; count: number }>
+	manualsByFormat: Array<{ key: string; count: number }>
+	knownErrorsBySeverity: Array<{ key: string; count: number }>
+	knownErrorsByStatus: Array<{ key: string; count: number }>
+	topRecurringKnownErrors: Array<{
+		id: string
+		code: string
+		title: string
+		severity: string
+		status: string
+		occurrenceCount: number
+	}>
+	recentPublishedManuals: Array<{
+		id: string
+		title: string
+		slug: string
+		manualType: string
+		format: string
+		publishedAt: string | null
+	}>
+}

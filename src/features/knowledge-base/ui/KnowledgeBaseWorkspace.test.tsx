@@ -46,6 +46,29 @@ vi.mock(
 )
 
 vi.mock('@/entities/knowledgeBase/infra/useKnowledgeBaseQueries', () => ({
+	useKnowledgeBaseDashboard: () => ({
+		data: {
+			totals: {
+				totalManuals: 1,
+				publishedManuals: 1,
+				draftManuals: 0,
+				archivedManuals: 0,
+				totalKnownErrors: 1,
+				verifiedKnownErrors: 1,
+				unverifiedKnownErrors: 0,
+				totalOccurrences: 3
+			},
+			manualsByStatus: [{ key: 'PUBLISHED', count: 1 }],
+			manualsByFormat: [{ key: 'MARKDOWN', count: 1 }],
+			knownErrorsBySeverity: [{ key: 'HIGH', count: 1 }],
+			knownErrorsByStatus: [{ key: 'WORKAROUND', count: 1 }],
+			topRecurringKnownErrors: [],
+			recentPublishedManuals: []
+		},
+		isLoading: false,
+		isError: false,
+		refetch: vi.fn()
+	}),
 	useManualsList: (params: unknown, enabled = true) =>
 		enabled
 			? mockUseManualsList(params)

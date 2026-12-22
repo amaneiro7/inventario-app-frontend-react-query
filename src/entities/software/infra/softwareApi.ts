@@ -5,6 +5,7 @@ import {
 	type SoftwareAssignmentAssignPayload,
 	type SoftwareAssignmentDto,
 	type SoftwareAssignmentUnassignPayload,
+	type SoftwareDashboardDto,
 	type SoftwareDto,
 	type SoftwareLicenseDto,
 	type SoftwareLicensePayload,
@@ -40,6 +41,13 @@ function buildQueryString(params: SoftwareQueryParams): string {
 }
 
 export const softwareApi = {
+	async getDashboard(): Promise<SoftwareDashboardDto> {
+		return await fetching<SoftwareDashboardDto>({
+			method: 'GET',
+			url: `${SOFTWARE_URL}/dashboard`
+		})
+	},
+
 	// --- Catálogo de Software ---
 	async listSoftware(params: SoftwareQueryParams = {}): Promise<Response<SoftwareDto>> {
 		const raw = await fetching<Response<SoftwareDto> | SoftwareDto[]>({

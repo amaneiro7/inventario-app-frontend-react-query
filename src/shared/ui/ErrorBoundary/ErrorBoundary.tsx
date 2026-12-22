@@ -1,6 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import ErrorPage from '@/pages/500'
-import { captureClientError } from '@/shared/lib/monitoring/glitchtip'
 import { WidgetErrorFallback } from './WidgetErrorFallback'
 
 // Definimos las props que nuestro ErrorBoundary aceptará
@@ -49,7 +48,8 @@ export class ErrorBoundary extends Component<Props, State> {
 	 * @param {ErrorInfo} errorInfo - Un objeto con información sobre qué componente lanzó el error.
 	 */
 	public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-		captureClientError(error, { componentStack: errorInfo.componentStack })
+		// Aquí puedes registrar el error en un servicio como Sentry, LogRocket, etc.
+		// Por ahora, lo mostraremos en la consola.
 		console.error('ErrorBoundary capturó un error:', error, errorInfo)
 	}
 

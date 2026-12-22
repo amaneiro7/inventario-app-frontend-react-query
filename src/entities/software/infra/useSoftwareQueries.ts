@@ -13,7 +13,8 @@ import { softwareApi } from './softwareApi'
 export const SOFTWARE_QUERY_KEYS = {
 	all: ['software'] as const,
 	licenses: ['software-licenses'] as const,
-	assignments: ['software-assignments'] as const
+	assignments: ['software-assignments'] as const,
+	dashboard: ['software-dashboard'] as const
 }
 
 function notifySuccess(message: string) {
@@ -23,6 +24,14 @@ function notifySuccess(message: string) {
 function notifyError(error: unknown) {
 	const message = error instanceof Error ? error.message : 'Ocurrió un error inesperado.'
 	useAuthStore.getState().events.notify({ type: 'error', message })
+}
+
+export function useSoftwareDashboard(enabled = true) {
+	return useQuery({
+		queryKey: SOFTWARE_QUERY_KEYS.dashboard,
+		queryFn: () => softwareApi.getDashboard(),
+		enabled
+	})
 }
 
 export function useSoftwareList(params: SoftwareQueryParams, enabled = true) {

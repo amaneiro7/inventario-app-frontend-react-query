@@ -13,9 +13,10 @@ import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallba
 import { Icon, type IconName } from '@/shared/ui/icon/Icon'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/Tabs'
 import { KnownErrorsPanel } from './KnownErrorsPanel'
+import { KnowledgeBaseDashboardPanel } from './KnowledgeBaseDashboardPanel'
 import { ManualsPanel } from './ManualsPanel'
 
-export type KbTabId = 'manuals' | 'known-errors'
+export type KbTabId = 'manuals' | 'known-errors' | 'dashboard'
 
 interface KbTabMeta {
 	id: KbTabId
@@ -33,6 +34,11 @@ const KB_TABS: KbTabMeta[] = [
 		id: 'known-errors',
 		label: 'Errores Conocidos',
 		icon: 'alertTriangle'
+	},
+	{
+		id: 'dashboard',
+		label: 'Resumen',
+		icon: 'activity'
 	}
 ]
 
@@ -54,7 +60,9 @@ export function KnowledgeBaseWorkspace() {
 	const permittedTabs = useMemo(
 		() =>
 			KB_TABS.filter(tab =>
-				tab.id === 'manuals' ? canReadManuals : canReadKnownErrors
+				tab.id === 'manuals' || tab.id === 'dashboard'
+					? canReadManuals
+					: canReadKnownErrors
 			),
 		[canReadManuals, canReadKnownErrors]
 	)
@@ -167,6 +175,12 @@ export function KnowledgeBaseWorkspace() {
 									canDelete={hasPermission(PERMISSIONS.KNOWN_ERRORS.DELETE)}
 								/>
 							)}
+						</TabsContent>
+					)}
+
+					{canReadManuals && (
+						<TabsContent value="dashboard" className="mt-0">
+							{activeTab.id === 'dashboard' && <KnowledgeBaseDashboardPanel />}
 						</TabsContent>
 					)}
 				</Tabs>

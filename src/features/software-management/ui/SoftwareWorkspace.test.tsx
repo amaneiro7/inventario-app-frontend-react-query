@@ -69,6 +69,35 @@ vi.mock('@/entities/employee/employee/infra/hook/useGetAllEmployee', () => ({
 }))
 
 vi.mock('@/entities/software/infra/useSoftwareQueries', () => ({
+	useSoftwareDashboard: () => ({
+		data: {
+			totals: {
+				totalSoftware: 1,
+				activeSoftware: 1,
+				totalLicenses: 1,
+				activeLicenses: 1,
+				expiredLicenses: 0,
+				expiringSoon30Days: 0,
+				activeAssignments: 1,
+				totalSeats: 10,
+				usedSeats: 1,
+				availableSeats: 9
+			},
+			licensesByStatus: [{ status: 'ACTIVE', count: 1 }],
+			expiringLicenses: [],
+			topAssignedSoftware: [
+				{
+					softwareId: 'sw-1',
+					softwareName: 'LibreOffice',
+					publisher: 'The Document Foundation',
+					activeAssignments: 1
+				}
+			]
+		},
+		isLoading: false,
+		isError: false,
+		refetch: vi.fn()
+	}),
 	useSoftwareList: (params: unknown, enabled = true) =>
 		enabled
 			? mockUseSoftwareList(params)

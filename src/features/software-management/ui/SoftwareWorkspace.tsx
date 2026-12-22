@@ -15,9 +15,10 @@ import { Icon, type IconName } from '@/shared/ui/icon/Icon'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/Tabs'
 import { SoftwareAssignmentsPanel } from './SoftwareAssignmentsPanel'
 import { SoftwareCatalogPanel } from './SoftwareCatalogPanel'
+import { SoftwareDashboardPanel } from './SoftwareDashboardPanel'
 import { SoftwareLicensesPanel } from './SoftwareLicensesPanel'
 
-export type SoftwareTabId = 'catalog' | 'licenses' | 'assignments'
+export type SoftwareTabId = 'catalog' | 'licenses' | 'assignments' | 'dashboard'
 
 interface SoftwareTabMeta {
 	id: SoftwareTabId
@@ -44,6 +45,12 @@ const SOFTWARE_TABS: SoftwareTabMeta[] = [
 		label: 'Asignaciones',
 		icon: 'laptopMinimalCheck',
 		permission: PERMISSIONS.SOFTWARE_ASSIGNMENTS.READ_LIST
+	},
+	{
+		id: 'dashboard',
+		label: 'Resumen',
+		icon: 'activity',
+		permission: PERMISSIONS.SOFTWARE.READ_LIST
 	}
 ]
 
@@ -66,7 +73,7 @@ export function SoftwareWorkspace() {
 	const permittedTabs = useMemo(
 		() =>
 			SOFTWARE_TABS.filter(tab => {
-				if (tab.id === 'catalog') return canReadCatalog
+				if (tab.id === 'catalog' || tab.id === 'dashboard') return canReadCatalog
 				if (tab.id === 'licenses') return canReadLicenses
 				return canReadAssignments
 			}),
@@ -210,6 +217,12 @@ export function SoftwareWorkspace() {
 									)}
 								/>
 							)}
+						</TabsContent>
+					)}
+
+					{canReadCatalog && (
+						<TabsContent value="dashboard" className="mt-0">
+							{activeTab.id === 'dashboard' && <SoftwareDashboardPanel />}
 						</TabsContent>
 					)}
 				</Tabs>

@@ -12,7 +12,8 @@ import { knowledgeBaseApi } from './knowledgeBaseApi'
 
 export const KB_QUERY_KEYS = {
 	manuals: ['manuals'] as const,
-	knownErrors: ['known-errors'] as const
+	knownErrors: ['known-errors'] as const,
+	dashboard: ['knowledge-base-dashboard'] as const
 }
 
 function notifySuccess(message: string) {
@@ -22,6 +23,14 @@ function notifySuccess(message: string) {
 function notifyError(error: unknown) {
 	const message = error instanceof Error ? error.message : 'Ocurrió un error inesperado.'
 	useAuthStore.getState().events.notify({ type: 'error', message })
+}
+
+export function useKnowledgeBaseDashboard(enabled = true) {
+	return useQuery({
+		queryKey: KB_QUERY_KEYS.dashboard,
+		queryFn: () => knowledgeBaseApi.getDashboard(),
+		enabled
+	})
 }
 
 export function useManualsList(params: KnowledgeBaseQueryParams, enabled = true) {
