@@ -1,4 +1,5 @@
 import { PERMISSIONS, type Permission } from '@/shared/config/permissions'
+import { FEATURE_FLAGS } from '@/shared/config/featureFlags'
 import { type IconName } from '@/shared/ui/icon/Icon'
 
 interface Navigation {
@@ -345,6 +346,7 @@ const ITEMS = {
 		title: 'Gestor de Tickets',
 		path: '/tickets',
 		desc: 'Consulta, filtrado y exportación de tickets SharePoint.',
+		permission: PERMISSIONS.ADMIN.CLEAR_CACHE,
 		icon: 'chipboardList' as IconName
 	},
 	PAYMENT_SCHEDULES: {
@@ -410,7 +412,12 @@ export const navigationByCategory: Navigation[] = [
 	},
 	{
 		label: 'Logística y Envíos',
-		navs: [ITEMS.LIST_SHIPMENT, ITEMS.ADD_SHIPMENT, ITEMS.TICKETS, ITEMS.KNOWLEDGE_BASE]
+		navs: [
+			ITEMS.LIST_SHIPMENT,
+			ITEMS.ADD_SHIPMENT,
+			...(FEATURE_FLAGS.tickets ? [ITEMS.TICKETS] : []),
+			ITEMS.KNOWLEDGE_BASE
+		]
 	},
 	{
 		label: 'Organización y Personal',
@@ -471,7 +478,7 @@ export const navigationByType: Navigation[] = [
 			ITEMS.LIST_USERS,
 			ITEMS.LIST_LOCATION,
 			ITEMS.LIST_SHIPMENT,
-			ITEMS.TICKETS,
+			...(FEATURE_FLAGS.tickets ? [ITEMS.TICKETS] : []),
 			ITEMS.KNOWLEDGE_BASE,
 			ITEMS.LIST_MIGRATION,
 			ITEMS.LIST_CATALOGS,
@@ -558,7 +565,7 @@ export const glpiNavigationGroups: GlpiNavigationGroup[] = [
 		navs: [
 			ITEMS.LIST_SHIPMENT,
 			ITEMS.ADD_SHIPMENT,
-			ITEMS.TICKETS,
+			...(FEATURE_FLAGS.tickets ? [ITEMS.TICKETS] : []),
 			ITEMS.KNOWLEDGE_BASE,
 			ITEMS.SUPPORT_FORMATS,
 			ITEMS.PAYMENT_SCHEDULES,

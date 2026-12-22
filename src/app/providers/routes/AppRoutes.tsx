@@ -3,6 +3,7 @@ import { Routes, Route } from 'react-router-dom'
 import { ProtectedByPermissionRoute } from './ProtectedByPermissionRoute'
 import { suspended } from './suspendedComponent'
 import { PERMISSIONS } from '@/shared/config/permissions'
+import { FEATURE_FLAGS } from '@/shared/config/featureFlags'
 import { Loading } from '@/shared/ui/Loading'
 
 import UnauthorizedPage from '@/pages/403'
@@ -55,7 +56,17 @@ export function AppRoutes(): JSX.Element {
 					<Route index element={suspended(Home)} />
 					<Route path="profile" element={suspended(Profile)} />
 					<Route path="support-formats" element={suspended(SupportFormats)} />
-					<Route path="tickets" element={suspended(Tickets)} />
+					{FEATURE_FLAGS.tickets && (
+						<Route
+							element={
+								<ProtectedByPermissionRoute
+									permission={PERMISSIONS.ADMIN.CLEAR_CACHE}
+								/>
+							}
+						>
+							<Route path="tickets" element={suspended(Tickets)} />
+						</Route>
+					)}
 					<Route
 						element={
 							<ProtectedByPermissionRoute permission={PERMISSIONS.SETTINGS.UPDATE} />
