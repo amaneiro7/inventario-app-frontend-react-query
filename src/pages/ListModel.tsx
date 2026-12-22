@@ -1,6 +1,8 @@
-import { useNavigate } from 'react-router-dom'
 import { useDownloadExcelService } from '@/shared/lib/hooks/useDownloadExcelService'
 import { useModelsFilter } from '@/entities/model/models/infra/hook/useModelsFilters'
+import { useGetAllModel } from '@/entities/model/models/infra/hook/useGetAllModel'
+import { ListTotalBadge } from '@/shared/ui/Badge/ListTotalBadge'
+import { ListHeaderActions } from '@/shared/ui/ButttonSection/ListHeaderActions'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
 import CollapsableBoxWrapper from '@/shared/ui/DetailsWrapper/CollapsableBoxWrapper'
 import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
@@ -11,7 +13,6 @@ import { ModelPrimaryFilter } from '@/features/model-filter/ui/ModelPrimaryFilte
 import { TableModelWrapper } from '@/widgets/tables/ModelTable'
 
 export default function ListModel() {
-	const navigate = useNavigate()
 	const {
 		cleanFilters,
 		applySavedFilters,
@@ -23,6 +24,10 @@ export default function ListModel() {
 		...query
 	} = useModelsFilter()
 
+	const { data: models, isLoading: isTotalLoading } = useGetAllModel({
+		query,
+		refetchInterval: 60000
+	})
 	const { download, isDownloading } = useDownloadExcelService()
 
 	const handleDownloadToExcel = async () => {
@@ -36,7 +41,20 @@ export default function ListModel() {
 					fallbackVariant="default"
 			>
 				<DetailsBoxWrapper>
-					<CollapsableBoxWrapper title="Filtros de búsqueda" isDefaultOpen>
+					<CollapsableBoxWrapper
+						title="Modelos"
+						titleBadge={
+							<ListTotalBadge total={models?.info?.total} isLoading={isTotalLoading} />
+						}
+						isDefaultOpen
+						headerActions={
+							<ListHeaderActions
+								onExportToExcel={handleDownloadToExcel}
+								isDownloading={isDownloading}
+								addUrl="/form/model/add"
+							/>
+						}
+					>
 						<FilterSection>
 							<ModelPrimaryFilter
 								handleChange={handleChange}
@@ -47,14 +65,7 @@ export default function ListModel() {
 							/>
 						</FilterSection>
 
-						<ButtonSection
-							handleExportToExcel={handleDownloadToExcel}
-							loading={isDownloading}
-							handleClear={cleanFilters}
-							handleAdd={() => {
-								navigate('/form/model/add')
-							}}
-						/>
+						<ButtonSection handleClear={cleanFilters} />
 						<SavedFiltersBar
 							scope="model"
 							routePath="/list/model"

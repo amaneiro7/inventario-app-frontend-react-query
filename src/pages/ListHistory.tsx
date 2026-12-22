@@ -1,5 +1,7 @@
-import { useNavigate } from 'react-router-dom'
 import { useHistoryFilter } from '@/entities/history/infra/hook/useHistoryFilters'
+import { useGetAllHistorys } from '@/entities/history/infra/hook/useGetAllHistory'
+import { ListTotalBadge } from '@/shared/ui/Badge/ListTotalBadge'
+import { ListHeaderActions } from '@/shared/ui/ButttonSection/ListHeaderActions'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
 import CollapsableBoxWrapper from '@/shared/ui/DetailsWrapper/CollapsableBoxWrapper'
 import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
@@ -10,7 +12,6 @@ import { HistoryPrimaryFilter } from '@/features/history-filter/ui/HistoryPrimar
 import { TableHistoryWrapper } from '@/widgets/tables/HistoryTable'
 
 export default function ListHistory() {
-	const navigate = useNavigate()
 	const {
 		cleanFilters,
 		applySavedFilters,
@@ -22,6 +23,8 @@ export default function ListHistory() {
 		...query
 	} = useHistoryFilter()
 
+	const { data: histories, isLoading: isTotalLoading } = useGetAllHistorys(query)
+
 	return (
 		<>
 			<ErrorBoundary
@@ -29,7 +32,17 @@ export default function ListHistory() {
 					fallbackVariant="default"
 			>
 				<DetailsBoxWrapper>
-					<CollapsableBoxWrapper title="Filtros de búsqueda" isDefaultOpen>
+					<CollapsableBoxWrapper
+						title="Historial de cambios"
+						titleBadge={
+							<ListTotalBadge
+								total={histories?.info?.total}
+								isLoading={isTotalLoading}
+							/>
+						}
+						isDefaultOpen
+						headerActions={<ListHeaderActions addUrl="/form/device/add" />}
+					>
 						<FilterSection>
 							<HistoryPrimaryFilter
 								employeeId={query.employeeId ?? undefined}
@@ -43,12 +56,7 @@ export default function ListHistory() {
 							/>
 						</FilterSection>
 
-						<ButtonSection
-							handleClear={cleanFilters}
-							handleAdd={() => {
-								navigate('/form/device/add')
-							}}
-						/>
+						<ButtonSection handleClear={cleanFilters} />
 						<SavedFiltersBar
 							scope="history"
 							routePath="/list/history"

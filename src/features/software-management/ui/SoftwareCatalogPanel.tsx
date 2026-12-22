@@ -78,6 +78,22 @@ const APPROVAL_OPTIONS = SOFTWARE_APPROVAL_STATUSES.map(value => ({
 	label: SOFTWARE_APPROVAL_LABELS[value]
 }))
 
+type CompatibleOsFamilyEntry = string | { id: string; name?: string }
+
+function resolveOsFamilyId(entry: CompatibleOsFamilyEntry): string {
+	return typeof entry === 'string' ? entry : entry.id
+}
+
+function resolveOsFamilyLabel(
+	entry: CompatibleOsFamilyEntry,
+	osFamilyNameById: Map<string, string>
+): string {
+	if (typeof entry === 'string') {
+		return osFamilyNameById.get(entry) ?? entry
+	}
+	return entry.name ?? osFamilyNameById.get(entry.id) ?? entry.id
+}
+
 function toFormValues(item: SoftwareDto): SoftwareFormValues {
 	return {
 		id: item.id,
@@ -89,7 +105,9 @@ function toFormValues(item: SoftwareDto): SoftwareFormValues {
 		officialUrl: item.officialUrl ?? '',
 		description: item.description ?? '',
 		isActive: item.isActive ?? true,
-		compatibleOsFamilies: item.compatibleOsFamilies ?? []
+		compatibleOsFamilies: (item.compatibleOsFamilies ?? []).map(entry =>
+			resolveOsFamilyId(entry as CompatibleOsFamilyEntry)
+		)
 	}
 }
 
@@ -384,15 +402,23 @@ export function SoftwareCatalogPanel({
 											{item.compatibleOsFamilies &&
 											item.compatibleOsFamilies.length > 0 ? (
 												<div className="flex flex-wrap gap-1">
-													{item.compatibleOsFamilies.map(famId => (
-														<Badge
-															key={famId}
-															variant="neutral"
-															size="sm"
-														>
-															{osFamilyNameById.get(famId) ?? famId}
-														</Badge>
-													))}
+													{(item.compatibleOsFamilies as CompatibleOsFamilyEntry[]).map(
+														entry => {
+															const familyId = resolveOsFamilyId(entry)
+															return (
+																<Badge
+																	key={familyId}
+																	variant="neutral"
+																	size="sm"
+																>
+																	{resolveOsFamilyLabel(
+																		entry,
+																		osFamilyNameById
+																	)}
+																</Badge>
+															)
+														}
+													)}
 												</div>
 											) : (
 												<span className="text-muted-foreground text-xs">

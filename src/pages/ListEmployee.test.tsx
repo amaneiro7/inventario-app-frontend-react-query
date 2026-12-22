@@ -23,6 +23,13 @@ vi.mock('@/entities/employee/employee/infra/hook/useEmployeeFilters', () => ({
 	})
 }))
 
+vi.mock('@/entities/employee/employee/infra/hook/useGetAllEmployee', () => ({
+	useGetAllEmployees: () => ({
+		data: { data: [], info: { total: 18, page: 1, totalPage: 1 } },
+		isLoading: false
+	})
+}))
+
 vi.mock('@/shared/lib/hooks/useDownloadExcelService', () => ({
 	useDownloadExcelService: () => ({
 		download: mockDownload,

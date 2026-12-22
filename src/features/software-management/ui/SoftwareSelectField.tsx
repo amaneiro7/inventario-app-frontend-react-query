@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { InputBase } from '@/shared/ui/Input/InputBase'
 import {
 	Select,
 	SelectContent,
@@ -46,12 +47,20 @@ export function SoftwareSelectField({
 	}
 
 	return (
-		<div className="flex flex-col gap-1 text-xs">
-			<label htmlFor={controlId} className="text-foreground font-medium">
-				{label}
-			</label>
+		<InputBase
+			id={controlId}
+			name={controlId}
+			label={label}
+			value={selectValue}
+			transform
+			disabled={disabled}
+		>
 			<Select value={selectValue} onValueChange={handleValueChange} disabled={disabled}>
-				<SelectTrigger id={controlId} className="h-8 text-xs">
+				<SelectTrigger
+					id={controlId}
+					aria-label={label}
+					className="h-full w-full rounded-[inherit] border-0 bg-transparent px-3 py-1.5 text-xs shadow-none focus:ring-0"
+				>
 					<SelectValue placeholder={placeholder} />
 				</SelectTrigger>
 				<SelectContent usePortal={!inModal}>
@@ -63,6 +72,6 @@ export function SoftwareSelectField({
 					))}
 				</SelectContent>
 			</Select>
-		</div>
+		</InputBase>
 	)
 }

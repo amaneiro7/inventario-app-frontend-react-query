@@ -10,7 +10,8 @@ import Button from '@/shared/ui/Button'
 import { LinkAsButton } from '@/shared/ui/Button/LinkAsButton'
 import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
 import { Icon } from '@/shared/ui/icon/Icon'
-import { CompactInput, compactFieldControlClass } from '@/shared/ui/Input/CompactField'
+import { CompactInput } from '@/shared/ui/Input/CompactField'
+import { FloatingSelect } from '@/shared/ui/Input/FloatingSelect'
 import { Table } from '@/shared/ui/Table/Table'
 import { TableBody } from '@/shared/ui/Table/TableBody'
 import { TableCell } from '@/shared/ui/Table/TableCell'
@@ -176,61 +177,46 @@ export function InventoryAuditDashboard() {
 				</div>
 
 				<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-					<div className="flex flex-col gap-1 text-xs">
-						<label htmlFor="audit-sample-size" className="text-foreground font-medium">
-							Alcance de muestra
-						</label>
-						<select
-							id="audit-sample-size"
-							value={sampleSize}
-							onChange={event => setSampleSize(Number(event.target.value))}
-							className={compactFieldControlClass}
-						>
-							{SAMPLE_SIZE_OPTIONS.map(size => (
-								<option key={size} value={size}>
-									Primeros {size} dispositivos
-								</option>
-							))}
-						</select>
-					</div>
+					<FloatingSelect
+						id="audit-sample-size"
+						label="Alcance de muestra"
+						value={sampleSize}
+						onChange={event => setSampleSize(Number(event.target.value))}
+					>
+						{SAMPLE_SIZE_OPTIONS.map(size => (
+							<option key={size} value={size}>
+								Primeros {size} dispositivos
+							</option>
+						))}
+					</FloatingSelect>
 
-					<div className="flex flex-col gap-1 text-xs">
-						<label htmlFor="audit-severity" className="text-foreground font-medium">
-							Severidad
-						</label>
-						<select
-							id="audit-severity"
-							value={severity}
-							onChange={event =>
-								setSeverity(event.target.value as AuditSeverity | 'all')
-							}
-							className={compactFieldControlClass}
-						>
-							<option value="all">Todas ({summary.total})</option>
-							<option value="high">Alta ({summary.high})</option>
-							<option value="medium">Media ({summary.medium})</option>
-							<option value="low">Baja ({summary.low})</option>
-						</select>
-					</div>
+					<FloatingSelect
+						id="audit-severity"
+						label="Severidad"
+						value={severity}
+						onChange={event =>
+							setSeverity(event.target.value as AuditSeverity | 'all')
+						}
+					>
+						<option value="all">Todas ({summary.total})</option>
+						<option value="high">Alta ({summary.high})</option>
+						<option value="medium">Media ({summary.medium})</option>
+						<option value="low">Baja ({summary.low})</option>
+					</FloatingSelect>
 
-					<div className="flex flex-col gap-1 text-xs">
-						<label htmlFor="audit-rule" className="text-foreground font-medium">
-							Regla de verificación
-						</label>
-						<select
-							id="audit-rule"
-							value={ruleId}
-							onChange={event => setRuleId(event.target.value as AuditRuleId | 'all')}
-							className={compactFieldControlClass}
-						>
-							<option value="all">Todas las reglas ({summary.total})</option>
-							{AUDIT_RULES.map(rule => (
-								<option key={rule.id} value={rule.id}>
-									{rule.label} ({summary.byRule[rule.id] ?? 0})
-								</option>
-							))}
-						</select>
-					</div>
+					<FloatingSelect
+						id="audit-rule"
+						label="Regla de verificación"
+						value={ruleId}
+						onChange={event => setRuleId(event.target.value as AuditRuleId | 'all')}
+					>
+						<option value="all">Todas las reglas ({summary.total})</option>
+						{AUDIT_RULES.map(rule => (
+							<option key={rule.id} value={rule.id}>
+								{rule.label} ({summary.byRule[rule.id] ?? 0})
+							</option>
+						))}
+					</FloatingSelect>
 
 					<CompactInput
 						id="audit-search"

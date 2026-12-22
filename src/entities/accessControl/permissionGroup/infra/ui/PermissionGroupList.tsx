@@ -1,16 +1,20 @@
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
 import { usePermissionGroupFilter } from '../hooks/usePermissionGroupFilter'
-import { useNavigate } from 'react-router-dom'
+import { useGetAllPermissionGroups } from '../hooks/useGetAllPermissionGroup'
 import { PermissionGroupDataWrapper } from './PermissionGroupDataWrapper'
 import { PermissionGroupFilter } from './PermissionGroupFilter'
+import CollapsableBoxWrapper from '@/shared/ui/DetailsWrapper/CollapsableBoxWrapper'
 import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
 import { FilterSection } from '@/shared/ui/FilterSection'
 import { ButtonSection } from '@/shared/ui/ButttonSection/ButtonSection'
+import { ListTotalBadge } from '@/shared/ui/Badge/ListTotalBadge'
+import { ListHeaderActions } from '@/shared/ui/ButttonSection/ListHeaderActions'
 
 export const PermissionGroupList = () => {
-	const navigate = useNavigate()
 	const { cleanFilters, handlePageSize, handlePageClick, handleSort, handleChange, handleMultipleChange: _handleMultipleChange, applySavedFilters: _applySavedFilters, ...query } =
 		usePermissionGroupFilter()
+	const { data: permissionGroups, isLoading: isTotalLoading } = useGetAllPermissionGroups(query)
+
 	return (
 		<>
 			<ErrorBoundary
@@ -18,20 +22,27 @@ export const PermissionGroupList = () => {
 				fallbackVariant="default"
 			>
 				<DetailsBoxWrapper>
-					<FilterSection>
-						<PermissionGroupFilter
-							handleChange={handleChange}
-							name={query.name}
-							description={query.description}
-							permissionId={query.permissionId}
-						/>
-					</FilterSection>
-					<ButtonSection
-						handleClear={cleanFilters}
-						handleAdd={() => {
-							navigate('/form/permission-groups/add')
-						}}
-					/>
+					<CollapsableBoxWrapper
+						title="Grupos de permisos"
+						titleBadge={
+							<ListTotalBadge
+								total={permissionGroups?.info?.total}
+								isLoading={isTotalLoading}
+							/>
+						}
+						isDefaultOpen
+						headerActions={<ListHeaderActions addUrl="/form/permission-groups/add" />}
+					>
+						<FilterSection>
+							<PermissionGroupFilter
+								handleChange={handleChange}
+								name={query.name}
+								description={query.description}
+								permissionId={query.permissionId}
+							/>
+						</FilterSection>
+						<ButtonSection handleClear={cleanFilters} />
+					</CollapsableBoxWrapper>
 				</DetailsBoxWrapper>
 			</ErrorBoundary>
 			<ErrorBoundary

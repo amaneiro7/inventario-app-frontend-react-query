@@ -1,6 +1,8 @@
 import { lazy, Suspense, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { useLocationFilter } from '@/entities/locations/locations/infra/hook/useLocationFilters'
+import { useGetAllLocations } from '@/entities/locations/locations/infra/hook/useGetAllLocation'
+import { ListTotalBadge } from '@/shared/ui/Badge/ListTotalBadge'
+import { ListHeaderActions } from '@/shared/ui/ButttonSection/ListHeaderActions'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
 import CollapsableBoxWrapper from '@/shared/ui/DetailsWrapper/CollapsableBoxWrapper'
 import type { FilterAsideRef } from '@/widgets/FilterAside'
@@ -22,7 +24,6 @@ const OtherLocationFilter = lazy(() =>
 
 export default function ListSite() {
 	const filterAsideRef = useRef<FilterAsideRef>(null)
-	const navigate = useNavigate()
 	const {
 		cleanFilters,
 		applySavedFilters,
@@ -34,6 +35,8 @@ export default function ListSite() {
 		...query
 	} = useLocationFilter()
 
+	const { data: locations, isLoading: isTotalLoading } = useGetAllLocations(query)
+
 	return (
 		<>
 			<ErrorBoundary
@@ -41,7 +44,17 @@ export default function ListSite() {
 					fallbackVariant="default"
 			>
 				<DetailsBoxWrapper>
-					<CollapsableBoxWrapper title="Filtros de Ubicación" isDefaultOpen>
+					<CollapsableBoxWrapper
+						title="Ubicaciones y sitios"
+						titleBadge={
+							<ListTotalBadge
+								total={locations?.info?.total}
+								isLoading={isTotalLoading}
+							/>
+						}
+						isDefaultOpen
+						headerActions={<ListHeaderActions addUrl="/form/location/add" />}
+					>
 						<FilterSection>
 							<LocationPrimaryFilter
 								administrativeRegionId={query.administrativeRegionId}
@@ -71,9 +84,6 @@ export default function ListSite() {
 						<ButtonSection
 							handleClear={cleanFilters}
 							filterButton
-							handleAdd={() => {
-								navigate('/form/location/add')
-							}}
 							handleFilter={() => filterAsideRef.current?.handleOpen()}
 						/>
 						<SavedFiltersBar

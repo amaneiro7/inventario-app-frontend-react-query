@@ -1,6 +1,8 @@
 import { lazy, Suspense, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { useShipmentFilter } from '@/entities/shipment/infra/hooks/useShipmentFilter'
+import { useGetAllShipments } from '@/entities/shipment/infra/hooks/useGetAllShipment'
+import { ListTotalBadge } from '@/shared/ui/Badge/ListTotalBadge'
+import { ListHeaderActions } from '@/shared/ui/ButttonSection/ListHeaderActions'
 import { type FilterAsideRef } from '@/widgets/FilterAside'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
 import CollapsableBoxWrapper from '@/shared/ui/DetailsWrapper/CollapsableBoxWrapper'
@@ -22,7 +24,6 @@ const ShipmentOtherFilter = lazy(() =>
 
 export default function ListShipment() {
 	const filterAsideRef = useRef<FilterAsideRef>(null)
-	const navigate = useNavigate()
 	const {
 		cleanFilters,
 		applySavedFilters,
@@ -34,6 +35,8 @@ export default function ListShipment() {
 		...query
 	} = useShipmentFilter()
 
+	const { data: shipments, isLoading: isTotalLoading } = useGetAllShipments(query)
+
 	return (
 		<>
 			<ErrorBoundary
@@ -41,7 +44,17 @@ export default function ListShipment() {
 					fallbackVariant="default"
 			>
 				<DetailsBoxWrapper>
-					<CollapsableBoxWrapper title="Filtros de búsqueda" isDefaultOpen>
+					<CollapsableBoxWrapper
+						title="Envíos"
+						titleBadge={
+							<ListTotalBadge
+								total={shipments?.info?.total}
+								isLoading={isTotalLoading}
+							/>
+						}
+						isDefaultOpen
+						headerActions={<ListHeaderActions addUrl="/form/shipment/add" />}
+					>
 						<FilterSection>
 							<ShipmentPrimaryFilter
 								handleChange={handleChange}
@@ -71,9 +84,6 @@ export default function ListShipment() {
 						<ButtonSection
 							handleClear={cleanFilters}
 							filterButton
-							handleAdd={() => {
-								navigate('/form/shipment/add')
-							}}
 							handleFilter={() => filterAsideRef.current?.handleOpen()}
 						/>
 						<SavedFiltersBar

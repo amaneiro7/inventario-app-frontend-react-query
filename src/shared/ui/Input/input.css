@@ -172,14 +172,21 @@
 	border-color: var(--border-color-readonly);
 }
 
-.inputBox:has(input:disabled) fieldset {
+.inputBox:has(input:disabled) fieldset,
+.inputBox:has(select:disabled) fieldset {
 	color: var(--text-color-disabled);
 	border-color: var(--border-color-disabled);
 	background-color: var(--bg-color-disabled);
 }
 .inputBox input:focus-visible,
+.inputBox select:focus-visible,
 .inputBox .button-popover:focus-visible {
 	outline: none;
+}
+
+.inputBox select option {
+	background-color: var(--input-popover-bg);
+	color: var(--text-color-primary);
 }
 
 .inputBox label {

@@ -1,7 +1,9 @@
 import { lazy, Suspense, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { useEmployeeFilter } from '@/entities/employee/employee/infra/hook/useEmployeeFilters'
+import { useGetAllEmployees } from '@/entities/employee/employee/infra/hook/useGetAllEmployee'
 import { useDownloadExcelService } from '@/shared/lib/hooks/useDownloadExcelService'
+import { ListTotalBadge } from '@/shared/ui/Badge/ListTotalBadge'
+import { ListHeaderActions } from '@/shared/ui/ButttonSection/ListHeaderActions'
 import { type FilterAsideRef } from '@/widgets/FilterAside'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
 import CollapsableBoxWrapper from '@/shared/ui/DetailsWrapper/CollapsableBoxWrapper'
@@ -23,10 +25,10 @@ const EmployeeOtherFilter = lazy(() =>
 
 export default function ListEmployee() {
 	const filterAsideRef = useRef<FilterAsideRef>(null)
-	const navigate = useNavigate()
 	const { handleChange, cleanFilters, applySavedFilters, handlePageSize, handlePageClick, handleMultipleChange: _handleMultipleChange, handleSort, ...query } =
 		useEmployeeFilter()
 
+	const { data: employees, isLoading: isTotalLoading } = useGetAllEmployees(query)
 	const { download, isDownloading } = useDownloadExcelService()
 
 	const handleDownloadToExcel = async () => {
@@ -40,7 +42,23 @@ export default function ListEmployee() {
 					fallbackVariant="default"
 			>
 				<DetailsBoxWrapper>
-					<CollapsableBoxWrapper title="Filtros de búsqueda" isDefaultOpen>
+					<CollapsableBoxWrapper
+						title="Empleados"
+						titleBadge={
+							<ListTotalBadge
+								total={employees?.info?.total}
+								isLoading={isTotalLoading}
+							/>
+						}
+						isDefaultOpen
+						headerActions={
+							<ListHeaderActions
+								onExportToExcel={handleDownloadToExcel}
+								isDownloading={isDownloading}
+								addUrl="/form/employee/add"
+							/>
+						}
+					>
 						<FilterSection>
 							<EmployeePrimaryFilter
 								cargoId={query.cargoId}
@@ -73,13 +91,8 @@ export default function ListEmployee() {
 						</FilterSection>
 
 						<ButtonSection
-							handleExportToExcel={handleDownloadToExcel}
-							loading={isDownloading}
 							filterButton
 							handleClear={cleanFilters}
-							handleAdd={() => {
-								navigate('/form/employee/add')
-							}}
 							handleFilter={() => filterAsideRef.current?.handleOpen()}
 						/>
 						<SavedFiltersBar

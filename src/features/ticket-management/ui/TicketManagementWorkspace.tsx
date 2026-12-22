@@ -5,7 +5,8 @@ import { Badge } from '@/shared/ui/Badge'
 import Button from '@/shared/ui/Button'
 import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
 import { Icon } from '@/shared/ui/icon/Icon'
-import { CompactInput, compactFieldControlClass } from '@/shared/ui/Input/CompactField'
+import { CompactInput } from '@/shared/ui/Input/CompactField'
+import { FloatingSelect } from '@/shared/ui/Input/FloatingSelect'
 import { PaginationBar } from '@/shared/ui/Pagination/PaginationBar'
 import { Table } from '@/shared/ui/Table/Table'
 import { TableBody } from '@/shared/ui/Table/TableBody'
@@ -286,71 +287,56 @@ export function TicketManagementWorkspace({ dataSource }: TicketManagementWorksp
 						}}
 					/>
 
-					<div className="flex flex-col gap-1 text-xs">
-						<label htmlFor="tickets-status" className="text-foreground font-medium">
-							Estatus
-						</label>
-						<select
-							id="tickets-status"
-							value={statusFilter}
-							onChange={event => {
-								setStatusFilter(event.target.value)
-								setPageNumber(1)
-							}}
-							className={compactFieldControlClass}
-						>
-							<option value="all">Todos ({dataset.tickets.length})</option>
-							{filterOptions.statuses.map(status => (
-								<option key={status} value={status}>
-									{status}
-								</option>
-							))}
-						</select>
-					</div>
+					<FloatingSelect
+						id="tickets-status"
+						label="Estatus"
+						value={statusFilter}
+						onChange={event => {
+							setStatusFilter(event.target.value)
+							setPageNumber(1)
+						}}
+					>
+						<option value="all">Todos ({dataset.tickets.length})</option>
+						{filterOptions.statuses.map(status => (
+							<option key={status} value={status}>
+								{status}
+							</option>
+						))}
+					</FloatingSelect>
 
-					<div className="flex flex-col gap-1 text-xs">
-						<label htmlFor="tickets-priority" className="text-foreground font-medium">
-							Prioridad
-						</label>
-						<select
-							id="tickets-priority"
-							value={priorityFilter}
-							onChange={event => {
-								setPriorityFilter(event.target.value)
-								setPageNumber(1)
-							}}
-							className={compactFieldControlClass}
-						>
-							<option value="all">Todas</option>
-							{filterOptions.priorities.map(priority => (
-								<option key={priority} value={priority}>
-									{priority}
-								</option>
-							))}
-						</select>
-					</div>
+					<FloatingSelect
+						id="tickets-priority"
+						label="Prioridad"
+						value={priorityFilter}
+						onChange={event => {
+							setPriorityFilter(event.target.value)
+							setPageNumber(1)
+						}}
+					>
+						<option value="all">Todas</option>
+						{filterOptions.priorities.map(priority => (
+							<option key={priority} value={priority}>
+								{priority}
+							</option>
+						))}
+					</FloatingSelect>
 
-					<div className="flex flex-col gap-1 text-xs">
-						<label htmlFor="tickets-group" className="text-foreground font-medium">
-							Grupo / Gerencia
-						</label>
-						<select
-							id="tickets-group"
-							value={groupFilter}
-							onChange={event => {
-								setGroupFilter(event.target.value)
-								setPageNumber(1)
-							}}
-							className={compactFieldControlClass}
-						>
-							<option value="all">Todos</option>
-							{filterOptions.groups.map(group => (
-								<option key={group} value={group}>
-									{group}
-								</option>
-							))}
-						</select>
-					</div>
+					<FloatingSelect
+						id="tickets-group"
+						label="Grupo / Gerencia"
+						value={groupFilter}
+						onChange={event => {
+							setGroupFilter(event.target.value)
+							setPageNumber(1)
+						}}
+					>
+						<option value="all">Todos</option>
+						{filterOptions.groups.map(group => (
+							<option key={group} value={group}>
+								{group}
+							</option>
+						))}
+					</FloatingSelect>
 				</div>
 
 				<div className="flex flex-wrap items-center justify-between gap-3 pt-1">
