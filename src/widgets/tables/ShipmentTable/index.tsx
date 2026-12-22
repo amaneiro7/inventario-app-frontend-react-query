@@ -1,11 +1,50 @@
-import { lazy, memo, Suspense, useMemo } from 'react'
+import { memo, useMemo } from 'react'
 import { ShipmentGetByCriteria } from '@/entities/shipment/application/ShipmentGetByCriteria'
 import { useGetAllShipments } from '@/entities/shipment/infra/hooks/useGetAllShipment'
 import { eventManager } from '@/shared/lib/utils/eventManager'
 import { useTableColumnResize } from '@/shared/lib/hooks/useTableColumnResize'
 import { TableResetWidthsButton } from '@/shared/ui/Table/TableResetWidthsButton'
+import { TableColumnVisibilityMenu } from '@/shared/ui/Table/TableColumnVisibilityMenu'
+import { TableExportCsvButton } from '@/shared/ui/Table/TableExportCsvButton'
+import { useTableColumnVisibility } from '@/shared/lib/hooks/useTableColumnVisibility'
+import { downloadRowsAsCsv, type CsvColumn } from '@/shared/lib/utils/exportToCsv'
+import { formatDateToUTC } from '@/shared/lib/utils/formatDateToUTC'
+import { getShipmentStatusText } from '@/entities/shipment/infra/ui/GetShipmentStatusText'
+import { type StatusEnum } from '@/entities/shipment/domain/value-object/ShipmentStatus'
+import { type ShipmentDto } from '@/entities/shipment/domain/dto/Shipment.dto'
 import { ShipmentTableLoading } from './ShipmentTableLoading'
 import { type ShipmentFilters } from '@/entities/shipment/application/createShipmentQueryParams'
+
+const SHIPMENT_TABLE_COLUMNS = [
+	{ id: 'shipmentCode', label: 'Código de envío', alwaysVisible: true },
+	{ id: 'status', label: 'Estatus' },
+	{ id: 'sentBy', label: 'Enviado por' },
+	{ id: 'origin', label: 'Origen' },
+	{ id: 'destination', label: 'Destino' },
+	{ id: 'reason', label: 'Motivo' },
+	{ id: 'deviceCount', label: 'N° de Equipos' },
+	{ id: 'shipmentDate', label: 'Fecha de Envío' },
+	{ id: 'deliveryDate', label: 'Fecha de Entrega' }
+] as const
+
+const SHIPMENT_CSV_COLUMNS: readonly CsvColumn<ShipmentDto>[] = [
+	{ header: 'Código de envío', getValue: row => row.shipmentCode },
+	{ header: 'Estatus', getValue: row => getShipmentStatusText(row.status as StatusEnum) },
+	{
+		header: 'Enviado por',
+		getValue: row =>
+			`${row.fromUser?.employee?.name ?? ''} ${row.fromUser?.employee?.lastName ?? ''}`.trim()
+	},
+	{ header: 'Origen', getValue: row => row.originLocation?.name ?? '' },
+	{ header: 'Destino', getValue: row => row.destinationLocation?.name ?? '' },
+	{ header: 'Motivo', getValue: row => row.reason },
+	{ header: 'N° de Equipos', getValue: row => row.shipmentDevice.length },
+	{ header: 'Fecha de Envío', getValue: row => formatDateToUTC(row.shipmentDate) },
+	{
+		header: 'Fecha de Entrega',
+		getValue: row => (row.deliveryDate ? formatDateToUTC(row.deliveryDate) : 'Pendiente')
+	}
+]
 
 const SHIPMENT_TABLE_DEFAULT_WIDTHS = {
 	shipmentCode: 130,
@@ -19,32 +58,15 @@ const SHIPMENT_TABLE_DEFAULT_WIDTHS = {
 	deliveryDate: 130
 } as const
 
-const Table = lazy(() => import('@/shared/ui/Table/Table').then(m => ({ default: m.Table })))
-const TableBody = lazy(() =>
-	import('@/shared/ui/Table/TableBody').then(m => ({ default: m.TableBody }))
-)
-const TableHead = lazy(() =>
-	import('@/shared/ui/Table/TableHead').then(m => ({ default: m.TableHead }))
-)
-const TableHeader = lazy(() =>
-	import('@/shared/ui/Table/TableHeader').then(m => ({ default: m.TableHeader }))
-)
-const TablePageWrapper = lazy(() =>
-	import('@/shared/ui/Table/TablePageWrapper').then(m => ({ default: m.TablePageWrapper }))
-)
-
-const TableRow = lazy(() =>
-	import('@/shared/ui/Table/TableRow').then(m => ({ default: m.TableRow }))
-)
-
-const TabsNav = lazy(() => import('@/shared/ui/Tabs/TabsNav').then(m => ({ default: m.TabsNav })))
-const PaginationBar = lazy(() =>
-	import('@/shared/ui/Pagination/PaginationBar').then(m => ({ default: m.PaginationBar }))
-)
-
-const TableShipment = lazy(() =>
-	import('@/entities/shipment/infra/ui/TableShipment').then(m => ({ default: m.TableShipment }))
-)
+import { Table } from '@/shared/ui/Table/Table'
+import { TableBody } from '@/shared/ui/Table/TableBody'
+import { TableHead } from '@/shared/ui/Table/TableHead'
+import { TableHeader } from '@/shared/ui/Table/TableHeader'
+import { TablePageWrapper } from '@/shared/ui/Table/TablePageWrapper'
+import { TableRow } from '@/shared/ui/Table/TableRow'
+import { TabsNav } from '@/shared/ui/Tabs/TabsNav'
+import { PaginationBar } from '@/shared/ui/Pagination/PaginationBar'
+import { TableShipment } from '@/entities/shipment/infra/ui/TableShipment'
 
 interface TableShipmentWrapperProps {
 	query: ShipmentFilters
@@ -60,6 +82,24 @@ export const TableShipmentWrapper = memo(
 			storageKey: 'shipment-table-column-widths-v1',
 			defaultWidths: SHIPMENT_TABLE_DEFAULT_WIDTHS
 		})
+		const {
+			columns: visibilityColumns,
+			isColumnVisible,
+			toggleColumn,
+			resetColumns,
+			hiddenCount
+		} = useTableColumnVisibility({
+			storageKey: 'shipment-table-v1',
+			columns: SHIPMENT_TABLE_COLUMNS
+		})
+
+		const handleExportVisibleCsv = () => {
+			downloadRowsAsCsv({
+				rows: shipments?.data ?? [],
+				columns: SHIPMENT_CSV_COLUMNS,
+				filenamePrefix: 'envios'
+			})
+		}
 
 		const SkeletonFallback = useMemo(() => {
 			return Array.from({
@@ -77,10 +117,23 @@ export const TableShipmentWrapper = memo(
 						pageNumber={query.pageNumber}
 						defaultPageSize={ShipmentGetByCriteria.defaultPageSize}
 						actions={
-							<TableResetWidthsButton
-								visible={hasCustomWidths}
-								onReset={resetAllWidths}
-							/>
+							<>
+								<TableExportCsvButton
+									disabled={!shipments?.data?.length}
+									onClick={handleExportVisibleCsv}
+								/>
+								<TableColumnVisibilityMenu
+									columns={visibilityColumns}
+									isColumnVisible={isColumnVisible}
+									toggleColumn={toggleColumn}
+									resetColumns={resetColumns}
+									hiddenCount={hiddenCount}
+								/>
+								<TableResetWidthsButton
+									visible={hasCustomWidths}
+									onReset={resetAllWidths}
+								/>
+							</>
 						}
 					/>
 
@@ -88,109 +141,127 @@ export const TableShipmentWrapper = memo(
 						<Table resizable>
 							<TableHeader>
 								<TableRow>
-									<TableHead
-										aria-colindex={1}
-										{...getResizeProps('shipmentCode', 'Código de envío')}
-										handleSort={eventManager(handleSort)}
-										orderBy={query.orderBy}
-										orderType={query.orderType}
-										orderByField="shipmentCode"
-										size="small"
-									>
-										Código de envio
-									</TableHead>
-									<TableHead
-										aria-colindex={2}
-										{...getResizeProps('status', 'Estatus')}
-										handleSort={eventManager(handleSort)}
-										orderBy={query.orderBy}
-										orderType={query.orderType}
-										orderByField="status"
-										size="xSmall"
-										className="xs:table-cell hidden"
-									>
-										Estatus
-									</TableHead>
-									<TableHead
-										aria-colindex={3}
-										{...getResizeProps('sentBy', 'Enviado por')}
-										handleSort={eventManager(handleSort)}
-										orderBy={query.orderBy}
-										orderType={query.orderType}
-										orderByField="sentBy"
-										size="small"
-										className="hidden 2xl:table-cell"
-									>
-										Enviado por
-									</TableHead>
-									<TableHead
-										aria-colindex={4}
-										{...getResizeProps('origin', 'Origen')}
-										handleSort={eventManager(handleSort)}
-										orderBy={query.orderBy}
-										orderType={query.orderType}
-										orderByField="origin"
-										size="large"
-										className="1xl:table-cell hidden"
-									>
-										Origen
-									</TableHead>
-									<TableHead
-										aria-colindex={5}
-										{...getResizeProps('destination', 'Destino')}
-										handleSort={eventManager(handleSort)}
-										orderBy={query.orderBy}
-										orderType={query.orderType}
-										orderByField="destination"
-										size="large"
-										className="1md:table-cell hidden"
-									>
-										Destino
-									</TableHead>
-									<TableHead
-										aria-colindex={6}
-										{...getResizeProps('reason', 'Motivo')}
-										handleSort={eventManager(handleSort)}
-										orderBy={query.orderBy}
-										orderType={query.orderType}
-										orderByField="reason"
-										size="xSmall"
-										className="hidden lg:table-cell"
-									>
-										Motivo
-									</TableHead>
-									<TableHead
-										aria-colindex={7}
-										{...getResizeProps('deviceCount', 'N° de Equipos')}
-										size="xSmall"
-										className="2lg:table-cell hidden"
-									>
-										N° de Equipos
-									</TableHead>
-									<TableHead
-										aria-colindex={8}
-										{...getResizeProps('shipmentDate', 'Fecha de Envío')}
-										handleSort={eventManager(handleSort)}
-										orderBy={query.orderBy}
-										orderType={query.orderType}
-										orderByField="shipmentDate"
-										size="small"
-										className="hidden md:table-cell"
-									>
-										Fecha de Envio
-									</TableHead>
-									<TableHead
-										aria-colindex={9}
-										{...getResizeProps('deliveryDate', 'Fecha de Entrega')}
-										handleSort={eventManager(handleSort)}
-										orderBy={query.orderBy}
-										orderType={query.orderType}
-										orderByField="deliveryDate"
-										size="small"
-										className="1md:table-cell hidden"
-									>
-										Fecha de Entrega
-									</TableHead>
+									{isColumnVisible('shipmentCode') && (
+										<TableHead
+											aria-colindex={1}
+											{...getResizeProps('shipmentCode', 'Código de envío')}
+											handleSort={eventManager(handleSort)}
+											orderBy={query.orderBy}
+											orderType={query.orderType}
+											orderByField="shipmentCode"
+											size="small"
+										>
+											Código de envio
+										</TableHead>
+									)}
+									{isColumnVisible('status') && (
+										<TableHead
+											aria-colindex={2}
+											{...getResizeProps('status', 'Estatus')}
+											handleSort={eventManager(handleSort)}
+											orderBy={query.orderBy}
+											orderType={query.orderType}
+											orderByField="status"
+											size="xSmall"
+											className="xs:table-cell hidden"
+										>
+											Estatus
+										</TableHead>
+									)}
+									{isColumnVisible('sentBy') && (
+										<TableHead
+											aria-colindex={3}
+											{...getResizeProps('sentBy', 'Enviado por')}
+											handleSort={eventManager(handleSort)}
+											orderBy={query.orderBy}
+											orderType={query.orderType}
+											orderByField="sentBy"
+											size="small"
+											className="hidden 2xl:table-cell"
+										>
+											Enviado por
+										</TableHead>
+									)}
+									{isColumnVisible('origin') && (
+										<TableHead
+											aria-colindex={4}
+											{...getResizeProps('origin', 'Origen')}
+											handleSort={eventManager(handleSort)}
+											orderBy={query.orderBy}
+											orderType={query.orderType}
+											orderByField="origin"
+											size="large"
+											className="1xl:table-cell hidden"
+										>
+											Origen
+										</TableHead>
+									)}
+									{isColumnVisible('destination') && (
+										<TableHead
+											aria-colindex={5}
+											{...getResizeProps('destination', 'Destino')}
+											handleSort={eventManager(handleSort)}
+											orderBy={query.orderBy}
+											orderType={query.orderType}
+											orderByField="destination"
+											size="large"
+											className="1md:table-cell hidden"
+										>
+											Destino
+										</TableHead>
+									)}
+									{isColumnVisible('reason') && (
+										<TableHead
+											aria-colindex={6}
+											{...getResizeProps('reason', 'Motivo')}
+											handleSort={eventManager(handleSort)}
+											orderBy={query.orderBy}
+											orderType={query.orderType}
+											orderByField="reason"
+											size="xSmall"
+											className="hidden lg:table-cell"
+										>
+											Motivo
+										</TableHead>
+									)}
+									{isColumnVisible('deviceCount') && (
+										<TableHead
+											aria-colindex={7}
+											{...getResizeProps('deviceCount', 'N° de Equipos')}
+											size="xSmall"
+											className="2lg:table-cell hidden"
+										>
+											N° de Equipos
+										</TableHead>
+									)}
+									{isColumnVisible('shipmentDate') && (
+										<TableHead
+											aria-colindex={8}
+											{...getResizeProps('shipmentDate', 'Fecha de Envío')}
+											handleSort={eventManager(handleSort)}
+											orderBy={query.orderBy}
+											orderType={query.orderType}
+											orderByField="shipmentDate"
+											size="small"
+											className="hidden md:table-cell"
+										>
+											Fecha de Envio
+										</TableHead>
+									)}
+									{isColumnVisible('deliveryDate') && (
+										<TableHead
+											aria-colindex={9}
+											{...getResizeProps('deliveryDate', 'Fecha de Entrega')}
+											handleSort={eventManager(handleSort)}
+											orderBy={query.orderBy}
+											orderType={query.orderType}
+											orderByField="deliveryDate"
+											size="small"
+											className="1md:table-cell hidden"
+										>
+											Fecha de Entrega
+										</TableHead>
+									)}
 									<TableHead aria-colindex={10} isTab size="xSmall" width={64}>
 										<span className="sr-only">Acciones</span>
 									</TableHead>
@@ -201,12 +272,11 @@ export const TableShipmentWrapper = memo(
 									{isLoading && SkeletonFallback}
 
 									{shipments !== undefined && (
-										<Suspense fallback={SkeletonFallback}>
-											<TableShipment
-												isError={isError}
-												shipments={shipments.data}
-											/>
-										</Suspense>
+										<TableShipment
+											isError={isError}
+											shipments={shipments.data}
+											isColumnVisible={isColumnVisible}
+										/>
 									)}
 								</>
 							</TableBody>

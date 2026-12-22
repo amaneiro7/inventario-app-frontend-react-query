@@ -75,4 +75,27 @@ describe('historyEntityHelpers', () => {
 		expect(employeeSummary.targetLabel).toBe('María López')
 		expect(employeeSummary.detailUrl).toBe('/employee/emp-9')
 	})
+
+	it('usa targetEntity y deshabilita URLs de navegación cuando exists es false', () => {
+		const summary = resolveHistoryEntitySummary(
+			makeHistory({
+				entityType: 'ACCESS_POLICY',
+				entityId: 'pol-1',
+				action: HistoryActionTypes.DELETE,
+				targetEntity: {
+					id: 'pol-1',
+					entityType: 'ACCESS_POLICY',
+					label: 'Política Norte',
+					sublabel: 'Sólo Laptops',
+					exists: false
+				}
+			})
+		)
+
+		expect(summary.targetLabel).toBe('Política Norte')
+		expect(summary.subLabel).toBe('Sólo Laptops')
+		expect(summary.targetExists).toBe(false)
+		expect(summary.editUrl).toBeUndefined()
+		expect(summary.detailUrl).toBeUndefined()
+	})
 })

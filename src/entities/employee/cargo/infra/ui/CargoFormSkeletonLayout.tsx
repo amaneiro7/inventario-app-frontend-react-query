@@ -1,8 +1,7 @@
+import { InputSkeleton } from '@/shared/ui/skeletons/InputSkeleton'
+
 export const CargoFormSkeletonLayout = () => (
-	<>
-		{/* Inputs */}
-		<div className="flex w-full flex-col gap-4">
-			<div className="mb-5 h-10 animate-pulse rounded bg-gray-200" />
-		</div>
-	</>
+	<div className="flex w-full flex-col gap-4">
+		<InputSkeleton withHelpTooltip />
+	</div>
 )

@@ -1,30 +1,36 @@
+import { InputSkeleton } from '@/shared/ui/skeletons/InputSkeleton'
+
 export const AddComputerFeaturesSkeleton = () => (
-	<>
-		<div className="mb-5 h-10 animate-pulse rounded bg-gray-200" />
-		<div className="mb-5 grid-cols-2 gap-2 md:grid">
-			<div className="h-10 animate-pulse rounded bg-gray-200" />
-			<div className="h-10 animate-pulse rounded bg-gray-200" />
+	<div className="flex flex-col gap-4">
+		<InputSkeleton withHelpTooltip />
+		<div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+			<InputSkeleton withHelpTooltip />
+			<InputSkeleton withHelpTooltip />
 		</div>
-		<div className="mb-5 h-10 animate-pulse rounded bg-gray-200" />
+		<InputSkeleton withHelpTooltip />
 		<div className="grid gap-4 md:grid-cols-2">
 			<div className="grid grid-cols-2 gap-4">
-				<div className="mb-5 h-10 animate-pulse rounded bg-gray-200" />
-				<div className="mb-5 h-10 animate-pulse rounded bg-gray-200" />
-				<div className="mb-5 h-10 animate-pulse rounded bg-gray-200" />
-				<div className="mb-5 h-10 animate-pulse rounded bg-gray-200" />
+				<InputSkeleton />
+				<InputSkeleton />
+				<InputSkeleton />
+				<InputSkeleton />
 			</div>
-			<div className="mb-5 grid-cols-2 gap-4 md:grid">
-				<div className="h-10 animate-pulse rounded bg-gray-200" />
-				<div className="h-10 animate-pulse rounded bg-gray-200" />
+			<div className="grid grid-cols-2 gap-4">
+				<InputSkeleton />
+				<InputSkeleton />
 			</div>
 		</div>
-		<div className="mb-5 grid gap-4 md:grid-cols-3">
-			<div className="col-span-2 h-10 animate-pulse rounded bg-gray-200" />
-			<div className="h-10 animate-pulse rounded bg-gray-200" />
+		<div className="grid gap-4 md:grid-cols-3">
+			<div className="md:col-span-2">
+				<InputSkeleton withHelpTooltip />
+			</div>
+			<InputSkeleton />
 		</div>
-		<div className="mb-5 grid gap-4 md:grid-cols-3">
-			<div className="col-span-2 h-10 animate-pulse rounded bg-gray-200" />
-			<div className="h-10 animate-pulse rounded bg-gray-200" />
+		<div className="grid gap-4 md:grid-cols-3">
+			<div className="md:col-span-2">
+				<InputSkeleton withHelpTooltip />
+			</div>
+			<InputSkeleton />
 		</div>
-	</>
+	</div>
 )

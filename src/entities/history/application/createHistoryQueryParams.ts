@@ -11,6 +11,7 @@ import { type HistoryDto } from '../domain/dto/History.dto'
  * Defines the structure for filtering and pagination parameters when searching for history records.
  */
 export interface HistoryFilters {
+	entityType?: HistoryDto['entityType']
 	deviceId?: HistoryDto['deviceId']
 	employeeId?: HistoryDto['employeeId']
 	userId?: HistoryDto['userId']

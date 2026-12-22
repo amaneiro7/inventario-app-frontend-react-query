@@ -1,43 +1,21 @@
-import { lazy, Suspense } from 'react'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
-import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
 import { usePermissionFilter } from '../hooks/usePermissionFilter'
-import { ButtonSectionSkeleton } from '@/shared/ui/ButttonSection/ButtonSectionSkeleton'
 import { useNavigate } from 'react-router-dom'
 import { PermissionTableWrapper } from './PermissionTableWrapper'
-import { TableSkeleton } from '@/widgets/tables/TableSkeleton'
-
-const PermissionFilter = lazy(() =>
-	import('./PermissionFilter').then(m => ({ default: m.PermissionFilter }))
-)
-
-const DetailsBoxWrapper = lazy(() =>
-	import('@/shared/ui/DetailsWrapper/DetailsBoxWrapper').then(m => ({
-		default: m.DetailsBoxWrapper
-	}))
-)
-const FilterSection = lazy(() =>
-	import('@/shared/ui/FilterSection').then(m => ({ default: m.FilterSection }))
-)
-
-const ButtonSection = lazy(() =>
-	import('@/shared/ui/ButttonSection/ButtonSection').then(m => ({ default: m.ButtonSection }))
-)
+import { PermissionFilter } from './PermissionFilter'
+import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
+import { FilterSection } from '@/shared/ui/FilterSection'
+import { ButtonSection } from '@/shared/ui/ButttonSection/ButtonSection'
 
 export const PermissionList = () => {
 	const navigate = useNavigate()
-	const { cleanFilters, handlePageSize, handlePageClick, handleSort, handleChange,handleMultipleChange, ...query } =
+	const { cleanFilters, handlePageSize, handlePageClick, handleSort, handleChange, handleMultipleChange: _handleMultipleChange, applySavedFilters: _applySavedFilters, ...query } =
 		usePermissionFilter()
 	return (
 		<>
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						onReset={onReset}
-						variant="default"
-						message="Error al cargar los filtros."
-					/>
-				)}
+				fallbackMessage="Error al cargar los filtros."
+				fallbackVariant="default"
 			>
 				<DetailsBoxWrapper>
 					<FilterSection>
@@ -47,33 +25,24 @@ export const PermissionList = () => {
 							description={query.description}
 						/>
 					</FilterSection>
-					<Suspense fallback={<ButtonSectionSkeleton />}>
-						<ButtonSection
-							handleClear={cleanFilters}
-							handleAdd={() => {
-								navigate('/form/permission/add')
-							}}
-						/>
-					</Suspense>
+					<ButtonSection
+						handleClear={cleanFilters}
+						handleAdd={() => {
+							navigate('/form/permission/add')
+						}}
+					/>
 				</DetailsBoxWrapper>
 			</ErrorBoundary>
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						onReset={onReset}
-						variant="default"
-						message="No se pudo cargar la tabla de datos."
-					/>
-				)}
+				fallbackMessage="No se pudo cargar la tabla de datos."
+				fallbackVariant="default"
 			>
-				<Suspense fallback={<TableSkeleton />}>
-					<PermissionTableWrapper
-						handlePageSize={handlePageSize}
-						handlePageClick={handlePageClick}
-						handleSort={handleSort}
-						query={query}
-					/>
-				</Suspense>
+				<PermissionTableWrapper
+					handlePageSize={handlePageSize}
+					handlePageClick={handlePageClick}
+					handleSort={handleSort}
+					query={query}
+				/>
 			</ErrorBoundary>
 		</>
 	)

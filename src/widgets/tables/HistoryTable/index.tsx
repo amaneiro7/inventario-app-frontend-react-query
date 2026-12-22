@@ -1,11 +1,43 @@
-import { lazy, memo, Suspense, useMemo } from 'react'
+import { memo, useMemo } from 'react'
 import { HistoryGetByCriteria } from '@/entities/history/application/HistoryGetByCriteria'
 import { useGetAllHistorys } from '@/entities/history/infra/hook/useGetAllHistory'
 import { eventManager } from '@/shared/lib/utils/eventManager'
 import { useTableColumnResize } from '@/shared/lib/hooks/useTableColumnResize'
 import { TableResetWidthsButton } from '@/shared/ui/Table/TableResetWidthsButton'
+import { TableColumnVisibilityMenu } from '@/shared/ui/Table/TableColumnVisibilityMenu'
+import { TableExportCsvButton } from '@/shared/ui/Table/TableExportCsvButton'
+import { useTableColumnVisibility } from '@/shared/lib/hooks/useTableColumnVisibility'
+import { downloadRowsAsCsv, type CsvColumn } from '@/shared/lib/utils/exportToCsv'
+import {
+	resolveHistoryEntitySummary,
+	resolveHistoryUserName
+} from '@/entities/history/lib/historyEntityHelpers'
+import { getHistoryActionText } from '@/entities/history/infra/ui/getHistoryActionText'
+import { type HistoryDto } from '@/entities/history/domain/dto/History.dto'
 import { HistoryTableLoading } from './HistoryTableLoading'
 import { type HistoryFilters } from '@/entities/history/application/createHistoryQueryParams'
+
+const HISTORY_TABLE_COLUMNS = [
+	{ id: 'userId', label: 'Realizado por', alwaysVisible: true },
+	{ id: 'action', label: 'Acción' },
+	{ id: 'categoryId', label: 'Entidad / Categoría' },
+	{ id: 'serial', label: 'Registro / Serial' },
+	{ id: 'updatedAt', label: 'Fecha de Actualización' }
+] as const
+
+const HISTORY_CSV_COLUMNS: readonly CsvColumn<HistoryDto>[] = [
+	{ header: 'Realizado por', getValue: row => resolveHistoryUserName(row) },
+	{ header: 'Acción', getValue: row => getHistoryActionText(row.action) },
+	{
+		header: 'Entidad / Categoría',
+		getValue: row => resolveHistoryEntitySummary(row).categoryOrSubLabel
+	},
+	{ header: 'Registro / Serial', getValue: row => resolveHistoryEntitySummary(row).targetLabel },
+	{
+		header: 'Fecha',
+		getValue: row => new Date(row.updatedAt || row.createdAt).toLocaleString()
+	}
+]
 
 const HISTORY_TABLE_DEFAULT_WIDTHS = {
 	userId: 160,
@@ -15,28 +47,14 @@ const HISTORY_TABLE_DEFAULT_WIDTHS = {
 	updatedAt: 160
 } as const
 
-const Table = lazy(() => import('@/shared/ui/Table/Table').then(m => ({ default: m.Table })))
-const TableBody = lazy(() =>
-	import('@/shared/ui/Table/TableBody').then(m => ({ default: m.TableBody }))
-)
-const TableHead = lazy(() =>
-	import('@/shared/ui/Table/TableHead').then(m => ({ default: m.TableHead }))
-)
-const TableHeader = lazy(() =>
-	import('@/shared/ui/Table/TableHeader').then(m => ({ default: m.TableHeader }))
-)
-const TablePageWrapper = lazy(() =>
-	import('@/shared/ui/Table/TablePageWrapper').then(m => ({ default: m.TablePageWrapper }))
-)
-
-const TableRow = lazy(() =>
-	import('@/shared/ui/Table/TableRow').then(m => ({ default: m.TableRow }))
-)
-
-const TabsNav = lazy(() => import('@/shared/ui/Tabs/TabsNav').then(m => ({ default: m.TabsNav })))
-const PaginationBar = lazy(() =>
-	import('@/shared/ui/Pagination/PaginationBar').then(m => ({ default: m.PaginationBar }))
-)
+import { Table } from '@/shared/ui/Table/Table'
+import { TableBody } from '@/shared/ui/Table/TableBody'
+import { TableHead } from '@/shared/ui/Table/TableHead'
+import { TableHeader } from '@/shared/ui/Table/TableHeader'
+import { TablePageWrapper } from '@/shared/ui/Table/TablePageWrapper'
+import { TableRow } from '@/shared/ui/Table/TableRow'
+import { TabsNav } from '@/shared/ui/Tabs/TabsNav'
+import { PaginationBar } from '@/shared/ui/Pagination/PaginationBar'
 
 interface TableHistoryWrapperProps {
 	query: HistoryFilters
@@ -45,9 +63,7 @@ interface TableHistoryWrapperProps {
 	handleSort: (field: string) => Promise<void>
 }
 
-const TableHistory = lazy(() =>
-	import('@/entities/history/infra/ui/TableHistory').then(m => ({ default: m.TableHistory }))
-)
+import { TableHistory } from '@/entities/history/infra/ui/TableHistory'
 
 export const TableHistoryWrapper = memo(
 	({ query, handleSort, handlePageSize, handlePageClick }: TableHistoryWrapperProps) => {
@@ -56,6 +72,24 @@ export const TableHistoryWrapper = memo(
 			storageKey: 'history-table-column-widths-v1',
 			defaultWidths: HISTORY_TABLE_DEFAULT_WIDTHS
 		})
+		const {
+			columns: visibilityColumns,
+			isColumnVisible,
+			toggleColumn,
+			resetColumns,
+			hiddenCount
+		} = useTableColumnVisibility({
+			storageKey: 'history-table-v1',
+			columns: HISTORY_TABLE_COLUMNS
+		})
+
+		const handleExportVisibleCsv = () => {
+			downloadRowsAsCsv({
+				rows: histories?.data ?? [],
+				columns: HISTORY_CSV_COLUMNS,
+				filenamePrefix: 'historial'
+			})
+		}
 		const SkeletonFallback = useMemo(() => {
 			return Array.from({
 				length: query.pageSize ?? HistoryGetByCriteria.defaultPageSize
@@ -71,10 +105,23 @@ export const TableHistoryWrapper = memo(
 						pageNumber={query.pageNumber}
 						defaultPageSize={HistoryGetByCriteria.defaultPageSize}
 						actions={
-							<TableResetWidthsButton
-								visible={hasCustomWidths}
-								onReset={resetAllWidths}
-							/>
+							<>
+								<TableExportCsvButton
+									disabled={!histories?.data?.length}
+									onClick={handleExportVisibleCsv}
+								/>
+								<TableColumnVisibilityMenu
+									columns={visibilityColumns}
+									isColumnVisible={isColumnVisible}
+									toggleColumn={toggleColumn}
+									resetColumns={resetColumns}
+									hiddenCount={hiddenCount}
+								/>
+								<TableResetWidthsButton
+									visible={hasCustomWidths}
+									onReset={resetAllWidths}
+								/>
+							</>
 						}
 					/>
 
@@ -82,64 +129,74 @@ export const TableHistoryWrapper = memo(
 						<Table resizable>
 							<TableHeader>
 								<TableRow>
-									<TableHead
-										aria-colindex={1}
-										{...getResizeProps('userId', 'Realizado por')}
-										handleSort={eventManager(handleSort)}
-										orderBy={query.orderBy}
-										orderType={query.orderType}
-										orderByField="userId"
-										size="medium"
-									>
-										Realizado por
-									</TableHead>
-									<TableHead
-										aria-colindex={2}
-										{...getResizeProps('action', 'Acción')}
-										handleSort={eventManager(handleSort)}
-										orderBy={query.orderBy}
-										orderType={query.orderType}
-										orderByField="action"
-										size="small"
-										className="hidden md:table-cell"
-									>
-										Acción
-									</TableHead>
-									<TableHead
-										aria-colindex={3}
-										{...getResizeProps('categoryId', 'Entidad / Categoría')}
-										handleSort={eventManager(handleSort)}
-										orderBy={query.orderBy}
-										orderType={query.orderType}
-										orderByField="categoryId"
-										size="small"
-										className="hidden lg:table-cell"
-									>
-										Entidad / Categoría
-									</TableHead>
-									<TableHead
-										aria-colindex={4}
-										{...getResizeProps('serial', 'Registro / Serial')}
-										handleSort={eventManager(handleSort)}
-										orderBy={query.orderBy}
-										orderType={query.orderType}
-										orderByField="serial"
-										size="small"
-									>
-										Registro / Serial
-									</TableHead>
-									<TableHead
-										aria-colindex={5}
-										{...getResizeProps('updatedAt', 'Fecha de Actualización')}
-										handleSort={eventManager(handleSort)}
-										orderBy={query.orderBy}
-										orderType={query.orderType}
-										orderByField="updatedAt"
-										size="small"
-										className="hidden lg:table-cell"
-									>
-										Fecha de Actualización
-									</TableHead>
+									{isColumnVisible('userId') && (
+										<TableHead
+											aria-colindex={1}
+											{...getResizeProps('userId', 'Realizado por')}
+											handleSort={eventManager(handleSort)}
+											orderBy={query.orderBy}
+											orderType={query.orderType}
+											orderByField="userId"
+											size="medium"
+										>
+											Realizado por
+										</TableHead>
+									)}
+									{isColumnVisible('action') && (
+										<TableHead
+											aria-colindex={2}
+											{...getResizeProps('action', 'Acción')}
+											handleSort={eventManager(handleSort)}
+											orderBy={query.orderBy}
+											orderType={query.orderType}
+											orderByField="action"
+											size="small"
+											className="hidden md:table-cell"
+										>
+											Acción
+										</TableHead>
+									)}
+									{isColumnVisible('categoryId') && (
+										<TableHead
+											aria-colindex={3}
+											{...getResizeProps('categoryId', 'Entidad / Categoría')}
+											handleSort={eventManager(handleSort)}
+											orderBy={query.orderBy}
+											orderType={query.orderType}
+											orderByField="categoryId"
+											size="small"
+											className="hidden lg:table-cell"
+										>
+											Entidad / Categoría
+										</TableHead>
+									)}
+									{isColumnVisible('serial') && (
+										<TableHead
+											aria-colindex={4}
+											{...getResizeProps('serial', 'Registro / Serial')}
+											handleSort={eventManager(handleSort)}
+											orderBy={query.orderBy}
+											orderType={query.orderType}
+											orderByField="serial"
+											size="small"
+										>
+											Registro / Serial
+										</TableHead>
+									)}
+									{isColumnVisible('updatedAt') && (
+										<TableHead
+											aria-colindex={5}
+											{...getResizeProps('updatedAt', 'Fecha de Actualización')}
+											handleSort={eventManager(handleSort)}
+											orderBy={query.orderBy}
+											orderType={query.orderType}
+											orderByField="updatedAt"
+											size="small"
+											className="hidden lg:table-cell"
+										>
+											Fecha de Actualización
+										</TableHead>
+									)}
 									<TableHead aria-colindex={6} size="xSmall" width={64}>
 										<span className="sr-only">Acciones</span>
 									</TableHead>
@@ -149,12 +206,11 @@ export const TableHistoryWrapper = memo(
 								<>
 									{isLoading && SkeletonFallback}
 									{histories !== undefined && (
-										<Suspense fallback={SkeletonFallback}>
-											<TableHistory
-												isError={isError}
-												histories={histories.data}
-											/>
-										</Suspense>
+										<TableHistory
+											isError={isError}
+											histories={histories.data}
+											isColumnVisible={isColumnVisible}
+										/>
 									)}
 								</>
 							</TableBody>

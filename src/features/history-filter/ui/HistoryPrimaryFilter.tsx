@@ -15,6 +15,11 @@ const HistoryActionCombobox = lazy(() =>
 		default: m.HistoryActionCombobox
 	}))
 )
+const HistoryEntityTypeCombobox = lazy(() =>
+	import('@/entities/history/infra/ui/HistoryEntityTypeCombobox').then(m => ({
+		default: m.HistoryEntityTypeCombobox
+	}))
+)
 const DeviceCombobox = lazy(() =>
 	import('@/entities/devices/devices/infra/ui/DeviceComboBox').then(m => ({
 		default: m.DeviceCombobox
@@ -29,6 +34,7 @@ export const HistoryPrimaryFilter = memo(
 		handleChange,
 		employeeId,
 		userId,
+		entityType,
 		action,
 		deviceId,
 		startDate,
@@ -36,6 +42,7 @@ export const HistoryPrimaryFilter = memo(
 	}: {
 		employeeId?: string
 		userId?: string
+		entityType?: string
 		action?: string
 		deviceId?: string
 		startDate?: string
@@ -79,6 +86,13 @@ export const HistoryPrimaryFilter = memo(
 						name="employeeId"
 						handleChange={handleChange}
 						value={employeeId}
+					/>
+				</Suspense>
+				<Suspense fallback={<InputFallback />}>
+					<HistoryEntityTypeCombobox
+						name="entityType"
+						handleChange={handleChange}
+						value={entityType}
 					/>
 				</Suspense>
 				<Suspense fallback={<InputFallback />}>

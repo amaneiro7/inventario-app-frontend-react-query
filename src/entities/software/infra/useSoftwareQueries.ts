@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
 import { useAuthStore } from '@/features/auth/model/useAuthStore'
 import { queryClient } from '@/shared/lib/queryClient'
 import {
@@ -29,7 +29,8 @@ export function useSoftwareList(params: SoftwareQueryParams, enabled = true) {
 	return useQuery({
 		queryKey: [...SOFTWARE_QUERY_KEYS.all, params],
 		queryFn: () => softwareApi.listSoftware(params),
-		enabled
+		enabled,
+		placeholderData: keepPreviousData
 	})
 }
 
@@ -37,7 +38,8 @@ export function useSoftwareLicensesList(params: SoftwareQueryParams, enabled = t
 	return useQuery({
 		queryKey: [...SOFTWARE_QUERY_KEYS.licenses, params],
 		queryFn: () => softwareApi.listLicenses(params),
-		enabled
+		enabled,
+		placeholderData: keepPreviousData
 	})
 }
 
@@ -45,7 +47,8 @@ export function useSoftwareAssignmentsList(params: SoftwareQueryParams, enabled 
 	return useQuery({
 		queryKey: [...SOFTWARE_QUERY_KEYS.assignments, params],
 		queryFn: () => softwareApi.listAssignments(params),
-		enabled
+		enabled,
+		placeholderData: keepPreviousData
 	})
 }
 

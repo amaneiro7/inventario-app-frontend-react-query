@@ -1,14 +1,9 @@
-import { lazy, memo } from 'react'
+import { memo } from 'react'
 import { TableCellOpenIcon } from '@/shared/ui/Table/TableCellOpenIcon'
+import { TableCell } from '@/shared/ui/Table/TableCell'
+import { TableRow } from '@/shared/ui/Table/TableRow'
 import { DeviceRelationBadge } from './DeviceRelationBadge'
 import { type DeviceDto } from '@/entities/devices/devices/domain/dto/Device.dto'
-
-const TableCell = lazy(() =>
-	import('@/shared/ui/Table/TableCell').then(m => ({ default: m.TableCell }))
-)
-const TableRow = lazy(() =>
-	import('@/shared/ui/Table/TableRow').then(m => ({ default: m.TableRow }))
-)
 
 interface TableGenericDeviceCellProps {
 	devices?: DeviceDto[]

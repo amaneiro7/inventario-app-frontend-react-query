@@ -3,33 +3,23 @@ import { formatDateToUTC } from '@/shared/lib/utils/formatDateToUTC'
 import { useTableGenericDeviceBody } from '@/entities/devices/devices/infra/ui/DeviceTable/useTableGenericDeviceBody'
 import { getShipmentStatusText } from './GetShipmentStatusText'
 import { getShipmentStatusColor } from './GetShipmentStatusColor'
+import { Tag } from '@/shared/ui/Tag'
+import { TableCell } from '@/shared/ui/Table/TableCell'
+import { TableRow } from '@/shared/ui/Table/TableRow'
+import { TableCellOpenIcon } from '@/shared/ui/Table/TableCellOpenIcon'
+import { TableCellError } from '@/shared/ui/Table/TableCellError'
+import { TableCellEmpty } from '@/shared/ui/Table/TableCellEmpty'
+import { Dialog } from '@/shared/ui/Modal/Modal'
 import { type StatusEnum } from '../../domain/value-object/ShipmentStatus'
 import { type ShipmentDto } from '@/entities/shipment/domain/dto/Shipment.dto'
 
-const Tag = lazy(() => import('@/shared/ui/Tag').then(m => ({ default: m.Tag })))
-
-const TableCell = lazy(() =>
-	import('@/shared/ui/Table/TableCell').then(m => ({ default: m.TableCell }))
-)
-const TableRow = lazy(() =>
-	import('@/shared/ui/Table/TableRow').then(m => ({ default: m.TableRow }))
-)
-const TableCellOpenIcon = lazy(() =>
-	import('@/shared/ui/Table/TableCellOpenIcon').then(m => ({ default: m.TableCellOpenIcon }))
-)
-const TableCellError = lazy(() =>
-	import('@/shared/ui/Table/TableCellError').then(m => ({ default: m.TableCellError }))
-)
-const TableCellEmpty = lazy(() =>
-	import('@/shared/ui/Table/TableCellEmpty').then(m => ({ default: m.TableCellEmpty }))
-)
-const Dialog = lazy(() => import('@/shared/ui/Modal/Modal').then(m => ({ default: m.Dialog })))
 const DetailsShipmentModal = lazy(() =>
 	import('./DetailsShipmentModal').then(m => ({ default: m.DetailsShipmentModal }))
 )
 interface TableShipmentProps {
 	shipments?: ShipmentDto[]
 	isError: boolean
+	isColumnVisible?: (id: string) => boolean
 }
 
 /**
@@ -37,7 +27,8 @@ interface TableShipmentProps {
  * It handles displaying loading states, error states, empty states, and individual Shipment rows
  * with expandable details.
  */
-export const TableShipment = memo(({ shipments, isError }: TableShipmentProps) => {
+export const TableShipment = memo(({ shipments, isError, isColumnVisible }: TableShipmentProps) => {
+	const showCol = (id: string) => (isColumnVisible ? isColumnVisible(id) : true)
 	const { dialogRef, handleCloseModal, handleViewDetails, selectedDevice } =
 		useTableGenericDeviceBody<ShipmentDto>()
 
@@ -62,86 +53,104 @@ export const TableShipment = memo(({ shipments, isError }: TableShipmentProps) =
 					.join(' ')
 				return (
 					<TableRow key={shipment.id}>
-						<TableCell aria-colindex={1} size="small" value={shipment.shipmentCode}>
-							{shipment.shipmentCode}
-						</TableCell>
+						{showCol('shipmentCode') && (
+							<TableCell aria-colindex={1} size="small" value={shipment.shipmentCode}>
+								{shipment.shipmentCode}
+							</TableCell>
+						)}
 
-						<TableCell
-							aria-colindex={2}
-							size="xSmall"
-							value={status}
-							className="xs:table-cell hidden"
-						>
-							<Tag
-								backgroundColor={getShipmentStatusColor(status)}
-								iconText={getShipmentStatusText(status)}
-								color="white"
-								option="tiny"
-							/>
-						</TableCell>
+						{showCol('status') && (
+							<TableCell
+								aria-colindex={2}
+								size="xSmall"
+								value={status}
+								className="xs:table-cell hidden"
+							>
+								<Tag
+									backgroundColor={getShipmentStatusColor(status)}
+									iconText={getShipmentStatusText(status)}
+									color="white"
+									option="tiny"
+								/>
+							</TableCell>
+						)}
 
-						<TableCell
-							aria-colindex={3}
-							size="small"
-							value={`${shipment?.fromUser?.employee?.name} ${shipment?.fromUser?.employee?.lastName}`}
-							className="hidden 2xl:table-cell"
-						>
-							{`${shipment?.fromUser?.employee?.name} ${shipment?.fromUser?.employee?.lastName}`}
-						</TableCell>
+						{showCol('sentBy') && (
+							<TableCell
+								aria-colindex={3}
+								size="small"
+								value={`${shipment?.fromUser?.employee?.name} ${shipment?.fromUser?.employee?.lastName}`}
+								className="hidden 2xl:table-cell"
+							>
+								{`${shipment?.fromUser?.employee?.name} ${shipment?.fromUser?.employee?.lastName}`}
+							</TableCell>
+						)}
 
-						<TableCell
-							aria-colindex={4}
-							size="large"
-							value={shipment.originLocation?.name}
-							className="1xl:table-cell hidden"
-						>
-							{shipment.originLocation?.name}
-						</TableCell>
+						{showCol('origin') && (
+							<TableCell
+								aria-colindex={4}
+								size="large"
+								value={shipment.originLocation?.name}
+								className="1xl:table-cell hidden"
+							>
+								{shipment.originLocation?.name}
+							</TableCell>
+						)}
 
-						<TableCell
-							aria-colindex={5}
-							size="large"
-							value={shipment.destinationLocation?.name}
-							className="1md:table-cell hidden"
-						>
-							{shipment.destinationLocation?.name}
-						</TableCell>
+						{showCol('destination') && (
+							<TableCell
+								aria-colindex={5}
+								size="large"
+								value={shipment.destinationLocation?.name}
+								className="1md:table-cell hidden"
+							>
+								{shipment.destinationLocation?.name}
+							</TableCell>
+						)}
 
-						<TableCell
-							aria-colindex={6}
-							size="xSmall"
-							value={reason}
-							className="hidden lg:table-cell"
-						>
-							{reason}
-						</TableCell>
+						{showCol('reason') && (
+							<TableCell
+								aria-colindex={6}
+								size="xSmall"
+								value={reason}
+								className="hidden lg:table-cell"
+							>
+								{reason}
+							</TableCell>
+						)}
 
-						<TableCell
-							aria-colindex={7}
-							size="xSmall"
-							value={shipment.shipmentDevice.length}
-							className="2lg:table-cell hidden"
-						>
-							{shipment.shipmentDevice.length}
-						</TableCell>
+						{showCol('deviceCount') && (
+							<TableCell
+								aria-colindex={7}
+								size="xSmall"
+								value={shipment.shipmentDevice.length}
+								className="2lg:table-cell hidden"
+							>
+								{shipment.shipmentDevice.length}
+							</TableCell>
+						)}
 
-						<TableCell
-							aria-colindex={8}
-							size="small"
-							value={shipmentDate}
-							className="hidden md:table-cell"
-						>
-							{shipmentDate}
-						</TableCell>
+						{showCol('shipmentDate') && (
+							<TableCell
+								aria-colindex={8}
+								size="small"
+								value={shipmentDate}
+								className="hidden md:table-cell"
+							>
+								{shipmentDate}
+							</TableCell>
+						)}
 
-						<TableCell
-							aria-colindex={9}
-							size="small"
-							value={deliveryDate}
-							className="1md:table-cell hidden"
-						>
-							{deliveryDate}
-						</TableCell>
+						{showCol('deliveryDate') && (
+							<TableCell
+								aria-colindex={9}
+								size="small"
+								value={deliveryDate}
+								className="1md:table-cell hidden"
+							>
+								{deliveryDate}
+							</TableCell>
+						)}
 
 						<TableCellOpenIcon index={10} onClick={() => handleViewDetails(shipment)} />
 					</TableRow>

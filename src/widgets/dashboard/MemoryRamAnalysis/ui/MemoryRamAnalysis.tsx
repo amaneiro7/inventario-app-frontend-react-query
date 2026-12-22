@@ -3,7 +3,6 @@ import { useMemoryRamTypeAnalysys } from '../model/useMemoryRamTypeAnalysis'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/Select'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/Card'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
-import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
 import { type MemoryViewSelect, useMemoryRamAnalysis } from '../model/useMemoryRamAnalysis'
 import { type ComputerDashboardDto } from '@/entities/devices/dashboard/domain/dto/ComputerDashboard.dto'
 
@@ -50,12 +49,7 @@ export const MemoryRamAnalysis = memo(({ data }: MemoryRamAnalysisProps) => {
 	return (
 		<div>
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						message="Error al cargar el análisis de capacidad de memoria RAM."
-						onReset={onReset}
-					/>
-				)}
+				fallbackMessage="Error al cargar el análisis de capacidad de memoria RAM."
 			>
 				<PieCard
 					data={memoryData}
@@ -103,12 +97,7 @@ export const MemoryRamAnalysis = memo(({ data }: MemoryRamAnalysisProps) => {
 				</CardHeader>
 				<CardContent style={{ height: dynamicHeight ?? '20rem', minHeight: '20rem' }}>
 					<ErrorBoundary
-						fallback={({ onReset }) => (
-							<WidgetErrorFallback
-								message="Error al cargar el gráfico de distribución de módulos de RAM."
-								onReset={onReset}
-							/>
-						)}
+						fallbackMessage="Error al cargar el gráfico de distribución de módulos de RAM."
 					>
 						<Suspense
 							fallback={

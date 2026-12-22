@@ -1,8 +1,8 @@
 import { useCallback, useLayoutEffect, useMemo, useReducer, useState } from 'react'
 import { useAuthStore } from '@/features/auth/model/useAuthStore'
-import { usePrevious } from '@/shared/lib/hooks/usePrevious'
 import { isDeepEqual } from '@/shared/lib/utils/isDeepEqual'
 import { queryClient } from '@/shared/lib/queryClient'
+import { useFormDraft } from '@/shared/lib/hooks/useFormDraft'
 import {
 	type Action,
 	type DefaultDevice,
@@ -55,7 +55,6 @@ export function useCreateDevice(defaultState?: DefaultDevice) {
 	} = useDeviceInitialData(defaultState ?? initialDeviceState.formData)
 
 	const key = `device-${initialData?.id ? initialData.id : 'new'}`
-	const prevState = usePrevious(initialData)
 
 	const [{ errors, required, disabled, formData }, dispatch] = useReducer(
 		devicesFormReducer,
@@ -68,15 +67,6 @@ export function useCreateDevice(defaultState?: DefaultDevice) {
 			payload: { formData: structuredClone(initialData) }
 		})
 	}, [initialData])
-
-	const discardChanges = useCallback(() => {
-		setSubmitError(null)
-		setIsConflictError(false)
-		dispatch({
-			type: 'reset',
-			payload: { formData: structuredClone(prevState ?? initialData) }
-		})
-	}, [prevState, initialData])
 
 	const reloadAfterConflict = useCallback(async () => {
 		setSubmitError(null)
@@ -92,6 +82,33 @@ export function useCreateDevice(defaultState?: DefaultDevice) {
 
 		return !isDeepEqual(formData, initialData)
 	}, [formData, initialData])
+
+	const handleRestoreDraft = useCallback((draftData: DefaultDevice) => {
+		dispatch({
+			type: 'init',
+			payload: { formData: draftData }
+		})
+	}, [])
+
+	const { hasDraft, draftSavedAt, restoreDraft, discardDraft, clearDraft } = useFormDraft({
+		draftKey: `device:${initialData?.id ? initialData.id : 'new'}`,
+		formData,
+		baselineData: initialData,
+		hasChanges,
+		enabled: !isLoading && (mode === 'add' || Boolean(initialData?.id)),
+		isSubmitting,
+		onRestore: handleRestoreDraft
+	})
+
+	const discardChanges = useCallback(() => {
+		clearDraft()
+		setSubmitError(null)
+		setIsConflictError(false)
+		dispatch({
+			type: 'reset',
+			payload: { formData: structuredClone(initialData) }
+		})
+	}, [clearDraft, initialData])
 
 	// eslint_disable-next-line @typescript-eslint/no-explicit-any
 	const handleChange = useCallback(async (name: Action['type'], value: any) => {
@@ -187,6 +204,7 @@ export function useCreateDevice(defaultState?: DefaultDevice) {
 			}
 			try {
 				await deviceCreator.create(formData as never)
+				clearDraft()
 				queryClient.invalidateQueries({ queryKey: ['devices'] })
 				queryClient.invalidateQueries({ queryKey: ['device'] })
 				queryClient.invalidateQueries({ queryKey: ['employee'] })
@@ -203,7 +221,7 @@ export function useCreateDevice(defaultState?: DefaultDevice) {
 				setIsSubmitting(false)
 			}
 		},
-		[formData, errors, hasChanges, refreshInitialData]
+		[clearDraft, formData, errors, hasChanges, refreshInitialData]
 	)
 
 	return {
@@ -221,6 +239,10 @@ export function useCreateDevice(defaultState?: DefaultDevice) {
 		isForbidden,
 		isSubmitting,
 		hasChanges,
+		hasDraft,
+		draftSavedAt,
+		restoreDraft,
+		discardDraft,
 		submitError,
 		isConflictError,
 		reloadAfterConflict,

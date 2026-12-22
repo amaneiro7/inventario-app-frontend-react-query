@@ -22,6 +22,14 @@ export type HistoryEntityType =
 	| 'PERMISSION_GROUP'
 	| (string & {})
 
+export interface HistoryTargetEntity {
+	id: string
+	entityType: HistoryEntityType
+	label: string
+	sublabel?: string | null
+	exists: boolean
+}
+
 /**
  * Represents a change in a historical record, showing old and new values.
  */
@@ -57,4 +65,5 @@ export type HistoryDto = History & {
 	device: DeviceDto | null
 	user: LoginUserDto | null
 	employee: EmployeeDto | null
+	targetEntity?: HistoryTargetEntity
 }

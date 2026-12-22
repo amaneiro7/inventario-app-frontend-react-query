@@ -5,8 +5,6 @@ import Button from '@/shared/ui/Button'
 import { Icon, type IconName } from '@/shared/ui/icon/Icon'
 import { SettingsGroupCard } from './SettingsGroupCard'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
-import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
-
 const Dialog = lazy(() =>
 	import('@/shared/ui/Modal/Modal').then(m => ({
 		default: m.Dialog
@@ -108,12 +106,7 @@ export const AppSettingsForm = memo(() => {
 				</div>
 			</div>
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						message="No se pudo abrir el diálogo de confirmación."
-						onReset={onReset}
-					/>
-				)}
+				fallbackMessage="No se pudo abrir el diálogo de confirmación."
 			>
 				<Suspense fallback={null}>
 					<Dialog ref={saveDialogRef}>

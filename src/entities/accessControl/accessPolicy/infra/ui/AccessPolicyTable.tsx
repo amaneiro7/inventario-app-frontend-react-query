@@ -1,22 +1,14 @@
-import { lazy, memo } from 'react'
+import { memo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useDeleteAccessPolicy } from '../hooks/useDeleteAccessPolicy'
 import { ActionMenu } from '@/widgets/ActionMenu'
 import { Badge } from '@/shared/ui/Badge'
 import { type AccessPolicyDto } from '../../domain/dto/AccessPolicy.dto'
 
-const TableCell = lazy(() =>
-	import('@/shared/ui/Table/TableCell').then(m => ({ default: m.TableCell }))
-)
-const TableRow = lazy(() =>
-	import('@/shared/ui/Table/TableRow').then(m => ({ default: m.TableRow }))
-)
-const TableCellError = lazy(() =>
-	import('@/shared/ui/Table/TableCellError').then(m => ({ default: m.TableCellError }))
-)
-const TableCellEmpty = lazy(() =>
-	import('@/shared/ui/Table/TableCellEmpty').then(m => ({ default: m.TableCellEmpty }))
-)
+import { TableCell } from '@/shared/ui/Table/TableCell'
+import { TableRow } from '@/shared/ui/Table/TableRow'
+import { TableCellError } from '@/shared/ui/Table/TableCellError'
+import { TableCellEmpty } from '@/shared/ui/Table/TableCellEmpty'
 
 interface AccessPolicyTableProps {
 	accessPolicies?: AccessPolicyDto[]

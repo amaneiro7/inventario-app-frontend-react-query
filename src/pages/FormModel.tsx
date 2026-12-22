@@ -3,7 +3,6 @@ import { useCreateModel } from '@/entities/model/models/infra/hook/useCreateMode
 import { useHasPermission } from '@/features/auth/hook/useHasPermission'
 import { FormSkeletonLayout } from '@/widgets/FormContainer/FormSkeletonLayout'
 import { ModelSkeleton } from '@/entities/model/models/infra/ui/ModelSkeletons/ModelFormLayoutSkeleton.tsx'
-import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
 import { InputFallback } from '@/shared/ui/Loading/InputFallback'
 import { PERMISSIONS } from '@/shared/config/permissions'
@@ -55,13 +54,8 @@ export default function FormModel() {
 			}
 		>
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						onReset={onReset}
-						variant="default"
-						message="No se pudo cargar el formulario."
-					/>
-				)}
+				fallbackMessage="No se pudo cargar el formulario."
+					fallbackVariant="default"
 			>
 				<FormLayout
 					id={key}

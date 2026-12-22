@@ -2,7 +2,6 @@ import { lazy, Suspense, useContext } from 'react'
 import { Seo } from '@/shared/ui/Seo'
 import { SignatureGeneratorSkeleton } from '@/widgets/SignatureGenerator/components/SignatureGeneratorSkeleton'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
-import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
 import { EmployeeSignatureSearch } from '@/features/employee-signature-search/ui/EmployeeSignatureSearch'
 import { useSignatureEmployeeSearch } from '@/features/employee-signature-search/model/useEmployeeSignatureSearch'
 import { SignatureInstructions } from '@/widgets/SignatureGenerator/components/SignatureInstructions'
@@ -79,12 +78,7 @@ const EmployeeSignatureContent = () => {
 			{/* 4. Widget generador */}
 			<div className="border-border bg-card rounded-xl border p-6 shadow-sm">
 				<ErrorBoundary
-					fallback={({ onReset }) => (
-						<WidgetErrorFallback
-							onReset={onReset}
-							message="Error al cargar el generador de firmas."
-						/>
-					)}
+					fallbackMessage="Error al cargar el generador de firmas."
 				>
 					<Suspense fallback={<SignatureGeneratorSkeleton />}>
 						<SignatureGenerator signatureData={data} />

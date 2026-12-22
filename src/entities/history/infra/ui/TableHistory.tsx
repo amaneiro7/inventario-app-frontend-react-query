@@ -4,32 +4,22 @@ import { getRelativeTime } from '@/shared/lib/utils/getRelativeTime'
 import { getHistoryActionText } from './getHistoryActionText'
 import { getHistoryActionColor } from './getHistoryActionColor'
 import { resolveHistoryEntitySummary, resolveHistoryUserName } from '../../lib/historyEntityHelpers'
+import { Tag } from '@/shared/ui/Tag'
+import { TableCell } from '@/shared/ui/Table/TableCell'
+import { TableRow } from '@/shared/ui/Table/TableRow'
+import { TableCellOpenIcon } from '@/shared/ui/Table/TableCellOpenIcon'
+import { TableCellError } from '@/shared/ui/Table/TableCellError'
+import { TableCellEmpty } from '@/shared/ui/Table/TableCellEmpty'
+import { Dialog } from '@/shared/ui/Modal/Modal'
 import { type HistoryDto } from '@/entities/history/domain/dto/History.dto'
 
 const DetailHistoryModal = lazy(() =>
 	import('./DetailHistoryModal').then(m => ({ default: m.DetailHistoryModal }))
 )
-const Tag = lazy(() => import('@/shared/ui/Tag').then(m => ({ default: m.Tag })))
-
-const TableCell = lazy(() =>
-	import('@/shared/ui/Table/TableCell').then(m => ({ default: m.TableCell }))
-)
-const TableRow = lazy(() =>
-	import('@/shared/ui/Table/TableRow').then(m => ({ default: m.TableRow }))
-)
-const TableCellOpenIcon = lazy(() =>
-	import('@/shared/ui/Table/TableCellOpenIcon').then(m => ({ default: m.TableCellOpenIcon }))
-)
-const TableCellError = lazy(() =>
-	import('@/shared/ui/Table/TableCellError').then(m => ({ default: m.TableCellError }))
-)
-const TableCellEmpty = lazy(() =>
-	import('@/shared/ui/Table/TableCellEmpty').then(m => ({ default: m.TableCellEmpty }))
-)
-const Dialog = lazy(() => import('@/shared/ui/Modal/Modal').then(m => ({ default: m.Dialog })))
 interface TableHistoryProps {
 	histories?: HistoryDto[]
 	isError: boolean
+	isColumnVisible?: (id: string) => boolean
 }
 
 /**
@@ -37,7 +27,8 @@ interface TableHistoryProps {
  * It handles displaying loading states, error states, empty states, and individual history rows
  * with expandable details.
  */
-export const TableHistory = memo(({ histories, isError }: TableHistoryProps) => {
+export const TableHistory = memo(({ histories, isError, isColumnVisible }: TableHistoryProps) => {
+	const showCol = (id: string) => (isColumnVisible ? isColumnVisible(id) : true)
 	const { dialogRef, handleCloseModal, handleViewDetails, selectedDevice } =
 		useTableGenericDeviceBody<HistoryDto>()
 
@@ -59,36 +50,58 @@ export const TableHistory = memo(({ histories, isError }: TableHistoryProps) => 
 
 				return (
 					<TableRow key={history.id}>
-						<TableCell aria-colindex={1} size="medium" value={authorName}>
-							{authorName}
-						</TableCell>
-						<TableCell aria-colindex={2} size="small" className="hidden md:table-cell">
-							<Tag
-								color="white"
-								iconText={getHistoryActionText(history.action)}
-								backgroundColor={getHistoryActionColor(history.action)}
-								option="tiny"
-							/>
-						</TableCell>
-						<TableCell
-							aria-colindex={3}
-							className="hidden lg:table-cell"
-							size="small"
-							value={summary.categoryOrSubLabel}
-						>
-							{summary.categoryOrSubLabel}
-						</TableCell>
-						<TableCell aria-colindex={4} size="small" value={summary.targetLabel}>
-							{summary.targetLabel}
-						</TableCell>
-						<TableCell
-							aria-colindex={5}
-							size="small"
-							value={relativeTime}
-							className="hidden lg:table-cell"
-						>
-							{relativeTime}
-						</TableCell>
+						{showCol('userId') && (
+							<TableCell aria-colindex={1} size="medium" value={authorName}>
+								{authorName}
+							</TableCell>
+						)}
+						{showCol('action') && (
+							<TableCell aria-colindex={2} size="small" className="hidden md:table-cell">
+								<Tag
+									color="white"
+									iconText={getHistoryActionText(history.action)}
+									backgroundColor={getHistoryActionColor(history.action)}
+									option="tiny"
+								/>
+							</TableCell>
+						)}
+						{showCol('categoryId') && (
+							<TableCell
+								aria-colindex={3}
+								className="hidden lg:table-cell"
+								size="small"
+								value={summary.categoryOrSubLabel}
+							>
+								{summary.categoryOrSubLabel}
+							</TableCell>
+						)}
+						{showCol('serial') && (
+							<TableCell aria-colindex={4} size="small" value={summary.targetLabel}>
+								<span className="inline-flex flex-wrap items-center gap-1.5">
+									<span>{summary.targetLabel}</span>
+									{!summary.targetExists && (
+										<span className="inline-flex items-center rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-medium text-red-700 dark:bg-red-900/30 dark:text-red-300">
+											(Eliminado)
+										</span>
+									)}
+								</span>
+								{summary.subLabel && (
+									<span className="text-muted-foreground block text-xs">
+										{summary.subLabel}
+									</span>
+								)}
+							</TableCell>
+						)}
+						{showCol('updatedAt') && (
+							<TableCell
+								aria-colindex={5}
+								size="small"
+								value={relativeTime}
+								className="hidden lg:table-cell"
+							>
+								{relativeTime}
+							</TableCell>
+						)}
 						<TableCellOpenIcon index={6} onClick={() => handleViewDetails(history)} />
 					</TableRow>
 				)

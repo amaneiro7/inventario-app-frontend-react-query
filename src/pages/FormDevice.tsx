@@ -1,29 +1,16 @@
 import { Suspense, lazy } from 'react'
 import { useCreateDevice } from '@/entities/devices/devices/infra/hook/useCreateDevice'
-import { FormSkeletonLayout } from '@/widgets/FormContainer/FormSkeletonLayout'
 import { DeviceFormSkeletonLayout } from '@/entities/devices/devices/infra/ui/DeviceForm/DeviceFormLayoutSkeleton'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
-import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
 import { InputFallback } from '@/shared/ui/Loading/InputFallback'
 import { useHasPermission } from '@/features/auth/hook/useHasPermission'
 import { useAuthStore } from '@/features/auth/model/useAuthStore'
 import { RoleOptions } from '@/entities/role/domain/entity/RoleOptions'
 import { PERMISSIONS } from '@/shared/config/permissions'
 import { HistoryTimelineSkeleton } from '@/widgets/HistoryTimeline/ui/HistoryTimelineSkeleton'
-
-const Tabs = lazy(() => import('@/shared/ui/Tabs').then(m => ({ default: m.Tabs })))
-const TabsContent = lazy(() => import('@/shared/ui/Tabs').then(m => ({ default: m.TabsContent })))
-const TabsList = lazy(() => import('@/shared/ui/Tabs').then(m => ({ default: m.TabsList })))
-const TabsTrigger = lazy(() => import('@/shared/ui/Tabs').then(m => ({ default: m.TabsTrigger })))
-const DetailsBoxWrapper = lazy(() =>
-	import('@/shared/ui/DetailsWrapper/DetailsBoxWrapper').then(m => ({
-		default: m.DetailsBoxWrapper
-	}))
-)
-
-const FormLayout = lazy(() =>
-	import('@/widgets/FormContainer/FormLayout').then(m => ({ default: m.FormLayout }))
-)
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/Tabs'
+import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
+import { FormLayout } from '@/widgets/FormContainer/FormLayout'
 
 const DeviceInputs = lazy(() =>
 	import('@/entities/devices/devices/infra/ui/DeviceForm/DeviceInputs').then(m => ({
@@ -56,6 +43,10 @@ export default function FormDevice() {
 		isNotFound,
 		isForbidden,
 		hasChanges,
+		hasDraft,
+		draftSavedAt,
+		restoreDraft,
+		discardDraft,
 		isSubmitting,
 		submitError,
 		isConflictError,
@@ -93,28 +84,20 @@ export default function FormDevice() {
 				</TabsList>
 			</DetailsBoxWrapper>
 			<TabsContent value="form" className="space-y-4">
-				<Suspense
-					fallback={
-						<FormSkeletonLayout>
-							<DeviceFormSkeletonLayout />
-						</FormSkeletonLayout>
-					}
+				<ErrorBoundary
+					fallbackMessage="No se pudo cargar el formulario."
+					fallbackVariant="default"
 				>
-					<ErrorBoundary
-						fallback={({ onReset }) => (
-							<WidgetErrorFallback
-								onReset={onReset}
-								variant="default"
-								message="No se pudo cargar el formulario."
-							/>
-						)}
-					>
-						<FormLayout
+					<FormLayout
 							id={key}
 							description="Ingrese los datos del dispositivo el cual desea registar."
 							isAddForm={mode === 'add'}
 							isSubmitting={isSubmitting}
 							isDirty={hasChanges}
+							hasDraft={hasDraft}
+							draftSavedAt={draftSavedAt}
+							onRestoreDraft={restoreDraft}
+							onDiscardDraft={discardDraft}
 							isLoading={isLoading}
 							lastUpdated={formData?.updatedAt}
 							canEdit={canEdit}
@@ -165,18 +148,12 @@ export default function FormDevice() {
 							</Suspense>
 						</FormLayout>
 					</ErrorBoundary>
-				</Suspense>
 			</TabsContent>
 			<TabsContent value="history" className="space-y-4">
 				<DetailsBoxWrapper className="h-full">
 					<ErrorBoundary
-						fallback={({ onReset }) => (
-							<WidgetErrorFallback
-								onReset={onReset}
-								variant="default"
-								message="El historial no está disponible."
-							/>
-						)}
+						fallbackMessage="El historial no está disponible."
+					fallbackVariant="default"
 					>
 						<Suspense fallback={<HistoryTimelineSkeleton />}>
 							<DeviceHistoryTimeline

@@ -18,7 +18,9 @@ export interface HistoryEntitySummary {
 	entityType: HistoryEntityType
 	typeLabel: string
 	targetLabel: string
+	subLabel?: string | null
 	categoryOrSubLabel: string
+	targetExists: boolean
 	editUrl?: string
 	detailUrl?: string
 }
@@ -71,53 +73,72 @@ export function resolveHistoryEntityTypeLabel(
  */
 export function resolveHistoryEntitySummary(history: HistoryDto): HistoryEntitySummary {
 	const entityType: HistoryEntityType =
-		history.entityType ?? (history.device ? 'DEVICE' : 'DEVICE')
+		history.entityType ?? history.targetEntity?.entityType ?? 'DEVICE'
 	const typeLabel = resolveHistoryEntityTypeLabel(
-		history.entityType,
+		entityType,
 		Boolean(history.device || history.deviceId)
 	)
-	const targetId = history.entityId ?? history.deviceId ?? history.employeeId ?? undefined
+	const targetExists = history.targetEntity ? history.targetEntity.exists : true
+	const subLabel = history.targetEntity?.sublabel ?? null
+	const targetId =
+		history.targetEntity?.id ??
+		history.entityId ??
+		history.deviceId ??
+		history.employeeId ??
+		undefined
 
 	if (entityType === 'DEVICE' || (!history.entityType && (history.device || history.deviceId))) {
 		const serialOrModel =
 			history.device?.serial ||
+			history.targetEntity?.label ||
 			readSnapshotString(history.newData, ['serial', 'computerName']) ||
 			readSnapshotString(history.oldData, ['serial', 'computerName']) ||
 			history.deviceId ||
 			targetId ||
 			history.id
 		const categoryName = history.device?.category?.name ?? typeLabel
-		const id = history.deviceId ?? history.entityId
+		const id = history.deviceId ?? targetId
 		return {
 			entityType,
 			typeLabel,
 			targetLabel: serialOrModel,
+			subLabel,
 			categoryOrSubLabel: categoryName,
-			editUrl: id ? `/form/device/edit/${encodeURIComponent(id)}` : undefined,
-			detailUrl: id ? `/device/${encodeURIComponent(id)}` : undefined
+			targetExists,
+			editUrl: targetExists && id ? `/form/device/edit/${encodeURIComponent(id)}` : undefined,
+			detailUrl: targetExists && id ? `/device/${encodeURIComponent(id)}` : undefined
 		}
 	}
 
 	if (entityType === 'EMPLOYEE' || (!history.entityType && history.employee)) {
-		const empName = history.employee
-			? [history.employee.name, history.employee.lastName].filter(Boolean).join(' ').trim() ||
-				history.employee.userName
-			: readSnapshotString(history.newData, ['userName', 'name', 'email']) ||
-				readSnapshotString(history.oldData, ['userName', 'name', 'email']) ||
-				targetId ||
-				history.id
-		const id = history.employeeId ?? history.entityId
+		const empName =
+			(history.employee
+				? [history.employee.name, history.employee.lastName]
+						.filter(Boolean)
+						.join(' ')
+						.trim() || history.employee.userName
+				: undefined) ||
+			history.targetEntity?.label ||
+			readSnapshotString(history.newData, ['userName', 'name', 'email']) ||
+			readSnapshotString(history.oldData, ['userName', 'name', 'email']) ||
+			targetId ||
+			history.id
+		const id = history.employeeId ?? targetId
 		return {
 			entityType,
 			typeLabel,
 			targetLabel: empName,
+			subLabel,
 			categoryOrSubLabel: typeLabel,
-			editUrl: id ? `/form/employee/edit/${encodeURIComponent(id)}` : undefined,
-			detailUrl: id ? `/employee/${encodeURIComponent(id)}` : undefined
+			targetExists,
+			editUrl:
+				targetExists && id ? `/form/employee/edit/${encodeURIComponent(id)}` : undefined,
+			detailUrl: targetExists && id ? `/employee/${encodeURIComponent(id)}` : undefined
 		}
 	}
 
 	const genericLabel =
+		history.targetEntity?.label ||
 		readSnapshotString(history.newData, [
 			'title',
 			'name',
@@ -136,7 +157,7 @@ export function resolveHistoryEntitySummary(history: HistoryDto): HistoryEntityS
 		history.id
 
 	let editUrl: string | undefined
-	if (targetId) {
+	if (targetExists && targetId) {
 		if (entityType === 'SHIPMENT')
 			editUrl = `/form/shipment/edit/${encodeURIComponent(targetId)}`
 		else if (entityType === 'ACCESS_POLICY')
@@ -149,7 +170,9 @@ export function resolveHistoryEntitySummary(history: HistoryDto): HistoryEntityS
 		entityType,
 		typeLabel,
 		targetLabel: genericLabel,
+		subLabel,
 		categoryOrSubLabel: typeLabel,
+		targetExists,
 		editUrl
 	}
 }

@@ -21,6 +21,7 @@ interface UseGenericFilterOutput<T> {
 	cleanFilters: () => void
 	handleChange: (name: string, value: string | number) => void
 	handleMultipleChange: (updates: Partial<T>) => void
+	applySavedFilters: (filters: Record<string, string | number | boolean>) => void
 	handlePageSize: (pageSize: number) => void
 	handlePageClick: ({ selected }: { selected: number }) => void
 }
@@ -146,6 +147,25 @@ export function useGenericFilter<T>(config: UseFilterConfig<T>): T & UseGenericF
 		[setSearchParams]
 	)
 
+	const applySavedFilters = useCallback(
+		(filters: Record<string, string | number | boolean>) => {
+			setSearchParams(params => {
+				const next = new URLSearchParams()
+				const currentPageSize = params.get('pageSize')
+				if (currentPageSize) {
+					next.set('pageSize', currentPageSize)
+				}
+				Object.entries(filters).forEach(([key, value]) => {
+					if (value !== '' && value !== undefined && value !== null) {
+						next.set(key, String(value))
+					}
+				})
+				return next
+			})
+		},
+		[setSearchParams]
+	)
+
 	/**
 	 * @function handlePageSize
 	 * @param {number} pageSize - The new number of items per page. Updates the URL and resets the page number to 1.
@@ -205,6 +225,7 @@ export function useGenericFilter<T>(config: UseFilterConfig<T>): T & UseGenericF
 		cleanFilters,
 		handleChange,
 		handleMultipleChange,
+		applySavedFilters,
 		handlePageSize,
 		handlePageClick
 	}

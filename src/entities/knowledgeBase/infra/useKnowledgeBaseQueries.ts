@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
 import { useAuthStore } from '@/features/auth/model/useAuthStore'
 import { queryClient } from '@/shared/lib/queryClient'
 import {
@@ -28,7 +28,8 @@ export function useManualsList(params: KnowledgeBaseQueryParams, enabled = true)
 	return useQuery({
 		queryKey: [...KB_QUERY_KEYS.manuals, params],
 		queryFn: () => knowledgeBaseApi.listManuals(params),
-		enabled
+		enabled,
+		placeholderData: keepPreviousData
 	})
 }
 
@@ -36,7 +37,8 @@ export function useKnownErrorsList(params: KnowledgeBaseQueryParams, enabled = t
 	return useQuery({
 		queryKey: [...KB_QUERY_KEYS.knownErrors, params],
 		queryFn: () => knowledgeBaseApi.listKnownErrors(params),
-		enabled
+		enabled,
+		placeholderData: keepPreviousData
 	})
 }
 

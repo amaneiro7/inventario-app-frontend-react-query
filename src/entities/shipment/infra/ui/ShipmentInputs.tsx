@@ -1,5 +1,12 @@
-import { lazy, memo, use, useMemo } from 'react'
+import { memo, use, useMemo } from 'react'
 import { AuthContext } from '@/app/providers/AuthContext'
+import { Input } from '@/shared/ui/Input/Input'
+import { ShipmentStatusCombobox } from './ShipmentStatusComboBox'
+import { ShipmentReasonCombobox } from './ShipmentReasonComboBox'
+import { EmployeeCombobox } from '@/entities/employee/employee/infra/ui/EmployeeComboBox'
+import { SiteCombobox } from '@/entities/locations/site/infra/ui/SiteCombobox'
+import { DeviceTransferList } from '@/features/device-transfer-list/ui/DeviceTransferList'
+import { HelpTooltip } from '@/shared/ui/HelpTooltip'
 import { type FormMode } from '@/shared/lib/hooks/useGetFormMode'
 import {
 	type ShipmentErrors,
@@ -8,32 +15,6 @@ import {
 	type ShipmentRequired,
 	type ShipmentDisabled
 } from '@/entities/shipment/infra/reducers/shipmentFormReducers'
-
-const Input = lazy(() => import('@/shared/ui/Input/Input').then(m => ({ default: m.Input })))
-const ShipmentStatusCombobox = lazy(() =>
-	import('./ShipmentStatusComboBox').then(m => ({ default: m.ShipmentStatusCombobox }))
-)
-const ShipmentReasonCombobox = lazy(() =>
-	import('./ShipmentReasonComboBox').then(m => ({ default: m.ShipmentReasonCombobox }))
-)
-const EmployeeCombobox = lazy(() =>
-	import('@/entities/employee/employee/infra/ui/EmployeeComboBox').then(m => ({
-		default: m.EmployeeCombobox
-	}))
-)
-const SiteCombobox = lazy(() =>
-	import('@/entities/locations/site/infra/ui/SiteCombobox').then(m => ({
-		default: m.SiteCombobox
-	}))
-)
-const DeviceTransferList = lazy(() =>
-	import('@/features/device-transfer-list/ui/DeviceTransferList').then(m => ({
-		default: m.DeviceTransferList
-	}))
-)
-const HelpTooltip = lazy(() =>
-	import('@/shared/ui/HelpTooltip').then(m => ({ default: m.HelpTooltip }))
-)
 
 interface ShipmentInputsProps {
 	formData: DefaultShipment

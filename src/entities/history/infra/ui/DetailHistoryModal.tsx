@@ -1,39 +1,17 @@
-import { lazy, memo } from 'react'
+import { memo } from 'react'
 import { type HistoryDto } from '@/entities/history/domain/dto/History.dto'
 import { getRelativeTime } from '@/shared/lib/utils/getRelativeTime'
 import { Icon } from '@/shared/ui/icon/Icon'
+import { DetailItem } from '@/shared/ui/DescriptionList/DetailItem'
+import { CardDetail } from '@/shared/ui/DescriptionList/CardDetail'
+import { DetailModalContent } from '@/shared/ui/DescriptionList/DetailModalContent'
+import { DetailModalWrapper } from '@/shared/ui/DescriptionList/DetailModalWrapper'
+import { DetailModalHeader } from '@/shared/ui/DescriptionList/DetailModalHeader'
+import { ChangeDisplay } from './ChangeDisplay'
 import { HistoryModalTitle } from './HistoryModalTitle'
 import { formatDateToUTC } from '@/shared/lib/utils/formatDateToUTC'
 import { getHistoryActionText } from './getHistoryActionText'
 import { resolveHistoryEntitySummary, resolveHistoryUserName } from '../../lib/historyEntityHelpers'
-
-const ChangeDisplay = lazy(() =>
-	import('./ChangeDisplay').then(m => ({ default: m.ChangeDisplay }))
-)
-
-const DetailItem = lazy(() =>
-	import('@/shared/ui/DescriptionList/DetailItem').then(m => ({ default: m.DetailItem }))
-)
-const CardDetail = lazy(() =>
-	import('@/shared/ui/DescriptionList/CardDetail').then(m => ({ default: m.CardDetail }))
-)
-
-const DetailModalContent = lazy(() =>
-	import('@/shared/ui/DescriptionList/DetailModalContent').then(m => ({
-		default: m.DetailModalContent
-	}))
-)
-
-const DetailModalWrapper = lazy(() =>
-	import('@/shared/ui/DescriptionList/DetailModalWrapper').then(m => ({
-		default: m.DetailModalWrapper
-	}))
-)
-const DetailModalHeader = lazy(() =>
-	import('@/shared/ui/DescriptionList/DetailModalHeader').then(m => ({
-		default: m.DetailModalHeader
-	}))
-)
 
 interface DetailHistoryModalProps {
 	history: HistoryDto
@@ -73,7 +51,22 @@ export const DetailHistoryModal = memo(({ history, onClose }: DetailHistoryModal
 						<DetailItem label="Realizado por" value={userName} />
 						<DetailItem label="Acción Realizada" value={actionName} />
 						<DetailItem label="Tipo de Entidad" value={summary.typeLabel} />
-						<DetailItem label="Registro Afectado" value={summary.targetLabel} />
+						<DetailItem
+							label="Registro Afectado"
+							value={
+								<span className="inline-flex flex-wrap items-center gap-1.5">
+									<span>{summary.targetLabel}</span>
+									{!summary.targetExists && (
+										<span className="inline-flex items-center rounded bg-red-100 px-1.5 py-0.5 text-[11px] font-medium text-red-700 dark:bg-red-900/30 dark:text-red-300">
+											(Eliminado)
+										</span>
+									)}
+								</span>
+							}
+						/>
+						{summary.subLabel && (
+							<DetailItem label="Referencia" value={summary.subLabel} />
+						)}
 						<DetailItem
 							label="Fecha del Cambio"
 							value={history.createdAt ? formatDateToUTC(history.createdAt) : ''}

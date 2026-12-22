@@ -1,11 +1,45 @@
-import { lazy, memo, Suspense, useMemo } from 'react'
+import { memo, useMemo } from 'react'
 import { useGetAllEmployees } from '@/entities/employee/employee/infra/hook/useGetAllEmployee'
 import { eventManager } from '@/shared/lib/utils/eventManager'
 import { EmployeeGetByCriteria } from '@/entities/employee/employee/application/EmployeeGetByCriteria'
 import { useTableColumnResize } from '@/shared/lib/hooks/useTableColumnResize'
 import { TableResetWidthsButton } from '@/shared/ui/Table/TableResetWidthsButton'
+import { TableColumnVisibilityMenu } from '@/shared/ui/Table/TableColumnVisibilityMenu'
+import { TableExportCsvButton } from '@/shared/ui/Table/TableExportCsvButton'
+import { useTableColumnVisibility } from '@/shared/lib/hooks/useTableColumnVisibility'
+import { downloadRowsAsCsv, type CsvColumn } from '@/shared/lib/utils/exportToCsv'
+import { formatearTelefono } from '@/shared/lib/utils/formatearTelefono'
+import { type EmployeeDto } from '@/entities/employee/employee/domain/dto/Employee.dto'
 import { EmployeeTableLoading } from './EmployeeTableLoading'
 import { type EmployeeFilters } from '@/entities/employee/employee/application/createEmployeeQueryParams'
+
+const EMPLOYEE_TABLE_COLUMNS = [
+	{ id: 'employeeCode', label: 'Cod. Empleado' },
+	{ id: 'userName', label: 'Usuario', alwaysVisible: true },
+	{ id: 'name', label: 'Nombres' },
+	{ id: 'lastName', label: 'Apellidos' },
+	{ id: 'unidadId', label: 'Unidad Organizativa' },
+	{ id: 'cargoId', label: 'Cargo' },
+	{ id: 'phone', label: 'Teléfono' },
+	{ id: 'extension', label: 'Extensión' }
+] as const
+
+const EMPLOYEE_CSV_COLUMNS: readonly CsvColumn<EmployeeDto>[] = [
+	{ header: 'Cod. Empleado', getValue: row => row.employeeCode ?? '' },
+	{ header: 'Usuario', getValue: row => row.userName ?? '' },
+	{ header: 'Nombres', getValue: row => row.name ?? '' },
+	{ header: 'Apellidos', getValue: row => row.lastName ?? '' },
+	{ header: 'Unidad Organizativa', getValue: row => row.unidad?.name ?? '' },
+	{ header: 'Cargo', getValue: row => row.cargo?.name ?? '' },
+	{
+		header: 'Teléfono',
+		getValue: row => (row.phone?.[0] ? formatearTelefono(row.phone[0]) : '')
+	},
+	{
+		header: 'Extensión',
+		getValue: row => (row.extension?.[0] ? formatearTelefono(row.extension[0]) : '')
+	}
+]
 
 const EMPLOYEE_TABLE_DEFAULT_WIDTHS = {
 	employeeCode: 96,
@@ -18,28 +52,15 @@ const EMPLOYEE_TABLE_DEFAULT_WIDTHS = {
 	extension: 112
 } as const
 
-const Table = lazy(() => import('@/shared/ui/Table/Table').then(m => ({ default: m.Table })))
-const TableBody = lazy(() =>
-	import('@/shared/ui/Table/TableBody').then(m => ({ default: m.TableBody }))
-)
-const TableHead = lazy(() =>
-	import('@/shared/ui/Table/TableHead').then(m => ({ default: m.TableHead }))
-)
-const TableHeader = lazy(() =>
-	import('@/shared/ui/Table/TableHeader').then(m => ({ default: m.TableHeader }))
-)
-const TablePageWrapper = lazy(() =>
-	import('@/shared/ui/Table/TablePageWrapper').then(m => ({ default: m.TablePageWrapper }))
-)
-const TableRow = lazy(() =>
-	import('@/shared/ui/Table/TableRow').then(m => ({ default: m.TableRow }))
-)
-
-const TabsNav = lazy(() => import('@/shared/ui/Tabs/TabsNav').then(m => ({ default: m.TabsNav })))
-
-const PaginationBar = lazy(() =>
-	import('@/shared/ui/Pagination/PaginationBar').then(m => ({ default: m.PaginationBar }))
-)
+import { Table } from '@/shared/ui/Table/Table'
+import { TableBody } from '@/shared/ui/Table/TableBody'
+import { TableHead } from '@/shared/ui/Table/TableHead'
+import { TableHeader } from '@/shared/ui/Table/TableHeader'
+import { TablePageWrapper } from '@/shared/ui/Table/TablePageWrapper'
+import { TableRow } from '@/shared/ui/Table/TableRow'
+import { TabsNav } from '@/shared/ui/Tabs/TabsNav'
+import { PaginationBar } from '@/shared/ui/Pagination/PaginationBar'
+import { TableEmployees } from '@/entities/employee/employee/infra/ui/TableEmployees'
 
 interface TableEmployeeWrapperProps {
 	query: EmployeeFilters
@@ -47,12 +68,6 @@ interface TableEmployeeWrapperProps {
 	handlePageClick: ({ selected }: { selected: number }) => void
 	handleSort: (field: string) => Promise<void>
 }
-
-const TableEmployees = lazy(() =>
-	import('@/entities/employee/employee/infra/ui/TableEmployees').then(m => ({
-		default: m.TableEmployees
-	}))
-)
 
 export const TableEmployeeWrapper = memo(function ({
 	query,
@@ -65,6 +80,24 @@ export const TableEmployeeWrapper = memo(function ({
 		storageKey: 'employee-table-column-widths-v1',
 		defaultWidths: EMPLOYEE_TABLE_DEFAULT_WIDTHS
 	})
+	const {
+		columns: visibilityColumns,
+		isColumnVisible,
+		toggleColumn,
+		resetColumns,
+		hiddenCount
+	} = useTableColumnVisibility({
+		storageKey: 'employee-table-v1',
+		columns: EMPLOYEE_TABLE_COLUMNS
+	})
+
+	const handleExportVisibleCsv = () => {
+		downloadRowsAsCsv({
+			rows: employees?.data ?? [],
+			columns: EMPLOYEE_CSV_COLUMNS,
+			filenamePrefix: 'empleados'
+		})
+	}
 
 	const SkeletonFallback = useMemo(() => {
 		return Array.from({
@@ -82,109 +115,138 @@ export const TableEmployeeWrapper = memo(function ({
 					pageNumber={query.pageNumber}
 					defaultPageSize={EmployeeGetByCriteria.defaultPageSize}
 					actions={
-						<TableResetWidthsButton
-							visible={hasCustomWidths}
-							onReset={resetAllWidths}
-						/>
+						<>
+							<TableExportCsvButton
+								disabled={!employees?.data?.length}
+								onClick={handleExportVisibleCsv}
+							/>
+							<TableColumnVisibilityMenu
+								columns={visibilityColumns}
+								isColumnVisible={isColumnVisible}
+								toggleColumn={toggleColumn}
+								resetColumns={resetColumns}
+								hiddenCount={hiddenCount}
+							/>
+							<TableResetWidthsButton
+								visible={hasCustomWidths}
+								onReset={resetAllWidths}
+							/>
+						</>
 					}
 				/>
 				<div className="w-full overflow-x-auto rounded-lg">
 					<Table resizable>
 						<TableHeader>
 							<TableRow>
-								<TableHead
-									aria-colindex={1}
-									{...getResizeProps('employeeCode', 'Cod. Empleado')}
-									handleSort={eventManager(handleSort)}
-									orderBy={query.orderBy}
-									orderType={query.orderType}
-									orderByField="employeeCode"
-									size="xxSmall"
-									className="hidden xl:table-cell"
-								>
-									Cod. Empleado
-								</TableHead>
-								<TableHead
-									aria-colindex={2}
-									{...getResizeProps('userName', 'Usuario')}
-									handleSort={eventManager(handleSort)}
-									orderBy={query.orderBy}
-									orderType={query.orderType}
-									orderByField="userName"
-									size="small"
-								>
-									Usuario
-								</TableHead>
-								<TableHead
-									aria-colindex={3}
-									{...getResizeProps('name', 'Nombres')}
-									handleSort={eventManager(handleSort)}
-									orderBy={query.orderBy}
-									orderType={query.orderType}
-									orderByField="name"
-									size="small"
-									className="1md:table-cell hidden"
-								>
-									Nombres
-								</TableHead>
-								<TableHead
-									aria-colindex={4}
-									{...getResizeProps('lastName', 'Apellidos')}
-									handleSort={eventManager(handleSort)}
-									orderBy={query.orderBy}
-									orderType={query.orderType}
-									orderByField="lastName"
-									size="small"
-									className="1md:table-cell hidden"
-								>
-									Apellidos
-								</TableHead>
-								<TableHead
-									aria-colindex={5}
-									{...getResizeProps('unidadId', 'Unidad Organizativa')}
-									handleSort={eventManager(handleSort)}
-									orderBy={query.orderBy}
-									orderType={query.orderType}
-									orderByField="unidadId"
-									size="xLarge"
-									className="hidden lg:table-cell"
-								>
-									Unidad Organizativa
-								</TableHead>
-								<TableHead
-									aria-colindex={6}
-									{...getResizeProps('cargoId', 'Cargo')}
-									handleSort={eventManager(handleSort)}
-									orderBy={query.orderBy}
-									orderType={query.orderType}
-									orderByField="cargoId"
-									size="xLarge"
-									className="hidden xl:table-cell"
-								>
-									Cargo
-								</TableHead>
-								<TableHead
-									aria-colindex={7}
-									{...getResizeProps('phone', 'Teléfono')}
-									handleSort={eventManager(handleSort)}
-									orderBy={query.orderBy}
-									orderType={query.orderType}
-									orderByField="phone"
-									size="small"
-								>
-									Teléfono
-								</TableHead>
-								<TableHead
-									aria-colindex={8}
-									{...getResizeProps('extension', 'Extensión')}
-									handleSort={eventManager(handleSort)}
-									orderBy={query.orderBy}
-									orderType={query.orderType}
-									orderByField="extension"
-									size="small"
-								>
-									Extensión
-								</TableHead>
+								{isColumnVisible('employeeCode') && (
+									<TableHead
+										aria-colindex={1}
+										{...getResizeProps('employeeCode', 'Cod. Empleado')}
+										handleSort={eventManager(handleSort)}
+										orderBy={query.orderBy}
+										orderType={query.orderType}
+										orderByField="employeeCode"
+										size="xxSmall"
+										className="hidden xl:table-cell"
+									>
+										Cod. Empleado
+									</TableHead>
+								)}
+								{isColumnVisible('userName') && (
+									<TableHead
+										aria-colindex={2}
+										{...getResizeProps('userName', 'Usuario')}
+										handleSort={eventManager(handleSort)}
+										orderBy={query.orderBy}
+										orderType={query.orderType}
+										orderByField="userName"
+										size="small"
+									>
+										Usuario
+									</TableHead>
+								)}
+								{isColumnVisible('name') && (
+									<TableHead
+										aria-colindex={3}
+										{...getResizeProps('name', 'Nombres')}
+										handleSort={eventManager(handleSort)}
+										orderBy={query.orderBy}
+										orderType={query.orderType}
+										orderByField="name"
+										size="small"
+										className="1md:table-cell hidden"
+									>
+										Nombres
+									</TableHead>
+								)}
+								{isColumnVisible('lastName') && (
+									<TableHead
+										aria-colindex={4}
+										{...getResizeProps('lastName', 'Apellidos')}
+										handleSort={eventManager(handleSort)}
+										orderBy={query.orderBy}
+										orderType={query.orderType}
+										orderByField="lastName"
+										size="small"
+										className="1md:table-cell hidden"
+									>
+										Apellidos
+									</TableHead>
+								)}
+								{isColumnVisible('unidadId') && (
+									<TableHead
+										aria-colindex={5}
+										{...getResizeProps('unidadId', 'Unidad Organizativa')}
+										handleSort={eventManager(handleSort)}
+										orderBy={query.orderBy}
+										orderType={query.orderType}
+										orderByField="unidadId"
+										size="xLarge"
+										className="hidden lg:table-cell"
+									>
+										Unidad Organizativa
+									</TableHead>
+								)}
+								{isColumnVisible('cargoId') && (
+									<TableHead
+										aria-colindex={6}
+										{...getResizeProps('cargoId', 'Cargo')}
+										handleSort={eventManager(handleSort)}
+										orderBy={query.orderBy}
+										orderType={query.orderType}
+										orderByField="cargoId"
+										size="xLarge"
+										className="hidden xl:table-cell"
+									>
+										Cargo
+									</TableHead>
+								)}
+								{isColumnVisible('phone') && (
+									<TableHead
+										aria-colindex={7}
+										{...getResizeProps('phone', 'Teléfono')}
+										handleSort={eventManager(handleSort)}
+										orderBy={query.orderBy}
+										orderType={query.orderType}
+										orderByField="phone"
+										size="small"
+									>
+										Teléfono
+									</TableHead>
+								)}
+								{isColumnVisible('extension') && (
+									<TableHead
+										aria-colindex={8}
+										{...getResizeProps('extension', 'Extensión')}
+										handleSort={eventManager(handleSort)}
+										orderBy={query.orderBy}
+										orderType={query.orderType}
+										orderByField="extension"
+										size="small"
+									>
+										Extensión
+									</TableHead>
+								)}
 								<TableHead aria-colindex={9} isTab size="xSmall" width={64}>
 									<span className="sr-only">Acciones</span>
 								</TableHead>
@@ -195,9 +257,11 @@ export const TableEmployeeWrapper = memo(function ({
 								{isLoading && SkeletonFallback}
 
 								{employees !== undefined && (
-									<Suspense fallback={SkeletonFallback}>
-										<TableEmployees isError={isError} employees={employees.data} />
-									</Suspense>
+									<TableEmployees
+										isError={isError}
+										employees={employees.data}
+										isColumnVisible={isColumnVisible}
+									/>
 								)}
 							</>
 						</TableBody>

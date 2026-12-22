@@ -1,40 +1,16 @@
-import { lazy, useMemo } from 'react'
+import { useMemo } from 'react'
 import { getRelativeTime } from '@/shared/lib/utils/getRelativeTime'
 import { formatDateToUTC } from '@/shared/lib/utils/formatDateToUTC'
 import { CategoryOptionsName } from '@/entities/category/domain/entity/CategoryOptionsName'
+import { DetailModalWrapper } from '@/shared/ui/DescriptionList/DetailModalWrapper'
+import { DetailModalHeader } from '@/shared/ui/DescriptionList/DetailModalHeader'
+import { DetailModalContent } from '@/shared/ui/DescriptionList/DetailModalContent'
+import { DetailItem } from '@/shared/ui/DescriptionList/DetailItem'
+import { CardDetail } from '@/shared/ui/DescriptionList/CardDetail'
+import { Icon } from '@/shared/ui/icon/Icon'
+import { ShipmentModalTitle } from './ShipmentModalTitle'
+import { DeviceSummaryCard } from '@/entities/shipment/infra/ui/DeviceSummaryCard'
 import { type ShipmentDto } from '../../domain/dto/Shipment.dto'
-
-const DetailModalWrapper = lazy(() =>
-	import('@/shared/ui/DescriptionList/DetailModalWrapper').then(m => ({
-		default: m.DetailModalWrapper
-	}))
-)
-const DetailModalHeader = lazy(() =>
-	import('@/shared/ui/DescriptionList/DetailModalHeader').then(m => ({
-		default: m.DetailModalHeader
-	}))
-)
-const DetailModalContent = lazy(() =>
-	import('@/shared/ui/DescriptionList/DetailModalContent').then(m => ({
-		default: m.DetailModalContent
-	}))
-)
-const ShipmentModalTitle = lazy(() =>
-	import('./ShipmentModalTitle').then(m => ({ default: m.ShipmentModalTitle }))
-)
-const DetailItem = lazy(() =>
-	import('@/shared/ui/DescriptionList/DetailItem').then(m => ({ default: m.DetailItem }))
-)
-const CardDetail = lazy(() =>
-	import('@/shared/ui/DescriptionList/CardDetail').then(m => ({ default: m.CardDetail }))
-)
-const Icon = lazy(() => import('@/shared/ui/icon/Icon').then(m => ({ default: m.Icon })))
-
-const DeviceSummaryCard = lazy(() =>
-	import('@/entities/shipment/infra/ui/DeviceSummaryCard').then(m => ({
-		default: m.DeviceSummaryCard
-	}))
-)
 
 interface DetailsShipmentModalProps {
 	shipment: ShipmentDto

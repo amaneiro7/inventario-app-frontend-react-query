@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { ModelGetAllService } from '@/entities/model/models/infra/service/modelGetAll.service'
 import { ModelGetByCriteria } from '@/entities/model/models/application/ModelGetByCriteria'
 import { type ModelFilters } from '@/entities/model/models/application/CreateModelsQueryParams'
@@ -36,7 +36,8 @@ export const useGetAllModel = ({ query, refetchInterval }: UseGetAllModelProps) 
 		// --- 3. Usamos la prop en lugar del valor fijo ---
 		// Si refetchInterval no se pasa en las props, será `undefined`,
 		// y React Query lo interpretará como "no refetchear", lo cual es un comportamiento seguro.
-		refetchInterval
+		refetchInterval,
+		placeholderData: keepPreviousData
 	})
 
 	return {

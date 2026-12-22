@@ -1,6 +1,5 @@
 import { lazy, memo, Suspense } from 'react'
 import { TabsContent } from '@/shared/ui/Tabs'
-import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
 import { TableSkeleton } from '@/widgets/tables/TableSkeleton'
 import type { EvaluationHardwareDashboardResponse } from '@/entities/devices/deviceEvaluation/domain/dto/EvaluationHardwareDashboard.dto'
@@ -48,13 +47,8 @@ export const EvaluationHardwareDashboardTabsContent = memo(
 			<>
 				<TabsContent value="table" className="mt-4">
 					<ErrorBoundary
-						fallback={({ onReset }) => (
-							<WidgetErrorFallback
-								onReset={onReset}
-								variant="default"
-								message="No se pudo cargar la tabla de evaluación de hardware."
-							/>
-						)}
+						fallbackMessage="No se pudo cargar la tabla de evaluación de hardware."
+					fallbackVariant="default"
 					>
 						<Suspense fallback={<TableSkeleton withTab howManyTabs={3} />}>
 							<EvaluationHardwareContainer
@@ -73,13 +67,8 @@ export const EvaluationHardwareDashboardTabsContent = memo(
 				{/* Grafico */}
 				<TabsContent value="chart" className="mt-4">
 					<ErrorBoundary
-						fallback={({ onReset }) => (
-							<WidgetErrorFallback
-								onReset={onReset}
-								variant="default"
-								message="No se pudo cargar el gráfico de compatibilidad."
-							/>
-						)}
+						fallbackMessage="No se pudo cargar el gráfico de compatibilidad."
+					fallbackVariant="default"
 					>
 						<EvaluationHardwareChart
 							summary={data?.summary}

@@ -30,6 +30,10 @@ export function useCreateLocation(defaultState?: DefaultLocation) {
 		formData,
 		errors,
 		hasChanges,
+		hasDraft,
+		draftSavedAt,
+		restoreDraft,
+		discardDraft,
 		isSubmitting,
 		required,
 		disabled,
@@ -41,7 +45,9 @@ export function useCreateLocation(defaultState?: DefaultLocation) {
 		reducer: locationFormReducer,
 		initialData,
 		saveFn: locationSaveFn,
-		refreshInitialData
+		refreshInitialData,
+		enableDraft: true,
+		isLoading
 	})
 
 	const handleSite = useCallback(
@@ -61,6 +67,10 @@ export function useCreateLocation(defaultState?: DefaultLocation) {
 		isSubmitting,
 		isNotFound,
 		hasChanges,
+		hasDraft,
+		draftSavedAt,
+		restoreDraft,
+		discardDraft,
 		required,
 		disabled,
 		submitError,

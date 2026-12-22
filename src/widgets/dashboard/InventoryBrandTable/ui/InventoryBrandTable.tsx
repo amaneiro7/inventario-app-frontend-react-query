@@ -3,13 +3,21 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/sha
 import { useComputerCountBrandDashboardFilter } from '@/entities/devices/dashboard/infra/hooks/useComputerCountBrandDashboardFilters'
 import { MainInventoryBrandTableFilter } from './MainInventoryBrandTableFilter'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
-import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
 import { FilterSection } from '@/shared/ui/FilterSection'
 import { PrimaryFilterSkeleton } from '@/widgets/tables/PrimaryFilterSkeleton'
 import { InventoryBrandContainer } from './InventoryBrandContainer'
 
 export const InventoryBrandTable = memo(() => {
-	const { cleanFilters, handlePageSize, handlePageClick, handleSort, handleChange,handleMultipleChange, ...query } =
+	const {
+		cleanFilters,
+		handlePageSize,
+		handlePageClick,
+		handleSort,
+		handleChange,
+		handleMultipleChange: _handleMultipleChange,
+		applySavedFilters: _applySavedFilters,
+		...query
+	} =
 		useComputerCountBrandDashboardFilter()
 
 	return (
@@ -22,13 +30,8 @@ export const InventoryBrandTable = memo(() => {
 			</CardHeader>
 			<CardContent className="flex flex-col justify-center">
 				<ErrorBoundary
-					fallback={({ onReset }) => (
-						<WidgetErrorFallback
-							onReset={onReset}
-							variant="default"
-							message="No se pudieron cargar los filrtros."
-						/>
-					)}
+					fallbackMessage="No se pudieron cargar los filrtros."
+					fallbackVariant="default"
 				>
 					<FilterSection>
 						<Suspense fallback={<PrimaryFilterSkeleton inputQuantity={4} />}>

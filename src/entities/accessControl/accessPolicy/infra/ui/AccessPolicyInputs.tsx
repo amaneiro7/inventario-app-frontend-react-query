@@ -1,43 +1,18 @@
-import { lazy, memo } from 'react'
+import { memo } from 'react'
 import { Input } from '@/shared/ui/Input/Input'
 import { Checkbox } from '@/shared/ui/Checkbox'
 import Typography from '@/shared/ui/Typography'
+import { PermissionGroupTrasnferList } from '@/features/permissions-group-transfer-list/ui/PermissionGroupTransferList'
+import { CategoryTransferList } from '@/entities/category/infra/ui/CategoryTransferList'
+import { RoleCombobox } from '@/entities/role/infra/ui/RoleComboBox'
+import { CargoCombobox } from '@/entities/employee/cargo/infra/ui/CargoComboBox'
+import { UnidadCombobox } from '@/entities/employee/unidad/infra/ui/UnidadComboBox'
+import { HelpTooltip } from '@/shared/ui/HelpTooltip'
 import {
 	type AccessPolicyErrors,
 	type Action,
 	type DefaultAccessPolicy
 } from '@/entities/accessControl/accessPolicy/infra/reducers/accessPolicyFormReducer'
-
-const PermissionGroupTrasnferList = lazy(() =>
-	import('@/features/permissions-group-transfer-list/ui/PermissionGroupTransferList').then(m => ({
-		default: m.PermissionGroupTrasnferList
-	}))
-)
-const CategoryTransferList = lazy(() =>
-	import('@/entities/category/infra/ui/CategoryTransferList').then(m => ({
-		default: m.CategoryTransferList
-	}))
-)
-
-const RoleCombobox = lazy(() =>
-	import('@/entities/role/infra/ui/RoleComboBox').then(m => ({
-		default: m.RoleCombobox
-	}))
-)
-
-const CargoCombobox = lazy(() =>
-	import('@/entities/employee/cargo/infra/ui/CargoComboBox').then(m => ({
-		default: m.CargoCombobox
-	}))
-)
-const UnidadCombobox = lazy(() =>
-	import('@/entities/employee/unidad/infra/ui/UnidadComboBox').then(m => ({
-		default: m.UnidadCombobox
-	}))
-)
-const HelpTooltip = lazy(() =>
-	import('@/shared/ui/HelpTooltip').then(m => ({ default: m.HelpTooltip }))
-)
 
 interface AccessPolicyInputsProps {
 	formData: DefaultAccessPolicy

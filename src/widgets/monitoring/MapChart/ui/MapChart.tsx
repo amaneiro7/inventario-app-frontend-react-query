@@ -4,7 +4,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/sha
 import { MapChartStates } from '@/widgets/monitoring/MapChart/ui/MapChartState'
 import { useVenezuelaTopoJson } from '../utils/useVenezuelaTopoJson'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
-import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
 import { StateDetailsPanelSkeleton } from './StateDetailsPanelSkeleton'
 import { MapChartSkeleton } from './MapChartSkeleton'
 
@@ -71,13 +70,8 @@ export const MapChart = memo(() => {
 					</MapChartStates>
 				</section>
 				<ErrorBoundary
-					fallback={({ onReset }) => (
-						<WidgetErrorFallback
-							onReset={onReset}
-							variant="default"
-							message="No se pudo cargar los datos."
-						/>
-					)}
+					fallbackMessage="No se pudo cargar los datos."
+					fallbackVariant="default"
 				>
 					<Suspense fallback={<StateDetailsPanelSkeleton />}>
 						<StateDetailsPanel

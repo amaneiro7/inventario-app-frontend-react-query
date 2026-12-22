@@ -1,11 +1,8 @@
-import { lazy, memo } from 'react'
+import { memo } from 'react'
 import { Navigate, useLocation, useOutletContext } from 'react-router-dom'
 import { dashboardIndexPath } from './constants/DASHBOARD_ROUTES_METADATA'
+import { DashboardWrapperRender } from './DashboardWrapperRender'
 import { type RouterMetadata } from './types/metaData'
-
-const DashboardWrapperRender = lazy(() =>
-	import('./DashboardWrapperRender').then(m => ({ default: m.DashboardWrapperRender }))
-)
 
 /**
  * @component DashBoardWrapper

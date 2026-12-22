@@ -8,6 +8,7 @@ import {
 	glpiNavigationGroups,
 	isNavPathActive
 } from '@/app/providers/routes/navigation'
+import { prefetchRoute } from '@/app/providers/routes/routePrefetch'
 import { usePermissionCheck } from '@/features/auth/hook/usePermissionCheck'
 import { titleLogo } from '@/shared/config'
 import { cn } from '@/shared/lib/utils'
@@ -79,6 +80,8 @@ function SidebarContent({
 			to={glpiHomeItem.path}
 			aria-current={isHomeActive ? 'page' : undefined}
 			onClick={isMobile ? onCloseMobile : undefined}
+			onMouseEnter={() => prefetchRoute(glpiHomeItem.path)}
+			onFocus={() => prefetchRoute(glpiHomeItem.path)}
 			className={cn(
 				'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
 				collapsed && !isMobile ? 'justify-center px-2' : '',
@@ -241,6 +244,10 @@ function SidebarContent({
 														onClick={
 															isMobile ? onCloseMobile : undefined
 														}
+														onMouseEnter={() =>
+															prefetchRoute(item.path)
+														}
+														onFocus={() => prefetchRoute(item.path)}
 														className={cn(
 															'flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm transition-colors',
 															active

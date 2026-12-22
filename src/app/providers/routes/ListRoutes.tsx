@@ -24,52 +24,52 @@ export default function ListRoutes() {
 	return (
 		<Routes>
 			<Route element={suspended(ListWrapper)}>
-				<Route index element={suspended(List)} />
+				<Route index element={<List />} />
 				<Route
 					element={
 						<ProtectedByPermissionRoute permission={PERMISSIONS.EMPLOYEES.READ_LIST} />
 					}
 				>
-					<Route path="usuarios" element={suspended(ListEmployee)} />
+					<Route path="usuarios" element={<ListEmployee />} />
 				</Route>
 				<Route
 					element={
 						<ProtectedByPermissionRoute permission={PERMISSIONS.DEVICES.READ_LIST} />
 					}
 				>
-					<Route path="computer" element={suspended(ListComputer)} />
-					<Route path="monitor" element={suspended(ListMonitor)} />
-					<Route path="printer" element={suspended(ListPrinter)} />
-					<Route path="finantialprinter" element={suspended(ListFinantialPrinter)} />
-					<Route path="parts" element={suspended(ListParts)} />
+					<Route path="computer" element={<ListComputer />} />
+					<Route path="monitor" element={<ListMonitor />} />
+					<Route path="printer" element={<ListPrinter />} />
+					<Route path="finantialprinter" element={<ListFinantialPrinter />} />
+					<Route path="parts" element={<ListParts />} />
 				</Route>
 				<Route
 					element={
 						<ProtectedByPermissionRoute permission={PERMISSIONS.MODELS.READ_LIST} />
 					}
 				>
-					<Route path="model" element={suspended(ListModels)} />
+					<Route path="model" element={<ListModels />} />
 				</Route>
 				<Route
 					element={
 						<ProtectedByPermissionRoute permission={PERMISSIONS.LOCATIONS.READ_LIST} />
 					}
 				>
-					<Route path="location" element={suspended(ListSite)} />
+					<Route path="location" element={<ListSite />} />
 				</Route>
 				<Route
 					element={
 						<ProtectedByPermissionRoute permission={PERMISSIONS.HISTORY.READ_LIST} />
 					}
 				>
-					<Route path="history" element={suspended(ListHistory)} />
+					<Route path="history" element={<ListHistory />} />
 				</Route>
 				<Route
 					element={
 						<ProtectedByPermissionRoute permission={PERMISSIONS.SHIPMENTS.READ_LIST} />
 					}
 				>
-					<Route path="shipment" element={suspended(ListShipment)} />
+					<Route path="shipment" element={<ListShipment />} />
 				</Route>
 				<Route
 					element={
@@ -78,7 +78,7 @@ export default function ListRoutes() {
 						/>
 					}
 				>
-					<Route path="access-control" element={suspended(ListAccessControl)} />
+					<Route path="access-control" element={<ListAccessControl />} />
 				</Route>
 				<Route
 					element={
@@ -87,9 +87,9 @@ export default function ListRoutes() {
 						/>
 					}
 				>
-					<Route path="migration-rules" element={suspended(ListMigrationRules)} />
+					<Route path="migration-rules" element={<ListMigrationRules />} />
 				</Route>
-				<Route path="catalogs" element={suspended(ListCatalogs)} />
+				<Route path="catalogs" element={<ListCatalogs />} />
 			</Route>
 		</Routes>
 	)

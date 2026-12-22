@@ -11,8 +11,6 @@ import {
 import { MapLegend } from './MapLegend'
 import { MapLegendTotal } from './MapLegendTotal'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
-import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
-
 const ComposableMap = lazy(() =>
 	import('react-simple-maps').then(m => ({ default: m.ComposableMap }))
 )
@@ -34,13 +32,8 @@ export const VenezuelaMap = memo(
 		return (
 			<div className="border-border relative h-full w-full overflow-hidden rounded-lg border bg-slate-100 shadow-xl dark:bg-slate-900/70">
 				<ErrorBoundary
-					fallback={({ onReset }) => (
-						<WidgetErrorFallback
-							onReset={onReset}
-							variant="default"
-							message="Error al cargar el mapa de Venezuela."
-						/>
-					)}
+					fallbackMessage="Error al cargar el mapa de Venezuela."
+					fallbackVariant="default"
 				>
 					<ComposableMap
 						projection="geoMercator"

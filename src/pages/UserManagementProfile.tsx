@@ -10,8 +10,6 @@ import { UserProfileActions } from '@/features/user-profile-management/ui/UserPr
 import { UserProfileDetails } from '@/features/user-profile-management/ui/UserProfileDetails'
 import { UserProfileButtonActions } from '@/features/user-profile-management/ui/UserProfileButtonActions'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
-import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
-
 const Dialog = lazy(() =>
 	import('@/shared/ui/Modal/Modal').then(m => ({
 		default: m.Dialog
@@ -95,12 +93,7 @@ export default function ManagementProfile() {
 			</DetailsBoxWrapper>
 
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						message="No se pudo abrir el diálogo de confirmación."
-						onReset={onReset}
-					/>
-				)}
+				fallbackMessage="No se pudo abrir el diálogo de confirmación."
 			>
 				<Suspense fallback={null}>
 					<Dialog ref={actionDialogRef}>

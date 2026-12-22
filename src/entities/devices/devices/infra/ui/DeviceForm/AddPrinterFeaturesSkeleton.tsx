@@ -1,3 +1,3 @@
-export const AddPrinterFeaturesSkeleton = () => (
-	<div className="mb-5 h-10 animate-pulse rounded bg-gray-200" />
-)
+import { InputSkeleton } from '@/shared/ui/skeletons/InputSkeleton'
+
+export const AddPrinterFeaturesSkeleton = () => <InputSkeleton withHelpTooltip />

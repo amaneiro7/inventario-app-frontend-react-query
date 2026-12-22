@@ -10,6 +10,7 @@ import { PageTitle } from '@/shared/ui/PageTitle'
 import { Seo } from '@/shared/ui/Seo'
 import { DynamicBreadcrumb } from '@/shared/ui/DynamicBreadcrumb'
 import { DetailsWrapper } from '@/shared/ui/DetailsWrapper/DetailsWrapper'
+import { Loading } from '@/shared/ui/Loading'
 
 export const MonitoringWrapperRender = ({
 	isMonitoringBaseIndex,
@@ -47,7 +48,7 @@ export const MonitoringWrapperRender = ({
 			<PageTitle title={title} />
 			<DetailsWrapper>
 				<ErrorBoundary>
-					<Suspense>
+					<Suspense fallback={<Loading />}>
 						<Outlet context={permittedSubRoutes} />
 					</Suspense>
 				</ErrorBoundary>

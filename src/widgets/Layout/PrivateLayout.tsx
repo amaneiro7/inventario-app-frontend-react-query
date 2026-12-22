@@ -5,6 +5,7 @@ import {
 	type NavigationLayoutMode
 } from '@/shared/config/navigationLayout'
 import { TooltipProvider } from '@/shared/ui/Tooltip'
+import { NetworkStatusBanner } from './NetworkStatusBanner'
 
 const Sidebar = lazy(() => import('./Sidebar').then(m => ({ default: m.Sidebar })))
 const Header = lazy(() => import('./Header').then(m => ({ default: m.Header })))
@@ -73,7 +74,10 @@ export const PrivateLayout = memo(
 						<LegacyHeader />
 					</Suspense>
 					<Suspense fallback={<main className="bg-background flex flex-1" />}>
-						<Main className="md:w-[calc(100vw-1rem)]">{children}</Main>
+						<Main className="md:w-[calc(100vw-1rem)]">
+							<NetworkStatusBanner />
+							{children}
+						</Main>
 					</Suspense>
 					<Suspense
 						fallback={<footer className="h-8 min-h-8 bg-slate-700 dark:bg-slate-950" />}
@@ -125,7 +129,10 @@ export const PrivateLayout = memo(
 						</Suspense>
 
 						<Suspense fallback={<main className="bg-background flex flex-1" />}>
-							<Main>{children}</Main>
+							<Main>
+								<NetworkStatusBanner />
+								{children}
+							</Main>
 						</Suspense>
 
 						<Suspense

@@ -1,7 +1,6 @@
 import { lazy, memo, Suspense } from 'react'
 import { useGetAllDeviceMonitorings } from '@/entities/devices/deviceMonitoring/infra/hook/useGetAllDeviceMonitoring'
 import { TabsContent } from '@/shared/ui/Tabs'
-import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
 import { MonitoringMapSkeleton } from '../../Shared/ui/MonitoringMapSkeleton'
 import { TableSkeleton } from '@/widgets/tables/TableSkeleton'
@@ -42,13 +41,8 @@ export const DeviceMonitoringTabsContent = memo(
 			<>
 				<TabsContent value="table" className="mt-4">
 					<ErrorBoundary
-						fallback={({ onReset }) => (
-							<WidgetErrorFallback
-								onReset={onReset}
-								variant="default"
-								message="No se pudo cargar el grafico de conectividad."
-							/>
-						)}
+						fallbackMessage="No se pudo cargar el grafico de conectividad."
+					fallbackVariant="default"
 					>
 						<Suspense fallback={<TableSkeleton withTab howManyTabs={3} />}>
 							<DeviceMonitoringContainer
@@ -66,13 +60,8 @@ export const DeviceMonitoringTabsContent = memo(
 				</TabsContent>
 				<TabsContent value="map" className="mt-4">
 					<ErrorBoundary
-						fallback={({ onReset }) => (
-							<WidgetErrorFallback
-								onReset={onReset}
-								variant="default"
-								message="No se pudo cargar la tabla de datos."
-							/>
-						)}
+						fallbackMessage="No se pudo cargar la tabla de datos."
+					fallbackVariant="default"
 					>
 						<section className="bg-muted/20 relative flex min-h-100 flex-col justify-between rounded-lg border p-4">
 							<Suspense
@@ -93,13 +82,8 @@ export const DeviceMonitoringTabsContent = memo(
 				</TabsContent>
 				<TabsContent value="chart" className="mt-4">
 					<ErrorBoundary
-						fallback={({ onReset }) => (
-							<WidgetErrorFallback
-								onReset={onReset}
-								variant="default"
-								message="No se pudo cargar el mapa de datos."
-							/>
-						)}
+						fallbackMessage="No se pudo cargar el mapa de datos."
+					fallbackVariant="default"
 					>
 						<DeviceMonitoringChart query={query} />
 					</ErrorBoundary>

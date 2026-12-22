@@ -1,6 +1,5 @@
 import { useCallback, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { useAuthStore } from '@/features/auth/model/useAuthStore'
-import { usePrevious } from '@/shared/lib/hooks/usePrevious'
 import { queryClient } from '@/shared/lib/queryClient'
 import { useGetAllAppSettings } from './useGetAllAppSettings'
 import { initialAppSettingsState, appSettingsFormReducer } from '../reducers/AppSettingsFormReducer'
@@ -29,7 +28,6 @@ export function useUpdateAppSettings() {
 	}, [events])
 
 	const { data: initialSettings, isLoading } = useGetAllAppSettings()
-	const prevState = usePrevious(initialSettings)
 	const [{ errors, settings }, dispatch] = useReducer(
 		appSettingsFormReducer,
 		initialAppSettingsState
@@ -60,9 +58,9 @@ export function useUpdateAppSettings() {
 	const resetForm = useCallback(() => {
 		dispatch({
 			type: 'reset',
-			payload: { settings: structuredClone(prevState ?? initialSettings ?? []) }
+			payload: { settings: structuredClone(initialSettings ?? []) }
 		})
-	}, [prevState, initialSettings])
+	}, [initialSettings])
 
 	const handleChange = useCallback((key: string, value: string, type: SettingsTypeEnum) => {
 		dispatch({ type: 'update_setting_value', payload: { key, value, type } })

@@ -16,7 +16,8 @@ const getAll = new RoleGetByCriteria(repository)
 export const useGetAllRoles = (query: RoleFilters) => {
 	const { isLoading, refetch, isError, data } = useQuery({
 		queryKey: ['roles', query],
-		queryFn: () => getAll.search(query)
+		queryFn: () => getAll.search(query),
+		staleTime: Infinity
 	})
 
 	return {

@@ -65,6 +65,7 @@ interface MainEmployeeInfoProps {
 	handleChange: (name: Action['type'], value: any) => void
 	isLoading: boolean
 	canEdit: boolean
+	canEditImmutableFields?: boolean
 }
 
 /**
@@ -112,6 +113,7 @@ export const MainEmployeeInfo = memo(
 		typeError,
 		isLoading,
 		canEdit,
+		canEditImmutableFields = false,
 		handleChange
 	}: MainEmployeeInfoProps) => {
 		const nacionalities = useMemo(() => {
@@ -124,18 +126,25 @@ export const MainEmployeeInfo = memo(
 		)
 
 		const isModeEdit = mode === 'edit'
+		const lockImmutableFields = isModeEdit && !canEditImmutableFields
+
+		const isUserNameReadonly = !canEdit || lockImmutableFields
 
 		const isEmployeeCodeReadonly = useMemo(() => {
-			return !canEdit || (isModeEdit && !isInitialEmployeeCodeEmpty)
-		}, [isModeEdit, canEdit, isInitialEmployeeCodeEmpty])
+			return !canEdit || (lockImmutableFields && !isInitialEmployeeCodeEmpty)
+		}, [lockImmutableFields, canEdit, isInitialEmployeeCodeEmpty])
 
 		const isCedulaReadonly = useMemo(() => {
-			return !canEdit || (isModeEdit && !isInitialCedulaEmpty)
-		}, [isModeEdit, canEdit, isInitialCedulaEmpty])
+			return !canEdit || (lockImmutableFields && !isInitialCedulaEmpty)
+		}, [lockImmutableFields, canEdit, isInitialCedulaEmpty])
 
 		const isNationalityReadonly = useMemo(() => {
-			return !canEdit || nationalityDisabled || (isModeEdit && !isInitialNationalityEmpty)
-		}, [isModeEdit, canEdit, nationalityDisabled, isInitialNationalityEmpty])
+			return (
+				!canEdit ||
+				nationalityDisabled ||
+				(lockImmutableFields && !isInitialNationalityEmpty)
+			)
+		}, [lockImmutableFields, canEdit, nationalityDisabled, isInitialNationalityEmpty])
 
 		return (
 			<div className="flex flex-col gap-2 rounded-lg border border-gray-400 p-8 pt-4">
@@ -152,13 +161,13 @@ export const MainEmployeeInfo = memo(
 							handleChange('userName', e.target.value)
 						}
 						isLoading={isLoading}
-						readOnly={isModeEdit || !canEdit}
+						readOnly={isUserNameReadonly}
 						error={!!userNameError}
 						errorMessage={userNameError}
 						required={userNameRequired}
 						disabled={userNameDisabled}
 					/>
-					<HelpTooltip text="Nombre de usuario único en el dominio corporativo (no editable tras la creación)." />
+					<HelpTooltip text="Nombre de usuario único en el dominio corporativo (requiere permiso especial para modificarse tras la creación)." />
 				</div>
 				<div className="flex items-start gap-2">
 					<EmployeeTypeCombobox

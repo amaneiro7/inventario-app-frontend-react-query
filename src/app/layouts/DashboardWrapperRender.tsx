@@ -8,6 +8,7 @@ import { usePermittedSubRoutes } from './model/usePermittedSubRoutes'
 import { PageTitle } from '@/shared/ui/PageTitle'
 import { DynamicBreadcrumb } from '@/shared/ui/DynamicBreadcrumb'
 import { Seo } from '@/shared/ui/Seo'
+import { InventoryOverviewSkeleton } from '@/widgets/dashboard/InventoryOverview/ui/InventoryOverviewSkeleton'
 
 export const DashboardWrapperRender = memo(
 	({
@@ -45,7 +46,7 @@ export const DashboardWrapperRender = memo(
 				<Seo title={title} description={description} />
 				<DynamicBreadcrumb segments={breadcrumbSegments} />
 				<PageTitle title={title} />
-				<Suspense fallback={<div>Cargando...</div>}>
+				<Suspense fallback={<InventoryOverviewSkeleton />}>
 					<Outlet context={permittedSubRoutes} />
 				</Suspense>
 			</>

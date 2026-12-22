@@ -3,8 +3,6 @@ import { Outlet, useLocation } from 'react-router-dom'
 
 import { InputFallback } from '@/shared/ui/Loading/InputFallback'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
-import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
-
 import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
 import { DetailsWrapper } from '@/shared/ui/DetailsWrapper/DetailsWrapper'
 import Typography from '@/shared/ui/Typography'
@@ -79,13 +77,8 @@ export default function UserManagement() {
 					</Typography>
 
 					<ErrorBoundary
-						fallback={({ onReset }) => (
-							<WidgetErrorFallback
-								message="La sección de búsqueda no está disponible."
-								onReset={onReset}
-								variant="compact"
-							/>
-						)}
+						fallbackMessage="La sección de búsqueda no está disponible."
+					fallbackVariant="compact"
 					>
 						<SearchSection
 							url="/user-management/register"
@@ -100,12 +93,7 @@ export default function UserManagement() {
 					</ErrorBoundary>
 				</DetailsBoxWrapper>
 				<ErrorBoundary
-					fallback={({ onReset }) => (
-						<WidgetErrorFallback
-							message="Ocurrió un error al cargar el contenido."
-							onReset={onReset}
-						/>
-					)}
+					fallbackMessage="Ocurrió un error al cargar el contenido."
 				>
 					<Outlet />
 				</ErrorBoundary>

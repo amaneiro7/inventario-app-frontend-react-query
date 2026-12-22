@@ -21,7 +21,8 @@ export const useGetAllBrands = (query: BrandFilters) => {
 	const getAll = useMemo(() => new BrandGetByCriteria(repository), [repository])
 	const { isLoading, refetch, isError, data } = useQuery({
 		queryKey: ['brands', query],
-		queryFn: () => getAll.search(query)
+		queryFn: () => getAll.search(query),
+		staleTime: 1000 * 60 * 10
 	})
 
 	return {

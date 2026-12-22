@@ -1,7 +1,6 @@
 import { lazy, memo } from 'react'
 import { HardDrive } from 'lucide-react'
 import { useHardDriveAnalysis } from '../model/useHardDriveAnalysis'
-import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
 import { type ComputerDashboardDto } from '@/entities/devices/dashboard/domain/dto/ComputerDashboard.dto'
 
@@ -23,12 +22,7 @@ export const HardDriveAnalysis: React.FC<HardDriveAnalysisProps> = memo(({ data 
 	return (
 		<div className="grid grid-cols-[repeat(auto-fit,minmax(550px,1fr))] gap-4">
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						message="Error al cargar el análisis de tipos de disco duro."
-						onReset={onReset}
-					/>
-				)}
+				fallbackMessage="Error al cargar el análisis de tipos de disco duro."
 			>
 				<PieCard
 					data={typeData}
@@ -40,12 +34,7 @@ export const HardDriveAnalysis: React.FC<HardDriveAnalysisProps> = memo(({ data 
 				/>
 			</ErrorBoundary>
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						message="Error al cargar el análisis de capacidad de disco duro."
-						onReset={onReset}
-					/>
-				)}
+				fallbackMessage="Error al cargar el análisis de capacidad de disco duro."
 			>
 				<PieCard
 					data={data}
@@ -57,12 +46,7 @@ export const HardDriveAnalysis: React.FC<HardDriveAnalysisProps> = memo(({ data 
 				/>
 			</ErrorBoundary>
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						message="Error al cargar la distribución por tipo de disco duro."
-						onReset={onReset}
-					/>
-				)}
+				fallbackMessage="Error al cargar la distribución por tipo de disco duro."
 			>
 				<DistributionByHDDType
 					barHeight={barHeight}

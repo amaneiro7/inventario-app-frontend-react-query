@@ -1,43 +1,21 @@
-import { lazy, Suspense } from 'react'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
-import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
 import { usePermissionGroupFilter } from '../hooks/usePermissionGroupFilter'
-import { ButtonSectionSkeleton } from '@/shared/ui/ButttonSection/ButtonSectionSkeleton'
 import { useNavigate } from 'react-router-dom'
-import { TableSkeleton } from '@/widgets/tables/TableSkeleton'
 import { PermissionGroupDataWrapper } from './PermissionGroupDataWrapper'
-
-const PermissionGroupFilter = lazy(() =>
-	import('./PermissionGroupFilter').then(m => ({ default: m.PermissionGroupFilter }))
-)
-
-const DetailsBoxWrapper = lazy(() =>
-	import('@/shared/ui/DetailsWrapper/DetailsBoxWrapper').then(m => ({
-		default: m.DetailsBoxWrapper
-	}))
-)
-const FilterSection = lazy(() =>
-	import('@/shared/ui/FilterSection').then(m => ({ default: m.FilterSection }))
-)
-
-const ButtonSection = lazy(() =>
-	import('@/shared/ui/ButttonSection/ButtonSection').then(m => ({ default: m.ButtonSection }))
-)
+import { PermissionGroupFilter } from './PermissionGroupFilter'
+import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
+import { FilterSection } from '@/shared/ui/FilterSection'
+import { ButtonSection } from '@/shared/ui/ButttonSection/ButtonSection'
 
 export const PermissionGroupList = () => {
 	const navigate = useNavigate()
-	const { cleanFilters, handlePageSize, handlePageClick, handleSort, handleChange,handleMultipleChange, ...query } =
+	const { cleanFilters, handlePageSize, handlePageClick, handleSort, handleChange, handleMultipleChange: _handleMultipleChange, applySavedFilters: _applySavedFilters, ...query } =
 		usePermissionGroupFilter()
 	return (
 		<>
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						onReset={onReset}
-						variant="default"
-						message="Error al cargar los filtros."
-					/>
-				)}
+				fallbackMessage="Error al cargar los filtros."
+				fallbackVariant="default"
 			>
 				<DetailsBoxWrapper>
 					<FilterSection>
@@ -48,34 +26,25 @@ export const PermissionGroupList = () => {
 							permissionId={query.permissionId}
 						/>
 					</FilterSection>
-					<Suspense fallback={<ButtonSectionSkeleton />}>
-						<ButtonSection
-							handleClear={cleanFilters}
-							handleAdd={() => {
-								navigate('/form/permission-groups/add')
-							}}
-						/>
-					</Suspense>
+					<ButtonSection
+						handleClear={cleanFilters}
+						handleAdd={() => {
+							navigate('/form/permission-groups/add')
+						}}
+					/>
 				</DetailsBoxWrapper>
 			</ErrorBoundary>
 			<ErrorBoundary
-				fallback={({ onReset }) => (
-					<WidgetErrorFallback
-						onReset={onReset}
-						variant="default"
-						message="No se pudo cargar la tabla de datos."
-					/>
-				)}
+				fallbackMessage="No se pudo cargar la tabla de datos."
+				fallbackVariant="default"
 			>
-				<Suspense fallback={<TableSkeleton />}>
-					<PermissionGroupDataWrapper
-						handleChange={handleChange}
-						handlePageSize={handlePageSize}
-						handlePageClick={handlePageClick}
-						handleSort={handleSort}
-						query={query}
-					/>
-				</Suspense>
+				<PermissionGroupDataWrapper
+					handleChange={handleChange}
+					handlePageSize={handlePageSize}
+					handlePageClick={handlePageClick}
+					handleSort={handleSort}
+					query={query}
+				/>
 			</ErrorBoundary>
 		</>
 	)

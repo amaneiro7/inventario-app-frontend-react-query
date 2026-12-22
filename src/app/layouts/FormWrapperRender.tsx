@@ -9,7 +9,7 @@ import { PageTitle } from '@/shared/ui/PageTitle'
 import { DetailsWrapper } from '@/shared/ui/DetailsWrapper/DetailsWrapper'
 import { Seo } from '@/shared/ui/Seo'
 import { DynamicBreadcrumb } from '@/shared/ui/DynamicBreadcrumb'
-import { Loading } from '@/shared/ui/Loading'
+import { FormSkeletonLayout } from '@/widgets/FormContainer/FormSkeletonLayout'
 
 export const FormWrapperRender = ({
 	isFormIndex,
@@ -69,7 +69,7 @@ export const FormWrapperRender = ({
 			<PageTitle title={title} />
 			<DetailsWrapper>
 				<ErrorBoundary>
-					<Suspense fallback={<Loading />}>
+					<Suspense fallback={<FormSkeletonLayout />}>
 						<Outlet context={permittedSubRoutes} />
 					</Suspense>
 				</ErrorBoundary>

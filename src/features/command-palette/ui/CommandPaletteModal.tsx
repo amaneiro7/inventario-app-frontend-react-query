@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import {
 	ArrowRight,
+	Bookmark,
 	Clock,
 	Compass,
 	CornerDownLeft,
@@ -26,9 +27,14 @@ import { useGetAllEmployees } from '@/entities/employee/employee/infra/hook/useG
 import {
 	buildNavigationCommands,
 	filterNavigationCommands,
+	normalizeSearchText,
 	pushRecentPath,
 	readRecentPaths
 } from '../model/commandCatalog'
+import {
+	buildSavedViewUrl,
+	readAllSavedFilterViews
+} from '@/features/saved-filters/model/savedFiltersStorage'
 
 interface CommandPaletteModalProps {
 	onClose: () => void
@@ -43,6 +49,15 @@ type PaletteEntry =
 			badge: string
 			path: string
 			trackRecent: true
+	  }
+	| {
+			key: string
+			group: 'savedView'
+			title: string
+			subtitle: string
+			badge: string
+			path: string
+			trackRecent: false
 	  }
 	| {
 			key: string
@@ -73,6 +88,7 @@ type PaletteEntry =
 
 const SECTION_LABELS: Record<PaletteEntry['group'], string> = {
 	recent: 'Recientes',
+	savedView: 'Vistas Guardadas',
 	route: 'Rutas y Módulos',
 	device: 'Dispositivos (por serial)',
 	employee: 'Empleados y Usuarios',
@@ -116,6 +132,7 @@ export function CommandPaletteModal({ onClose }: CommandPaletteModalProps) {
 	const [debouncedQuery] = useDebounce(query, 250)
 	const [activeIndex, setActiveIndex] = useState(0)
 	const [recentPaths] = useState<string[]>(() => readRecentPaths())
+	const [savedViews] = useState(() => readAllSavedFilterViews())
 
 	useEffect(() => {
 		inputRef.current?.focus()
@@ -191,6 +208,18 @@ export function CommandPaletteModal({ onClose }: CommandPaletteModalProps) {
 				})
 			}
 
+			for (const view of savedViews.slice(0, 4)) {
+				result.push({
+					key: `saved-view-${view.id}`,
+					group: 'savedView',
+					title: view.name,
+					subtitle: `Vista guardada en ${view.routePath}`,
+					badge: `${Object.keys(view.filters).length} filtro(s)`,
+					path: buildSavedViewUrl(view.routePath, view.filters),
+					trackRecent: false
+				})
+			}
+
 			for (const cmd of allCommands.filter(item => !recentSet.has(item.path)).slice(0, 12)) {
 				result.push({
 					key: `route-${cmd.id}`,
@@ -204,6 +233,22 @@ export function CommandPaletteModal({ onClose }: CommandPaletteModalProps) {
 			}
 
 			return result
+		}
+
+		const normalizedSearch = normalizeSearchText(trimmedQuery)
+		for (const view of savedViews) {
+			const viewText = normalizeSearchText(`${view.name} ${view.scope} ${view.routePath}`)
+			if (viewText.includes(normalizedSearch)) {
+				result.push({
+					key: `saved-view-${view.id}`,
+					group: 'savedView',
+					title: view.name,
+					subtitle: `Vista guardada en ${view.routePath}`,
+					badge: `${Object.keys(view.filters).length} filtro(s)`,
+					path: buildSavedViewUrl(view.routePath, view.filters),
+					trackRecent: false
+				})
+			}
 		}
 
 		const matchedRoutes = filterNavigationCommands(allCommands, trimmedQuery).slice(0, 8)
@@ -288,6 +333,7 @@ export function CommandPaletteModal({ onClose }: CommandPaletteModalProps) {
 		employeesResponse?.data,
 		isLiveSearchReady,
 		recentPaths,
+		savedViews,
 		theme,
 		trimmedQuery
 	])
@@ -356,6 +402,13 @@ export function CommandPaletteModal({ onClose }: CommandPaletteModalProps) {
 				return (
 					<Clock
 						className="h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500"
+						aria-hidden="true"
+					/>
+				)
+			case 'savedView':
+				return (
+					<Bookmark
+						className="text-naranja h-4 w-4 shrink-0"
 						aria-hidden="true"
 					/>
 				)

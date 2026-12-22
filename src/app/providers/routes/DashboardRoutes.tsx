@@ -1,8 +1,8 @@
 import { lazy } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import { suspended } from './suspendedComponent'
-import { PERMISSIONS } from '@/shared/config/permissions'
 import { ProtectedByPermissionRoute } from './ProtectedByPermissionRoute'
+import { PERMISSIONS } from '@/shared/config/permissions'
 
 const Dashboards = lazy(() => import('@/pages/Dashboard'))
 const DashboardWrapper = lazy(() => import('@/app/layouts/DashBoardWrapper'))
@@ -15,11 +15,11 @@ export default function DashboardRoutes() {
 	return (
 		<Routes>
 			<Route element={suspended(DashboardWrapper)}>
-				<Route index element={suspended(Dashboards)} />
+				<Route index element={<Dashboards />} />
 				<Route
 					element={<ProtectedByPermissionRoute permission={PERMISSIONS.DASHBOARD.READ} />}
 				>
-					<Route path="computer" element={suspended(DashboardComputer)} />
+					<Route path="computer" element={<DashboardComputer />} />
 				</Route>
 				<Route
 					element={
@@ -30,7 +30,7 @@ export default function DashboardRoutes() {
 				>
 					<Route
 						path="evaluationhardware"
-						element={suspended(DashboardDeviceEvaluationHardware)}
+						element={<DashboardDeviceEvaluationHardware />}
 					/>
 				</Route>
 			</Route>

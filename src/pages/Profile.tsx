@@ -5,7 +5,6 @@ import { DetailsWrapper } from '@/shared/ui/DetailsWrapper/DetailsWrapper'
 import { DynamicBreadcrumb } from '@/shared/ui/DynamicBreadcrumb'
 import { Seo } from '@/shared/ui/Seo'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
-import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
 import { StepsToFollow } from '@/widgets/StepsToFollow/StepsToFollow'
 import { ChangePasswordProfileStepsToFollow } from '@/widgets/StepsToFollow/ChangePasswordProfileStepsToFollow'
 import { FormSkeletonLayout } from '@/widgets/FormContainer/FormSkeletonLayout'
@@ -85,23 +84,13 @@ export default function ProfilePage() {
 
 			<DetailsWrapper title="A continuación le indicamos los datos de contacto">
 				<ErrorBoundary
-					fallback={({ onReset }) => (
-						<WidgetErrorFallback
-							onReset={onReset}
-							message="No se pudo cargar los detalles del perfil."
-						/>
-					)}
+					fallbackMessage="No se pudo cargar los detalles del perfil."
 				>
 					<UserLocalProfileDetails user={user} />
 				</ErrorBoundary>
 
 				<ErrorBoundary
-					fallback={({ onReset }) => (
-						<WidgetErrorFallback
-							onReset={onReset}
-							message="No se pudo cargar el formulario de contraseña."
-						/>
-					)}
+					fallbackMessage="No se pudo cargar el formulario de contraseña."
 				>
 					<Suspense fallback={<FormSkeletonLayout />}>
 						<ChangePassowrdForm userEmail={user?.employee?.email ?? ''} />

@@ -1,14 +1,9 @@
-import { lazy, memo, Suspense } from 'react'
+import { memo, Suspense } from 'react'
 import { DetailsModal } from './DetailsModal'
 import { Dialog, type ModalRef } from '@/shared/ui/Modal/Modal'
+import { TableCellError } from '@/shared/ui/Table/TableCellError'
+import { TableCellEmpty } from '@/shared/ui/Table/TableCellEmpty'
 import { type DeviceDto } from '@/entities/devices/devices/domain/dto/Device.dto'
-
-const TableCellError = lazy(() =>
-	import('@/shared/ui/Table/TableCellError').then(m => ({ default: m.TableCellError }))
-)
-const TableCellEmpty = lazy(() =>
-	import('@/shared/ui/Table/TableCellEmpty').then(m => ({ default: m.TableCellEmpty }))
-)
 
 interface TableGenericDeviceBodyProps {
 	devices?: DeviceDto[]

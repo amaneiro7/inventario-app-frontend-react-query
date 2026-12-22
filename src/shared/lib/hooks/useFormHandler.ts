@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import { queryClient } from '../queryClient'
+import { useFormDraft } from './useFormDraft'
 import {
 	type InitialFormState,
 	type TStateWithId,
@@ -18,7 +19,9 @@ export function useFormHandler<
 	reducer,
 	initialData,
 	saveFn,
-	refreshInitialData
+	refreshInitialData,
+	enableDraft = false,
+	isLoading = false
 }: {
 	entityName: string
 	initialState: InitialFormState<TState, TErrors, TRequired, TDisabled>
@@ -28,6 +31,8 @@ export function useFormHandler<
 	// Funciones inyectables (Específicas de la entidad)
 	saveFn: (data: TState) => Promise<any>
 	refreshInitialData: () => void
+	enableDraft?: boolean
+	isLoading?: boolean
 }) {
 	const [isSubmitting, setIsSubmitting] = useState(false)
 	const [submitError, setSubmitError] = useState<string | null>(null)
@@ -44,12 +49,37 @@ export function useFormHandler<
 		required,
 		handleChange,
 		dispatch,
-		discardChanges
+		discardChanges: baseDiscardChanges
 	} = useGenericFormState<TState, TAction, TErrors, TRequired, TDisabled>({
 		initialState,
 		reducer,
 		initialData
 	})
+
+	const handleRestoreDraft = useCallback(
+		(draftData: TState) => {
+			dispatch({
+				type: 'init',
+				payload: { formData: draftData }
+			} as unknown as TAction)
+		},
+		[dispatch]
+	)
+
+	const { hasDraft, draftSavedAt, restoreDraft, discardDraft, clearDraft } = useFormDraft({
+		draftKey: `${entityName}:${initialData?.id ? initialData.id : 'new'}`,
+		formData,
+		baselineData: initialData,
+		hasChanges,
+		enabled: enableDraft && !isLoading,
+		isSubmitting,
+		onRestore: handleRestoreDraft
+	})
+
+	const discardChanges = useCallback(() => {
+		clearDraft()
+		baseDiscardChanges()
+	}, [clearDraft, baseDiscardChanges])
 
 	// 💡 3. Función Submit (Reutilizable)
 	const handleSubmit = useCallback(
@@ -80,6 +110,7 @@ export function useFormHandler<
 			try {
 				// Llama a la función de guardado específica inyectada
 				await saveFn(formData)
+				clearDraft()
 				queryClient.invalidateQueries({ queryKey: [entityName] })
 				refreshInitialData()
 			} catch (error) {
@@ -90,7 +121,7 @@ export function useFormHandler<
 				setIsSubmitting(false)
 			}
 		},
-		[entityName, errors, formData, hasChanges, refreshInitialData, saveFn]
+		[clearDraft, entityName, errors, formData, hasChanges, refreshInitialData, saveFn]
 	)
 
 	return {
@@ -101,6 +132,10 @@ export function useFormHandler<
 		required,
 		errors,
 		hasChanges,
+		hasDraft,
+		draftSavedAt,
+		restoreDraft,
+		discardDraft,
 		submitError,
 		// Funciones
 		discardChanges,

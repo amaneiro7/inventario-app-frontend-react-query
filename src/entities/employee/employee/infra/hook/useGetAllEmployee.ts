@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { EmployeeGetAllService } from '@/entities/employee/employee/infra/service/employeeGetAll.service'
 import { EmployeeGetByCriteria } from '@/entities/employee/employee/application/EmployeeGetByCriteria'
 import { type EmployeeFilters } from '../../application/createEmployeeQueryParams'
@@ -21,7 +21,8 @@ export const useGetAllEmployees = (
 		queryKey: ['employees', query],
 		queryFn: () => getAll.search(query),
 		staleTime: 5 * 1000,
-		enabled: options?.enabled ?? true
+		enabled: options?.enabled ?? true,
+		placeholderData: keepPreviousData
 	})
 
 	return {
