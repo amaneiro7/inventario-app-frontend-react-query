@@ -59,7 +59,7 @@ export const Header = memo(
 
 		return (
 			<>
-				<header className="bg-azul border-azul-900/40 sticky top-0 z-30 flex h-14 min-h-14 w-full items-center justify-between gap-3 border-b px-3 text-white shadow-sm sm:px-5 dark:border-slate-800 dark:bg-slate-900">
+				<header className="bg-card text-foreground border-border sticky top-0 z-30 flex h-14 min-h-14 w-full items-center justify-between gap-3 border-b px-3 shadow-xs sm:px-5 dark:border-slate-800 dark:bg-slate-900 dark:text-white">
 					{/* Controles de barra lateral y contexto actual */}
 					<div className="flex min-w-0 items-center gap-2.5">
 						<button
@@ -72,7 +72,7 @@ export const Header = memo(
 									? 'Cerrar menú de navegación'
 									: 'Abrir menú de navegación'
 							}
-							className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20 md:hidden"
+							className="border-border bg-muted/70 text-foreground hover:bg-muted inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border transition-colors md:hidden dark:border-white/15 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
 						>
 							<Menu className="h-4 w-4" aria-hidden="true" />
 						</button>
@@ -91,13 +91,13 @@ export const Header = memo(
 									? 'Expandir barra lateral'
 									: 'Contraer barra lateral'
 							}
-							className="hidden h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20 md:inline-flex"
+							className="border-border bg-muted/70 text-foreground hover:bg-muted hidden h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border transition-colors md:inline-flex dark:border-white/15 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
 						>
 							<PanelLeft className="h-4 w-4" aria-hidden="true" />
 						</button>
 
 						<div className="min-w-0">
-							<p className="truncate text-sm font-semibold text-white">
+							<p className="text-foreground truncate text-sm font-semibold dark:text-white">
 								{activeTitle}
 							</p>
 						</div>
@@ -117,7 +117,7 @@ export const Header = memo(
 									<button
 										type="button"
 										aria-label="Menú de usuario"
-										className="inline-flex max-w-48 cursor-pointer items-center gap-2 rounded-lg border border-white/15 bg-white/10 px-2 py-1 text-left text-xs text-white transition-colors hover:bg-white/20 sm:px-2.5"
+										className="border-border bg-muted/70 text-foreground hover:bg-muted inline-flex max-w-48 cursor-pointer items-center gap-2 rounded-lg border px-2 py-1 text-left text-xs transition-colors sm:px-2.5 dark:border-white/15 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
 									>
 										<span
 											aria-hidden="true"

@@ -39,7 +39,8 @@ export async function fetching<T>(config: ApiConfig, source?: Source): Promise<T
 		// Manejo de Timeouts (El servidor tardó más de lo configurado en axios.config.ts)
 		if (axiosError && (error.code === 'ECONNABORTED' || error.message.includes('timeout'))) {
 			throw new Error(
-				'El servidor está tardando demasiado en responder. Por favor, intente nuevamente en unos momentos.'
+				'El servidor está tardando demasiado en responder. Por favor, intente nuevamente en unos momentos.',
+				{ cause: error }
 			)
 		}
 
@@ -55,7 +56,7 @@ export async function fetching<T>(config: ApiConfig, source?: Source): Promise<T
 
 			switch (status) {
 				case 401:
-					throw new Error(message)
+					throw new Error(message, { cause: error })
 				case 400:
 					throw new BadRequestError(message, 400)
 				case 403:
@@ -65,19 +66,23 @@ export async function fetching<T>(config: ApiConfig, source?: Source): Promise<T
 				case 409:
 					throw new ConflictError(message)
 				case 422:
-					throw new Error(message)
+					throw new Error(message, { cause: error })
 				case 429:
-					throw new Error(message)
+					throw new Error(message, { cause: error })
 				case 500:
-					throw new Error(message)
+					throw new Error(message, { cause: error })
 				case 504:
-					throw new Error('El servidor tardó demasiado en responder (Gateway Timeout).')
+					throw new Error(
+						'El servidor tardó demasiado en responder (Gateway Timeout).',
+						{ cause: error }
+					)
 				default:
-					throw new Error(`Error HTTP ${status}: ${message}`)
+					throw new Error(`Error HTTP ${status}: ${message}`, { cause: error })
 			}
 		}
 		throw new Error(
-			'Ha ocurrido un error al realizar la petición. Por favor, inténtelo de nuevo más tarde.'
+			'Ha ocurrido un error al realizar la petición. Por favor, inténtelo de nuevo más tarde.',
+			{ cause: error }
 		)
 	}
 }

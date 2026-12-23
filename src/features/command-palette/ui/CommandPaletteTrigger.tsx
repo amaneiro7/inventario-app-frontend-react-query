@@ -27,13 +27,13 @@ export function CommandPaletteTrigger() {
 				onClick={() => setIsOpen(true)}
 				aria-label="Abrir buscador rápido (Ctrl + K)"
 				title="Búsqueda rápida y navegación (Ctrl + K)"
-				className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-2.5 py-1.5 text-xs text-white transition-colors hover:bg-white/20"
+				className="border-border bg-muted/70 text-foreground hover:bg-muted inline-flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs transition-colors dark:border-white/25 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
 			>
 				<Search className="h-4 w-4 shrink-0" aria-hidden="true" />
-				<span className="hidden text-white/90 md:inline">
+				<span className="text-muted-foreground hidden md:inline dark:text-white/90">
 					Ir a módulo, serial o usuario...
 				</span>
-				<kbd className="hidden rounded border border-white/30 bg-white/15 px-1.5 py-0.5 font-sans text-[10px] font-semibold text-white sm:inline-flex">
+				<kbd className="border-border bg-background text-muted-foreground hidden rounded border px-1.5 py-0.5 font-sans text-[10px] font-semibold sm:inline-flex dark:border-white/30 dark:bg-white/15 dark:text-white">
 					Ctrl K
 				</kbd>
 			</button>
