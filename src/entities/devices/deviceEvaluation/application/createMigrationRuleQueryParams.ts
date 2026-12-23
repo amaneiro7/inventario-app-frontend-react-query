@@ -71,7 +71,12 @@ export async function createMigrationRuleParams(
 	// 	}
 	// })
 	for (const [key, value] of Object.entries(filters)) {
-		if (value === undefined || value === null || value === '') {
+		if (
+			value === undefined ||
+			value === null ||
+			value === '' ||
+			typeof value === 'function'
+		) {
 			const index = query.filters.findIndex(filter => filter.field === key)
 			if (index !== -1) {
 				query.filters.splice(index, 1)
