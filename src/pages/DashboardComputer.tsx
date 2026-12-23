@@ -93,7 +93,7 @@ export default function DashboardComputer() {
 				</ErrorBoundary>
 			</section>
 			<Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-4">
-				<TabsList>
+				<TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
 					<TabsTrigger value="overview">Overview</TabsTrigger>
 					<TabsTrigger value="brands">Marcas</TabsTrigger>
 					<TabsTrigger value="models">Modelos</TabsTrigger>

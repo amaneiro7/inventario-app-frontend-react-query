@@ -8,17 +8,7 @@ import { PrimaryFilterSkeleton } from '@/widgets/tables/PrimaryFilterSkeleton'
 import { InventoryBrandContainer } from './InventoryBrandContainer'
 
 export const InventoryBrandTable = memo(() => {
-	const {
-		cleanFilters,
-		handlePageSize,
-		handlePageClick,
-		handleSort,
-		handleChange,
-		handleMultipleChange: _handleMultipleChange,
-		applySavedFilters: _applySavedFilters,
-		...query
-	} =
-		useComputerCountBrandDashboardFilter()
+	const { query, handleSort, handleChange } = useComputerCountBrandDashboardFilter()
 
 	return (
 		<Card>

@@ -98,4 +98,24 @@ describe('historyEntityHelpers', () => {
 		expect(summary.editUrl).toBeUndefined()
 		expect(summary.detailUrl).toBeUndefined()
 	})
+
+	it('resuelve eventos de OPERATING_SYSTEM con targetEntity y ruta de edición', () => {
+		const summary = resolveHistoryEntitySummary(
+			makeHistory({
+				entityType: 'OPERATING_SYSTEM',
+				entityId: '38',
+				targetEntity: {
+					id: '38',
+					entityType: 'OPERATING_SYSTEM',
+					label: 'Windows 11 Pro 24H2',
+					sublabel: 'Windows',
+					exists: true
+				}
+			})
+		)
+
+		expect(summary.typeLabel).toBe('Sistema Operativo')
+		expect(summary.targetLabel).toBe('Windows 11 Pro 24H2')
+		expect(summary.editUrl).toBe('/form/operating-system/edit/38')
+	})
 })

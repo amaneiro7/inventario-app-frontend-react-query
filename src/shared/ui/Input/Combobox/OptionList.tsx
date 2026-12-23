@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import parse from 'autosuggest-highlight/parse'
 import match from 'autosuggest-highlight/match'
 import Typography from '@/shared/ui/Typography'
+import { CircleSpinningIcon } from '@/shared/ui/icon/CircleSpinning'
 import { LiOption } from './LiOption'
 import { type Highlight, RenderComboboxOption } from './RenderOption/RenderComboboxOption'
 
@@ -53,9 +54,10 @@ export function OptionList<O extends { id: string | number }>({
 	const highlight = highlightFunction || defaultHighlightFunction
 
 	const popoverContent = useMemo(() => {
-		if (loading) {
+		if (loading && options.length === 0) {
 			return (
-				<li className="w-full rounded py-1 pl-2">
+				<li className="flex w-full items-center gap-1.5 rounded py-1 pl-2">
+					<CircleSpinningIcon width={12} height={12} color="gray" />
 					<Typography variant="span" option="tiny">
 						Cargando...
 					</Typography>

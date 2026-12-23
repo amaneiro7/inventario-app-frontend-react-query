@@ -21,7 +21,7 @@ export const OSAnalysis: React.FC<OSAnalysisProps> = memo(({ data }) => {
 
 	return (
 		<>
-			<div className="grid grid-cols-[repeat(auto-fit,minmax(550px,1fr))] gap-4">
+			<div className="grid grid-cols-[repeat(auto-fit,minmax(min(550px,100%),1fr))] gap-4">
 				<ErrorBoundary
 					fallbackMessage="Error al cargar la distribución de sistemas operativos."
 				>

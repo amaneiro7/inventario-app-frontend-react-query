@@ -33,7 +33,8 @@ describe('getAllowedHistoryEntityTypeOptions', () => {
 				'KNOWN_ERROR',
 				'SHIPMENT',
 				'ACCESS_POLICY',
-				'PERMISSION_GROUP'
+				'PERMISSION_GROUP',
+				'OPERATING_SYSTEM'
 			])
 		)
 	})

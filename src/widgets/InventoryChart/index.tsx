@@ -16,43 +16,49 @@ export const InventoryChart = memo(() => {
 				<CardDescription>Registro de modificaciones de equipos por mes</CardDescription>
 			</CardHeader>
 			<CardContent>
-				<div className="h-96 w-full">
-					<BarChart
-						data={historyDashboard.lastThreeMonths}
-						style={{
-							flex: '1 1 0%',
-							width: '100%',
-							maxHeight: '100%',
-							aspectRatio: 1
-						}}
-						responsive
-					>
-						<CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-						<XAxis dataKey="name" tick={{ fontSize: 12 }} />
-						<YAxis tick={{ fontSize: 12 }} />
-						<Tooltip
-							contentStyle={{
-								backgroundColor: 'white',
-								borderRadius: '8px',
-								boxShadow:
-									'0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
-								border: '1px solid #e2e8f0'
+				{historyDashboard.lastThreeMonths.length === 0 ? (
+					<div className="text-muted-foreground flex h-96 w-full items-center justify-center text-sm">
+						No hay datos de actividad de dispositivos disponibles para tu alcance actual.
+					</div>
+				) : (
+					<div className="h-96 w-full">
+						<BarChart
+							data={historyDashboard.lastThreeMonths}
+							style={{
+								flex: '1 1 0%',
+								width: '100%',
+								maxHeight: '100%',
+								aspectRatio: 1
 							}}
-						/>
-						<Legend />
-						<Bar
-							dataKey="Computadoras"
-							fill={BASIC_COLORS.azul}
-							radius={[4, 4, 0, 0]}
-						/>
-						<Bar dataKey="Laptops" fill={BASIC_COLORS.verde} radius={[4, 4, 0, 0]} />
-						<Bar
-							dataKey="All in One"
-							fill={BASIC_COLORS.naranja}
-							radius={[4, 4, 0, 0]}
-						/>
-					</BarChart>
-				</div>
+							responsive
+						>
+							<CartesianGrid strokeDasharray="3 3" opacity={0.2} />
+							<XAxis dataKey="name" tick={{ fontSize: 12 }} />
+							<YAxis tick={{ fontSize: 12 }} />
+							<Tooltip
+								contentStyle={{
+									backgroundColor: 'white',
+									borderRadius: '8px',
+									boxShadow:
+										'0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+									border: '1px solid #e2e8f0'
+								}}
+							/>
+							<Legend />
+							<Bar
+								dataKey="Computadoras"
+								fill={BASIC_COLORS.azul}
+								radius={[4, 4, 0, 0]}
+							/>
+							<Bar dataKey="Laptops" fill={BASIC_COLORS.verde} radius={[4, 4, 0, 0]} />
+							<Bar
+								dataKey="All in One"
+								fill={BASIC_COLORS.naranja}
+								radius={[4, 4, 0, 0]}
+							/>
+						</BarChart>
+					</div>
+				)}
 			</CardContent>
 		</Card>
 	)

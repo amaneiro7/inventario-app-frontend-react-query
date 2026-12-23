@@ -1,4 +1,6 @@
 import { lazy } from 'react'
+import { cn } from '@/shared/lib/utils'
+import { CircleSpinningIcon } from '@/shared/ui/icon/CircleSpinning'
 import { useListBoxNavigation } from './hook/useListBoxNavigation'
 import { OptionList } from './OptionList'
 import { type Highlight } from './RenderOption/RenderComboboxOption'
@@ -12,6 +14,7 @@ interface Props<
 	options: O[]
 	value: T
 	name: string
+	label?: string
 	loading: boolean
 	inputValue?: string
 	open: boolean
@@ -38,6 +41,7 @@ export function ListBox<O extends { id: string }, T extends string | number | re
 	id,
 	options,
 	name,
+	label,
 	inputValue,
 	open,
 	loading,
@@ -68,7 +72,7 @@ export function ListBox<O extends { id: string }, T extends string | number | re
 				aria-controls={listboxId}
 				aria-expanded={open}
 				aria-haspopup="listbox"
-				aria-labelledby={`combo-box-${name}-label`}
+				aria-label={label ?? name}
 				className={`div-popover ${open ? 'open' : 'close'}`}
 			>
 				{searchField && onInputChange ? (
@@ -79,13 +83,25 @@ export function ListBox<O extends { id: string }, T extends string | number | re
 						open={open}
 					/>
 				) : null}
+				{loading && options.length > 0 && (
+					<output
+						aria-live="polite"
+						className="border-border bg-muted/60 text-muted-foreground flex items-center gap-1.5 border-b px-3 py-1.5 text-[11px] font-medium"
+					>
+						<CircleSpinningIcon width={12} height={12} color="gray" />
+						<span>Cargando resultados...</span>
+					</output>
+				)}
 				<ul
 					// W3C ARIA listbox container
 					// oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role, jsx-a11y/prefer-tag-over-role
 					role="listbox"
-					className="text-popover-foreground flex flex-col text-xs"
+					className={cn(
+						'text-popover-foreground flex flex-col text-xs',
+						loading && options.length > 0 && 'opacity-60 transition-opacity'
+					)}
 					id={`combo-box-${name}-listbox`}
-					aria-labelledby={`combo-box-${name}-label`}
+					aria-label={label ?? name}
 					ref={listRef}
 				>
 					<OptionList

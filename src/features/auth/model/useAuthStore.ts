@@ -16,6 +16,7 @@ interface AuthState {
 	user: LoginUserDto | null
 	token: string | null
 	tempToken: string | null
+	allowedCategoryIds: string[] | null
 	events: EventManager
 	loading: boolean
 	isRefreshing: boolean
@@ -28,6 +29,7 @@ interface AuthState {
 	setRefreshing: (loading: boolean) => void
 	setUser: (user: LoginUserDto | null) => void
 	setToken: (token: string | null) => void
+	setAllowedCategoryIds: (allowedCategoryIds: string[] | null) => void
 	setTempToken: (tempToken?: string | null) => void
 	login: (params: LoginParams) => Promise<void>
 	logout: () => Promise<void>
@@ -50,6 +52,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 	user: getUser() ?? null,
 	token: getToken() ?? null,
 	tempToken: null,
+	allowedCategoryIds: null,
 	loading: false,
 	events: events,
 	isRefreshing: false,
@@ -63,6 +66,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 	setRefreshing: isRefreshing => set({ isRefreshing }),
 	setUser: user => set({ user }),
 	setToken: token => set({ token }),
+	setAllowedCategoryIds: allowedCategoryIds => set({ allowedCategoryIds }),
 	setTempToken: tempToken => set({ tempToken }),
 	deleteTempToken: () => set({ tempToken: null }),
 
@@ -97,7 +101,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 			set({
 				user: null,
 				token: null,
-				tempToken: null
+				tempToken: null,
+				allowedCategoryIds: null
 			})
 			removeToken()
 			removeUser()

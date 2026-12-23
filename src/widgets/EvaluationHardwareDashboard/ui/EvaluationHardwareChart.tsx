@@ -33,7 +33,7 @@ export const EvaluationHardwareChart = memo(
 		}
 
 		return (
-			<div className="grid grid-cols-[repeat(auto-fit,minmax(450px,1fr))] gap-4">
+			<div className="grid grid-cols-[repeat(auto-fit,minmax(min(450px,100%),1fr))] gap-4">
 				{/* Gráfico Circular - Resumen General */}
 				<EvaluationGeneralSummaryCard summary={summary} />
 

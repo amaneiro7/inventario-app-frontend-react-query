@@ -14,7 +14,11 @@ export class LocationCreator {
 		// Notificar que ha empezado el proceso de creación o actualización
 		this.events.notify({ type: 'loading' })
 		try {
-			const payload = Location.create(params).toPrimitives()
+			const basePayload = Location.create(params).toPrimitives()
+			const payload =
+				params.id && typeof params.version === 'number'
+					? { ...basePayload, version: params.version }
+					: basePayload
 			const result = params.id
 				? await this.repository.update({ id: new LocationId(params.id).value, payload })
 				: await this.repository.save({ payload })

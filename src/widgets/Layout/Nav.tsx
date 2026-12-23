@@ -33,7 +33,7 @@ export function Nav() {
 	const [viewMode, setViewMode] = useState<NavViewMode>(getInitialViewMode)
 	const currentNav = viewMode === 'Categoría' ? navigationByCategory : navigationByType
 
-	const { hasPermission } = usePermissionCheck()
+	const { hasPermission, allowedCategoryIds } = usePermissionCheck()
 
 	return (
 		<nav
@@ -126,7 +126,7 @@ export function Nav() {
 			{/* Dynamic Navigation Sections */}
 			{currentNav.map((navGroup, groupIndex) => {
 				const visibleNavs = navGroup.navs.filter(item =>
-					canAccessNavItem(item, hasPermission)
+					canAccessNavItem(item, hasPermission, allowedCategoryIds)
 				)
 
 				if (visibleNavs.length === 0) {

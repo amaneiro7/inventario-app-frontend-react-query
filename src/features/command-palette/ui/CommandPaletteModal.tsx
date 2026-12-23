@@ -123,7 +123,7 @@ const THEME_COMMAND_DEFINITIONS: ReadonlyArray<{
 
 export function CommandPaletteModal({ onClose }: CommandPaletteModalProps) {
 	const navigate = useNavigate()
-	const { hasPermission } = usePermissionCheck()
+	const { hasPermission, allowedCategoryIds } = usePermissionCheck()
 	const { theme, setTheme } = useTheme()
 	const inputRef = useRef<HTMLInputElement>(null)
 	const activeItemRef = useRef<HTMLButtonElement>(null)
@@ -149,7 +149,10 @@ export function CommandPaletteModal({ onClose }: CommandPaletteModalProps) {
 		return () => window.removeEventListener('keydown', handleEscape)
 	}, [onClose])
 
-	const allCommands = useMemo(() => buildNavigationCommands(hasPermission), [hasPermission])
+	const allCommands = useMemo(
+		() => buildNavigationCommands(hasPermission, allowedCategoryIds),
+		[hasPermission, allowedCategoryIds]
+	)
 
 	const trimmedQuery = query.trim()
 	const trimmedDebounced = debouncedQuery.trim()

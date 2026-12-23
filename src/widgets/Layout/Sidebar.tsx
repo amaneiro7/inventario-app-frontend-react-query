@@ -35,16 +35,18 @@ function SidebarContent({
 	onCloseMobile: () => void
 }) {
 	const location = useLocation()
-	const { hasPermission } = usePermissionCheck()
+	const { hasPermission, allowedCategoryIds } = usePermissionCheck()
 
 	const visibleGroups = useMemo(() => {
 		return glpiNavigationGroups
 			.map(group => ({
 				...group,
-				navs: group.navs.filter(item => canAccessNavItem(item, hasPermission))
+				navs: group.navs.filter(item =>
+					canAccessNavItem(item, hasPermission, allowedCategoryIds)
+				)
 			}))
 			.filter(group => group.navs.length > 0)
-	}, [hasPermission])
+	}, [hasPermission, allowedCategoryIds])
 
 	const activeGroupId = useMemo(
 		() => findActiveGlpiGroupId(location.pathname, visibleGroups),

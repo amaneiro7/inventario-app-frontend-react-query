@@ -7,7 +7,7 @@ const repository = new UserGetAllService()
 const getAll = new UserGetByCriteria(repository)
 
 export const useGetAllUser = (query: UserFilters) => {
-	const { isLoading, refetch, isError, data } = useQuery({
+	const { isLoading, isFetching, refetch, isError, data } = useQuery({
 		queryKey: ['users', query],
 		queryFn: () => getAll.search(query),
 		staleTime: Infinity,
@@ -16,6 +16,7 @@ export const useGetAllUser = (query: UserFilters) => {
 
 	return {
 		isLoading,
+		isFetching,
 		refetch,
 		isError,
 		data

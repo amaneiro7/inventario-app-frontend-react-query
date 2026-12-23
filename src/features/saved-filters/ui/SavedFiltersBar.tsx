@@ -14,7 +14,7 @@ import {
 interface SavedFiltersBarProps {
 	scope: string
 	routePath: string
-	query: Record<string, unknown>
+	query: object
 	onApply: (filters: Record<string, SavedFilterValue>) => void
 }
 

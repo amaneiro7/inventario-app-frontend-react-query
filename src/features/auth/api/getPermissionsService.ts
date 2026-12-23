@@ -1,17 +1,29 @@
 import { api } from '@/shared/api/axios.config'
 import { type Permission } from '@/shared/config/permissions'
-/**
- * Fetches the permissions for the currently authenticated user.
- * @returns A promise that resolves to an array of permission strings.
- */
-export const getPermissions = async (): Promise<{
+import { useAuthStore } from '../model/useAuthStore'
+
+export interface UserPermissionsResponse {
 	permissions: Permission[]
-}> => {
-	// Asumimos que tu apiClient ya está configurado para enviar el token
-	// en las cabeceras de autorización a través de un interceptor.
+	allowedCategoryIds: string[] | null
+}
+
+/**
+ * Fetches the permissions and ABAC allowed category scope for the currently authenticated user.
+ */
+export const getPermissions = async (): Promise<UserPermissionsResponse> => {
 	const response = await api.get<{
 		permissions: Permission[]
+		allowedCategoryIds?: string[] | null
 	}>('/auth/me/permissions')
 
-	return response.data
+	const allowedCategoryIds = Array.isArray(response.data.allowedCategoryIds)
+		? response.data.allowedCategoryIds
+		: null
+
+	useAuthStore.getState().setAllowedCategoryIds(allowedCategoryIds)
+
+	return {
+		permissions: response.data.permissions,
+		allowedCategoryIds
+	}
 }

@@ -22,7 +22,7 @@ const DistributionByQuantityModels = lazy(() =>
 export const BrandDistribution = memo(({ brandData: data }: BrandDistributionProps) => {
 	const { brandData, total } = useBrandDistribution({ data })
 	return (
-		<div className="grid grid-cols-[repeat(auto-fit,minmax(650px,1fr))] gap-4">
+		<div className="grid grid-cols-[repeat(auto-fit,minmax(min(650px,100%),1fr))] gap-4">
 			<ErrorBoundary
 				fallbackMessage="Error al cargar la cantidad por marca."
 			>

@@ -92,7 +92,7 @@ export const ModelCombobox = memo(
 			}
 		}, [debouncedSearch, value, mainCategoryId, categoryId, brandId])
 
-		const { data: models, isLoading: loading } = useGetAllModel({ query })
+		const { data: models, isLoading: loading, isFetching } = useGetAllModel({ query })
 		const options = useMemo(() => models?.data ?? [], [models])
 
 		const getModelsData = useCallback(
@@ -136,7 +136,7 @@ export const ModelCombobox = memo(
 					disabled={disabled}
 					error={!!error}
 					errorMessage={error}
-					loading={loading}
+					loading={loading || isFetching}
 					isLoading={isLoading}
 					options={options}
 					onChangeValue={handleChangeValue}

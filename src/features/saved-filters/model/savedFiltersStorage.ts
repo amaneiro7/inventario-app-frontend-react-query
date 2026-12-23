@@ -21,7 +21,7 @@ const IGNORED_QUERY_KEYS = new Set([
 ])
 
 export function extractActiveFilters(
-	query: Record<string, unknown>
+	query: object
 ): Record<string, SavedFilterValue> {
 	const result: Record<string, SavedFilterValue> = {}
 	for (const [key, value] of Object.entries(query)) {
@@ -83,7 +83,7 @@ export function saveFilterView({
 	scope: string
 	routePath: string
 	name: string
-	query: Record<string, unknown>
+	query: object
 }): SavedFilterView[] {
 	const trimmedName = name.trim()
 	if (!trimmedName) return readSavedFilterViews(scope)

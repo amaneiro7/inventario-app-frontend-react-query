@@ -11,7 +11,8 @@ export const HISTORY_ENTITY_TYPE_LABELS: Record<string, string> = {
 	KNOWN_ERROR: 'Error Conocido',
 	SHIPMENT: 'Envío',
 	ACCESS_POLICY: 'Política de Acceso',
-	PERMISSION_GROUP: 'Grupo de Permisos'
+	PERMISSION_GROUP: 'Grupo de Permisos',
+	OPERATING_SYSTEM: 'Sistema Operativo'
 }
 
 export interface HistoryEntitySummary {
@@ -164,6 +165,8 @@ export function resolveHistoryEntitySummary(history: HistoryDto): HistoryEntityS
 			editUrl = `/form/access-policy/edit/${encodeURIComponent(targetId)}`
 		else if (entityType === 'PERMISSION_GROUP')
 			editUrl = `/form/permission-groups/edit/${encodeURIComponent(targetId)}`
+		else if (entityType === 'OPERATING_SYSTEM')
+			editUrl = `/form/operating-system/edit/${encodeURIComponent(targetId)}`
 	}
 
 	return {

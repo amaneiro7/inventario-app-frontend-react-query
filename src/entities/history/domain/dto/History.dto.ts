@@ -20,6 +20,7 @@ export type HistoryEntityType =
 	| 'SHIPMENT'
 	| 'ACCESS_POLICY'
 	| 'PERMISSION_GROUP'
+	| 'OPERATING_SYSTEM'
 	| (string & {})
 
 export interface HistoryTargetEntity {

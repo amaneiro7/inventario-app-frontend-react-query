@@ -20,6 +20,7 @@ export interface Location {
 	subnet: Primitives<LocationSubnet>
 	locationStatusId: Primitives<LocationStatusId>
 	agencyClassification: Primitives<AgencyClassification>
+	version?: number
 }
 
 export type LocationParams = LocationPrimitives & {

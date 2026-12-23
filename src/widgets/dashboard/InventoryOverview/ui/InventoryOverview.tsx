@@ -42,7 +42,7 @@ export const InventoryOverview = ({ categoryData, statusData }: InventoryOvervie
 		return statusData.reduce((sum, cat) => sum + cat.count, 0)
 	}, [statusData])
 	return (
-		<div className="grid grid-cols-[repeat(auto-fit,minmax(450px,1fr))] gap-4">
+		<div className="grid grid-cols-[repeat(auto-fit,minmax(min(450px,100%),1fr))] gap-4">
 			<ErrorBoundary
 				fallbackMessage="No se pudo cargar la distribución por tipo de sitio."
 			>

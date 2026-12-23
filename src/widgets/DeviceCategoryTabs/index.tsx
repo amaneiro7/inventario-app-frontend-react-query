@@ -1,5 +1,7 @@
-import { memo } from 'react'
+import { memo, useMemo } from 'react'
 import { NavLink } from 'react-router-dom'
+import { useAuthStore } from '@/features/auth/model/useAuthStore'
+import { isDeviceListRouteAllowed } from '@/features/auth/lib/allowedCategories'
 import { cn } from '@/shared/lib/utils'
 import { Icon, type IconName } from '@/shared/ui/icon/Icon'
 
@@ -44,10 +46,19 @@ const DEVICE_CATEGORY_TABS: readonly DeviceCategoryTabItem[] = [
 ] as const
 
 export const DeviceCategoryTabs = memo(() => {
+	const allowedCategoryIds = useAuthStore(state => state.allowedCategoryIds)
+	const visibleTabs = useMemo(
+		() =>
+			DEVICE_CATEGORY_TABS.filter(tab =>
+				isDeviceListRouteAllowed(tab.to, allowedCategoryIds)
+			),
+		[allowedCategoryIds]
+	)
+
 	return (
 		<nav aria-label="Categorías de dispositivos" className="w-full">
 			<div className="bg-muted text-muted-foreground inline-flex h-auto w-full flex-wrap items-center gap-1 rounded-xl p-1">
-				{DEVICE_CATEGORY_TABS.map(tab => (
+				{visibleTabs.map(tab => (
 					<NavLink
 						key={tab.id}
 						to={tab.to}

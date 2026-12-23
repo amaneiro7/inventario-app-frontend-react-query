@@ -48,12 +48,12 @@ export const MonitoringSummary = memo(
 
 		return (
 			<section
-				className="flex gap-4"
+				className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
 				aria-label="Resumen del Estado de la Conectividad de la Red"
 			>
 				<BasicStatCard
 					title="Total de Conexiones"
-					className="min-w-fit flex-2"
+					className="min-w-0"
 					icon={
 						<Icon
 							name="server"
@@ -67,7 +67,7 @@ export const MonitoringSummary = memo(
 				/>
 				<BasicStatCard
 					title="Conexiones Activas"
-					className="min-w-fit flex-2"
+					className="min-w-0"
 					icon={<Icon name="wifi" className="text-verde h-4 w-4" aria-hidden="true" />}
 					value={<CountUpComponent end={online} duration={1.5} separator="." />}
 					desc={`${totalOnlinePercentage}% del total`}
@@ -75,7 +75,7 @@ export const MonitoringSummary = memo(
 				/>
 				<BasicStatCard
 					title="Conexiones Inactivas"
-					className="min-w-fit flex-2"
+					className="min-w-0"
 					icon={<Icon name="wifiOff" className="text-rojo h-4 w-4" aria-hidden="true" />}
 					value={<CountUpComponent end={offline} duration={1.5} separator="." />}
 					desc={`${totalOfflinePercentage}% del total`}
@@ -83,7 +83,7 @@ export const MonitoringSummary = memo(
 				/>
 				<BasicStatCard
 					title="Última Actualización"
-					className="min-w-fit flex-3"
+					className="min-w-0"
 					icon={
 						<Icon
 							name="activity"

@@ -49,5 +49,16 @@ export const ASSET_FIELD_LABELS: Record<string, string> = {
 	userName: 'Nombre de usuario',
 	employeeCode: 'Código de empleado',
 	cedula: 'Cédula',
-	nationality: 'Nacionalidad'
+	nationality: 'Nacionalidad',
+	// Campos de SoftwareLicense y OperatingSystem en historial
+	licenseKey: 'Clave de licencia',
+	contractCode: 'Código de contrato',
+	totalSeats: 'Asientos totales',
+	purchaseDate: 'Fecha de compra',
+	expirationDate: 'Fecha de vencimiento',
+	notes: 'Notas',
+	operatingSystemFamilyId: 'Familia de SO',
+	buildNumber: 'Número de compilación',
+	version: 'Versión',
+	status: 'Estado'
 }

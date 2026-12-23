@@ -28,7 +28,7 @@ interface UseGetAllModelProps {
  * @returns El estado de la consulta de React Query.
  */
 export const useGetAllModel = ({ query, refetchInterval }: UseGetAllModelProps) => {
-	const { isLoading, refetch, isError, data } = useQuery({
+	const { isLoading, isFetching, refetch, isError, data } = useQuery({
 		queryKey: ['models', query],
 		queryFn: () => getAll.search(query),
 		staleTime: 60 * 1000,
@@ -42,6 +42,7 @@ export const useGetAllModel = ({ query, refetchInterval }: UseGetAllModelProps) 
 
 	return {
 		isLoading,
+		isFetching,
 		refetch,
 		isError,
 		data

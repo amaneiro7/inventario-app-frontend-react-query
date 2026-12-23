@@ -111,13 +111,14 @@ export function normalizeSearchText(value: string): string {
 }
 
 export function buildNavigationCommands(
-	hasPermission: (permission?: Permission) => boolean
+	hasPermission: (permission?: Permission) => boolean,
+	allowedCategoryIds?: readonly string[] | null
 ): CommandNavigationItem[] {
 	const seenPaths = new Set<string>()
 	const result: CommandNavigationItem[] = []
 
 	const addCandidate = (item: CommandNavigationItem) => {
-		if (!canAccessNavItem(item, hasPermission)) {
+		if (!canAccessNavItem(item, hasPermission, allowedCategoryIds)) {
 			return
 		}
 		if (seenPaths.has(item.path)) {

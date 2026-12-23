@@ -196,6 +196,7 @@ export const Combobox = memo(function <
 
 				<ListBox
 					id={id}
+					label={label}
 					searchField={searchField}
 					inputValue={inputValue}
 					options={options}

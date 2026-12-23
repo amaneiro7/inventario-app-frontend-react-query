@@ -40,6 +40,8 @@ export default function FormLocation() {
 		restoreDraft,
 		discardDraft,
 		submitError,
+		isConflictError,
+		reloadAfterConflict,
 		onRetry,
 		handleChange,
 		handleSite,
@@ -69,6 +71,14 @@ export default function FormLocation() {
 					isAddForm={mode === 'add'}
 					isSubmitting={isSubmitting}
 					submitError={submitError}
+					submitErrorActionLabel={isConflictError ? 'Recargar datos' : undefined}
+					onSubmitErrorAction={
+						isConflictError
+							? () => {
+									void reloadAfterConflict()
+								}
+							: undefined
+					}
 					isDirty={hasChanges}
 					hasDraft={hasDraft}
 					draftSavedAt={draftSavedAt}
