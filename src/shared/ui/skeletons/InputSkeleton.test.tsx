@@ -27,6 +27,7 @@ describe('Skeletons alineados al tamaño actual de inputs y dark mode', () => {
 		const { container: listContainer } = render(<ListWrapperSkeleton />)
 		expect(listContainer.querySelector('[aria-label="Cargando filtros"]')).toBeInTheDocument()
 		expect(listContainer.querySelector('[aria-label="Cargando resultados..."]')).toBeInTheDocument()
+		expect(listContainer.querySelectorAll('.h-8.min-h-8')).toHaveLength(10)
 
 		const { container: formContainer } = render(
 			<FormSkeletonLayout>
