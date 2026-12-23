@@ -45,7 +45,7 @@ export const OperatingSystemCombobox = memo(function ({
 		() => ({ operatingSystemFamilyId, orderBy: 'name', orderType: OrderTypes.DESC }),
 		[operatingSystemFamilyId]
 	)
-	const { data, isLoading: loading } = useGetAllOperatingSystem(query)
+	const { data, isLoading: loading, isFetching } = useGetAllOperatingSystem(query)
 
 	const options = useMemo(() => data?.data ?? [], [data])
 
@@ -65,7 +65,7 @@ export const OperatingSystemCombobox = memo(function ({
 				readOnly={readonly}
 				errorMessage={error}
 				isLoading={isLoading}
-				loading={loading}
+				loading={loading || isFetching}
 				options={filteredOptions}
 				onInputChange={setInputValue}
 				onChangeValue={handleChange}

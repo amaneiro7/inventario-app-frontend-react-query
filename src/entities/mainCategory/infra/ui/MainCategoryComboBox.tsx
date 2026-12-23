@@ -1,5 +1,7 @@
 import { memo, useMemo } from 'react'
 import { useGetAllMainCategory } from '@/entities/mainCategory/infra/hook/useGetAllMainCategory'
+import { usePermissionCheck } from '@/features/auth/hook/usePermissionCheck'
+import { filterAllowedMainCategories } from '@/features/auth/lib/allowedCategories'
 import { Combobox } from '@/shared/ui/Input/Combobox'
 
 interface MainCategoryComboboxProps {
@@ -28,8 +30,12 @@ export const MainCategoryCombobox = memo(({
 	handleChange
 }: MainCategoryComboboxProps) => {
 	const { data: mainCategories, isLoading: loading } = useGetAllMainCategory({})
+	const { allowedCategoryIds } = usePermissionCheck()
 
-	const options = useMemo(() => mainCategories?.data ?? [], [mainCategories])
+	const options = useMemo(
+		() => filterAllowedMainCategories(mainCategories?.data ?? [], allowedCategoryIds),
+		[mainCategories, allowedCategoryIds]
+	)
 
 	return (
 		<>

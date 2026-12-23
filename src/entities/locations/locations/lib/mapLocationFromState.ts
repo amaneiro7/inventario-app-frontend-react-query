@@ -14,5 +14,6 @@ export const mapLocationFromState = (location: LocationDto): DefaultLocation => 
 	locationStatusId: location.locationStatusId,
 	agencyClassification: location.agencyClassification,
 	isplinks: location.ispLinks.map(ispLink => ispLink.id),
+	version: location.version,
 	updatedAt: location?.updatedAt
 })

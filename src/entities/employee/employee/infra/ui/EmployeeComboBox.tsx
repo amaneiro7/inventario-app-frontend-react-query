@@ -46,7 +46,7 @@ export const EmployeeCombobox = memo(function ({
 	}, [debouncedLocalSearch, value])
 
 	// Fetch employee data based on the constructed query
-	const { data, isLoading: loading } = useGetAllEmployees(query)
+	const { data, isLoading: loading, isFetching } = useGetAllEmployees(query)
 
 	const options = useMemo(() => data?.data ?? [], [data])
 
@@ -62,7 +62,7 @@ export const EmployeeCombobox = memo(function ({
 				disabled={disabled}
 				error={!!error}
 				errorMessage={error}
-				loading={loading}
+				loading={loading || isFetching}
 				isLoading={isLoading}
 				options={options}
 				readOnly={readonly}

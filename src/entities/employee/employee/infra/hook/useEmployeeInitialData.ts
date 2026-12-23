@@ -28,11 +28,12 @@ export function useEmployeeInitialData(defaultState: DefaultEmployee): {
 	isLoading: boolean
 	isNotFound: boolean
 	isError: boolean
-	refreshInitialData: () => void
+	refreshInitialData: () => Promise<void>
 	onRetry: () => void
 } {
 	const { id, location, navigate, mode } = useFormRoutingContext()
 	const [resetCounter, setResetCounter] = useState(0)
+	const [forceApiFetch, setForceApiFetch] = useState(false)
 
 	const routeEmployee = location.state?.employee
 	const initialDataFromState = useMemo(
@@ -49,7 +50,7 @@ export function useEmployeeInitialData(defaultState: DefaultEmployee): {
 			}
 			return get.execute({ id })
 		},
-		enabled: mode === 'edit' && !!id && !initialDataFromState, // No habilitar si ya tenemos datos iniciales
+		enabled: mode === 'edit' && !!id && (!initialDataFromState || forceApiFetch),
 		retry: (failureCount, error: AxiosError) => {
 			// No reintentar si es un error 404
 			if (error.response?.status === 404) {
@@ -99,6 +100,7 @@ export function useEmployeeInitialData(defaultState: DefaultEmployee): {
 			// Si el modo es agregar, resetea el estado al estado por defecto creando un nuevo objeto.
 		} else if (id) {
 			// Si el modo es editar, vuelve a obtener los datos del empleado de la API y actualiza el estado.
+			setForceApiFetch(true)
 			await refetch()
 		}
 	}, [location.pathname, mode, refetch, id])

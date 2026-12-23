@@ -14,7 +14,7 @@ const getAll = new CargoGetByCriteria(repository)
  * @returns An object containing the loading state, refetch function, error state, and the fetched data.
  */
 export const useGetAllCargo = (query: CargoFilters) => {
-	const { isLoading, refetch, isError, data } = useQuery({
+	const { isLoading, isFetching, refetch, isError, data } = useQuery({
 		queryKey: ['cargos', query],
 		queryFn: () => getAll.search(query),
 		staleTime: Infinity
@@ -22,6 +22,7 @@ export const useGetAllCargo = (query: CargoFilters) => {
 
 	return {
 		isLoading,
+		isFetching,
 		refetch,
 		isError,
 		data

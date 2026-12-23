@@ -34,7 +34,7 @@ export function StateCombobox({
 			administrativeRegionId
 		}
 	}, [regionId, administrativeRegionId])
-	const { data, isLoading: loading } = useGetAllState(query)
+	const { data, isLoading: loading, isFetching } = useGetAllState(query)
 
 	const options = useMemo(
 		() => data?.data.sort((a, b) => a.name.localeCompare(b.name)) ?? [],
@@ -50,7 +50,7 @@ export function StateCombobox({
 				label="Estados"
 				value={value}
 				name={name}
-				loading={loading}
+				loading={loading || isFetching}
 				isLoading={isLoading}
 				options={filteredOptions}
 				required={required}

@@ -113,7 +113,7 @@ export const LocationCombobox = memo(function ({
 		administrativeRegionId
 	])
 
-	const { data, isLoading: isFetchingLocations } = useGetAllLocations(query)
+	const { data, isLoading: loadingLocations, isFetching } = useGetAllLocations(query)
 	const options = useMemo(() => data?.data ?? [], [data])
 
 	const handleChangeValue = useCallback(
@@ -144,7 +144,7 @@ export const LocationCombobox = memo(function ({
 				disabled={disabled}
 				error={!!error}
 				errorMessage={error}
-				loading={isFetchingLocations}
+				loading={loadingLocations || isFetching}
 				isLoading={isLoading}
 				options={options}
 				onChangeValue={handleChangeValue}

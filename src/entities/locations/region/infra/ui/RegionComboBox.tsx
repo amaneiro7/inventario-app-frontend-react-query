@@ -31,7 +31,7 @@ export const RegionCombobox = memo(function ({
 			administrativeRegionId
 		}
 	}, [administrativeRegionId])
-	const { data, isLoading: loading } = useGetAllRegion(query)
+	const { data, isLoading: loading, isFetching } = useGetAllRegion(query)
 
 	const options = useMemo(() => data?.data ?? [], [data])
 
@@ -45,7 +45,7 @@ export const RegionCombobox = memo(function ({
 				value={value}
 				name={name}
 				isLoading={isLoading}
-				loading={loading}
+				loading={loading || isFetching}
 				options={filteredOptions}
 				required={required}
 				disabled={disabled}

@@ -8,7 +8,7 @@ export const useGetAllState = (query: StateFilters) => {
 	const repository = useMemo(() => new StateGetAllService(), [])
 	const getAll = useMemo(() => new StateGetByCriteria(repository), [repository])
 
-	const { isLoading, refetch, isError, data } = useQuery({
+	const { isLoading, isFetching, refetch, isError, data } = useQuery({
 		queryKey: ['states', query],
 		queryFn: () => getAll.search(query),
 		staleTime: Infinity
@@ -16,6 +16,7 @@ export const useGetAllState = (query: StateFilters) => {
 
 	return {
 		isLoading,
+		isFetching,
 		refetch,
 		isError,
 		data

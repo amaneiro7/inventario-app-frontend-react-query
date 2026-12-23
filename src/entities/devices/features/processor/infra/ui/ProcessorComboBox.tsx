@@ -37,7 +37,7 @@ export const ProcessorCombobox = memo(
 			}
 		}, [debouncedSearch, value, modelId])
 
-		const { data, isLoading: loading } = useGetAllProcessor(query)
+		const { data, isLoading: loading, isFetching } = useGetAllProcessor(query)
 
 		const options = useMemo(() => data?.data ?? [], [data])
 
@@ -53,7 +53,7 @@ export const ProcessorCombobox = memo(
 					disabled={disabled}
 					error={!!error}
 					errorMessage={error}
-					loading={loading}
+					loading={loading || isFetching}
 					isLoading={isLoading}
 					options={options}
 					onInputChange={setInputValue}

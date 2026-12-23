@@ -68,7 +68,7 @@ export const UnidadCombobox = memo(
 				isUnitActive
 			}
 		}, [debouncedSearch, value, level, isUnitActive])
-		const { data, isLoading: loading } = useGetAllUnidad(query)
+		const { data, isLoading: loading, isFetching } = useGetAllUnidad(query)
 
 		const options = useMemo(() => data?.data ?? [], [data])
 
@@ -97,7 +97,7 @@ export const UnidadCombobox = memo(
 					disabled={disabled}
 					error={!!error}
 					errorMessage={error}
-					loading={loading}
+					loading={loading || isFetching}
 					isLoading={isLoading}
 					options={options}
 					onChangeValue={handleInternalChange}

@@ -33,7 +33,7 @@ export function DeviceCombobox({
 		}
 	}, [debouncedSearch, value])
 
-	const { data: devices, isLoading } = useGetAllDevicesInputSearch(query)
+	const { data: devices, isLoading, isFetching } = useGetAllDevicesInputSearch(query)
 
 	const options = useMemo(() => devices?.data ?? [], [devices])
 
@@ -49,7 +49,7 @@ export function DeviceCombobox({
 				disabled={disabled}
 				error={!!error}
 				errorMessage={error}
-				loading={isLoading}
+				loading={isLoading || isFetching}
 				options={options}
 				onInputChange={setInputValue}
 				onChangeValue={handleChange}

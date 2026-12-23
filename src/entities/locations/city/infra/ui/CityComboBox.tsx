@@ -42,7 +42,7 @@ export function CityCombobox({
 		}
 	}, [debouncedSearch, value, stateId, regionId, administrativeRegionId])
 
-	const { data, isLoading: loading } = useGetAllCity(query)
+	const { data, isLoading: loading, isFetching } = useGetAllCity(query)
 
 	const options = useMemo(() => data?.data ?? [], [data])
 
@@ -55,7 +55,7 @@ export function CityCombobox({
 				name={name}
 				required={required}
 				disabled={disabled}
-				loading={loading}
+				loading={loading || isFetching}
 				isLoading={isLoading}
 				error={!!error}
 				errorMessage={error}

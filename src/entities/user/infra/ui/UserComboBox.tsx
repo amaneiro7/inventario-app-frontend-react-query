@@ -16,7 +16,7 @@ export const UserCombobox = memo(function ({
 }) {
 	const [inputValue, setInputValue] = useState('')
 
-	const { data, isLoading } = useGetAllUser({})
+	const { data, isLoading, isFetching } = useGetAllUser({})
 
 	const options = useMemo(() => data?.data ?? [], [data])
 
@@ -29,7 +29,7 @@ export const UserCombobox = memo(function ({
 				label={label}
 				value={value}
 				name={name}
-				loading={isLoading}
+				loading={isLoading || isFetching}
 				options={filteredOptions}
 				inputValue={inputValue}
 				onInputChange={setInputValue}

@@ -32,8 +32,12 @@ export class EmployeeCreator {
 		// Notify that the creation or update process has started
 		this.events.notify({ type: 'loading' })
 		try {
-			// Create the model payload.
-			const payload = Employee.create(params).toPrimitives()
+			// Create the model payload, including version for optimistic concurrency on updates.
+			const basePayload = Employee.create(params).toPrimitives()
+			const payload =
+				params.id && typeof params.version === 'number'
+					? { ...basePayload, version: params.version }
+					: basePayload
 
 			const result = params.id
 				? await this.repository.update({ id: new EmployeeId(params.id).value, payload })

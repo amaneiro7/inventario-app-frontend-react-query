@@ -31,6 +31,7 @@ export interface DefaultEmployee {
 	extension: EmployeeDto['extension']
 	phone: EmployeeDto['phone']
 	devices: EmployeeDto['devices']
+	version?: EmployeeDto['version']
 	updatedAt?: EmployeeDto['updatedAt']
 }
 
@@ -124,6 +125,7 @@ export const initialEmployeeState: State = {
 		extension: [''],
 		phone: [''],
 		devices: [],
+		version: undefined,
 		updatedAt: undefined
 	},
 	errors: {

@@ -8,7 +8,7 @@ export const useGetAllSites = (query: SiteFilters) => {
 	const repository = useMemo(() => new SiteGetAllService(), [])
 	const getAll = useMemo(() => new SiteGetByCriteria(repository), [repository])
 
-	const { isLoading, refetch, isError, data } = useQuery({
+	const { isLoading, isFetching, refetch, isError, data } = useQuery({
 		queryKey: ['sites', query],
 		queryFn: () => getAll.search(query),
 		staleTime: Infinity
@@ -16,6 +16,7 @@ export const useGetAllSites = (query: SiteFilters) => {
 
 	return {
 		isLoading,
+		isFetching,
 		refetch,
 		isError,
 		data

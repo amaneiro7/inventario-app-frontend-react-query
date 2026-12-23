@@ -7,7 +7,7 @@ const repository = new ISPLinkGetAllService()
 const getAll = new ISPLinkGetByCriteria(repository)
 
 export const useGetAllISPLink = (query: ISPLinkFilters) => {
-	const { isLoading, refetch, isError, data } = useQuery({
+	const { isLoading, isFetching, refetch, isError, data } = useQuery({
 		queryKey: ['isp-links', query],
 		queryFn: () => getAll.search(query),
 		staleTime: Infinity
@@ -15,6 +15,7 @@ export const useGetAllISPLink = (query: ISPLinkFilters) => {
 
 	return {
 		isLoading,
+		isFetching,
 		refetch,
 		isError,
 		data

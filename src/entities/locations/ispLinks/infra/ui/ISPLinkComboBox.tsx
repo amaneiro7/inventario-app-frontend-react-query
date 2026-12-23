@@ -33,7 +33,7 @@ export function ISPLinkCombobox({
 		}
 	}, [debouncedSearch, value])
 
-	const { data, isLoading: loading } = useGetAllISPLink(query)
+	const { data, isLoading: loading, isFetching } = useGetAllISPLink(query)
 
 	const options = useMemo(() => data?.data ?? [], [data])
 
@@ -46,7 +46,7 @@ export function ISPLinkCombobox({
 				name={name}
 				required={required}
 				disabled={disabled}
-				loading={loading}
+				loading={loading || isFetching}
 				isLoading={isLoading}
 				error={!!error}
 				errorMessage={error}

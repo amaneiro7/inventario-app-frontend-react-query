@@ -8,7 +8,7 @@ export const useGetAllRegion = (query: RegionFilters) => {
 	const repository = useMemo(() => new RegionGetAllService(), [])
 	const getAll = useMemo(() => new RegionGetByCriteria(repository), [repository])
 
-	const { isLoading, refetch, isError, data } = useQuery({
+	const { isLoading, isFetching, refetch, isError, data } = useQuery({
 		queryKey: ['regions', query],
 		queryFn: () => getAll.search(query),
 		staleTime: Infinity
@@ -16,6 +16,7 @@ export const useGetAllRegion = (query: RegionFilters) => {
 
 	return {
 		isLoading,
+		isFetching,
 		refetch,
 		isError,
 		data

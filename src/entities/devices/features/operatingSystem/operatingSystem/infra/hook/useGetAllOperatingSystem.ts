@@ -19,7 +19,7 @@ const getAll = new OperatingSystemGetByCriteria(repository)
  * @property {import('@/entities/shared/domain/methods/Response').Response<import('../domain/dto/OperatingSystem.dto').OperatingSystemDto> | undefined} data - Los datos de los sistemas operativos obtenidos de la consulta.
  */
 export const useGetAllOperatingSystem = (query: OperatingSystemFilters) => {
-	const { isLoading, refetch, isError, data } = useQuery({
+	const { isLoading, isFetching, refetch, isError, data } = useQuery({
 		queryKey: ['operatingSystems', query],
 		queryFn: () => getAll.search(query),
 		staleTime: Infinity
@@ -27,6 +27,7 @@ export const useGetAllOperatingSystem = (query: OperatingSystemFilters) => {
 
 	return {
 		isLoading,
+		isFetching,
 		refetch,
 		isError,
 		data

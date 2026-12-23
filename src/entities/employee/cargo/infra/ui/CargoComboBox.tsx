@@ -42,7 +42,7 @@ export function CargoCombobox({
 		}
 	}, [debouncedSearch, value, unidadId])
 
-	const { data, isLoading: loading } = useGetAllCargo(query)
+	const { data, isLoading: loading, isFetching } = useGetAllCargo(query)
 
 	const options = useMemo(() => data?.data ?? [], [data])
 
@@ -58,7 +58,7 @@ export function CargoCombobox({
 				disabled={disabled}
 				error={!!error}
 				errorMessage={error}
-				loading={loading}
+				loading={loading || isFetching}
 				isLoading={isLoading}
 				options={options}
 				onInputChange={setInputValue}

@@ -61,7 +61,7 @@ export const SiteCombobox = memo(
 			}
 		}, [debouncedSearch, value, cityId, stateId, regionId, administrativeRegionId])
 
-		const { data, isLoading: loading } = useGetAllSites(query)
+		const { data, isLoading: loading, isFetching } = useGetAllSites(query)
 
 		const options = useMemo(() => data?.data ?? [], [data])
 
@@ -95,7 +95,7 @@ export const SiteCombobox = memo(
 				name={name}
 				required={required}
 				disabled={disabled}
-				loading={loading}
+				loading={loading || isFetching}
 				isLoading={isLoading}
 				error={!!error}
 				errorMessage={error}

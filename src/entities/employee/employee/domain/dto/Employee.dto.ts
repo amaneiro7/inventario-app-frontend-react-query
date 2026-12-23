@@ -36,6 +36,7 @@ export interface Employee {
 	cargoId: Primitives<EmployeeCargo>
 	extension: Primitives<EmployeeExtension>[]
 	phone: Primitives<EmployeePhoneNumber>[]
+	version?: number
 }
 
 export type EmployeePrimitives = Omit<Employee, 'id'>

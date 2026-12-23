@@ -38,7 +38,9 @@ export function useCreateLocation(defaultState?: DefaultLocation) {
 		required,
 		disabled,
 		dispatch,
-		submitError
+		submitError,
+		isConflictError,
+		reloadAfterConflict
 	} = useFormHandler({
 		entityName: 'locations',
 		initialState: initialLocationState,
@@ -74,6 +76,8 @@ export function useCreateLocation(defaultState?: DefaultLocation) {
 		required,
 		disabled,
 		submitError,
+		isConflictError,
+		reloadAfterConflict,
 		handleSite,
 		onRetry,
 		discardChanges,

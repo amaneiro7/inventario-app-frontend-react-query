@@ -13,7 +13,7 @@ const getAll = new UnidadGetByCriteria(repository)
  * @returns An object containing the loading state, refetch function, error state, and the fetched data.
  */
 export const useGetAllUnidad = (query: UnidadFilters) => {
-	const { isLoading, refetch, isError, data } = useQuery({
+	const { isLoading, isFetching, refetch, isError, data } = useQuery({
 		queryKey: ['unidades', query],
 		queryFn: () => getAll.search(query),
 		staleTime: Infinity
@@ -21,6 +21,7 @@ export const useGetAllUnidad = (query: UnidadFilters) => {
 
 	return {
 		isLoading,
+		isFetching,
 		refetch,
 		isError,
 		data

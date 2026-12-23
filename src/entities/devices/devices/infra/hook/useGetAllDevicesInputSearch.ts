@@ -21,7 +21,7 @@ export const useGetAllDevicesInputSearch = (
 	query: DeviceBaseFilters,
 	options?: { enabled?: boolean }
 ) => {
-	const { isLoading, refetch, isError, data } = useQuery({
+	const { isLoading, isFetching, refetch, isError, data } = useQuery({
 		queryKey: ['devices', 'serialInputSearch', query],
 		queryFn: () => getAll.search(query),
 		enabled: options?.enabled ?? true
@@ -29,6 +29,7 @@ export const useGetAllDevicesInputSearch = (
 
 	return {
 		isLoading,
+		isFetching,
 		refetch,
 		isError,
 		data

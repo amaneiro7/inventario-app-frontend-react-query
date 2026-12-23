@@ -33,6 +33,7 @@ export const mapEmployeeToState = (
 		isInitialEmployeeCodeEmpty: employee.employeeCode === null,
 		isInitialNationalityEmpty: employee.nationality === null,
 		devices: employee.devices ?? [],
+		version: employee.version,
 		updatedAt: employee.updatedAt
 	}
 

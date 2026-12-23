@@ -13,6 +13,7 @@ import { EmployeeCreator } from '../../application/EmployeeCreator'
 import { isDeepEqual } from '@/shared/lib/utils/isDeepEqual'
 import { useFormDraft } from '@/shared/lib/hooks/useFormDraft'
 import { useGetAllowedDomainsAppSettings } from '@/entities/appSettings/infra/hook/useGeAllowedDomainsAppSettings'
+import { ConflictError } from '@/entities/shared/domain/errors/ConflictError'
 
 const repository = new EmployeeSaveService()
 const employeeCreator = new EmployeeCreator(repository, useAuthStore.getState().events)
@@ -26,6 +27,7 @@ const employeeCreator = new EmployeeCreator(repository, useAuthStore.getState().
 export function useCreateEmployee(defaultState?: DefaultEmployee) {
 	const [isSubmitting, setIsSubmitting] = useState(false)
 	const [submitError, setSubmitError] = useState<string | null>(null)
+	const [isConflictError, setIsConflictError] = useState(false)
 	const { data: allowedDomains, isError: isDomainsError } = useGetAllowedDomainsAppSettings()
 
 	const {
@@ -94,11 +96,21 @@ export function useCreateEmployee(defaultState?: DefaultEmployee) {
 		onRestore: handleRestoreDraft
 	})
 
+	const reloadAfterConflict = useCallback(async () => {
+		setSubmitError(null)
+		setIsConflictError(false)
+		await queryClient.invalidateQueries({ queryKey: ['employees'] })
+		await queryClient.invalidateQueries({ queryKey: ['employee'] })
+		await refreshInitialData()
+	}, [refreshInitialData])
+
 	/**
 	 * Resets the form to its initial state.
 	 */
 	const discardChanges = useCallback(() => {
 		clearDraft()
+		setSubmitError(null)
+		setIsConflictError(false)
 		dispatch({
 			type: 'reset',
 			payload: { formData: structuredClone(initialData) }
@@ -201,6 +213,7 @@ export function useCreateEmployee(defaultState?: DefaultEmployee) {
 			event.stopPropagation()
 			setIsSubmitting(true)
 			setSubmitError(null)
+			setIsConflictError(false)
 			const hasValidationErrors = Object.values(errors).some(error => error !== '')
 
 			// Chequeo de errores de validación O falta de cambios
@@ -222,6 +235,9 @@ export function useCreateEmployee(defaultState?: DefaultEmployee) {
 				await queryClient.invalidateQueries({ queryKey: ['employees'] })
 				refreshInitialData()
 			} catch (error) {
+				if (error instanceof ConflictError) {
+					setIsConflictError(true)
+				}
 				const message =
 					error instanceof Error ? error.message : 'Ha ocurrido un error inesperado.'
 				setSubmitError(message)
@@ -250,6 +266,8 @@ export function useCreateEmployee(defaultState?: DefaultEmployee) {
 		discardDraft,
 		isSubmitting,
 		submitError,
+		isConflictError,
+		reloadAfterConflict,
 		helpers,
 		isStrictDomainMode,
 		onRetry,

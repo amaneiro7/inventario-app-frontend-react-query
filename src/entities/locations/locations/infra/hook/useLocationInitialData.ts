@@ -23,6 +23,7 @@ export function useLocationInitialData(defaultState: DefaultLocation): {
 } {
 	const { id, location, navigate, mode } = useFormRoutingContext()
 	const [resetCounter, setResetCounter] = useState(0)
+	const [forceApiFetch, setForceApiFetch] = useState(false)
 
 	const routeLocation = location.state?.location
 	const initialDataFromState = useMemo<DefaultLocation | undefined>(
@@ -45,7 +46,7 @@ export function useLocationInitialData(defaultState: DefaultLocation): {
 			}
 			return get.execute({ id })
 		},
-		enabled: mode === 'edit' && !!id && !initialDataFromState, // No habilitar si ya tenemos datos iniciales
+		enabled: mode === 'edit' && !!id && (!initialDataFromState || forceApiFetch),
 		retry: (failureCount, error: AxiosError) => {
 			// No reintentar si es un error 404
 			if (error.response?.status === 404) {
@@ -89,6 +90,7 @@ export function useLocationInitialData(defaultState: DefaultLocation): {
 		if (mode === 'add') {
 			setResetCounter(c => c + 1)
 		} else if (id) {
+			setForceApiFetch(true)
 			await refetch()
 		}
 	}, [location.pathname, mode, refetch, id])
