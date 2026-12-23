@@ -23,7 +23,7 @@ export const ThemeToggleButton = memo(
 				className={cn(
 					'inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border transition-colors',
 					variant === 'header'
-						? 'border-white/15 bg-white/10 text-white hover:bg-white/20'
+						? 'border-border bg-muted/70 text-foreground hover:bg-muted dark:border-white/15 dark:bg-white/10 dark:text-white dark:hover:bg-white/20'
 						: 'border-border bg-card text-foreground hover:bg-accent shadow-xs',
 					className
 				)}

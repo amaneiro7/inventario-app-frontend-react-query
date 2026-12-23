@@ -26,7 +26,7 @@ import { SoftwareSelectField } from '@/features/software-management/ui/SoftwareS
 import { useDebounce } from '@/shared/lib/hooks/useDebounce'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/Alert'
 import { Badge } from '@/shared/ui/Badge'
-import Button from '@/shared/ui/Button'
+import Button, { IconButton } from '@/shared/ui/Button'
 import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
 import { Icon } from '@/shared/ui/icon/Icon'
 import { CompactInput, CompactTextarea } from '@/shared/ui/Input/CompactField'
@@ -451,59 +451,48 @@ export function KnownErrorsPanel({
 										</TableCell>
 										<TableCell size="large" align="right" className="pe-2">
 											<div className="flex items-center justify-end gap-1">
-												<button
-													type="button"
-													aria-label={`Ver detalle de ${item.code}`}
+												<IconButton
+													label={`Ver detalle de ${item.code}`}
+													size="sm"
+													color="ghost"
 													onClick={() => openViewModal(item)}
-													className="text-foreground hover:bg-muted rounded-md p-1.5 transition"
-												>
-													<Icon
-														name="eye"
-														aria-hidden="true"
-														className="h-4 w-4"
-													/>
-												</button>
+													className="text-foreground hover:bg-muted border-transparent"
+													icon={<Icon name="eye" className="h-4 w-4" />}
+												/>
 												{canVerify && (
-													<button
-														type="button"
-														aria-label={`Verificar ${item.code}`}
+													<IconButton
+														label={`Verificar ${item.code}`}
+														size="sm"
+														color="ghost"
 														onClick={() => openVerifyModal(item)}
-														className="text-emerald-600 hover:bg-emerald-500/10 rounded-md p-1.5 transition dark:text-emerald-400"
-													>
-														<Icon
-															name="checkCircle2"
-															aria-hidden="true"
-															className="h-4 w-4"
-														/>
-													</button>
+														className="border-transparent text-emerald-600 hover:bg-emerald-500/10 dark:text-emerald-400"
+														icon={
+															<Icon
+																name="checkCircle2"
+																className="h-4 w-4"
+															/>
+														}
+													/>
 												)}
 												{canUpdate && (
-													<button
-														type="button"
-														aria-label={`Editar ${item.code}`}
+													<IconButton
+														label={`Editar ${item.code}`}
+														size="sm"
+														color="ghost"
 														onClick={() => openEditModal(item)}
-														className="text-azul hover:bg-azul/10 dark:text-azul-300 rounded-md p-1.5 transition"
-													>
-														<Icon
-															name="edit"
-															aria-hidden="true"
-															className="h-4 w-4"
-														/>
-													</button>
+														className="text-azul hover:bg-azul/10 dark:text-azul-300 border-transparent"
+														icon={<Icon name="edit" className="h-4 w-4" />}
+													/>
 												)}
 												{canDelete && (
-													<button
-														type="button"
-														aria-label={`Eliminar ${item.code}`}
+													<IconButton
+														label={`Eliminar ${item.code}`}
+														size="sm"
+														color="ghost"
 														onClick={() => openDeleteModal(item)}
-														className="text-rojo hover:bg-rojo/10 rounded-md p-1.5 transition"
-													>
-														<Icon
-															name="trash"
-															aria-hidden="true"
-															className="h-4 w-4"
-														/>
-													</button>
+														className="text-rojo hover:bg-rojo/10 border-transparent"
+														icon={<Icon name="trash" className="h-4 w-4" />}
+													/>
 												)}
 											</div>
 										</TableCell>
@@ -665,14 +654,14 @@ export function KnownErrorsPanel({
 									Ocurrencias: {viewTarget.occurrenceCount}
 								</p>
 							</div>
-							<button
-								type="button"
-								aria-label="Cerrar detalle de error"
+							<IconButton
+								label="Cerrar detalle de error"
+								size="sm"
+								color="ghost"
 								onClick={closeViewModal}
-								className="rounded-md p-1 text-white/80 hover:bg-white/10 hover:text-white"
-							>
-								<Icon name="x" aria-hidden="true" className="h-4 w-4" />
-							</button>
+								className="border-transparent text-white/80 hover:bg-white/10 hover:text-white"
+								icon={<Icon name="x" className="h-4 w-4" />}
+							/>
 						</div>
 						<div className="space-y-4 p-5 text-sm">
 							<div>

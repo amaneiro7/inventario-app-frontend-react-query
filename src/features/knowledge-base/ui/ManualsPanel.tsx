@@ -31,7 +31,7 @@ import { SoftwareSelectField } from '@/features/software-management/ui/SoftwareS
 import { useDebounce } from '@/shared/lib/hooks/useDebounce'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/Alert'
 import { Badge } from '@/shared/ui/Badge'
-import Button from '@/shared/ui/Button'
+import Button, { IconButton } from '@/shared/ui/Button'
 import { Checkbox } from '@/shared/ui/Checkbox'
 import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
 import { Icon } from '@/shared/ui/icon/Icon'
@@ -476,76 +476,66 @@ export function ManualsPanel({
 											</TableCell>
 											<TableCell size="large" align="right" className="pe-2">
 												<div className="flex flex-wrap items-center justify-end gap-1">
-													<button
-														type="button"
-														aria-label={`Ver ${item.title}`}
+													<IconButton
+														label={`Ver ${item.title}`}
+														size="sm"
+														color="ghost"
 														onClick={() => openViewModal(item)}
-														className="text-foreground hover:bg-muted rounded-md p-1.5 transition"
-													>
-														<Icon
-															name="eye"
-															aria-hidden="true"
-															className="h-4 w-4"
-														/>
-													</button>
+														className="text-foreground hover:bg-muted border-transparent"
+														icon={<Icon name="eye" className="h-4 w-4" />}
+													/>
 													{canDownload && hasPdf && (
-														<button
-															type="button"
-															aria-label={`Descargar PDF de ${item.title}`}
+														<IconButton
+															label={`Descargar PDF de ${item.title}`}
+															size="sm"
+															color="ghost"
 															disabled={downloadingId === item.id}
 															onClick={() => {
 																void handleDownloadPdf(item)
 															}}
-															className="text-azul hover:bg-azul/10 dark:text-azul-300 rounded-md p-1.5 transition disabled:opacity-50"
-														>
-															<Icon
-																name="download"
-																aria-hidden="true"
-																className="h-4 w-4"
-															/>
-														</button>
+															className="text-azul hover:bg-azul/10 dark:text-azul-300 border-transparent"
+															icon={
+																<Icon
+																	name="download"
+																	className="h-4 w-4"
+																/>
+															}
+														/>
 													)}
 													{canPublish && (
-														<button
-															type="button"
-															aria-label={`Publicar o cambiar estado de ${item.title}`}
+														<IconButton
+															label={`Publicar o cambiar estado de ${item.title}`}
+															size="sm"
+															color="ghost"
 															onClick={() => openPublishModal(item)}
-															className="text-emerald-600 hover:bg-emerald-500/10 rounded-md p-1.5 transition dark:text-emerald-400"
-														>
-															<Icon
-																name="checkCircle2"
-																aria-hidden="true"
-																className="h-4 w-4"
-															/>
-														</button>
+															className="border-transparent text-emerald-600 hover:bg-emerald-500/10 dark:text-emerald-400"
+															icon={
+																<Icon
+																	name="checkCircle2"
+																	className="h-4 w-4"
+																/>
+															}
+														/>
 													)}
 													{canUpdate && (
-														<button
-															type="button"
-															aria-label={`Editar ${item.title}`}
+														<IconButton
+															label={`Editar ${item.title}`}
+															size="sm"
+															color="ghost"
 															onClick={() => openEditModal(item)}
-															className="text-azul hover:bg-azul/10 dark:text-azul-300 rounded-md p-1.5 transition"
-														>
-															<Icon
-																name="edit"
-																aria-hidden="true"
-																className="h-4 w-4"
-															/>
-														</button>
+															className="text-azul hover:bg-azul/10 dark:text-azul-300 border-transparent"
+															icon={<Icon name="edit" className="h-4 w-4" />}
+														/>
 													)}
 													{canDelete && (
-														<button
-															type="button"
-															aria-label={`Eliminar ${item.title}`}
+														<IconButton
+															label={`Eliminar ${item.title}`}
+															size="sm"
+															color="ghost"
 															onClick={() => openDeleteModal(item)}
-															className="text-rojo hover:bg-rojo/10 rounded-md p-1.5 transition"
-														>
-															<Icon
-																name="trash"
-																aria-hidden="true"
-																className="h-4 w-4"
-															/>
-														</button>
+															className="text-rojo hover:bg-rojo/10 border-transparent"
+															icon={<Icon name="trash" className="h-4 w-4" />}
+														/>
 													)}
 												</div>
 											</TableCell>
