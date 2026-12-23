@@ -1,5 +1,6 @@
 import { PERMISSIONS, type Permission } from '@/shared/config/permissions'
 import { FEATURE_FLAGS } from '@/shared/config/featureFlags'
+import { isDeviceListRouteAllowed } from '@/features/auth/lib/allowedCategories'
 import { type IconName } from '@/shared/ui/icon/Icon'
 
 interface Navigation {
@@ -17,9 +18,13 @@ interface Navs {
 }
 
 export const canAccessNavItem = (
-	item: Pick<Navs, 'permission' | 'anyOfPermissions'>,
-	hasPermission: (permission?: Permission) => boolean
+	item: Pick<Navs, 'permission' | 'anyOfPermissions'> & { path?: string },
+	hasPermission: (permission?: Permission) => boolean,
+	allowedCategoryIds?: readonly string[] | null
 ): boolean => {
+	if (item.path && !isDeviceListRouteAllowed(item.path, allowedCategoryIds)) {
+		return false
+	}
 	if (item.anyOfPermissions && item.anyOfPermissions.length > 0) {
 		return item.anyOfPermissions.some(permission => hasPermission(permission))
 	}

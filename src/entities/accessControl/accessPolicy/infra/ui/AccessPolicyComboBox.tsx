@@ -49,7 +49,7 @@ export function AccessPolicyCombobox({
 		}
 	}, [debouncedSearch, value])
 
-	const { data, isLoading: loading } = useGetAllAccessPolicies(query)
+	const { data, isLoading: loading, isFetching } = useGetAllAccessPolicies(query)
 
 	const options = useMemo(() => data?.data ?? [], [data])
 
@@ -65,7 +65,7 @@ export function AccessPolicyCombobox({
 				disabled={disabled}
 				error={!!error}
 				errorMessage={error}
-				loading={loading}
+				loading={loading || isFetching}
 				isLoading={isLoading}
 				options={options}
 				onInputChange={setInputValue}

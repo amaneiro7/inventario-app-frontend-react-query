@@ -1,5 +1,7 @@
 import { memo, useMemo, useState } from 'react'
 import { useGetAllCategory } from '@/entities/category/infra/hook/useGetAllCategory'
+import { usePermissionCheck } from '@/features/auth/hook/usePermissionCheck'
+import { filterAllowedCategories } from '@/features/auth/lib/allowedCategories'
 import { useFilterOptions } from '@/shared/lib/hooks/useFilterOptions'
 import { Combobox } from '@/shared/ui/Input/Combobox'
 import { type CategoryFilters } from '@/entities/category/application/CreateCategoryQueryParams'
@@ -45,9 +47,13 @@ export const CategoryCombobox = memo(function ({
 	// No necesitamos re-crear el objeto de la query solo porque cambió la selección actual.
 	const query: CategoryFilters = useMemo(() => ({ mainCategoryId }), [mainCategoryId])
 
-	const { data, isLoading: loading } = useGetAllCategory(query)
+	const { data, isLoading: loading, isFetching } = useGetAllCategory(query)
+	const { allowedCategoryIds } = usePermissionCheck()
 
-	const options = useMemo(() => data?.data ?? [], [data])
+	const options = useMemo(
+		() => filterAllowedCategories(data?.data ?? [], allowedCategoryIds),
+		[data, allowedCategoryIds]
+	)
 
 	const filteredOptions = useFilterOptions({ options, inputValue })
 
@@ -64,7 +70,7 @@ export const CategoryCombobox = memo(function ({
 				error={!!error}
 				errorMessage={error}
 				isLoading={isLoading}
-				loading={loading}
+				loading={loading || isFetching}
 				options={filteredOptions}
 				onInputChange={setInputValue}
 				onChangeValue={handleChange}

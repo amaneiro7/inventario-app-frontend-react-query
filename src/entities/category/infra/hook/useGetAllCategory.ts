@@ -19,7 +19,7 @@ const getAll = new CategoryGetByCriteria(repository)
  * @property {import('@/entities/shared/domain/methods/Response').Response<import('../domain/dto/Category.dto').CategoryDto> | undefined} data - Los datos de las categorías obtenidos de la consulta.
  */
 export const useGetAllCategory = (query: CategoryFilters) => {
-	const { isLoading, refetch, isError, data } = useQuery({
+	const { isLoading, isFetching, refetch, isError, data } = useQuery({
 		queryKey: ['categories', query],
 		queryFn: () => getAll.search(query),
 		staleTime: Infinity
@@ -27,6 +27,7 @@ export const useGetAllCategory = (query: CategoryFilters) => {
 
 	return {
 		isLoading,
+		isFetching,
 		refetch,
 		isError,
 		data

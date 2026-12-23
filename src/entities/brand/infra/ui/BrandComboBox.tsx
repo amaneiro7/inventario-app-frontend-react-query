@@ -56,7 +56,7 @@ export function BrandCombobox({
 		}
 	}, [debouncedSearch, value, mainCategoryId, categoryId])
 
-	const { data, isLoading: loading } = useGetAllBrands(query)
+	const { data, isLoading: loading, isFetching } = useGetAllBrands(query)
 
 	const options = useMemo(() => data?.data ?? [], [data])
 
@@ -72,7 +72,7 @@ export function BrandCombobox({
 				disabled={disabled}
 				error={!!error}
 				errorMessage={error}
-				loading={loading}
+				loading={loading || isFetching}
 				isLoading={isLoading}
 				options={options}
 				onInputChange={setInputValue}

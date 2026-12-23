@@ -41,6 +41,7 @@ export const initialAccessPolicyState: State = {
 		permissionGroupIds: [],
 		priority: 1,
 		allowedCategoryIds: null,
+		version: undefined,
 		updatedAt: undefined
 	},
 	errors: {

@@ -50,7 +50,9 @@ export function useCreateAccessPolicy(defaultState?: AccessPolicyParams) {
 		errors,
 		hasChanges,
 		isSubmitting,
-		submitError
+		submitError,
+		isConflictError,
+		reloadAfterConflict
 	} = useFormHandler({
 		entityName: 'accessPolicies',
 		initialState: initialAccessPolicyState,
@@ -71,6 +73,8 @@ export function useCreateAccessPolicy(defaultState?: AccessPolicyParams) {
 		isSubmitting,
 		hasChanges,
 		submitError,
+		isConflictError,
+		reloadAfterConflict,
 		onRetry,
 		discardChanges,
 		handleSubmit,

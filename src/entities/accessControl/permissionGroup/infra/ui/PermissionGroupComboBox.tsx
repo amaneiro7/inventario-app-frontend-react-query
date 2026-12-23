@@ -49,7 +49,7 @@ export function PermissionGroupCombobox({
 		}
 	}, [debouncedSearch, value])
 
-	const { data, isLoading: loading } = useGetAllPermissionGroups(query)
+	const { data, isLoading: loading, isFetching } = useGetAllPermissionGroups(query)
 
 	const options = useMemo(() => data?.data ?? [], [data])
 
@@ -65,7 +65,7 @@ export function PermissionGroupCombobox({
 				disabled={disabled}
 				error={!!error}
 				errorMessage={error}
-				loading={loading}
+				loading={loading || isFetching}
 				isLoading={isLoading}
 				options={options}
 				onInputChange={setInputValue}

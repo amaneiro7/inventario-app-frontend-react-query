@@ -36,17 +36,21 @@ export class AccessPolicyCreator {
 		// Notificar que ha empezado el proceso de creación o actualización
 		this.events.notify({ type: 'loading' })
 		try {
-			const payload = AccessPolicy.create(params).toPrimitives()
+			const basePayload = AccessPolicy.create(params).toPrimitives()
+			const payload =
+				params.id && typeof params.version === 'number'
+					? { ...basePayload, version: params.version }
+					: basePayload
 			const result = params.id
 				? await this.repository.update({ id: new AccessPolicyId(params.id).value, payload })
 				: await this.repository.save({ payload })
 			this.events.notify({ type: 'success', message: result.message })
 			return result
 		} catch (error) {
-			// Notifica el error y lanza una excepción.
+			// Notifica el error y lanza la excepción preservando el tipo (e.g. ConflictError).
 			const errorMessage = `${error}`
 			this.events.notify({ type: 'error', message: errorMessage })
-			throw new Error(errorMessage)
+			throw error
 		}
 	}
 }

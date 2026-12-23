@@ -19,7 +19,7 @@ import { type BrandFilters } from '../../application/createBrandQueryParams'
 export const useGetAllBrands = (query: BrandFilters) => {
 	const repository = useMemo(() => new BrandGetAllService(), [])
 	const getAll = useMemo(() => new BrandGetByCriteria(repository), [repository])
-	const { isLoading, refetch, isError, data } = useQuery({
+	const { isLoading, isFetching, refetch, isError, data } = useQuery({
 		queryKey: ['brands', query],
 		queryFn: () => getAll.search(query),
 		staleTime: 1000 * 60 * 10
@@ -27,6 +27,7 @@ export const useGetAllBrands = (query: BrandFilters) => {
 
 	return {
 		isLoading,
+		isFetching,
 		refetch,
 		isError,
 		data

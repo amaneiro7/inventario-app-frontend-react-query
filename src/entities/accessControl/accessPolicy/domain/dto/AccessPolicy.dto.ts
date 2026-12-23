@@ -20,6 +20,7 @@ export interface AccessPolicy {
 	unidadId: Primitives<UnidadId> | null
 	priority: Primitives<AccessPolicyPriority>
 	allowedCategoryIds?: Primitives<CategoryId>[] | null
+	version?: number
 }
 
 export type AccessPolicyParams = AccessPolicyPrimitives & {
