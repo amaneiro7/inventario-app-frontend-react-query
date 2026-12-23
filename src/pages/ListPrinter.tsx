@@ -11,6 +11,7 @@ import { DeviceListTotalBadge } from '@/widgets/DeviceCategoryTabs/DeviceListTot
 import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
 import { FilterSection } from '@/shared/ui/FilterSection'
 import { ButtonSection } from '@/shared/ui/ButttonSection/ButtonSection'
+import { SavedFiltersBar } from '@/features/saved-filters/ui/SavedFiltersBar'
 import { ComputerPrimaryFilter } from '@/features/computer-filter/ui/ComputerPrimaryFilter'
 import { TablePrinterWrapper } from '@/widgets/tables/PrinterTable/PrinterTable'
 
@@ -26,15 +27,14 @@ const DevicePrimaryFilter = lazy(() =>
 export default function ListPrinter() {
 	const filterAsideRef = useRef<FilterAsideRef>(null)
 	const {
+		query,
 		cleanFilters,
+		applySavedFilters,
 		handlePageSize,
 		handlePageClick,
 		handleSort,
 		handleChange,
-		mainCategoryId,
-		handleMultipleChange: _handleMultipleChange,
-		applySavedFilters: _applySavedFilters,
-		...query
+		mainCategoryId
 	} = usePrinterFilter()
 
 	const { devices, isLoading: isTotalLoading } = useGetAllPrinterDevices(query)
@@ -108,6 +108,12 @@ export default function ListPrinter() {
 							handleClear={cleanFilters}
 							filterButton
 							handleFilter={() => filterAsideRef.current?.handleOpen()}
+						/>
+						<SavedFiltersBar
+							scope="printer"
+							routePath="/list/printer"
+							query={query}
+							onApply={applySavedFilters}
 						/>
 					</CollapsableBoxWrapper>
 				</DetailsBoxWrapper>

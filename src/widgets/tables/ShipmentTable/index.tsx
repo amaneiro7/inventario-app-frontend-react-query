@@ -104,8 +104,10 @@ export const TableShipmentWrapper = memo(
 		const SkeletonFallback = useMemo(() => {
 			return Array.from({
 				length: query.pageSize ?? ShipmentGetByCriteria.defaultPageSize
-			}).map((_, index) => <ShipmentTableLoading key={`loader-${index}`} />)
-		}, [query.pageSize])
+			}).map((_, index) => (
+				<ShipmentTableLoading key={`loader-${index}`} isColumnVisible={isColumnVisible} />
+			))
+		}, [query.pageSize, isColumnVisible])
 
 		return (
 			<>

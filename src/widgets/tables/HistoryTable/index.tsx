@@ -93,8 +93,10 @@ export const TableHistoryWrapper = memo(
 		const SkeletonFallback = useMemo(() => {
 			return Array.from({
 				length: query.pageSize ?? HistoryGetByCriteria.defaultPageSize
-			}).map((_, index) => <HistoryTableLoading key={`loader-${index}`} />)
-		}, [query.pageSize])
+			}).map((_, index) => (
+				<HistoryTableLoading key={`loader-${index}`} isColumnVisible={isColumnVisible} />
+			))
+		}, [query.pageSize, isColumnVisible])
 		return (
 			<>
 				<TablePageWrapper>

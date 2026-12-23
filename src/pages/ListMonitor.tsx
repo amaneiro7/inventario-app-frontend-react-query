@@ -11,6 +11,7 @@ import { DeviceListTotalBadge } from '@/widgets/DeviceCategoryTabs/DeviceListTot
 import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
 import { FilterSection } from '@/shared/ui/FilterSection'
 import { ButtonSection } from '@/shared/ui/ButttonSection/ButtonSection'
+import { SavedFiltersBar } from '@/features/saved-filters/ui/SavedFiltersBar'
 import { ComputerPrimaryFilter } from '@/features/computer-filter/ui/ComputerPrimaryFilter'
 import { TableScreenWrapper } from '@/widgets/tables/ScreenTable'
 
@@ -26,15 +27,14 @@ const DevicePrimaryFilter = lazy(() =>
 export default function ListMonitor() {
 	const filterAsideRef = useRef<FilterAsideRef>(null)
 	const {
+		query,
 		cleanFilters,
+		applySavedFilters,
 		handlePageSize,
 		handlePageClick,
 		handleSort,
 		handleChange,
-		handleMultipleChange: _handleMultipleChange,
-		applySavedFilters: _applySavedFilters,
-		mainCategoryId,
-		...query
+		mainCategoryId
 	} = useScreenFilter()
 
 	const { devices, isLoading: isTotalLoading } = useGetAllScreenDevices(query)
@@ -107,6 +107,12 @@ export default function ListMonitor() {
 							handleClear={cleanFilters}
 							filterButton
 							handleFilter={() => filterAsideRef.current?.handleOpen()}
+						/>
+						<SavedFiltersBar
+							scope="monitor"
+							routePath="/list/monitor"
+							query={query}
+							onApply={applySavedFilters}
 						/>
 					</CollapsableBoxWrapper>
 				</DetailsBoxWrapper>

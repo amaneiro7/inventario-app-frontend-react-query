@@ -11,6 +11,7 @@ import { DeviceListTotalBadge } from '@/widgets/DeviceCategoryTabs/DeviceListTot
 import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
 import { FilterSection } from '@/shared/ui/FilterSection'
 import { ButtonSection } from '@/shared/ui/ButttonSection/ButtonSection'
+import { SavedFiltersBar } from '@/features/saved-filters/ui/SavedFiltersBar'
 import { ComputerPrimaryFilter } from '@/features/computer-filter/ui/ComputerPrimaryFilter'
 import { TablePartsWrapper } from '@/widgets/tables/PartsTable'
 
@@ -26,15 +27,14 @@ const DevicePrimaryFilter = lazy(() =>
 export default function ListParts() {
 	const filterAsideRef = useRef<FilterAsideRef>(null)
 	const {
+		query,
 		cleanFilters,
+		applySavedFilters,
 		handlePageSize,
 		handlePageClick,
 		handleSort,
 		handleChange,
-		mainCategoryId,
-		handleMultipleChange: _handleMultipleChange,
-		applySavedFilters: _applySavedFilters,
-		...query
+		mainCategoryId
 	} = usePartsFilter()
 
 	const { devices, isLoading: isTotalLoading } = useGetAllPartsDevices(query)
@@ -108,6 +108,12 @@ export default function ListParts() {
 							handleClear={cleanFilters}
 							filterButton
 							handleFilter={() => filterAsideRef.current?.handleOpen()}
+						/>
+						<SavedFiltersBar
+							scope="parts"
+							routePath="/list/parts"
+							query={query}
+							onApply={applySavedFilters}
 						/>
 					</CollapsableBoxWrapper>
 				</DetailsBoxWrapper>

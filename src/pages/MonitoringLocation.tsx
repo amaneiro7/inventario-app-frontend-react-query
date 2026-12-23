@@ -68,7 +68,7 @@ export default function MonitoringLocation() {
 
 			<Tabs defaultValue="chart">
 				{/* <DetailsBoxWrapper> */}
-				<TabsList className="grid max-w-fit grid-cols-2 sm:grid-cols-4">
+				<TabsList className="grid h-auto w-full grid-cols-2 sm:w-fit sm:grid-cols-4">
 					<TabsTrigger bgColor="darkBlue" value="chart">
 						Gráficos
 					</TabsTrigger>

@@ -12,14 +12,12 @@ import { MigrationRuleTableWrapper } from '@/entities/devices/deviceEvaluation/i
 
 export default function ListMigrationRules() {
 	const {
+		query,
 		cleanFilters,
 		handlePageSize,
 		handlePageClick,
 		handleSort,
-		handleChange,
-		handleMultipleChange: _handleMultipleChange,
-		applySavedFilters: _applySavedFilters,
-		...query
+		handleChange
 	} = useMigrationRuleFilter()
 	const { data: migrationRules, isLoading: isTotalLoading } = useGetAllMigrationRules(query)
 	return (

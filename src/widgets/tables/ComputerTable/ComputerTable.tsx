@@ -101,8 +101,10 @@ export const TableWrapper = memo(
 		const SkeletonFallback = useMemo(() => {
 			return Array.from({
 				length: query.pageSize ?? DeviceComputerFilter.defaultPageSize
-			}).map((_, index) => <LoadingComputerRow key={`loader-${index}`} />)
-		}, [query.pageSize])
+			}).map((_, index) => (
+				<LoadingComputerRow key={`loader-${index}`} isColumnVisible={isColumnVisible} />
+			))
+		}, [query.pageSize, isColumnVisible])
 
 		return (
 			<>

@@ -102,8 +102,10 @@ export const TableEmployeeWrapper = memo(function ({
 	const SkeletonFallback = useMemo(() => {
 		return Array.from({
 			length: query.pageSize ?? EmployeeGetByCriteria.defaultPageSize
-		}).map((_, index) => <EmployeeTableLoading key={`loader-${index}`} />)
-	}, [query.pageSize])
+		}).map((_, index) => (
+			<EmployeeTableLoading key={`loader-${index}`} isColumnVisible={isColumnVisible} />
+		))
+	}, [query.pageSize, isColumnVisible])
 
 	return (
 		<>

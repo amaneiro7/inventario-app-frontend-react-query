@@ -80,4 +80,23 @@ describe('useGenericFilter', () => {
 
 		expect(result.current.categoryId).toBeNull()
 	})
+
+	it('expone query limpio con solo filtros y paginación sin funciones ni handlers', () => {
+		const { result } = renderHook(
+			() =>
+				useGenericFilter<TestFilters>({
+					defaultPageSize: 25,
+					filterKeys: ['serial', 'categoryId']
+				}),
+			{ wrapper: createWrapper('/list/computer?serial=DEL-1&pageNumber=2') }
+		)
+
+		expect(result.current.query).toEqual({
+			serial: 'DEL-1',
+			categoryId: null,
+			pageSize: 25,
+			pageNumber: 2
+		})
+		expect(Object.values(result.current.query).some(v => typeof v === 'function')).toBe(false)
+	})
 })

@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useCallback, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { OrderTypes } from '@/entities/shared/domain/criteria/OrderType'
 
@@ -15,6 +15,7 @@ interface UseFilterConfig<T> {
 }
 
 interface UseGenericFilterOutput<T> {
+	query: T & { pageSize: number | undefined; pageNumber: number | undefined }
 	pageSize: number | undefined
 	pageNumber: number | undefined
 	handleSort: (field: string) => Promise<void>
@@ -196,10 +197,14 @@ export function useGenericFilter<T>(config: UseFilterConfig<T>): T & UseGenericF
 	 * @type {T}
 	 * @description An object containing the current filter values derived from the URL query parameters.
 	 */
-	const filters: T = config.filterKeys.reduce((acc, key) => {
-		acc[key] = getFilterValue(key)
-		return acc
-	}, {} as T)
+	const filters: T = useMemo(
+		() =>
+			config.filterKeys.reduce((acc, key) => {
+				acc[key] = getFilterValue(key)
+				return acc
+			}, {} as T),
+		[config.filterKeys, getFilterValue]
+	)
 
 	/**
 	 * @type {number | undefined}
@@ -217,7 +222,17 @@ export function useGenericFilter<T>(config: UseFilterConfig<T>): T & UseGenericF
 		? parseInt(searchParams.get('pageSize') as string)
 		: (config?.defaultPageSize ?? undefined)
 
+	const query = useMemo(
+		() => ({
+			...filters,
+			pageSize,
+			pageNumber
+		}),
+		[filters, pageSize, pageNumber]
+	)
+
 	return {
+		query,
 		...filters,
 		pageSize,
 		pageNumber,

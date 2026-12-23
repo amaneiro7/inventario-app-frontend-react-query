@@ -11,6 +11,7 @@ import { DeviceListTotalBadge } from '@/widgets/DeviceCategoryTabs/DeviceListTot
 import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
 import { FilterSection } from '@/shared/ui/FilterSection'
 import { ButtonSection } from '@/shared/ui/ButttonSection/ButtonSection'
+import { SavedFiltersBar } from '@/features/saved-filters/ui/SavedFiltersBar'
 import { ComputerPrimaryFilter } from '@/features/computer-filter/ui/ComputerPrimaryFilter'
 import { TableFinantialWrapper } from '@/widgets/tables/FinantialPrinterTable'
 
@@ -26,15 +27,14 @@ const DevicePrimaryFilter = lazy(() =>
 export default function ListFinantialPrinter() {
 	const filterAsideRef = useRef<FilterAsideRef>(null)
 	const {
+		query,
 		cleanFilters,
+		applySavedFilters,
 		handlePageSize,
 		handlePageClick,
 		handleSort,
 		handleChange,
-		handleMultipleChange: _handleMultipleChange,
-		applySavedFilters: _applySavedFilters,
-		mainCategoryId,
-		...query
+		mainCategoryId
 	} = useFinantialPrinterFilter()
 
 	const { devices, isLoading: isTotalLoading } = useGetAllFinantialPrinterDevices(query)
@@ -106,6 +106,12 @@ export default function ListFinantialPrinter() {
 							handleClear={cleanFilters}
 							filterButton
 							handleFilter={() => filterAsideRef.current?.handleOpen()}
+						/>
+						<SavedFiltersBar
+							scope="finantialPrinter"
+							routePath="/list/finantialprinter"
+							query={query}
+							onApply={applySavedFilters}
 						/>
 					</CollapsableBoxWrapper>
 				</DetailsBoxWrapper>
