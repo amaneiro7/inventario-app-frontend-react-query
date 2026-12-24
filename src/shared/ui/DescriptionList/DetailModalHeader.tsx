@@ -10,16 +10,18 @@ export const DetailModalHeader = forwardRef<
 		onClose: () => void
 		url?: string
 		detailUrl?: string
+		extraActions?: React.ReactNode
 	}
->(({ className, children, url, detailUrl, onClose, ...props }, ref) => {
+>(({ className, children, url, detailUrl, extraActions, onClose, ...props }, ref) => {
 	return (
 		<header
 			ref={ref}
-			className={cn('mb-4 flex items-start justify-between', className)}
+			className={cn('mb-4 flex flex-wrap items-start justify-between gap-2', className)}
 			{...props}
 		>
 			{children}
-			<div className="flex items-center gap-2">
+			<div className="flex flex-wrap items-center gap-2">
+				{extraActions}
 				{detailUrl && (
 					<LinkAsButton
 						buttonSize="medium"

@@ -11,6 +11,7 @@ import { SoftwareComputerInformation } from './SoftwareComputerInformation'
 import { PrinterInformation } from './PrinterInformation'
 import { HardDriveInformation } from './HardDriveInformation'
 import { DeviceRelationsInformation } from './DeviceRelationsInformation'
+import { UltraVncConnectButton } from './UltraVncConnectButton'
 import { type DeviceDto } from '../../../domain/dto/Device.dto'
 
 interface DetailsModalProps {
@@ -32,6 +33,15 @@ export const DetailsModal = ({ device, onCLose }: DetailsModalProps) => {
 				onClose={onCLose}
 				url={`/form/device/edit/${device.id}`}
 				detailUrl={`/device/${device.id}`}
+				extraActions={
+					computer ? (
+						<UltraVncConnectButton
+							ipAddress={computer.ipAddress}
+							computerName={computer.computerName}
+							serial={device.serial}
+						/>
+					) : null
+				}
 			>
 				<ModalTitle
 					activo={device.activo}

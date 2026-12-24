@@ -1,6 +1,7 @@
 import { lazy, memo, Suspense, useCallback, useMemo, useState } from 'react'
 import { getRelativeTime } from '@/shared/lib/utils/getRelativeTime'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/shared/ui/Tabs'
+import { UltraVncConnectButton } from '@/entities/devices/devices/infra/ui/DeviceTable/UltraVncConnectButton'
 import { type DeviceMonitoringDto } from '@/entities/devices/deviceMonitoring/domain/dto/DeviceMonitoring.dto'
 
 const MonitoringUptimePanel = lazy(() =>
@@ -90,7 +91,17 @@ export const DetailsDeviceMonitoringModal = memo(
 		return (
 			<DetailModalWrapper>
 				{/* Header */}
-				<DetailModalHeader onClose={onClose} url={editUrl}>
+				<DetailModalHeader
+					onClose={onClose}
+					url={editUrl}
+					detailUrl={`/device/${deviceId}`}
+					extraActions={
+						<UltraVncConnectButton
+							ipAddress={ipAddress}
+							computerName={computerName}
+						/>
+					}
+				>
 					<DeviceMonitoringModalTitle computerName={computerName} status={status} />
 				</DetailModalHeader>
 				<Tabs value={activeTab} onValueChange={handleTabChange}>

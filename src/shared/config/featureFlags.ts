@@ -7,5 +7,6 @@ export const resolveBooleanFlag = (rawValue?: string, defaultValue = false): boo
 }
 
 export const FEATURE_FLAGS = {
-	tickets: resolveBooleanFlag(import.meta.env.VITE_ENABLE_TICKETS, false)
+	tickets: resolveBooleanFlag(import.meta.env.VITE_ENABLE_TICKETS, false),
+	ultraVnc: resolveBooleanFlag(import.meta.env.VITE_ENABLE_ULTRAVNC, false)
 } as const

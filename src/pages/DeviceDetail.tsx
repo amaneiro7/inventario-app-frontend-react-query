@@ -7,6 +7,7 @@ import { LocationInformation } from '@/entities/devices/devices/infra/ui/DeviceT
 import { MonitorInformation } from '@/entities/devices/devices/infra/ui/DeviceTable/MonitorInformation'
 import { PrinterInformation } from '@/entities/devices/devices/infra/ui/DeviceTable/PrinterInformation'
 import { SoftwareComputerInformation } from '@/entities/devices/devices/infra/ui/DeviceTable/SoftwareComputerInformation'
+import { UltraVncConnectButton } from '@/entities/devices/devices/infra/ui/DeviceTable/UltraVncConnectButton'
 import { useGetDevice } from '@/entities/devices/devices/infra/hook/useGetDevices'
 import { usePermissionCheck } from '@/features/auth/hook/usePermissionCheck'
 import {
@@ -88,6 +89,15 @@ export default function DeviceDetail() {
 			editPath={device ? `/form/device/edit/${device.id}` : undefined}
 			editState={device ? { device } : undefined}
 			canEdit={canEdit}
+			extraActions={
+				device?.computer ? (
+					<UltraVncConnectButton
+						ipAddress={device.computer.ipAddress}
+						computerName={device.computer.computerName}
+						serial={device.serial}
+					/>
+				) : undefined
+			}
 			notFoundTitle="Dispositivo no encontrado"
 			notFoundMessage="El dispositivo solicitado no existe o no está disponible."
 			forbiddenMessage={
