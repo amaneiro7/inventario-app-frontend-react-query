@@ -1,6 +1,6 @@
 import { memo, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Check, Copy, Download, Truck, X } from 'lucide-react'
+import { Check, ClipboardList, Copy, Download, Truck, X } from 'lucide-react'
 import { PERMISSIONS } from '@/shared/config/permissions'
 import { Badge } from '@/shared/ui/Badge'
 import Button from '@/shared/ui/Button'
@@ -18,6 +18,7 @@ export const DeviceBulkActionsBar = memo(
 	({ selectedCount, selectedDevices, onClearSelection }: DeviceBulkActionsBarProps) => {
 		const navigate = useNavigate()
 		const canCreateShipment = useHasPermission(PERMISSIONS.SHIPMENTS.CREATE)
+		const canCreateTodoBulk = useHasPermission(PERMISSIONS.TODOS.CREATE_BULK)
 		const [copiedSerials, setCopiedSerials] = useState(false)
 
 		useEffect(() => {
@@ -43,6 +44,27 @@ export const DeviceBulkActionsBar = memo(
 			navigate('/form/shipment/add', {
 				state: {
 					preselectedDeviceIds: selectedDevices.map(device => device.id)
+				}
+			})
+		}
+
+		const handleCreateTodoBulk = () => {
+			if (selectedDevices.length === 0) return
+			navigate('/todos?tab=batches', {
+				state: {
+					openBulkModal: true,
+					preselectedDevices: selectedDevices.map(device => ({
+						id: device.id,
+						label:
+							[
+								device.computer?.computerName || device.serial || device.id,
+								device.serial && device.computer?.computerName
+									? `(${device.serial})`
+									: undefined
+							]
+								.filter(Boolean)
+								.join(' ') || device.id
+					}))
 				}
 			})
 		}
@@ -84,6 +106,19 @@ export const DeviceBulkActionsBar = memo(
 							onClick={handleCreateShipment}
 							className="rounded-full font-semibold"
 							icon={<Truck className="h-3.5 w-3.5" aria-hidden="true" />}
+						/>
+					)}
+
+					{canCreateTodoBulk && (
+						<Button
+							type="button"
+							text="Crear tareas (To-Do)"
+							color="primary"
+							size="content"
+							buttonSize="small"
+							onClick={handleCreateTodoBulk}
+							className="rounded-full font-semibold"
+							icon={<ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />}
 						/>
 					)}
 

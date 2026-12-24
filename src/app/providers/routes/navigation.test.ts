@@ -25,6 +25,7 @@ describe('navigation helpers (GLPI)', () => {
 		expect(findActiveGlpiGroupId('/list/computer', glpiNavigationGroups)).toBe('assets')
 		expect(findActiveGlpiGroupId('/explorer/locations', glpiNavigationGroups)).toBe('assets')
 		expect(findActiveGlpiGroupId('/organization', glpiNavigationGroups)).toBe('organization')
+		expect(findActiveGlpiGroupId('/todos', glpiNavigationGroups)).toBe('support')
 		expect(findActiveGlpiGroupId('/monitoring/location', glpiNavigationGroups)).toBe('monitoring')
 		expect(findActiveGlpiGroupId('/settings', glpiNavigationGroups)).toBe('admin')
 		expect(findActiveGlpiGroupId('/', glpiNavigationGroups)).toBeNull()
@@ -39,6 +40,7 @@ describe('navigation helpers (GLPI)', () => {
 		expect(findActiveNavTitle('/organization', glpiNavigationGroups)).toBe(
 			'Organigrama Empresarial'
 		)
+		expect(findActiveNavTitle('/todos', glpiNavigationGroups)).toBe('Tareas y Pendientes')
 		expect(findActiveNavTitle('/profile', glpiNavigationGroups)).toBe('Mi Perfil')
 		expect(findActiveNavTitle('/device/123', glpiNavigationGroups)).toBe(
 			'Detalle de Dispositivo'

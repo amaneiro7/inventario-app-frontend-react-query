@@ -52,6 +52,7 @@ describe('DeviceBulkActionsBar', () => {
 
 		expect(screen.getByText('1 equipo seleccionado')).toBeInTheDocument()
 		expect(screen.getByRole('button', { name: 'Crear envío' })).toBeInTheDocument()
+		expect(screen.getByRole('button', { name: 'Crear tareas (To-Do)' })).toBeInTheDocument()
 		expect(screen.getByRole('button', { name: 'Copiar seriales' })).toBeInTheDocument()
 		expect(screen.getByRole('button', { name: 'Exportar CSV' })).toBeInTheDocument()
 

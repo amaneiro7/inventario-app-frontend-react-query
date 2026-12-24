@@ -210,7 +210,8 @@ const ITEMS = {
 		anyOfPermissions: [
 			PERMISSIONS.SOFTWARE.READ_LIST,
 			PERMISSIONS.SOFTWARE_LICENSES.READ_LIST,
-			PERMISSIONS.SOFTWARE_ASSIGNMENTS.READ_LIST
+			PERMISSIONS.SOFTWARE_ASSIGNMENTS.READ_LIST,
+			PERMISSIONS.SOFTWARE_PROFILES.READ_LIST
 		],
 		icon: 'layers' as IconName
 	},
@@ -220,6 +221,13 @@ const ITEMS = {
 		desc: 'Manuales técnicos en Markdown/PDF y registro de errores conocidos.',
 		anyOfPermissions: [PERMISSIONS.MANUALS.READ_LIST, PERMISSIONS.KNOWN_ERRORS.READ_LIST],
 		icon: 'bookOpen' as IconName
+	},
+	TODOS: {
+		title: 'Tareas y Pendientes',
+		path: '/todos',
+		desc: 'Gestión de tareas privadas, colas por unidad, checklist y lotes masivos.',
+		permission: PERMISSIONS.TODOS.READ_LIST,
+		icon: 'chipboardList' as IconName
 	},
 
 	// Formularios y utilidades
@@ -444,6 +452,7 @@ export const navigationByCategory: Navigation[] = [
 			ITEMS.LIST_SHIPMENT,
 			ITEMS.ADD_SHIPMENT,
 			...(FEATURE_FLAGS.tickets ? [ITEMS.TICKETS] : []),
+			ITEMS.TODOS,
 			ITEMS.KNOWLEDGE_BASE
 		]
 	},
@@ -511,6 +520,7 @@ export const navigationByType: Navigation[] = [
 			ITEMS.LOCATION_EXPLORER,
 			ITEMS.LIST_SHIPMENT,
 			...(FEATURE_FLAGS.tickets ? [ITEMS.TICKETS] : []),
+			ITEMS.TODOS,
 			ITEMS.KNOWLEDGE_BASE,
 			ITEMS.LIST_MIGRATION,
 			ITEMS.LIST_CATALOGS,
@@ -600,6 +610,7 @@ export const glpiNavigationGroups: GlpiNavigationGroup[] = [
 			ITEMS.LIST_SHIPMENT,
 			ITEMS.ADD_SHIPMENT,
 			...(FEATURE_FLAGS.tickets ? [ITEMS.TICKETS] : []),
+			ITEMS.TODOS,
 			ITEMS.KNOWLEDGE_BASE,
 			ITEMS.SUPPORT_FORMATS,
 			ITEMS.PAYMENT_SCHEDULES,

@@ -11,6 +11,7 @@ const EXACT_ROUTE_LOADERS: Record<string, ChunkLoader[]> = {
 	'/audit': [() => import('@/pages/InventoryAudit')],
 	'/explorer/locations': [() => import('@/pages/LocationExplorer')],
 	'/organization': [() => import('@/pages/OrganizationChart')],
+	'/todos': [() => import('@/pages/Todos')],
 	'/software': [() => import('@/pages/SoftwareManagement')],
 	'/knowledge-base': [() => import('@/pages/KnowledgeBase')],
 	'/payment-schedules': [() => import('@/pages/PaymentSchedules')],
