@@ -1,4 +1,4 @@
-import { lazy } from 'react'
+import { lazy, Suspense } from 'react'
 import { cn } from '@/shared/lib/utils'
 import { CircleSpinningIcon } from '@/shared/ui/icon/CircleSpinning'
 import { useListBoxNavigation } from './hook/useListBoxNavigation'
@@ -76,12 +76,14 @@ export function ListBox<O extends { id: string }, T extends string | number | re
 				className={`div-popover ${open ? 'open' : 'close'}`}
 			>
 				{searchField && onInputChange ? (
-					<SearchBar
-						id={id}
-						value={inputValue}
-						onInputChange={onInputChange}
-						open={open}
-					/>
+					<Suspense fallback={null}>
+						<SearchBar
+							id={id}
+							value={inputValue}
+							onInputChange={onInputChange}
+							open={open}
+						/>
+					</Suspense>
 				) : null}
 				{loading && options.length > 0 && (
 					<output
