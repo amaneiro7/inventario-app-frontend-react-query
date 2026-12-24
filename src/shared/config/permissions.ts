@@ -275,6 +275,25 @@ export const PERMISSIONS = {
 		ASSIGN: 'software-assignments:assign',
 		UNASSIGN: 'software-assignments:unassign'
 	},
+	SOFTWARE_PROFILES: {
+		READ_LIST: 'software-profiles:read-list',
+		READ: 'software-profiles:read',
+		CREATE: 'software-profiles:create',
+		UPDATE: 'software-profiles:update',
+		DELETE: 'software-profiles:delete',
+		APPLY: 'software-profiles:apply'
+	},
+	TODOS: {
+		READ_LIST: 'todos:read-list',
+		READ: 'todos:read',
+		CREATE: 'todos:create',
+		CREATE_TEAM: 'todos:create-team',
+		CREATE_BULK: 'todos:create-bulk',
+		ASSIGN: 'todos:assign',
+		CLAIM: 'todos:claim',
+		UPDATE: 'todos:update',
+		DELETE: 'todos:delete'
+	},
 	MANUALS: {
 		READ_LIST: 'manuals:read-list',
 		READ: 'manuals:read',

@@ -15,6 +15,8 @@ export type HistoryEntityType =
 	| 'SOFTWARE'
 	| 'SOFTWARE_LICENSE'
 	| 'SOFTWARE_ASSIGNMENT'
+	| 'SOFTWARE_PROFILE'
+	| 'TODO'
 	| 'MANUAL'
 	| 'KNOWN_ERROR'
 	| 'SHIPMENT'

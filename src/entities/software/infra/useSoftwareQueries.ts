@@ -8,12 +8,19 @@ import {
 	type SoftwarePayload,
 	type SoftwareQueryParams
 } from '../domain/software.types'
+import {
+	type ApplySoftwareProfilePayload,
+	type SoftwareProfilePayload,
+	type SoftwareProfileQueryParams
+} from '../domain/softwareProfile.types'
 import { softwareApi } from './softwareApi'
 
 export const SOFTWARE_QUERY_KEYS = {
 	all: ['software'] as const,
 	licenses: ['software-licenses'] as const,
 	assignments: ['software-assignments'] as const,
+	profiles: ['software-profiles'] as const,
+	compliance: ['software-profiles', 'compliance'] as const,
 	dashboard: ['software-dashboard'] as const
 }
 
@@ -135,6 +142,7 @@ export function useAssignSoftwareMutation() {
 		onSuccess: res => {
 			void queryClient.invalidateQueries({ queryKey: SOFTWARE_QUERY_KEYS.assignments })
 			void queryClient.invalidateQueries({ queryKey: SOFTWARE_QUERY_KEYS.licenses })
+			void queryClient.invalidateQueries({ queryKey: SOFTWARE_QUERY_KEYS.compliance })
 			notifySuccess(res?.message || 'Software asignado correctamente.')
 		},
 		onError: notifyError
@@ -153,7 +161,90 @@ export function useUnassignSoftwareMutation() {
 		onSuccess: res => {
 			void queryClient.invalidateQueries({ queryKey: SOFTWARE_QUERY_KEYS.assignments })
 			void queryClient.invalidateQueries({ queryKey: SOFTWARE_QUERY_KEYS.licenses })
+			void queryClient.invalidateQueries({ queryKey: SOFTWARE_QUERY_KEYS.compliance })
 			notifySuccess(res?.message || 'Asignación finalizada correctamente.')
+		},
+		onError: notifyError
+	})
+}
+
+export function useSoftwareProfilesList(params: SoftwareProfileQueryParams, enabled = true) {
+	return useQuery({
+		queryKey: [...SOFTWARE_QUERY_KEYS.profiles, params],
+		queryFn: () => softwareApi.listProfiles(params),
+		enabled,
+		placeholderData: keepPreviousData
+	})
+}
+
+export function useDeviceSoftwareCompliance(deviceId: string | undefined, enabled = true) {
+	return useQuery({
+		queryKey: [...SOFTWARE_QUERY_KEYS.compliance, deviceId ?? ''],
+		queryFn: () => softwareApi.getDeviceCompliance(deviceId ?? ''),
+		enabled: enabled && Boolean(deviceId)
+	})
+}
+
+export function useSaveSoftwareProfileMutation() {
+	return useMutation({
+		mutationFn: async ({
+			id,
+			payload
+		}: {
+			id?: string
+			payload: SoftwareProfilePayload
+		}) => {
+			if (id) {
+				if (payload.version === undefined) {
+					throw new Error('Falta el número de versión para actualizar el perfil.')
+				}
+				return await softwareApi.updateProfile(id, {
+					...payload,
+					version: payload.version
+				})
+			}
+			return await softwareApi.createProfile(payload)
+		},
+		onSuccess: res => {
+			void queryClient.invalidateQueries({ queryKey: SOFTWARE_QUERY_KEYS.profiles })
+			void queryClient.invalidateQueries({ queryKey: SOFTWARE_QUERY_KEYS.compliance })
+			notifySuccess(res?.message || 'Perfil estándar guardado correctamente.')
+		},
+		onError: notifyError
+	})
+}
+
+export function useDeleteSoftwareProfileMutation() {
+	return useMutation({
+		mutationFn: (id: string) => softwareApi.deleteProfile(id),
+		onSuccess: res => {
+			void queryClient.invalidateQueries({ queryKey: SOFTWARE_QUERY_KEYS.profiles })
+			void queryClient.invalidateQueries({ queryKey: SOFTWARE_QUERY_KEYS.compliance })
+			notifySuccess(res?.message || 'Perfil estándar eliminado correctamente.')
+		},
+		onError: notifyError
+	})
+}
+
+export function useApplySoftwareProfileMutation() {
+	return useMutation({
+		mutationFn: ({
+			deviceId,
+			payload
+		}: {
+			deviceId: string
+			payload?: ApplySoftwareProfilePayload
+		}) => softwareApi.applyProfilesToDevice(deviceId, payload),
+		onSuccess: res => {
+			void queryClient.invalidateQueries({ queryKey: SOFTWARE_QUERY_KEYS.assignments })
+			void queryClient.invalidateQueries({ queryKey: SOFTWARE_QUERY_KEYS.licenses })
+			void queryClient.invalidateQueries({ queryKey: SOFTWARE_QUERY_KEYS.compliance })
+			const appliedCount = res.appliedSoftwareIds.length
+			notifySuccess(
+				appliedCount > 0
+					? `Se aplicaron ${appliedCount} programas al equipo (${res.skippedAlreadyAssignedCount} ya estaban asignados).`
+					: 'El equipo ya contaba con todo el software del perfil.'
+			)
 		},
 		onError: notifyError
 	})

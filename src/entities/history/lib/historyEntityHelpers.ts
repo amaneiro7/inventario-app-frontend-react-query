@@ -7,6 +7,8 @@ export const HISTORY_ENTITY_TYPE_LABELS: Record<string, string> = {
 	SOFTWARE: 'Software',
 	SOFTWARE_LICENSE: 'Licencia de Software',
 	SOFTWARE_ASSIGNMENT: 'Asignación de Software',
+	SOFTWARE_PROFILE: 'Perfil de Software',
+	TODO: 'Tarea (To-Do)',
 	MANUAL: 'Manual',
 	KNOWN_ERROR: 'Error Conocido',
 	SHIPMENT: 'Envío',

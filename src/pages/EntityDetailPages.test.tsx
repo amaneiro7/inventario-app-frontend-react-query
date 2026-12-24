@@ -48,6 +48,23 @@ vi.mock('@/entities/software/infra/useSoftwareQueries', () => ({
 	useSoftwareAssignmentsList: () => ({
 		data: { data: [], info: { total: 0, page: 1, totalPage: 0 } },
 		isLoading: false
+	}),
+	useDeviceSoftwareCompliance: () => ({
+		data: {
+			deviceId: 'dev-1',
+			cargoId: null,
+			categoryId: 'cat-1',
+			isCompliant: true,
+			applicableProfiles: [],
+			missingRequired: [],
+			missingOptional: [],
+			extraAssigned: []
+		},
+		isLoading: false
+	}),
+	useApplySoftwareProfileMutation: () => ({
+		mutateAsync: vi.fn(),
+		isPending: false
 	})
 }))
 

@@ -17,8 +17,9 @@ import { SoftwareAssignmentsPanel } from './SoftwareAssignmentsPanel'
 import { SoftwareCatalogPanel } from './SoftwareCatalogPanel'
 import { SoftwareDashboardPanel } from './SoftwareDashboardPanel'
 import { SoftwareLicensesPanel } from './SoftwareLicensesPanel'
+import { SoftwareProfilesPanel } from './SoftwareProfilesPanel'
 
-export type SoftwareTabId = 'catalog' | 'licenses' | 'assignments' | 'dashboard'
+export type SoftwareTabId = 'catalog' | 'licenses' | 'assignments' | 'profiles' | 'dashboard'
 
 interface SoftwareTabMeta {
 	id: SoftwareTabId
@@ -47,6 +48,12 @@ const SOFTWARE_TABS: SoftwareTabMeta[] = [
 		permission: PERMISSIONS.SOFTWARE_ASSIGNMENTS.READ_LIST
 	},
 	{
+		id: 'profiles',
+		label: 'Perfiles Estándar',
+		icon: 'package',
+		permission: PERMISSIONS.SOFTWARE_PROFILES.READ_LIST
+	},
+	{
 		id: 'dashboard',
 		label: 'Resumen',
 		icon: 'activity',
@@ -69,15 +76,17 @@ export function SoftwareWorkspace() {
 	const canReadCatalog = hasPermission(PERMISSIONS.SOFTWARE.READ_LIST)
 	const canReadLicenses = hasPermission(PERMISSIONS.SOFTWARE_LICENSES.READ_LIST)
 	const canReadAssignments = hasPermission(PERMISSIONS.SOFTWARE_ASSIGNMENTS.READ_LIST)
+	const canReadProfiles = hasPermission(PERMISSIONS.SOFTWARE_PROFILES.READ_LIST)
 
 	const permittedTabs = useMemo(
 		() =>
 			SOFTWARE_TABS.filter(tab => {
 				if (tab.id === 'catalog' || tab.id === 'dashboard') return canReadCatalog
 				if (tab.id === 'licenses') return canReadLicenses
+				if (tab.id === 'profiles') return canReadProfiles
 				return canReadAssignments
 			}),
-		[canReadCatalog, canReadLicenses, canReadAssignments]
+		[canReadCatalog, canReadLicenses, canReadAssignments, canReadProfiles]
 	)
 
 	const requestedTab = searchParams.get('tab') as SoftwareTabId | null
@@ -215,6 +224,18 @@ export function SoftwareWorkspace() {
 									canUnassign={hasPermission(
 										PERMISSIONS.SOFTWARE_ASSIGNMENTS.UNASSIGN
 									)}
+								/>
+							)}
+						</TabsContent>
+					)}
+
+					{canReadProfiles && (
+						<TabsContent value="profiles" className="mt-0">
+							{activeTab.id === 'profiles' && (
+								<SoftwareProfilesPanel
+									canCreate={hasPermission(PERMISSIONS.SOFTWARE_PROFILES.CREATE)}
+									canUpdate={hasPermission(PERMISSIONS.SOFTWARE_PROFILES.UPDATE)}
+									canDelete={hasPermission(PERMISSIONS.SOFTWARE_PROFILES.DELETE)}
 								/>
 							)}
 						</TabsContent>

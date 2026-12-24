@@ -20,7 +20,22 @@ const mockUnassignSoftware = vi.fn()
 vi.mock('@/features/auth/hook/usePermissionCheck', () => ({
 	usePermissionCheck: () => ({
 		hasPermission: mockHasPermission,
+		isCategoryAllowed: () => true,
 		isLoadingPermissions: false
+	})
+}))
+
+vi.mock('@/entities/employee/cargo/infra/hook/useGetAllCargo', () => ({
+	useGetAllCargo: () => ({
+		data: { data: [{ id: 'cargo-1', name: 'Cajero' }], info: { total: 1, page: 1, totalPage: 1 } },
+		isLoading: false
+	})
+}))
+
+vi.mock('@/entities/category/infra/hook/useGetAllCategory', () => ({
+	useGetAllCategory: () => ({
+		data: { data: [{ id: 'cat-1', name: 'Laptops' }], info: { total: 1, page: 1, totalPage: 1 } },
+		isLoading: false
 	})
 }))
 
@@ -115,7 +130,39 @@ vi.mock('@/entities/software/infra/useSoftwareQueries', () => ({
 	useSaveLicenseMutation: () => ({ mutateAsync: mockSaveLicense, isPending: false }),
 	useDeleteLicenseMutation: () => ({ mutateAsync: mockDeleteLicense, isPending: false }),
 	useAssignSoftwareMutation: () => ({ mutateAsync: mockAssignSoftware, isPending: false }),
-	useUnassignSoftwareMutation: () => ({ mutateAsync: mockUnassignSoftware, isPending: false })
+	useUnassignSoftwareMutation: () => ({ mutateAsync: mockUnassignSoftware, isPending: false }),
+	useSoftwareProfilesList: () => ({
+		data: {
+			data: [
+				{
+					id: 'prof-1',
+					name: 'Estándar Base',
+					description: 'Paquete obligatorio corporativo',
+					isBaseDefault: true,
+					isActive: true,
+					version: 1,
+					cargos: [{ id: 'cargo-1', name: 'Cajero' }],
+					categories: [{ id: 'cat-1', name: 'Laptops' }],
+					items: [
+						{
+							id: 'item-1',
+							profileId: 'prof-1',
+							softwareId: 'sw-1',
+							defaultLicenseId: null,
+							isRequired: true,
+							notes: null
+						}
+					]
+				}
+			],
+			info: { total: 1, page: 1, totalPage: 1 }
+		},
+		isLoading: false,
+		isError: false,
+		refetch: vi.fn()
+	}),
+	useSaveSoftwareProfileMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
+	useDeleteSoftwareProfileMutation: () => ({ mutateAsync: vi.fn(), isPending: false })
 }))
 
 function SearchProbe() {
