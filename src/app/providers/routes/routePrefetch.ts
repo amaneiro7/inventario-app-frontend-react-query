@@ -9,6 +9,7 @@ const EXACT_ROUTE_LOADERS: Record<string, ChunkLoader[]> = {
 	'/support-formats': [() => import('@/pages/SupportFormats')],
 	'/tickets': [() => import('@/pages/Tickets')],
 	'/audit': [() => import('@/pages/InventoryAudit')],
+	'/explorer/locations': [() => import('@/pages/LocationExplorer')],
 	'/software': [() => import('@/pages/SoftwareManagement')],
 	'/knowledge-base': [() => import('@/pages/KnowledgeBase')],
 	'/payment-schedules': [() => import('@/pages/PaymentSchedules')],

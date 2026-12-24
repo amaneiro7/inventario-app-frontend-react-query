@@ -162,6 +162,13 @@ const ITEMS = {
 		permission: PERMISSIONS.LOCATIONS.READ_LIST,
 		icon: 'mapPin' as IconName
 	},
+	LOCATION_EXPLORER: {
+		title: 'Explorador por Ubicaciones',
+		path: '/explorer/locations',
+		desc: 'Árbol jerárquico de sedes y equipos por hostname.',
+		permission: PERMISSIONS.DEVICES.READ_LIST,
+		icon: 'server' as IconName
+	},
 	LIST_HISTORY: {
 		title: 'Historial de Cambios',
 		path: '/list/history',
@@ -412,6 +419,7 @@ export const navigationByCategory: Navigation[] = [
 			ITEMS.LIST_FIN_PRINTER,
 			ITEMS.LIST_PARTS,
 			ITEMS.LIST_MIGRATION,
+			ITEMS.LOCATION_EXPLORER,
 			ITEMS.INVENTORY_AUDIT,
 			ITEMS.SOFTWARE_HUB,
 			ITEMS.ADD_DEVICE,
@@ -491,6 +499,7 @@ export const navigationByType: Navigation[] = [
 			ITEMS.LIST_MODEL,
 			ITEMS.LIST_USERS,
 			ITEMS.LIST_LOCATION,
+			ITEMS.LOCATION_EXPLORER,
 			ITEMS.LIST_SHIPMENT,
 			...(FEATURE_FLAGS.tickets ? [ITEMS.TICKETS] : []),
 			ITEMS.KNOWLEDGE_BASE,
@@ -567,6 +576,7 @@ export const glpiNavigationGroups: GlpiNavigationGroup[] = [
 			ITEMS.LIST_PARTS,
 			ITEMS.LIST_MODEL,
 			ITEMS.LIST_MIGRATION,
+			ITEMS.LOCATION_EXPLORER,
 			ITEMS.INVENTORY_AUDIT,
 			ITEMS.SOFTWARE_HUB,
 			ITEMS.ADD_DEVICE,

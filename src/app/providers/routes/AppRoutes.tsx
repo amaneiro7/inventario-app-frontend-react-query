@@ -30,6 +30,7 @@ const DeviceDetail = lazy(() => import('@/pages/DeviceDetail'))
 const EmployeeDetail = lazy(() => import('@/pages/EmployeeDetail'))
 const LocationDetail = lazy(() => import('@/pages/LocationDetail'))
 const InventoryAudit = lazy(() => import('@/pages/InventoryAudit'))
+const LocationExplorer = lazy(() => import('@/pages/LocationExplorer'))
 const Tickets = lazy(() => import('@/pages/Tickets'))
 const SoftwareManagement = lazy(() => import('@/pages/SoftwareManagement'))
 const KnowledgeBase = lazy(() => import('@/pages/KnowledgeBase'))
@@ -102,6 +103,7 @@ export function AppRoutes(): JSX.Element {
 						}
 					>
 						<Route path="audit" element={suspended(InventoryAudit)} />
+						<Route path="explorer/locations" element={suspended(LocationExplorer)} />
 					</Route>
 					<Route
 						element={

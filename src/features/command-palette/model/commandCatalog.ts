@@ -99,7 +99,8 @@ const KEYWORDS_BY_PATH: Record<string, string[]> = {
 	'/form/device/add': ['nuevo equipo', 'registrar hardware', 'dispositivo'],
 	'/form/employee/add': ['nuevo usuario', 'registrar empleado', 'personal'],
 	'/software': ['software', 'licencias', 'programas', 'aplicaciones', 'asignaciones'],
-	'/knowledge-base': ['manuales', 'errores conocidos', 'kedb', 'pdf', 'guias', 'soporte']
+	'/knowledge-base': ['manuales', 'errores conocidos', 'kedb', 'pdf', 'guias', 'soporte'],
+	'/explorer/locations': ['arbol', 'ubicaciones', 'sedes', 'system center', 'hostname', 'equipos']
 }
 
 export function normalizeSearchText(value: string): string {
