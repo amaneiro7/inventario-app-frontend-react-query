@@ -310,6 +310,7 @@ export const Sidebar = memo(
 			<>
 				{/* Sidebar persistente de escritorio */}
 				<aside
+					data-tour="sidebar"
 					aria-label="Barra lateral de módulos"
 					className={cn(
 						'bg-sidebar text-sidebar-foreground border-sidebar-border hidden shrink-0 flex-col border-r transition-[width] duration-200 md:sticky md:top-0 md:flex md:h-dvh',

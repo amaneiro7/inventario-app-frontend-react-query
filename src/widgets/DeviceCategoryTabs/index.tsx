@@ -56,7 +56,11 @@ export const DeviceCategoryTabs = memo(() => {
 	)
 
 	return (
-		<nav aria-label="Categorías de dispositivos" className="w-full">
+		<nav
+			data-tour="device-category-tabs"
+			aria-label="Categorías de dispositivos"
+			className="w-full"
+		>
 			<div className="bg-muted text-muted-foreground inline-flex h-auto w-full flex-wrap items-center gap-1 rounded-xl p-1">
 				{visibleTabs.map(tab => (
 					<NavLink

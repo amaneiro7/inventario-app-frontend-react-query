@@ -122,7 +122,7 @@ export function SoftwareWorkspace() {
 	return (
 		<ErrorBoundary fallback={renderSoftwareFallback}>
 			<div className="space-y-4">
-				<section aria-label="Indicadores de software">
+				<section data-tour="software-kpis" aria-label="Indicadores de software">
 					<h2 className="sr-only">Indicadores generales de software</h2>
 					<div className="grid grid-cols-1 gap-4 md:grid-cols-3">
 					{canReadCatalog && (
@@ -179,6 +179,7 @@ export function SoftwareWorkspace() {
 					className="w-full space-y-4"
 				>
 					<TabsList
+						data-tour="software-tabs"
 						aria-label="Secciones de gestión de software"
 						className="flex h-auto w-full flex-wrap justify-start gap-1"
 					>

@@ -36,6 +36,7 @@
 		"classnames": "2.5.1",
 		"clsx": "2.1.1",
 		"dompurify": "3.5.2",
+		"driver.js": "^1.14.0",
 		"file-saver": "2.0.5",
 		"html-to-image": "2.0.4",
 		"js-cookie": "3.0.8",

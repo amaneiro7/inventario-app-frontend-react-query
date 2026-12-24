@@ -162,7 +162,7 @@ export function TodoWorkspace() {
 
 	return (
 		<div className="space-y-4">
-			<section aria-label="Indicadores de tareas">
+			<section data-tour="todo-kpis" aria-label="Indicadores de tareas">
 				<h2 className="sr-only">Indicadores generales de tareas</h2>
 				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
 					<BasicStatCard
@@ -226,7 +226,11 @@ export function TodoWorkspace() {
 				className="w-full space-y-4"
 			>
 				<div className="flex flex-wrap items-center justify-between gap-2">
-					<TabsList aria-label="Vistas del módulo To-Do" className="w-fit max-w-full">
+					<TabsList
+						data-tour="todo-tabs"
+						aria-label="Vistas del módulo To-Do"
+						className="w-fit max-w-full"
+					>
 						<TabsTrigger value="tasks" className="gap-1.5">
 							<Icon name="list" aria-hidden="true" className="h-3.5 w-3.5" />
 							<span>Tareas</span>
@@ -237,7 +241,7 @@ export function TodoWorkspace() {
 						</TabsTrigger>
 					</TabsList>
 
-					<div className="flex flex-wrap items-center gap-2">
+					<div data-tour="todo-actions" className="flex flex-wrap items-center gap-2">
 						{canCreateBulk && (
 							<Button
 								type="button"
@@ -276,7 +280,7 @@ export function TodoWorkspace() {
 				</div>
 
 				<TabsContent value="tasks" className="mt-0 space-y-4">
-					<DetailsBoxWrapper className="gap-3">
+					<DetailsBoxWrapper data-tour="todo-filters" className="gap-3">
 						<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
 							<CompactInput
 								id="todo-search-title"

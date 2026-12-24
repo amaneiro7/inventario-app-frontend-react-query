@@ -67,6 +67,7 @@ export const SavedFiltersBar = memo(
 
 		return (
 			<section
+				data-tour="saved-filters"
 				aria-label="Vistas de filtros guardadas"
 				className="border-border/50 mt-2 flex min-h-10 flex-wrap items-center gap-2 border-t pt-2.5 text-xs"
 			>

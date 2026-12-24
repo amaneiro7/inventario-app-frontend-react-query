@@ -1,0 +1,69 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import {
+	filterAvailableTourSteps,
+	hasSeenWelcomeTour,
+	markWelcomeTourSeen,
+	resolveContextualTourId,
+	TOUR_DEFINITIONS
+} from './tourRegistry'
+
+function createMemoryStorage() {
+	const store = new Map<string, string>()
+	return {
+		getItem: (key: string) => store.get(key) ?? null,
+		setItem: (key: string, value: string) => {
+			store.set(key, value)
+		},
+		removeItem: (key: string) => {
+			store.delete(key)
+		},
+		clear: () => {
+			store.clear()
+		}
+	}
+}
+
+describe('tourRegistry', () => {
+	beforeEach(() => {
+		const storage = createMemoryStorage()
+		Object.defineProperty(globalThis, 'localStorage', {
+			value: storage,
+			configurable: true,
+			writable: true
+		})
+	})
+
+	it('resuelve el tour contextual según la ruta actual', () => {
+		expect(resolveContextualTourId('/todos')).toBe('todos')
+		expect(resolveContextualTourId('/todos?tab=batches')).toBe('todos')
+		expect(resolveContextualTourId('/software')).toBe('software')
+		expect(resolveContextualTourId('/software?tab=profiles')).toBe('software')
+		expect(resolveContextualTourId('/list/computer')).toBe('devices-list')
+		expect(resolveContextualTourId('/list/parts')).toBe('devices-list')
+		expect(resolveContextualTourId('/')).toBe('welcome')
+		expect(resolveContextualTourId('/organization')).toBe('welcome')
+	})
+
+	it('filtra pasos cuyo selector no existe en el DOM manteniendo pasos introductorios', () => {
+		const fakeEl = {} as Element
+		const filtered = filterAvailableTourSteps(TOUR_DEFINITIONS.todos.steps, selector => {
+			if (selector === '[data-tour="todo-kpis"]' || selector === '[data-tour="todo-tabs"]') {
+				return fakeEl
+			}
+			return null
+		})
+
+		expect(filtered.map(step => step.element)).toEqual([
+			undefined,
+			'[data-tour="todo-kpis"]',
+			'[data-tour="todo-tabs"]'
+		])
+	})
+
+	it('persiste si el usuario ya completó o cerró el recorrido de bienvenida', () => {
+		expect(hasSeenWelcomeTour('user-1')).toBe(false)
+		markWelcomeTourSeen('user-1')
+		expect(hasSeenWelcomeTour('user-1')).toBe(true)
+		expect(hasSeenWelcomeTour('user-2')).toBe(false)
+	})
+})

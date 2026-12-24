@@ -24,6 +24,7 @@ export function CommandPaletteTrigger() {
 		<>
 			<button
 				type="button"
+				data-tour="command-palette"
 				onClick={() => setIsOpen(true)}
 				aria-label="Abrir buscador rápido (Ctrl + K)"
 				title="Búsqueda rápida y navegación (Ctrl + K)"

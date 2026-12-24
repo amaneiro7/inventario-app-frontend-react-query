@@ -5,6 +5,7 @@ import { AuthContext } from '@/app/providers/AuthContext'
 import { findActiveNavTitle, glpiNavigationGroups } from '@/app/providers/routes/navigation'
 import { CommandPaletteTrigger } from '@/features/command-palette/ui/CommandPaletteTrigger'
 import { usePermissionCheck } from '@/features/auth/hook/usePermissionCheck'
+import { OnboardingHelpMenu } from '@/features/onboarding-tour/ui/OnboardingHelpMenu'
 import { ThemeToggleButton } from '@/features/theme-toggle/ui/ThemeToggleButton'
 import { PERMISSIONS } from '@/shared/config/permissions'
 import { useGreetings } from '@/shared/lib/hooks/useGreetings'
@@ -109,6 +110,7 @@ export const Header = memo(
 						className="flex shrink-0 items-center gap-2 sm:gap-3"
 					>
 						<CommandPaletteTrigger />
+						<OnboardingHelpMenu />
 						<ThemeToggleButton variant="header" />
 
 						{user && (
@@ -116,6 +118,7 @@ export const Header = memo(
 								<DropdownMenuTrigger asChild>
 									<button
 										type="button"
+										data-tour="user-menu"
 										aria-label="Menú de usuario"
 										className="border-border bg-muted/70 text-foreground hover:bg-muted inline-flex max-w-48 cursor-pointer items-center gap-2 rounded-lg border px-2 py-1 text-left text-xs transition-colors sm:px-2.5 dark:border-white/15 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
 									>
