@@ -40,8 +40,12 @@ describe('tourRegistry', () => {
 		expect(resolveContextualTourId('/software?tab=profiles')).toBe('software')
 		expect(resolveContextualTourId('/list/computer')).toBe('devices-list')
 		expect(resolveContextualTourId('/list/parts')).toBe('devices-list')
+		expect(resolveContextualTourId('/organization')).toBe('organization')
+		expect(resolveContextualTourId('/explorer/locations')).toBe('location-explorer')
+		expect(resolveContextualTourId('/form/device/add')).toBe('device-form')
+		expect(resolveContextualTourId('/form/device/edit/123')).toBe('device-form')
+		expect(resolveContextualTourId('/knowledge-base')).toBe('knowledge-base')
 		expect(resolveContextualTourId('/')).toBe('welcome')
-		expect(resolveContextualTourId('/organization')).toBe('welcome')
 	})
 
 	it('filtra pasos cuyo selector no existe en el DOM manteniendo pasos introductorios', () => {

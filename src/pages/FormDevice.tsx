@@ -74,7 +74,7 @@ export default function FormDevice() {
 	return (
 		<Tabs defaultValue="form" className="h-full space-y-4">
 			<DetailsBoxWrapper>
-				<TabsList className="w-fit">
+				<TabsList data-tour="device-form-tabs" className="w-fit">
 					<TabsTrigger value="form">Formulario</TabsTrigger>
 					{mode === 'edit' && (
 						<>
@@ -83,7 +83,7 @@ export default function FormDevice() {
 					)}
 				</TabsList>
 			</DetailsBoxWrapper>
-			<TabsContent value="form" className="space-y-4">
+			<TabsContent data-tour="device-form-main" value="form" className="space-y-4">
 				<ErrorBoundary
 					fallbackMessage="No se pudo cargar el formulario."
 					fallbackVariant="default"

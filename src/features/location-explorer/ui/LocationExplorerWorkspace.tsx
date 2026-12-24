@@ -172,7 +172,11 @@ export function LocationExplorerWorkspace() {
 				}}
 			/>
 
-			<section aria-label="Equipos de la ubicación seleccionada" className="min-w-0 space-y-4">
+			<section
+				data-tour="location-devices"
+				aria-label="Equipos de la ubicación seleccionada"
+				className="min-w-0 space-y-4"
+			>
 				{!selectedNode ? (
 					<DetailsBoxWrapper className="min-h-64 items-center justify-center py-12 text-center">
 						<Icon

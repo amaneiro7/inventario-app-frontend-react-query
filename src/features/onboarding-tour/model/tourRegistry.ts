@@ -1,4 +1,12 @@
-export type TourId = 'welcome' | 'devices-list' | 'todos' | 'software'
+export type TourId =
+	| 'welcome'
+	| 'devices-list'
+	| 'todos'
+	| 'software'
+	| 'organization'
+	| 'location-explorer'
+	| 'device-form'
+	| 'knowledge-base'
 
 export interface TourStepDef {
 	element?: string
@@ -223,6 +231,152 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
 				}
 			}
 		]
+	},
+	organization: {
+		id: 'organization',
+		title: 'Organigrama Empresarial',
+		description: 'Explora unidades, cargos ordenados por jerarquía y personal asignado.',
+		steps: [
+			{
+				popover: {
+					title: 'Organigrama Empresarial',
+					description:
+						'Recorre la estructura jerárquica de unidades, identifica sus áreas dependientes y consulta al personal asignado.'
+				}
+			},
+			{
+				element: '[data-tour="org-tree"]',
+				popover: {
+					title: 'Árbol de unidades',
+					description:
+						'Busca por nombre o código, expande o contrae ramas y selecciona cualquier unidad para ver su ficha.',
+					side: 'right',
+					align: 'start'
+				}
+			},
+			{
+				element: '[data-tour="org-unit-detail"]',
+				popover: {
+					title: 'Detalle y filtro por cargo',
+					description:
+						'Consulta la cadena jerárquica, código interno y cargos asociados (ordenados de mayor a menor jerarquía). Haz clic en un cargo para filtrar al personal.',
+					side: 'bottom',
+					align: 'start'
+				}
+			},
+			{
+				element: '[data-tour="org-employees"]',
+				popover: {
+					title: 'Personal asignado',
+					description:
+						'Los empleados se ordenan priorizando jefaturas y coordinaciones. Desde aquí puedes abrir el detalle completo de cada empleado.',
+					side: 'top',
+					align: 'start'
+				}
+			}
+		]
+	},
+	'location-explorer': {
+		id: 'location-explorer',
+		title: 'Explorador por Ubicaciones',
+		description: 'Navega por sedes/ubicaciones y ubica equipos rápidamente.',
+		steps: [
+			{
+				popover: {
+					title: 'Explorador tipo System Center',
+					description:
+						'Localiza equipos por su ubicación geográfica o sede sin tener que armar filtros complejos.'
+				}
+			},
+			{
+				element: '[data-tour="location-tree"]',
+				popover: {
+					title: 'Jerarquía de ubicaciones',
+					description:
+						'Expande Región Administrativa, Estado, Ciudad, Sede y Ubicación. También puedes filtrar por nombre o tipo de sitio.',
+					side: 'right',
+					align: 'start'
+				}
+			},
+			{
+				element: '[data-tour="location-devices"]',
+				popover: {
+					title: 'Equipos de la ubicación',
+					description:
+						'Consulta los hostnames y seriales asignados al nodo seleccionado y abre el resumen o ficha del dispositivo.',
+					side: 'left',
+					align: 'start'
+				}
+			}
+		]
+	},
+	'device-form': {
+		id: 'device-form',
+		title: 'Formulario de Equipos',
+		description: 'Alta, edición, campos protegidos e historial de cambios.',
+		steps: [
+			{
+				popover: {
+					title: 'Registro y edición de equipos',
+					description:
+						'Completa los datos principales, características técnicas y relaciones con periféricos con validaciones automáticas.'
+				}
+			},
+			{
+				element: '[data-tour="device-form-tabs"]',
+				popover: {
+					title: 'Formulario e Historial',
+					description:
+						'Al editar un equipo existente puedes cambiar a la pestaña Historial para auditar quién modificó cada campo.',
+					side: 'bottom',
+					align: 'start'
+				}
+			},
+			{
+				element: '[data-tour="device-form-main"]',
+				popover: {
+					title: 'Datos del dispositivo',
+					description:
+						'Los campos críticos (serial, categoría, marca y modelo) pueden aparecer en solo lectura si tu rol no tiene permiso para alterarlos.',
+					side: 'top',
+					align: 'start'
+				}
+			}
+		]
+	},
+	'knowledge-base': {
+		id: 'knowledge-base',
+		title: 'Base de Conocimiento',
+		description: 'Manuales, guías de usuario y errores conocidos.',
+		steps: [
+			{
+				popover: {
+					title: 'Manuales y Errores Conocidos',
+					description:
+						'Centraliza procedimientos en Markdown/PDF y soluciones verificadas a fallas recurrentes.'
+				}
+			},
+			{
+				element: '[data-tour="kb-kpis"]',
+				popover: {
+					title: 'Indicadores de documentación',
+					description:
+						'Revisa rápidamente cuántos manuales y errores conocidos están disponibles para tu perfil.',
+					side: 'bottom',
+					align: 'start'
+				}
+			},
+			{
+				element: '[data-tour="kb-tabs"]',
+				popover: {
+					title: 'Secciones de consulta',
+					description:
+						'Alterna entre Manuales, Errores Conocidos y Resumen según tus permisos de lectura.',
+					side: 'bottom',
+					align: 'start'
+				}
+			}
+		]
 	}
 }
 
@@ -236,6 +390,21 @@ export function resolveContextualTourId(pathname: string): TourId {
 	}
 	if (normalized === '/software' || normalized.startsWith('/software/')) {
 		return 'software'
+	}
+	if (normalized === '/organization' || normalized.startsWith('/organization/')) {
+		return 'organization'
+	}
+	if (
+		normalized === '/explorer/locations' ||
+		normalized.startsWith('/explorer/locations/')
+	) {
+		return 'location-explorer'
+	}
+	if (normalized === '/form/device' || normalized.startsWith('/form/device/')) {
+		return 'device-form'
+	}
+	if (normalized === '/knowledge-base' || normalized.startsWith('/knowledge-base/')) {
+		return 'knowledge-base'
 	}
 	if (
 		DEVICE_LIST_PATHS.some(

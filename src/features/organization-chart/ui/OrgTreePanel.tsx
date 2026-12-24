@@ -167,7 +167,7 @@ export const OrgTreePanel = memo(
 		onRetry
 	}: OrgTreePanelProps) => {
 		return (
-			<DetailsBoxWrapper className="h-fit min-w-0 gap-3 p-3.5">
+			<DetailsBoxWrapper data-tour="org-tree" className="h-fit min-w-0 gap-3 p-3.5">
 				<div className="flex items-center justify-between gap-2">
 					<div className="flex items-center gap-2">
 						<Icon

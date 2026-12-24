@@ -98,7 +98,7 @@ export function KnowledgeBaseWorkspace() {
 	return (
 		<ErrorBoundary fallback={renderKbFallback}>
 			<div className="space-y-4">
-				<section aria-label="Indicadores de base de conocimiento">
+				<section data-tour="kb-kpis" aria-label="Indicadores de base de conocimiento">
 					<h2 className="sr-only">Indicadores de base de conocimiento</h2>
 					<div className="grid grid-cols-1 gap-4 md:grid-cols-2">
 						{canReadManuals && (
@@ -140,6 +140,7 @@ export function KnowledgeBaseWorkspace() {
 					className="w-full space-y-4"
 				>
 					<TabsList
+						data-tour="kb-tabs"
 						aria-label="Secciones de base de conocimiento"
 						className="flex h-auto w-full flex-wrap justify-start gap-1"
 					>
