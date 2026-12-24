@@ -24,6 +24,7 @@ describe('navigation helpers (GLPI)', () => {
 	it('resuelve el grupo y título activo del módulo GLPI', () => {
 		expect(findActiveGlpiGroupId('/list/computer', glpiNavigationGroups)).toBe('assets')
 		expect(findActiveGlpiGroupId('/explorer/locations', glpiNavigationGroups)).toBe('assets')
+		expect(findActiveGlpiGroupId('/organization', glpiNavigationGroups)).toBe('organization')
 		expect(findActiveGlpiGroupId('/monitoring/location', glpiNavigationGroups)).toBe('monitoring')
 		expect(findActiveGlpiGroupId('/settings', glpiNavigationGroups)).toBe('admin')
 		expect(findActiveGlpiGroupId('/', glpiNavigationGroups)).toBeNull()
@@ -34,6 +35,9 @@ describe('navigation helpers (GLPI)', () => {
 		)
 		expect(findActiveNavTitle('/explorer/locations', glpiNavigationGroups)).toBe(
 			'Explorador por Ubicaciones'
+		)
+		expect(findActiveNavTitle('/organization', glpiNavigationGroups)).toBe(
+			'Organigrama Empresarial'
 		)
 		expect(findActiveNavTitle('/profile', glpiNavigationGroups)).toBe('Mi Perfil')
 		expect(findActiveNavTitle('/device/123', glpiNavigationGroups)).toBe(

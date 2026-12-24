@@ -155,6 +155,13 @@ const ITEMS = {
 		permission: PERMISSIONS.EMPLOYEES.READ_LIST,
 		icon: 'users' as IconName
 	},
+	ORGANIZATION_CHART: {
+		title: 'Organigrama Empresarial',
+		path: '/organization',
+		desc: 'Jerarquía de unidades, cargos y personal asignado.',
+		permission: PERMISSIONS.UNIDADES.READ_LIST,
+		icon: 'building2' as IconName
+	},
 	LIST_LOCATION: {
 		title: 'Sitios y Ubicaciones',
 		path: '/list/location',
@@ -444,6 +451,7 @@ export const navigationByCategory: Navigation[] = [
 		label: 'Organización y Personal',
 		navs: [
 			ITEMS.LIST_USERS,
+			ITEMS.ORGANIZATION_CHART,
 			ITEMS.LIST_CATALOGS,
 			ITEMS.ADD_EMPLOYEE,
 			ITEMS.ADD_UNIT,
@@ -498,6 +506,7 @@ export const navigationByType: Navigation[] = [
 			ITEMS.LIST_PARTS,
 			ITEMS.LIST_MODEL,
 			ITEMS.LIST_USERS,
+			ITEMS.ORGANIZATION_CHART,
 			ITEMS.LIST_LOCATION,
 			ITEMS.LOCATION_EXPLORER,
 			ITEMS.LIST_SHIPMENT,
@@ -603,6 +612,7 @@ export const glpiNavigationGroups: GlpiNavigationGroup[] = [
 		icon: 'building',
 		navs: [
 			ITEMS.LIST_USERS,
+			ITEMS.ORGANIZATION_CHART,
 			ITEMS.LIST_LOCATION,
 			ITEMS.LIST_CATALOGS,
 			ITEMS.ADD_EMPLOYEE,
