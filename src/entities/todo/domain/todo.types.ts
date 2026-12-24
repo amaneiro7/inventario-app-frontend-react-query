@@ -67,6 +67,8 @@ export const TODO_PRIORITY_BADGE_VARIANT: Record<
 	URGENT: 'danger-soft'
 }
 
+export const MAX_TODO_BULK_ITEMS = 300
+
 export const BULK_TEMPLATE_PLACEHOLDERS = [
 	'{{serial}}',
 	'{{activo}}',
@@ -362,6 +364,9 @@ export function validateBulkTodoForm(values: BulkTodoFormValues): string | null 
 		}
 		if (values.deviceIds.length === 0) {
 			return 'Selecciona al menos un equipo para generar las tareas.'
+		}
+		if (new Set(values.deviceIds).size > MAX_TODO_BULK_ITEMS) {
+			return `Solo puedes generar un máximo de ${MAX_TODO_BULK_ITEMS} tareas por lote.`
 		}
 	} else if (!values.file) {
 		return 'Adjunta un archivo Excel (.xlsx) para procesar el lote.'

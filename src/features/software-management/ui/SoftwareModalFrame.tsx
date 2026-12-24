@@ -12,6 +12,7 @@ interface SoftwareModalFrameProps {
 	title: string
 	subtitle?: string
 	formError?: string | null
+	formErrorTitle?: string
 	isSubmitting?: boolean
 	submitText: string
 	onSubmit: (event: React.FormEvent<HTMLFormElement>) => void
@@ -27,6 +28,7 @@ export function SoftwareModalFrame({
 	title,
 	subtitle,
 	formError,
+	formErrorTitle = 'Revisa los datos',
 	isSubmitting = false,
 	submitText,
 	onSubmit,
@@ -67,7 +69,7 @@ export function SoftwareModalFrame({
 				{formError && (
 					<Alert variant="destructive">
 						<Icon name="alertCircle" aria-hidden="true" className="h-4 w-4" />
-						<AlertTitle as="h4">Revisa los datos</AlertTitle>
+						<AlertTitle as="h4">{formErrorTitle}</AlertTitle>
 						<AlertDescription>{formError}</AlertDescription>
 					</Alert>
 				)}

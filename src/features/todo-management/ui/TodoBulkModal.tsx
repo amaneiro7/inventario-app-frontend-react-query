@@ -1,30 +1,50 @@
 import { useMemo, useRef, useState } from 'react'
 import { useGetAllDevicesInputSearch } from '@/entities/devices/devices/infra/hook/useGetAllDevicesInputSearch'
 import { useGetAllUnidad } from '@/entities/employee/unidad/infra/hook/useGetAllUnidad'
+import { RoleOptions } from '@/entities/role/domain/entity/RoleOptions'
+import { BadRequestError } from '@/entities/shared/domain/errors/BadRequestError'
+import { ForbiddenError } from '@/entities/shared/domain/errors/ForbiddenError'
 import { OrderTypes } from '@/entities/shared/domain/criteria/OrderType'
 import {
 	buildBulkExcelFormData,
 	buildBulkJsonPayload,
 	BULK_TEMPLATE_PLACEHOLDERS,
+	MAX_TODO_BULK_ITEMS,
 	TODO_PRIORITIES,
 	TODO_PRIORITY_LABELS,
 	type BulkTodoFormValues,
 	type TodoPriority,
 	validateBulkTodoForm
 } from '@/entities/todo/domain/todo.types'
+import {
+	canUseTeamTodoVisibility,
+	collectUnidadSubtreeIds,
+	filterDevicesByAllowedCategories,
+	filterUnidadesForTodoScope,
+	filterUsersForTodoScope
+} from '@/entities/todo/domain/todoScope'
 import { useCreateTodoBulkMutation } from '@/entities/todo/infra/useTodoQueries'
 import { useGetAllUser } from '@/entities/user/infra/hooks/useGetAlUser'
+import { usePermissionCheck } from '@/features/auth/hook/usePermissionCheck'
+import { isCategoryAllowed } from '@/features/auth/lib/allowedCategories'
+import { useAuthStore } from '@/features/auth/model/useAuthStore'
 import { SoftwareModalFrame } from '@/features/software-management/ui/SoftwareModalFrame'
-import { SoftwareSelectField } from '@/features/software-management/ui/SoftwareSelectField'
+import {
+	SoftwareSelectField,
+	type SoftwareSelectOption
+} from '@/features/software-management/ui/SoftwareSelectField'
 import { useDebounce } from '@/shared/lib/hooks/useDebounce'
+import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/Alert'
 import { Badge } from '@/shared/ui/Badge'
 import Button from '@/shared/ui/Button'
+import { Icon } from '@/shared/ui/icon/Icon'
 import { CompactInput, CompactTextarea } from '@/shared/ui/Input/CompactField'
 import { type ModalRef } from '@/shared/ui/Modal/Modal'
 
 export interface PreselectedBulkDevice {
 	id: string
 	label: string
+	categoryId?: string
 }
 
 interface TodoBulkModalProps {
@@ -59,17 +79,42 @@ export function TodoBulkModal({
 	onClose
 }: TodoBulkModalProps) {
 	const dialogRef = useRef<ModalRef>(null)
-	const [formValues, setFormValues] = useState<BulkTodoFormValues>(() => ({
-		...INITIAL_BULK_FORM,
-		visibility: canCreateTeam ? 'equipo' : 'asignada',
-		deviceIds: preselectedDevices.map(d => d.id)
-	}))
+	const user = useAuthStore(state => state.user)
+	const { allowedCategoryIds } = usePermissionCheck()
+	const isAdmin = user?.roleId === RoleOptions.ADMIN
+
+	const allowedPreselectedDevices = useMemo(
+		() =>
+			preselectedDevices.filter(
+				item =>
+					!item.categoryId || isCategoryAllowed(item.categoryId, allowedCategoryIds)
+			),
+		[preselectedDevices, allowedCategoryIds]
+	)
+
+	const hasExcludedPreselected =
+		allowedPreselectedDevices.length < preselectedDevices.length
+	const hasTruncatedPreselected =
+		allowedPreselectedDevices.length > MAX_TODO_BULK_ITEMS
+
+	const [formValues, setFormValues] = useState<BulkTodoFormValues>(() => {
+		const hasSyncUnit = isAdmin || Boolean(user?.employee?.unidadId)
+		return {
+			...INITIAL_BULK_FORM,
+			visibility: canCreateTeam && hasSyncUnit ? 'equipo' : canAssign ? 'asignada' : 'equipo',
+			unidadId: !isAdmin && user?.employee?.unidadId ? user.employee.unidadId : '',
+			deviceIds: allowedPreselectedDevices
+				.slice(0, MAX_TODO_BULK_ITEMS)
+				.map(d => d.id)
+		}
+	})
 	const [formError, setFormError] = useState<string | null>(null)
+	const [formErrorTitle, setFormErrorTitle] = useState<string>('Revisa los datos')
 	const [deviceSearch, setDeviceSearch] = useState('')
 	const [debouncedDeviceSearch] = useDebounce(deviceSearch, 250)
 	const [selectedDeviceLabels, setSelectedDeviceLabels] = useState<Map<string, string>>(() => {
 		const initialLabels = new Map<string, string>()
-		for (const item of preselectedDevices) {
+		for (const item of allowedPreselectedDevices.slice(0, MAX_TODO_BULK_ITEMS)) {
 			initialLabels.set(item.id, item.label)
 		}
 		return initialLabels
@@ -92,13 +137,51 @@ export function TodoBulkModal({
 
 	const bulkMutation = useCreateTodoBulkMutation()
 
+	const allUnidades = useMemo(() => unidadesQuery.data?.data ?? [], [unidadesQuery.data?.data])
+	const allUsers = useMemo(() => usersQuery.data?.data ?? [], [usersQuery.data?.data])
+	const currentUserFromList = useMemo(
+		() => allUsers.find(candidate => candidate.id === user?.id),
+		[allUsers, user?.id]
+	)
+	const userUnidadId =
+		user?.employee?.unidadId ?? currentUserFromList?.employee?.unidadId ?? null
+	const isResolvingUserUnidad = !isAdmin && !user?.employee?.unidadId && usersQuery.isLoading
+	const canUseTeamVisibility =
+		isResolvingUserUnidad || canUseTeamTodoVisibility({ isAdmin, userUnidadId })
+
+	const allowedUnidadIds = useMemo(
+		() => collectUnidadSubtreeIds(allUnidades, userUnidadId),
+		[allUnidades, userUnidadId]
+	)
+
+	const effectiveVisibility: 'equipo' | 'asignada' =
+		!canUseTeamVisibility && formValues.visibility === 'equipo' && canAssign
+			? 'asignada'
+			: formValues.visibility
+
+	const defaultScopedUnidadId = !isAdmin && userUnidadId ? userUnidadId : ''
+	const effectiveUnidadId =
+		formValues.unidadId || (effectiveVisibility === 'equipo' ? defaultScopedUnidadId : '')
+
 	const visibilityOptions = useMemo(() => {
-		const opts: Array<{ value: 'equipo' | 'asignada'; label: string }> = []
-		if (canCreateTeam) opts.push({ value: 'equipo', label: 'Equipo (Cola)' })
+		const opts: SoftwareSelectOption[] = []
+		if (canCreateTeam) {
+			opts.push({
+				value: 'equipo',
+				label: 'Equipo (Cola)',
+				disabled: !canUseTeamVisibility
+			})
+		}
 		if (canAssign) opts.push({ value: 'asignada', label: 'Asignada' })
-		if (opts.length === 0) opts.push({ value: 'equipo', label: 'Equipo (Cola)' })
+		if (opts.length === 0) {
+			opts.push({
+				value: 'equipo',
+				label: 'Equipo (Cola)',
+				disabled: !canUseTeamVisibility
+			})
+		}
 		return opts
-	}, [canCreateTeam, canAssign])
+	}, [canCreateTeam, canAssign, canUseTeamVisibility])
 
 	const priorityOptions = useMemo(
 		() =>
@@ -110,27 +193,47 @@ export function TodoBulkModal({
 	)
 
 	const unidadOptions = useMemo(
-		() => (unidadesQuery.data?.data ?? []).map(u => ({ value: u.id, label: u.name })),
-		[unidadesQuery.data?.data]
+		() =>
+			filterUnidadesForTodoScope(allUnidades, { isAdmin, userUnidadId }).map(u => ({
+				value: u.id,
+				label: u.name
+			})),
+		[allUnidades, isAdmin, userUnidadId]
 	)
 
 	const userOptions = useMemo(
 		() =>
-			(usersQuery.data?.data ?? []).map(u => ({
+			filterUsersForTodoScope(allUsers, {
+				isAdmin,
+				currentUserId: user?.id,
+				allowedUnidadIds
+			}).map(u => ({
 				value: u.id,
 				label: u.employee
 					? `${[u.employee.name, u.employee.lastName].filter(Boolean).join(' ')} (@${u.userName})`
 					: u.userName
 			})),
-		[usersQuery.data?.data]
+		[allUsers, isAdmin, user?.id, allowedUnidadIds]
 	)
 
+	const isAtDeviceLimit = formValues.deviceIds.length >= MAX_TODO_BULK_ITEMS
+
 	const toggleDeviceSelection = (id: string, label: string) => {
+		const exists = formValues.deviceIds.includes(id)
+		if (!exists && formValues.deviceIds.length >= MAX_TODO_BULK_ITEMS) {
+			setFormErrorTitle(`Límite máximo alcanzado (${MAX_TODO_BULK_ITEMS})`)
+			setFormError(
+				`Solo puedes incluir un máximo de ${MAX_TODO_BULK_ITEMS} equipos por lote masivo.`
+			)
+			return
+		}
+		setFormError(null)
+		setFormErrorTitle('Revisa los datos')
 		setFormValues(prev => {
-			const exists = prev.deviceIds.includes(id)
+			const alreadySelected = prev.deviceIds.includes(id)
 			return {
 				...prev,
-				deviceIds: exists
+				deviceIds: alreadySelected
 					? prev.deviceIds.filter(item => item !== id)
 					: [...prev.deviceIds, id]
 			}
@@ -153,31 +256,59 @@ export function TodoBulkModal({
 
 	const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
 		event.preventDefault()
-		const validationError = validateBulkTodoForm(formValues)
+		const resolvedValues: BulkTodoFormValues = {
+			...formValues,
+			visibility: effectiveVisibility,
+			unidadId: effectiveUnidadId
+		}
+		if (!canUseTeamVisibility && resolvedValues.visibility === 'equipo') {
+			setFormErrorTitle('Acceso denegado por jerarquía de unidad')
+			setFormError(
+				'No tienes una unidad asignada. Solo usuarios con unidad o administradores pueden generar lotes con visibilidad de equipo.'
+			)
+			return
+		}
+		const validationError = validateBulkTodoForm(resolvedValues)
 		if (validationError) {
+			setFormErrorTitle('Revisa los datos')
 			setFormError(validationError)
 			return
 		}
 		setFormError(null)
+		setFormErrorTitle('Revisa los datos')
 		try {
-			if (formValues.mode === 'excel') {
+			if (resolvedValues.mode === 'excel') {
 				await bulkMutation.mutateAsync({
 					mode: 'excel',
-					formData: buildBulkExcelFormData(formValues)
+					formData: buildBulkExcelFormData(resolvedValues)
 				})
 			} else {
 				await bulkMutation.mutateAsync({
 					mode: 'json',
-					payload: buildBulkJsonPayload(formValues)
+					payload: buildBulkJsonPayload(resolvedValues)
 				})
 			}
 			onClose()
 		} catch (err) {
+			if (err instanceof ForbiddenError) {
+				setFormErrorTitle(
+					formValues.mode === 'excel'
+						? 'Validación ABAC o de alcance rechazada en Excel (403)'
+						: 'Acceso denegado o fuera de alcance (403)'
+				)
+			} else if (err instanceof BadRequestError) {
+				setFormErrorTitle('Lote inválido o excede 300 tareas (400)')
+			} else {
+				setFormErrorTitle('No se pudo generar el lote')
+			}
 			setFormError(err instanceof Error ? err.message : 'No se pudo generar el lote.')
 		}
 	}
 
-	const searchedDevices = devicesQuery.data?.data ?? []
+	const searchedDevices = useMemo(
+		() => filterDevicesByAllowedCategories(devicesQuery.data?.data ?? [], allowedCategoryIds),
+		[devicesQuery.data?.data, allowedCategoryIds]
+	)
 
 	return (
 		<SoftwareModalFrame
@@ -187,8 +318,9 @@ export function TodoBulkModal({
 				if (!nextOpen) onClose()
 			}}
 			title="Crear lote masivo de tareas"
-			subtitle="Genera tareas automáticamente a partir de equipos seleccionados o cargando un archivo Excel."
+			subtitle={`Genera hasta ${MAX_TODO_BULK_ITEMS} tareas por lote a partir de equipos seleccionados o cargando un archivo Excel.`}
 			formError={formError}
+			formErrorTitle={formErrorTitle}
 			isSubmitting={bulkMutation.isPending}
 			submitText="Generar lote"
 			onSubmit={handleSubmit}
@@ -240,7 +372,7 @@ export function TodoBulkModal({
 					inModal
 					id="todo-bulk-visibility"
 					label="Visibilidad"
-					value={formValues.visibility}
+					value={effectiveVisibility}
 					options={visibilityOptions}
 					onValueChange={value =>
 						setFormValues(prev => ({
@@ -270,23 +402,49 @@ export function TodoBulkModal({
 				/>
 			</div>
 
+			{!isAdmin && !isResolvingUserUnidad && !userUnidadId && (
+				<Alert variant="warning">
+					<Icon name="alertTriangle" aria-hidden="true" className="h-4 w-4" />
+					<AlertTitle as="h4">Sin unidad organizacional asignada</AlertTitle>
+					<AlertDescription>
+						Tu usuario no tiene una unidad asignada. La visibilidad «Equipo (Cola)» está
+						deshabilitada; solo puedes crear lotes con visibilidad «Asignada» hacia tu
+						propio usuario.
+					</AlertDescription>
+				</Alert>
+			)}
+
+			{(hasExcludedPreselected || hasTruncatedPreselected) && (
+				<Alert variant="info">
+					<Icon name="info" aria-hidden="true" className="h-4 w-4" />
+					<AlertTitle as="h4">Selección ajustada automáticamente</AlertTitle>
+					<AlertDescription>
+						{hasExcludedPreselected &&
+							'Se omitieron equipos cuya categoría no pertenece a tu política ABAC. '}
+						{hasTruncatedPreselected &&
+							`Se limitó la selección inicial al máximo permitido de ${MAX_TODO_BULK_ITEMS} equipos por lote.`}
+					</AlertDescription>
+				</Alert>
+			)}
+
 			<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 				<SoftwareSelectField
 					inModal
 					id="todo-bulk-unidad"
 					label={
-						formValues.visibility === 'equipo'
+						effectiveVisibility === 'equipo'
 							? 'Unidad de equipo *'
 							: 'Unidad (opcional)'
 					}
 					placeholder="Selecciona una unidad..."
-					value={formValues.unidadId}
-					allLabel={formValues.visibility === 'equipo' ? undefined : 'Sin unidad'}
+					value={effectiveUnidadId}
+					allLabel={effectiveVisibility === 'equipo' ? undefined : 'Sin unidad'}
+					disabled={unidadOptions.length === 0}
 					options={unidadOptions}
 					onValueChange={value => setFormValues(prev => ({ ...prev, unidadId: value }))}
 				/>
 
-				{formValues.visibility === 'asignada' && (
+				{effectiveVisibility === 'asignada' && (
 					<SoftwareSelectField
 						inModal
 						id="todo-bulk-assignee"
@@ -344,7 +502,8 @@ export function TodoBulkModal({
 					<div className="border-border/70 space-y-2 rounded-xl border p-3">
 						<div className="flex flex-wrap items-center justify-between gap-2">
 							<p className="text-foreground text-xs font-semibold">
-								Equipos seleccionados ({formValues.deviceIds.length})
+								Equipos seleccionados ({formValues.deviceIds.length} /{' '}
+								{MAX_TODO_BULK_ITEMS})
 							</p>
 							{formValues.deviceIds.length > 0 && (
 								<Button
@@ -359,6 +518,18 @@ export function TodoBulkModal({
 								/>
 							)}
 						</div>
+						{isAtDeviceLimit && (
+							<p className="text-amber-700 dark:text-amber-400 text-[11px] font-medium">
+								Has alcanzado el límite máximo de {MAX_TODO_BULK_ITEMS} equipos por
+								lote.
+							</p>
+						)}
+						{allowedCategoryIds !== null && (
+							<p className="text-muted-foreground text-[11px]">
+								Solo se listan equipos cuyas categorías están autorizadas por tu
+								política ABAC (pueden pertenecer a cualquier área o agencia).
+							</p>
+						)}
 
 						{formValues.deviceIds.length > 0 && (
 							<div className="flex max-h-24 flex-wrap gap-1.5 overflow-y-auto">
@@ -412,14 +583,20 @@ export function TodoBulkModal({
 									]
 										.filter(Boolean)
 										.join(' ')
+									const isDisabledCheckbox = isAtDeviceLimit && !isChecked
 									return (
 										<label
 											key={dev.id}
-											className="hover:bg-muted/40 flex cursor-pointer items-center gap-2 rounded px-1.5 py-1 text-xs"
+											className={`flex items-center gap-2 rounded px-1.5 py-1 text-xs ${
+												isDisabledCheckbox
+													? 'cursor-not-allowed opacity-50'
+													: 'hover:bg-muted/40 cursor-pointer'
+											}`}
 										>
 											<input
 												type="checkbox"
 												checked={isChecked}
+												disabled={isDisabledCheckbox}
 												onChange={() =>
 													toggleDeviceSelection(dev.id, label)
 												}
@@ -456,12 +633,23 @@ export function TodoBulkModal({
 						}}
 						className="text-foreground file:bg-azul block w-full text-xs file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
 					/>
-					<p className="text-muted-foreground text-[11px]">
-						Columnas soportadas: <code>titulo</code> / <code>title</code> /{' '}
-						<code>tarea</code> (obligatoria), <code>descripcion</code>,{' '}
-						<code>serial</code>, <code>activo</code>, <code>computerName</code>,{' '}
-						<code>prioridad</code>, <code>fechaLimite</code> y <code>responsable</code>.
-					</p>
+					<div className="text-muted-foreground space-y-1 text-[11px]">
+						<p>
+							Columnas soportadas: <code>titulo</code> / <code>title</code> /{' '}
+							<code>tarea</code> (obligatoria), <code>descripcion</code>,{' '}
+							<code>serial</code>, <code>activo</code>, <code>computerName</code>,{' '}
+							<code>prioridad</code>, <code>fechaLimite</code> y{' '}
+							<code>responsable</code>.
+						</p>
+						<p>
+							<strong>Límite y restricciones:</strong> máximo{' '}
+							<strong>{MAX_TODO_BULK_ITEMS} filas (tareas)</strong> por archivo{' '}
+							<code>.xlsx</code>. La columna <code>responsable</code> solo acepta
+							usuarios de tu misma estructura de unidad (o auto-asignación), y los
+							equipos referenciados deben pertenecer a categorías permitidas por tu
+							política ABAC (de lo contrario el servidor responderá 403/400).
+						</p>
+					</div>
 				</div>
 			)}
 

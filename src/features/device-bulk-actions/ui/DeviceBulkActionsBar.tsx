@@ -55,6 +55,7 @@ export const DeviceBulkActionsBar = memo(
 					openBulkModal: true,
 					preselectedDevices: selectedDevices.map(device => ({
 						id: device.id,
+						categoryId: device.categoryId,
 						label:
 							[
 								device.computer?.computerName || device.serial || device.id,

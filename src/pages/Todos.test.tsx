@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -168,5 +168,22 @@ describe('Todos (/todos)', () => {
 		expect(screen.getByText('4 / 10')).toBeInTheDocument()
 
 		await expectNoA11yViolations(container)
+	})
+
+	it('muestra aviso sin unidad asignada y contador maximo de 300 equipos en Lote Masivo', async () => {
+		const user = userEvent.setup()
+
+		render(
+			<MemoryRouter initialEntries={['/todos']}>
+				<Todos />
+			</MemoryRouter>
+		)
+
+		await user.click(screen.getByRole('button', { name: 'Lote masivo' }))
+		const bulkDialog = screen.getByRole('dialog')
+		expect(
+			within(bulkDialog).getByText('Sin unidad organizacional asignada')
+		).toBeInTheDocument()
+		expect(within(bulkDialog).getByText('Equipos seleccionados (0 / 300)')).toBeInTheDocument()
 	})
 })

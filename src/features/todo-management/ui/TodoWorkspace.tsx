@@ -602,35 +602,41 @@ export function TodoWorkspace() {
 				</TabsContent>
 			</Tabs>
 
-			<TodoFormModal
-				key={isFormOpen ? `form-${editingTodo?.id ?? (subtaskParentId || 'new')}` : 'form-closed'}
-				open={isFormOpen}
-				editingTodo={editingTodo}
-				defaultParentId={subtaskParentId}
-				canCreateTeam={canCreateTeam}
-				canAssign={canAssign}
-				onClose={() => setIsFormOpen(false)}
-			/>
+			{isFormOpen && (
+				<TodoFormModal
+					key={`form-${editingTodo?.id ?? (subtaskParentId || 'new')}`}
+					open={isFormOpen}
+					editingTodo={editingTodo}
+					defaultParentId={subtaskParentId}
+					canCreateTeam={canCreateTeam}
+					canAssign={canAssign}
+					onClose={() => setIsFormOpen(false)}
+				/>
+			)}
 
-			<TodoDetailModal
-				todoId={detailTodoId}
-				open={Boolean(detailTodoId)}
-				canUpdate={canUpdate}
-				canClaim={canClaim}
-				canCreateSubtask={canCreate}
-				onClose={() => setDetailTodoId(null)}
-				onEdit={openEditForm}
-				onCreateSubtask={parent => openCreateForm(parent.id)}
-			/>
+			{Boolean(detailTodoId) && (
+				<TodoDetailModal
+					todoId={detailTodoId}
+					open={Boolean(detailTodoId)}
+					canUpdate={canUpdate}
+					canClaim={canClaim}
+					canCreateSubtask={canCreate}
+					onClose={() => setDetailTodoId(null)}
+					onEdit={openEditForm}
+					onCreateSubtask={parent => openCreateForm(parent.id)}
+				/>
+			)}
 
-			<TodoBulkModal
-				key={isBulkOpen ? 'bulk-open' : 'bulk-closed'}
-				open={isBulkOpen}
-				canCreateTeam={canCreateTeam}
-				canAssign={canAssign}
-				preselectedDevices={routeState?.preselectedDevices}
-				onClose={() => setIsBulkOpen(false)}
-			/>
+			{isBulkOpen && (
+				<TodoBulkModal
+					key="bulk-open"
+					open={isBulkOpen}
+					canCreateTeam={canCreateTeam}
+					canAssign={canAssign}
+					preselectedDevices={routeState?.preselectedDevices}
+					onClose={() => setIsBulkOpen(false)}
+				/>
+			)}
 
 			<Dialog
 				ref={deleteDialogRef}

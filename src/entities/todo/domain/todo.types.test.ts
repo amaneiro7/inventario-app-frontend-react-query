@@ -5,6 +5,7 @@ import {
 	buildCreateTodoPayload,
 	buildUpdateTodoPayload,
 	type BulkTodoFormValues,
+	MAX_TODO_BULK_ITEMS,
 	type TodoFormValues,
 	validateBulkTodoForm,
 	validateTodoForm
@@ -84,5 +85,16 @@ describe('todo.types helpers', () => {
 		expect(formData.get('batchName')).toBe('Despliegue Agencias')
 		expect(formData.get('checklistItems')).toBe('["Validar agente"]')
 		expect(formData.get('file')).toBe(file)
+
+		const tooManyDevices = Array.from(
+			{ length: MAX_TODO_BULK_ITEMS + 1 },
+			(_, idx) => `dev-${idx}`
+		)
+		expect(
+			validateBulkTodoForm({
+				...bulkBase,
+				deviceIds: tooManyDevices
+			})
+		).toContain(String(MAX_TODO_BULK_ITEMS))
 	})
 })

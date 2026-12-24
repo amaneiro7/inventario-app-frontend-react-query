@@ -4,10 +4,13 @@ import { Combobox } from '@/shared/ui/Input/Combobox'
 import { useGetAllDevicesInputSearch } from '@/entities/devices/devices/infra/hook/useGetAllDevicesInputSearch'
 import { DeviceRenderOption } from '@/shared/ui/Input/Combobox/RenderOption/DeviceRenderOption'
 import { type DeviceBaseFilters } from '@/entities/devices/devices/application/createDeviceQueryParams'
+import { usePermissionCheck } from '@/features/auth/hook/usePermissionCheck'
+import { isCategoryAllowed } from '@/features/auth/lib/allowedCategories'
 
 export function DeviceCombobox({
 	value = '',
 	name,
+	label = 'Dispositivos',
 	error = '',
 	required = false,
 	disabled = false,
@@ -16,6 +19,7 @@ export function DeviceCombobox({
 }: {
 	value?: string
 	name: string
+	label?: string
 	error?: string
 	required?: boolean
 	disabled?: boolean
@@ -24,6 +28,7 @@ export function DeviceCombobox({
 }) {
 	const [inputValue, setInputValue] = useState('')
 	const [debouncedSearch] = useDebounce(inputValue, 250)
+	const { allowedCategoryIds } = usePermissionCheck()
 
 	const query: DeviceBaseFilters = useMemo(() => {
 		return {
@@ -35,13 +40,19 @@ export function DeviceCombobox({
 
 	const { data: devices, isLoading, isFetching } = useGetAllDevicesInputSearch(query)
 
-	const options = useMemo(() => devices?.data ?? [], [devices])
+	const options = useMemo(() => {
+		const rawDevices = devices?.data ?? []
+		if (!allowedCategoryIds) {
+			return rawDevices
+		}
+		return rawDevices.filter(device => isCategoryAllowed(device.categoryId, allowedCategoryIds))
+	}, [devices?.data, allowedCategoryIds])
 
 	return (
 		<>
 			<Combobox
 				id="deviceId"
-				label="Dispositivos"
+				label={label}
 				value={value}
 				inputValue={inputValue}
 				name={name}

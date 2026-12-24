@@ -1,6 +1,10 @@
 import { useMemo, useRef, useState } from 'react'
+import { DeviceCombobox } from '@/entities/devices/devices/infra/ui/DeviceComboBox'
 import { useGetAllUnidad } from '@/entities/employee/unidad/infra/hook/useGetAllUnidad'
+import { RoleOptions } from '@/entities/role/domain/entity/RoleOptions'
+import { BadRequestError } from '@/entities/shared/domain/errors/BadRequestError'
 import { ConflictError } from '@/entities/shared/domain/errors/ConflictError'
+import { ForbiddenError } from '@/entities/shared/domain/errors/ForbiddenError'
 import { OrderTypes } from '@/entities/shared/domain/criteria/OrderType'
 import {
 	buildCreateTodoPayload,
@@ -18,11 +22,22 @@ import {
 	type TodoVisibility,
 	validateTodoForm
 } from '@/entities/todo/domain/todo.types'
+import {
+	canUseTeamTodoVisibility,
+	collectUnidadSubtreeIds,
+	filterUnidadesForTodoScope,
+	filterUsersForTodoScope
+} from '@/entities/todo/domain/todoScope'
 import { todoApi } from '@/entities/todo/infra/todoApi'
 import { useSaveTodoMutation } from '@/entities/todo/infra/useTodoQueries'
 import { useGetAllUser } from '@/entities/user/infra/hooks/useGetAlUser'
+import { usePermissionCheck } from '@/features/auth/hook/usePermissionCheck'
+import { useAuthStore } from '@/features/auth/model/useAuthStore'
 import { SoftwareModalFrame } from '@/features/software-management/ui/SoftwareModalFrame'
-import { SoftwareSelectField } from '@/features/software-management/ui/SoftwareSelectField'
+import {
+	SoftwareSelectField,
+	type SoftwareSelectOption
+} from '@/features/software-management/ui/SoftwareSelectField'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/Alert'
 import Button from '@/shared/ui/Button'
 import { Icon } from '@/shared/ui/icon/Icon'
@@ -64,6 +79,10 @@ export function TodoFormModal({
 	onClose
 }: TodoFormModalProps) {
 	const dialogRef = useRef<ModalRef>(null)
+	const user = useAuthStore(state => state.user)
+	const { allowedCategoryIds } = usePermissionCheck()
+	const isAdmin = user?.roleId === RoleOptions.ADMIN
+
 	const [formValues, setFormValues] = useState<TodoFormValues>(() =>
 		editingTodo
 			? mapTodoDtoToForm(editingTodo)
@@ -73,6 +92,7 @@ export function TodoFormModal({
 				}
 	)
 	const [formError, setFormError] = useState<string | null>(null)
+	const [formErrorTitle, setFormErrorTitle] = useState<string>('Revisa los datos')
 	const [hasConflict, setHasConflict] = useState(false)
 	const [isReloadingConflict, setIsReloadingConflict] = useState(false)
 
@@ -85,18 +105,39 @@ export function TodoFormModal({
 	const usersQuery = useGetAllUser({})
 	const saveMutation = useSaveTodoMutation()
 
+	const allUnidades = useMemo(() => unidadesQuery.data?.data ?? [], [unidadesQuery.data?.data])
+	const allUsers = useMemo(() => usersQuery.data?.data ?? [], [usersQuery.data?.data])
+	const currentUserFromList = useMemo(
+		() => allUsers.find(candidate => candidate.id === user?.id),
+		[allUsers, user?.id]
+	)
+	const userUnidadId =
+		user?.employee?.unidadId ?? currentUserFromList?.employee?.unidadId ?? null
+	const isResolvingUserUnidad = !isAdmin && !user?.employee?.unidadId && usersQuery.isLoading
+	const canUseTeamVisibility =
+		isResolvingUserUnidad || canUseTeamTodoVisibility({ isAdmin, userUnidadId })
+
+	const allowedUnidadIds = useMemo(
+		() => collectUnidadSubtreeIds(allUnidades, userUnidadId),
+		[allUnidades, userUnidadId]
+	)
+
 	const visibilityOptions = useMemo(() => {
-		const opts: Array<{ value: TodoVisibility; label: string }> = [
+		const opts: SoftwareSelectOption[] = [
 			{ value: 'privada', label: TODO_VISIBILITY_LABELS.privada }
 		]
 		if (canCreateTeam || editingTodo?.visibility === 'equipo') {
-			opts.push({ value: 'equipo', label: TODO_VISIBILITY_LABELS.equipo })
+			opts.push({
+				value: 'equipo',
+				label: TODO_VISIBILITY_LABELS.equipo,
+				disabled: !canUseTeamVisibility
+			})
 		}
 		if (canAssign || editingTodo?.visibility === 'asignada') {
 			opts.push({ value: 'asignada', label: TODO_VISIBILITY_LABELS.asignada })
 		}
 		return opts
-	}, [canCreateTeam, canAssign, editingTodo?.visibility])
+	}, [canCreateTeam, canAssign, editingTodo?.visibility, canUseTeamVisibility])
 
 	const statusOptions = useMemo(
 		() =>
@@ -118,22 +159,26 @@ export function TodoFormModal({
 
 	const unidadOptions = useMemo(
 		() =>
-			(unidadesQuery.data?.data ?? []).map(u => ({
+			filterUnidadesForTodoScope(allUnidades, { isAdmin, userUnidadId }).map(u => ({
 				value: u.id,
 				label: u.name
 			})),
-		[unidadesQuery.data?.data]
+		[allUnidades, isAdmin, userUnidadId]
 	)
 
 	const userOptions = useMemo(
 		() =>
-			(usersQuery.data?.data ?? []).map(u => ({
+			filterUsersForTodoScope(allUsers, {
+				isAdmin,
+				currentUserId: user?.id,
+				allowedUnidadIds
+			}).map(u => ({
 				value: u.id,
 				label: u.employee
 					? `${[u.employee.name, u.employee.lastName].filter(Boolean).join(' ')} (@${u.userName})`
 					: u.userName
 			})),
-		[usersQuery.data?.data]
+		[allUsers, isAdmin, user?.id, allowedUnidadIds]
 	)
 
 	const isPrivate = formValues.visibility === 'privada'
@@ -157,12 +202,21 @@ export function TodoFormModal({
 
 	const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
 		event.preventDefault()
+		if (!canUseTeamVisibility && formValues.visibility === 'equipo') {
+			setFormErrorTitle('Acceso denegado por jerarquía de unidad')
+			setFormError(
+				'No tienes una unidad asignada. Solo usuarios con unidad o administradores pueden gestionar tareas de equipo.'
+			)
+			return
+		}
 		const validationError = validateTodoForm(formValues)
 		if (validationError) {
+			setFormErrorTitle('Revisa los datos')
 			setFormError(validationError)
 			return
 		}
 		setFormError(null)
+		setFormErrorTitle('Revisa los datos')
 		setHasConflict(false)
 
 		try {
@@ -180,6 +234,12 @@ export function TodoFormModal({
 		} catch (err) {
 			if (err instanceof ConflictError) {
 				setHasConflict(true)
+			} else if (err instanceof ForbiddenError) {
+				setFormErrorTitle('Acceso denegado o fuera de alcance (403)')
+			} else if (err instanceof BadRequestError) {
+				setFormErrorTitle('Validación rechazada por el servidor (400)')
+			} else {
+				setFormErrorTitle('No se pudo guardar la tarea')
 			}
 			setFormError(err instanceof Error ? err.message : 'No se pudo guardar la tarea.')
 		}
@@ -199,6 +259,7 @@ export function TodoFormModal({
 					: 'Organiza pendientes personales, colas de equipo o asignaciones directas.'
 			}
 			formError={hasConflict ? null : formError}
+			formErrorTitle={formErrorTitle}
 			isSubmitting={saveMutation.isPending}
 			submitText={formValues.id ? 'Guardar cambios' : 'Crear tarea'}
 			onSubmit={handleSubmit}
@@ -254,13 +315,20 @@ export function TodoFormModal({
 					label="Visibilidad"
 					value={formValues.visibility}
 					options={visibilityOptions}
-					onValueChange={value =>
+					onValueChange={value => {
+						const nextVisibility = value as TodoVisibility
 						setFormValues(prev => ({
 							...prev,
-							visibility: value as TodoVisibility,
-							...(value === 'privada' ? { unidadId: '', assignedTo: '' } : {})
+							visibility: nextVisibility,
+							...(nextVisibility === 'privada'
+								? { unidadId: '', assignedTo: '' }
+								: {
+										unidadId:
+											prev.unidadId ||
+											(!isAdmin && userUnidadId ? userUnidadId : '')
+									})
 						}))
-					}
+					}}
 				/>
 
 				<SoftwareSelectField
@@ -294,6 +362,17 @@ export function TodoFormModal({
 				/>
 			</div>
 
+			{!isAdmin && !isResolvingUserUnidad && !userUnidadId && canCreateTeam && (
+				<Alert variant="warning">
+					<Icon name="alertTriangle" aria-hidden="true" className="h-4 w-4" />
+					<AlertTitle as="h4">Sin unidad organizacional asignada</AlertTitle>
+					<AlertDescription>
+						Tu usuario no posee una unidad asociada. La visibilidad «Equipo (Cola)»
+						permanece deshabilitada y solo puedes asignar tareas a tu propio usuario.
+					</AlertDescription>
+				</Alert>
+			)}
+
 			{isPrivate ? (
 				<Alert variant="info">
 					<Icon name="lockIcon" aria-hidden="true" className="h-4 w-4" />
@@ -316,6 +395,7 @@ export function TodoFormModal({
 						placeholder="Selecciona una unidad..."
 						value={formValues.unidadId}
 						allLabel={formValues.visibility === 'equipo' ? undefined : 'Sin unidad'}
+						disabled={unidadOptions.length === 0}
 						options={unidadOptions}
 						onValueChange={value =>
 							setFormValues(prev => ({ ...prev, unidadId: value }))
@@ -345,6 +425,23 @@ export function TodoFormModal({
 					/>
 				</div>
 			)}
+
+			<div className="space-y-1">
+				<DeviceCombobox
+					name="deviceId"
+					label="Equipo asociado (opcional)"
+					value={formValues.deviceId}
+					handleChange={(_, value) =>
+						setFormValues(prev => ({ ...prev, deviceId: String(value) }))
+					}
+				/>
+				{allowedCategoryIds !== null && (
+					<p className="text-muted-foreground text-[11px]">
+						Lista de equipos filtrada automáticamente según tus categorías permitidas
+						(política ABAC).
+					</p>
+				)}
+			</div>
 
 			{!formValues.id && (
 				<CompactTextarea
