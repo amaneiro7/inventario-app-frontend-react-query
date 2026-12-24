@@ -235,7 +235,8 @@ function SidebarContent({
 										{group.navs.map(item => {
 											const active = isNavPathActive(
 												location.pathname,
-												item.path
+												item.path,
+												item.exactMatch
 											)
 											return (
 												<li key={item.path}>

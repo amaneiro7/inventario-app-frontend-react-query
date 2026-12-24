@@ -19,6 +19,9 @@ describe('navigation helpers (GLPI)', () => {
 		expect(isNavPathActive('/list/usuarios', '/list/usuarios?isStillWorking=true')).toBe(true)
 		expect(isNavPathActive('/list/computer/edit/1', '/list/computer')).toBe(true)
 		expect(isNavPathActive('/list/computers', '/list/computer')).toBe(false)
+		expect(isNavPathActive('/form', '/form', true)).toBe(true)
+		expect(isNavPathActive('/form/device/add', '/form', true)).toBe(false)
+		expect(isNavPathActive('/form/device/add', '/form/device/add')).toBe(true)
 	})
 
 	it('resuelve el grupo y título activo del módulo GLPI', () => {

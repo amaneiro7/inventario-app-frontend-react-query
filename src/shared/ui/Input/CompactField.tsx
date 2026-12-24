@@ -36,7 +36,7 @@ export function CompactInput({
 			label={label}
 			value={value}
 			placeholder={placeholder}
-			transform={transform ?? Boolean(placeholder || value)}
+			transform={transform ?? Boolean(placeholder || value || type === 'date')}
 			onChange={event => onChange(event.target.value)}
 			className={className}
 			{...props}

@@ -233,7 +233,7 @@ export function TodoFormModal({
 				id="todo-form-title"
 				label="Título de la tarea"
 				required
-				placeholder="Ej. Actualizar agente GLPI en sucursal"
+				placeholder="Ej. Actualizar antivirus en estaciones de caja"
 				value={formValues.title}
 				onChange={value => setFormValues(prev => ({ ...prev, title: value }))}
 			/>
@@ -242,7 +242,7 @@ export function TodoFormModal({
 				id="todo-form-description"
 				label="Descripción"
 				rows={3}
-				placeholder="Detalles técnicos o instrucciones..."
+				placeholder="Describe los pasos a ejecutar, requisitos previos o criterios de cierre..."
 				value={formValues.description}
 				onChange={value => setFormValues(prev => ({ ...prev, description: value }))}
 			/>
@@ -313,6 +313,7 @@ export function TodoFormModal({
 								? 'Unidad de equipo *'
 								: 'Unidad (opcional)'
 						}
+						placeholder="Selecciona una unidad..."
 						value={formValues.unidadId}
 						allLabel={formValues.visibility === 'equipo' ? undefined : 'Sin unidad'}
 						options={unidadOptions}
@@ -329,6 +330,7 @@ export function TodoFormModal({
 								? 'Responsable asignado *'
 								: 'Responsable (opcional en cola)'
 						}
+						placeholder="Selecciona un responsable..."
 						value={formValues.assignedTo}
 						allLabel={
 							formValues.visibility === 'asignada'
@@ -347,9 +349,9 @@ export function TodoFormModal({
 			{!formValues.id && (
 				<CompactTextarea
 					id="todo-form-checklist"
-					label="Checklist inicial (opcional, un ítem por línea)"
+					label="Checklist inicial (opcional, un paso por línea)"
 					rows={3}
-					placeholder={'Verificar respaldo\nInstalar paquete estándar\nValidar conectividad'}
+					placeholder={'Verificar respaldo de datos\nAplicar paquete estándar de software\nValidar conectividad y cierre'}
 					value={formValues.checklistItemsText}
 					onChange={value =>
 						setFormValues(prev => ({ ...prev, checklistItemsText: value }))

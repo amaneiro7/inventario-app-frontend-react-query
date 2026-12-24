@@ -15,6 +15,7 @@ interface Navs {
 	permission?: Permission
 	anyOfPermissions?: readonly Permission[]
 	icon?: IconName
+	exactMatch?: boolean
 }
 
 export const canAccessNavItem = (
@@ -340,7 +341,8 @@ const ITEMS = {
 		title: 'Catálogo de Formularios',
 		path: '/form',
 		desc: 'Acceso a formularios de marcas, procesadores, cargos y catálogos.',
-		icon: 'edit' as IconName
+		icon: 'edit' as IconName,
+		exactMatch: true
 	},
 	ADD_PERMISSION: {
 		title: 'Agregar Nuevo Permiso',
@@ -651,10 +653,14 @@ export const stripQueryFromPath = (path: string): string => {
 	return cleanPath || '/'
 }
 
-export const isNavPathActive = (currentPathname: string, itemPath: string): boolean => {
+export const isNavPathActive = (
+	currentPathname: string,
+	itemPath: string,
+	exactMatch = false
+): boolean => {
 	const target = stripQueryFromPath(itemPath)
-	if (target === '/') {
-		return currentPathname === '/'
+	if (exactMatch || target === '/' || target === '/form') {
+		return currentPathname === target
 	}
 	return currentPathname === target || currentPathname.startsWith(`${target}/`)
 }
@@ -664,7 +670,11 @@ export const findActiveGlpiGroupId = (
 	groups: GlpiNavigationGroup[]
 ): string | null => {
 	for (const group of groups) {
-		if (group.navs.some(item => isNavPathActive(currentPathname, item.path))) {
+		if (
+			group.navs.some(item =>
+				isNavPathActive(currentPathname, item.path, item.exactMatch)
+			)
+		) {
 			return group.id
 		}
 	}
@@ -679,7 +689,9 @@ export const findActiveNavTitle = (
 		return glpiHomeItem.title
 	}
 	for (const group of groups) {
-		const match = group.navs.find(item => isNavPathActive(currentPathname, item.path))
+		const match = group.navs.find(item =>
+			isNavPathActive(currentPathname, item.path, item.exactMatch)
+		)
 		if (match) {
 			return match.title
 		}
@@ -688,5 +700,6 @@ export const findActiveNavTitle = (
 	if (currentPathname.startsWith('/device/')) return 'Detalle de Dispositivo'
 	if (currentPathname.startsWith('/employee/')) return 'Detalle de Empleado'
 	if (currentPathname.startsWith('/location/')) return 'Detalle de Ubicación'
+	if (currentPathname.startsWith('/form/')) return 'Formulario'
 	return 'Inventario'
 }

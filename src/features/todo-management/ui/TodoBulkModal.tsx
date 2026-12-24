@@ -219,7 +219,7 @@ export function TodoBulkModal({
 					id="todo-bulk-batch-name"
 					label="Nombre del lote"
 					required
-					placeholder="Ej. Mantenimiento preventivo Q2 Agencias"
+					placeholder="Ej. Mantenimiento preventivo Q1 Agencias"
 					value={formValues.batchName}
 					onChange={value => setFormValues(prev => ({ ...prev, batchName: value }))}
 				/>
@@ -227,7 +227,7 @@ export function TodoBulkModal({
 				<CompactInput
 					id="todo-bulk-batch-desc"
 					label="Descripción del lote"
-					placeholder="Objetivo o alcance del despliegue..."
+					placeholder="Alcance u objetivo operativo del lote..."
 					value={formValues.batchDescription}
 					onChange={value =>
 						setFormValues(prev => ({ ...prev, batchDescription: value }))
@@ -279,6 +279,7 @@ export function TodoBulkModal({
 							? 'Unidad de equipo *'
 							: 'Unidad (opcional)'
 					}
+					placeholder="Selecciona una unidad..."
 					value={formValues.unidadId}
 					allLabel={formValues.visibility === 'equipo' ? undefined : 'Sin unidad'}
 					options={unidadOptions}
@@ -290,6 +291,7 @@ export function TodoBulkModal({
 						inModal
 						id="todo-bulk-assignee"
 						label="Responsable asignado *"
+						placeholder="Selecciona un responsable..."
 						value={formValues.assignedTo}
 						options={userOptions}
 						onValueChange={value =>
@@ -306,6 +308,7 @@ export function TodoBulkModal({
 							id="todo-bulk-title-template"
 							label="Plantilla de título"
 							required
+							placeholder="Ej. Mantenimiento {{computerName}} ({{serial}})"
 							value={formValues.titleTemplate}
 							onChange={value =>
 								setFormValues(prev => ({ ...prev, titleTemplate: value }))
@@ -330,6 +333,7 @@ export function TodoBulkModal({
 							id="todo-bulk-desc-template"
 							label="Plantilla de descripción (opcional)"
 							rows={2}
+							placeholder="Ej. Equipo activo {{activo}} ubicado en {{locationName}}."
 							value={formValues.descriptionTemplate}
 							onChange={value =>
 								setFormValues(prev => ({ ...prev, descriptionTemplate: value }))
@@ -383,7 +387,7 @@ export function TodoBulkModal({
 							id="todo-bulk-device-search"
 							type="search"
 							label="Buscar equipos por serial"
-							placeholder="Escribe serial para agregar equipos..."
+							placeholder="Escribe al menos 2 caracteres del serial..."
 							value={deviceSearch}
 							onChange={setDeviceSearch}
 						/>
