@@ -17,6 +17,10 @@ import { Icon } from '@/shared/ui/icon/Icon'
 import { Dialog } from '@/shared/ui/Modal/Modal'
 import { PaginationBar } from '@/shared/ui/Pagination/PaginationBar'
 import { buildOrgTree, type OrgTreeNode } from '../model/buildOrgTree'
+import {
+	sortCargosByHierarchy,
+	sortEmployeesByCargoHierarchy
+} from '../model/cargoHierarchy'
 import { OrgTreePanel } from './OrgTreePanel'
 
 const DetailsEmployeeModal = lazy(() =>
@@ -147,7 +151,14 @@ export function OrganizationChartWorkspace() {
 		handleCloseModal
 	} = useTableGenericDeviceBody<EmployeeDto>()
 
-	const employees = employeesResponse?.data ?? []
+	const employees = useMemo(
+		() => sortEmployeesByCargoHierarchy(employeesResponse?.data ?? []),
+		[employeesResponse?.data]
+	)
+	const sortedUnitCargos = useMemo(
+		() => sortCargosByHierarchy(selectedUnit?.cargos ?? []),
+		[selectedUnit?.cargos]
+	)
 	const totalEmployees = employeesResponse?.info?.total ?? 0
 	const totalPages = employeesResponse?.info?.totalPage ?? 1
 
@@ -196,7 +207,7 @@ export function OrganizationChartWorkspace() {
 					</DetailsBoxWrapper>
 				) : (
 					<>
-						<DetailsBoxWrapper className="gap-3 p-4">
+						<DetailsBoxWrapper data-tour="org-unit-detail" className="gap-3 p-4">
 							<div className="flex flex-wrap items-start justify-between gap-3">
 								<div className="min-w-0 space-y-1.5">
 									<div className="flex flex-wrap items-center gap-2">
@@ -275,7 +286,7 @@ export function OrganizationChartWorkspace() {
 										)}
 									</div>
 									<div className="flex flex-wrap gap-1.5">
-										{selectedUnit.cargos.map(cargo => {
+										{sortedUnitCargos.map(cargo => {
 											const isCargoSelected = activeCargoFilter === cargo.id
 											return (
 												<button
@@ -359,7 +370,7 @@ export function OrganizationChartWorkspace() {
 						)}
 
 						{canReadEmployees && (
-							<DetailsBoxWrapper className="gap-3 p-4">
+							<DetailsBoxWrapper data-tour="org-employees" className="gap-3 p-4">
 								<div className="flex flex-wrap items-center justify-between gap-2">
 									<div className="flex items-center gap-2">
 										<Icon
