@@ -147,13 +147,13 @@ export function TableLayout<T>({
 									orderType={orderType}
 									orderByField="locationId"
 									size="auto"
-									className="hidden md:table-cell"
+									className="@t-md:table-cell hidden"
 								>
 									Ubicación
 								</TableHead>
 								<TableHead
 									aria-colindex={3}
-									className="1md:table-cell hidden"
+									className="@t-1md:table-cell hidden"
 									isTab
 									{...getResizeProps('serial', 'Serial')}
 									handleSort={eventManager(handleSort)}
@@ -173,7 +173,7 @@ export function TableLayout<T>({
 									orderType={orderType}
 									orderByField="categoryId"
 									size="small"
-									className="2lg:table-cell hidden"
+									className="@t-2lg:table-cell hidden"
 								>
 									Categoria
 								</TableHead>
@@ -186,7 +186,7 @@ export function TableLayout<T>({
 									orderType={orderType}
 									orderByField="brandId"
 									size="small"
-									className="hidden lg:table-cell"
+									className="@t-lg:table-cell hidden"
 								>
 									Marca
 								</TableHead>
@@ -211,11 +211,11 @@ export function TableLayout<T>({
 									orderType={orderType}
 									orderByField="observation"
 									size="auto"
-									className="hidden xl:table-cell"
+									className="@t-xl:table-cell hidden"
 								>
 									Observaciones
 								</TableHead>
-								<TableHead aria-colindex={8} isTab size="xSmall" width={64}>
+								<TableHead aria-colindex={8} isTab stickyRight size="xSmall" width={64}>
 									<span className="sr-only">Acciones</span>
 								</TableHead>
 							</TableRow>

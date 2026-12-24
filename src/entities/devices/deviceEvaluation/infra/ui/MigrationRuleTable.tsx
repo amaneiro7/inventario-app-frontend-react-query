@@ -80,7 +80,7 @@ export const MigrationRuleTable = memo(({ isError, migrationRules }: MigrationRu
 								)}
 							</div>
 						</TableCell>
-						<TableCell aria-colindex={5} size="xSmall">
+						<TableCell aria-colindex={5} stickyRight size="xSmall">
 							<div className="flex justify-end pt-1 pr-2">
 								<ActionMenu
 									handleEdit={() => handleEdit(rule.id)}

@@ -192,6 +192,20 @@
 	--breakpoint-3xl: 1620px;
 	--breakpoint-4xl: 1920px;
 	--breakpoint-5xl: 2560px;
+
+	/* Breakpoints de contenedor (@container) para tablas y skeletons dentro del layout con Sidebar */
+	--container-t-xs: 450px;
+	--container-t-sm: 620px;
+	--container-t-1sm: 680px;
+	--container-t-md: 740px;
+	--container-t-1md: 840px;
+	--container-t-lg: 920px;
+	--container-t-1lg: 980px;
+	--container-t-2lg: 1040px;
+	--container-t-xl: 1120px;
+	--container-t-1xl: 1200px;
+	--container-t-2xl: 1320px;
+	--container-t-3xl: 1520px;
 }
 
 /*

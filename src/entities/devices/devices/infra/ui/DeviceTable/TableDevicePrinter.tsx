@@ -29,7 +29,7 @@ export const TableDevicePrinter = memo(
 						)}
 						<TableCell
 							aria-colindex={showSelection ? 2 : 1}
-							className="2lg:table-cell hidden"
+							className="@t-2lg:table-cell hidden"
 							size="small"
 							value={device.employee?.userName ?? ''}
 						>
@@ -55,7 +55,7 @@ export const TableDevicePrinter = memo(
 
 						<TableCell
 							aria-colindex={4}
-							className="1md:table-cell hidden"
+							className="@t-1md:table-cell hidden"
 							size="small"
 							value={device.serial ?? ''}
 						>
@@ -67,7 +67,7 @@ export const TableDevicePrinter = memo(
 
 						<TableCell
 							aria-colindex={5}
-							className="1lg:table-cell hidden"
+							className="@t-1lg:table-cell hidden"
 							size="medium"
 							value={device.category?.name}
 						>
@@ -76,7 +76,7 @@ export const TableDevicePrinter = memo(
 
 						<TableCell
 							aria-colindex={6}
-							className="hidden md:table-cell"
+							className="@t-md:table-cell hidden"
 							size="small"
 							value={device.brand?.name}
 						>
@@ -85,7 +85,7 @@ export const TableDevicePrinter = memo(
 
 						<TableCell
 							aria-colindex={7}
-							className="1sm:table-cell hidden"
+							className="@t-1sm:table-cell hidden"
 							size="medium"
 							value={device.model?.name}
 						>
@@ -94,7 +94,7 @@ export const TableDevicePrinter = memo(
 
 						<TableCell
 							aria-colindex={8}
-							className="1xl:table-cell hidden"
+							className="@t-1xl:table-cell hidden"
 							size="auto"
 							value={device.observation ?? ''}
 						>

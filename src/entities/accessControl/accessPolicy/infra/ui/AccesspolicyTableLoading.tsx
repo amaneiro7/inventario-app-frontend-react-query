@@ -7,22 +7,22 @@ export const AccessPolicyTableLoading = () => (
 		<TableCell aria-colindex={1} size="medium">
 			<Skeleton className="h-4 w-full" />
 		</TableCell>
-		<TableCell className="1md:table-cell hidden" aria-colindex={2} size="xxSmall">
+		<TableCell className="@t-1md:table-cell hidden" aria-colindex={2} size="xxSmall">
 			<Skeleton className="h-4 w-full" />
 		</TableCell>
-		<TableCell className="hidden md:table-cell" aria-colindex={3} size="small">
+		<TableCell className="@t-md:table-cell hidden" aria-colindex={3} size="small">
 			<Skeleton className="h-4 w-full" />
 		</TableCell>
-		<TableCell className="hidden sm:table-cell" aria-colindex={4} size="large">
+		<TableCell className="@t-sm:table-cell hidden" aria-colindex={4} size="large">
 			<Skeleton className="h-4 w-full" />
 		</TableCell>
-		<TableCell aria-colindex={5} className="1sm:table-cell hidden" size="medium">
+		<TableCell aria-colindex={5} className="@t-1sm:table-cell hidden" size="medium">
 			<Skeleton className="h-4 w-full" />
 		</TableCell>
-		<TableCell className="1xl:table-cell hidden" aria-colindex={6} size="xxLarge">
+		<TableCell className="@t-1xl:table-cell hidden" aria-colindex={6} size="xxLarge">
 			<Skeleton className="h-4 w-full" />
 		</TableCell>
-		<TableCell aria-colindex={7} size="xSmall">
+		<TableCell aria-colindex={7} stickyRight size="xSmall">
 			<Skeleton className="h-4 w-full" />
 		</TableCell>
 	</TableRow>

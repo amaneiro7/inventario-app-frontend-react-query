@@ -13,7 +13,7 @@ export const EmployeeTableLoading = ({
 	return (
 		<TableRow>
 			{showCol('employeeCode') && (
-				<TableCell aria-colindex={1} size="xxSmall" className="hidden xl:table-cell">
+				<TableCell aria-colindex={1} size="xxSmall" className="@t-xl:table-cell hidden">
 					<Skeleton className="h-4 w-full" />
 				</TableCell>
 			)}
@@ -23,22 +23,22 @@ export const EmployeeTableLoading = ({
 				</TableCell>
 			)}
 			{showCol('name') && (
-				<TableCell aria-colindex={3} size="small" className="1md:table-cell hidden">
+				<TableCell aria-colindex={3} size="small" className="@t-1md:table-cell hidden">
 					<Skeleton className="h-4 w-full" />
 				</TableCell>
 			)}
 			{showCol('lastName') && (
-				<TableCell aria-colindex={4} size="small" className="1md:table-cell hidden">
+				<TableCell aria-colindex={4} size="small" className="@t-1md:table-cell hidden">
 					<Skeleton className="h-4 w-full" />
 				</TableCell>
 			)}
 			{showCol('unidadId') && (
-				<TableCell aria-colindex={5} size="xLarge" className="hidden lg:table-cell">
+				<TableCell aria-colindex={5} size="xLarge" className="@t-lg:table-cell hidden">
 					<Skeleton className="h-4 w-full" />
 				</TableCell>
 			)}
 			{showCol('cargoId') && (
-				<TableCell aria-colindex={6} size="xLarge" className="hidden xl:table-cell">
+				<TableCell aria-colindex={6} size="xLarge" className="@t-xl:table-cell hidden">
 					<Skeleton className="h-4 w-full" />
 				</TableCell>
 			)}

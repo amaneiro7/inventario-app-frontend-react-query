@@ -17,7 +17,7 @@ export const ModelTableLoading = () => (
 		<TableCell aria-colindex={4} size="auto">
 			<Skeleton className="h-4 w-full" />
 		</TableCell>
-		<TableCell aria-colindex={5} size="small" className="hidden md:table-cell">
+		<TableCell aria-colindex={5} size="small" className="@t-md:table-cell hidden">
 			<Skeleton className="h-4 w-full" />
 		</TableCell>
 		<TableCellOpenIcon index={6} />

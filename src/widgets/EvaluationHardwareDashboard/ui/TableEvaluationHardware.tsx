@@ -69,7 +69,7 @@ export const TableEvaluationHardware = memo(
 							aria-colindex={4}
 							size="large"
 							value={device.employee?.userName ?? ''}
-							className="hidden 2xl:table-cell"
+							className="@t-2xl:table-cell hidden"
 						>
 							{device.employee?.userName ?? ''}
 						</TableCell>
@@ -77,7 +77,7 @@ export const TableEvaluationHardware = memo(
 							aria-colindex={5}
 							size="small"
 							value={device.hardware.ram ?? ''}
-							className="1md:table-cell hidden"
+							className="@t-1md:table-cell hidden"
 						>
 							{device.hardware.ram ?? ''}
 						</TableCell>
@@ -85,7 +85,7 @@ export const TableEvaluationHardware = memo(
 							aria-colindex={6}
 							size="small"
 							value={device.hardware.disk ?? ''}
-							className="1md:table-cell hidden"
+							className="@t-1md:table-cell hidden"
 						>
 							{device.hardware.disk ?? ''}
 						</TableCell>
@@ -93,7 +93,7 @@ export const TableEvaluationHardware = memo(
 							aria-colindex={7}
 							size="xLarge"
 							value={device.hardware.processor ?? ''}
-							className="hidden lg:table-cell"
+							className="@t-lg:table-cell hidden"
 						>
 							{device.hardware.processor ?? ''}
 						</TableCell>
@@ -101,7 +101,7 @@ export const TableEvaluationHardware = memo(
 							aria-colindex={8}
 							size="xLarge"
 							value={device.reasons.map(reason => reason).join(', ') ?? ''}
-							className="1xl:table-cell hidden"
+							className="@t-1xl:table-cell hidden"
 						>
 							{device.reasons ?? ''}
 						</TableCell>

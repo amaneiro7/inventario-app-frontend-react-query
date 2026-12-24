@@ -11,19 +11,19 @@ export const DeviceMonitoringTableLoading = () => (
 		<TableCell aria-colindex={2} size="xLarge">
 			<Skeleton className="h-4 w-full" />
 		</TableCell>
-		<TableCell aria-colindex={3} size="small" className="hidden sm:table-cell">
+		<TableCell aria-colindex={3} size="small" className="@t-sm:table-cell hidden">
 			<Skeleton className="h-4 w-full" />
 		</TableCell>
-		<TableCell aria-colindex={4} size="xxLarge" className="1md:table-cell hidden">
+		<TableCell aria-colindex={4} size="xxLarge" className="@t-1md:table-cell hidden">
 			<Skeleton className="h-4 w-full" />
 		</TableCell>
-		<TableCell aria-colindex={5} size="small" className="hidden lg:table-cell">
+		<TableCell aria-colindex={5} size="small" className="@t-lg:table-cell hidden">
 			<Skeleton className="h-4 w-full" />
 		</TableCell>
-		<TableCell aria-colindex={6} size="small" className="hidden xl:table-cell">
+		<TableCell aria-colindex={6} size="small" className="@t-xl:table-cell hidden">
 			<Skeleton className="h-4 w-full" />
 		</TableCell>
-		<TableCell aria-colindex={7} size="small" className="1xl:table-cell hidden">
+		<TableCell aria-colindex={7} size="small" className="@t-1xl:table-cell hidden">
 			<Skeleton className="h-4 w-full" />
 		</TableCell>
 		<TableCellOpenIcon index={8} />

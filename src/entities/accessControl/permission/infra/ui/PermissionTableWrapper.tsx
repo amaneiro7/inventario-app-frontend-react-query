@@ -86,7 +86,7 @@ export const PermissionTableWrapper = memo(
 										Descripción
 									</TableHead>
 
-									<TableHead aria-colindex={3} size="xSmall" width={84}>
+									<TableHead aria-colindex={3} stickyRight size="xSmall" width={84}>
 										{/* <span className="sr-only">Acciones</span> */}
 										Acciones
 									</TableHead>

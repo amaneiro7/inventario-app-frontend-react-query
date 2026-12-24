@@ -18,12 +18,12 @@ export const HistoryTableLoading = ({
 				</TableCell>
 			)}
 			{showCol('action') && (
-				<TableCell aria-colindex={2} size="small" className="hidden md:table-cell">
+				<TableCell aria-colindex={2} size="small" className="@t-md:table-cell hidden">
 					<Skeleton className="h-4 w-full" />
 				</TableCell>
 			)}
 			{showCol('categoryId') && (
-				<TableCell aria-colindex={3} size="small" className="hidden lg:table-cell">
+				<TableCell aria-colindex={3} size="small" className="@t-lg:table-cell hidden">
 					<Skeleton className="h-4 w-full" />
 				</TableCell>
 			)}
@@ -33,7 +33,7 @@ export const HistoryTableLoading = ({
 				</TableCell>
 			)}
 			{showCol('updatedAt') && (
-				<TableCell aria-colindex={5} size="small" className="hidden lg:table-cell">
+				<TableCell aria-colindex={5} size="small" className="@t-lg:table-cell hidden">
 					<Skeleton className="h-4 w-full" />
 				</TableCell>
 			)}

@@ -149,7 +149,7 @@ export const TableEmployeeWrapper = memo(function ({
 										orderType={query.orderType}
 										orderByField="employeeCode"
 										size="xxSmall"
-										className="hidden xl:table-cell"
+										className="@t-xl:table-cell hidden"
 									>
 										Cod. Empleado
 									</TableHead>
@@ -176,7 +176,7 @@ export const TableEmployeeWrapper = memo(function ({
 										orderType={query.orderType}
 										orderByField="name"
 										size="small"
-										className="1md:table-cell hidden"
+										className="@t-1md:table-cell hidden"
 									>
 										Nombres
 									</TableHead>
@@ -190,7 +190,7 @@ export const TableEmployeeWrapper = memo(function ({
 										orderType={query.orderType}
 										orderByField="lastName"
 										size="small"
-										className="1md:table-cell hidden"
+										className="@t-1md:table-cell hidden"
 									>
 										Apellidos
 									</TableHead>
@@ -204,7 +204,7 @@ export const TableEmployeeWrapper = memo(function ({
 										orderType={query.orderType}
 										orderByField="unidadId"
 										size="xLarge"
-										className="hidden lg:table-cell"
+										className="@t-lg:table-cell hidden"
 									>
 										Unidad Organizativa
 									</TableHead>
@@ -218,7 +218,7 @@ export const TableEmployeeWrapper = memo(function ({
 										orderType={query.orderType}
 										orderByField="cargoId"
 										size="xLarge"
-										className="hidden xl:table-cell"
+										className="@t-xl:table-cell hidden"
 									>
 										Cargo
 									</TableHead>
@@ -249,7 +249,7 @@ export const TableEmployeeWrapper = memo(function ({
 										Extensión
 									</TableHead>
 								)}
-								<TableHead aria-colindex={9} isTab size="xSmall" width={64}>
+								<TableHead aria-colindex={9} isTab stickyRight size="xSmall" width={64}>
 									<span className="sr-only">Acciones</span>
 								</TableHead>
 							</TableRow>

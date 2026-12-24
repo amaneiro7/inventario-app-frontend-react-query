@@ -18,6 +18,7 @@ const TableHeadSize = {
 type BaseProps = React.ThHTMLAttributes<HTMLTableCellElement> & {
 	size: keyof typeof TableHeadSize
 	isTab?: boolean
+	stickyRight?: boolean
 	width?: number
 	resizable?: boolean
 	isResizing?: boolean
@@ -54,6 +55,7 @@ export const TableHead = forwardRef<HTMLTableCellElement, Props>(
 			orderByField,
 			handleSort,
 			isTab = false,
+			stickyRight = false,
 			orderBy,
 			orderType,
 			width,
@@ -163,7 +165,9 @@ export const TableHead = forwardRef<HTMLTableCellElement, Props>(
 						[`${TableHeadSize[size]}`]: size && width === undefined,
 						['first:rounded-es-lg']: isTab,
 						['first:rounded-s-lg']: !isTab,
-						['relative select-none']: resizable
+						['relative select-none']: resizable && !stickyRight,
+						['bg-azul sticky right-0 z-20 border-l border-white/15 shadow-[-6px_0_8px_-6px_rgba(0,0,0,0.28)] dark:border-slate-700/80 dark:bg-slate-800']:
+							stickyRight
 					},
 					className
 				)}

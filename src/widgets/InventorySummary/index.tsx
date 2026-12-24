@@ -7,7 +7,8 @@ export const InventorySummary = memo(() => {
 	const { generalDashboard } = useGetGeneralDashboard()
 	const countDuration: number = 2
 	return (
-		<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+		<div className="@container w-full min-w-0">
+			<div className="@t-sm:grid-cols-2 @t-lg:grid-cols-3 @t-1xl:grid-cols-5 grid grid-cols-1 gap-4">
 			<StatCard
 				title="Computadoras"
 				value={
@@ -73,6 +74,7 @@ export const InventorySummary = memo(() => {
 				color="violet"
 				description="Torres administraticas registradas"
 			/>
+			</div>
 		</div>
 	)
 })

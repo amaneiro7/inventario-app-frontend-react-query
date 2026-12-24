@@ -39,15 +39,13 @@ export const PermissionTable = memo(({ isError, permissions }: PermissionTablePr
 						<TableCell aria-colindex={2} size="auto" value={permission.description}>
 							{permission.description}
 						</TableCell>
-						<TableCell
-							aria-colindex={3}
-							size="xSmall"
-							className="flex justify-end pt-1 pr-2"
-						>
-							<ActionMenu
-								handleEdit={() => handleEdit(permission.id)}
-								handleDelete={() => handleRemove(permission.id)}
-							/>
+						<TableCell aria-colindex={3} stickyRight size="xSmall">
+							<div className="flex justify-end pt-1 pr-2">
+								<ActionMenu
+									handleEdit={() => handleEdit(permission.id)}
+									handleDelete={() => handleRemove(permission.id)}
+								/>
+							</div>
 						</TableCell>
 					</TableRow>
 				)

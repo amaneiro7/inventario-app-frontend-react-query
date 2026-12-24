@@ -123,11 +123,11 @@ export const TableModelWrapper = memo(
 										orderType={query.orderType}
 										orderByField="generic"
 										size="small"
-										className="hidden md:table-cell"
+										className="@t-md:table-cell hidden"
 									>
 										Genérico
 									</TableHead>
-									<TableHead aria-colindex={6} isTab size="xSmall" width={64}>
+									<TableHead aria-colindex={6} isTab stickyRight size="xSmall" width={64}>
 										<span className="sr-only">Acciones</span>
 									</TableHead>
 								</TableRow>

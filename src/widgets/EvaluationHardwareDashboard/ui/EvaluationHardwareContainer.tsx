@@ -133,7 +133,7 @@ export const EvaluationHardwareDashboardContainer = memo(
 										orderByField="employeeId"
 										size="large"
 										isTab
-										className="hidden 2xl:table-cell"
+										className="@t-2xl:table-cell hidden"
 									>
 										Usuario asignado
 									</TableHead>
@@ -146,7 +146,7 @@ export const EvaluationHardwareDashboardContainer = memo(
 										orderByField="memoryRamCapacity"
 										size="small"
 										isTab
-										className="1md:table-cell hidden"
+										className="@t-1md:table-cell hidden"
 									>
 										Memoria RAM
 									</TableHead>
@@ -159,7 +159,7 @@ export const EvaluationHardwareDashboardContainer = memo(
 										orderByField="hardDriveCapacityId"
 										size="small"
 										isTab
-										className="1md:table-cell hidden"
+										className="@t-1md:table-cell hidden"
 									>
 										Disco Duro
 									</TableHead>
@@ -172,7 +172,7 @@ export const EvaluationHardwareDashboardContainer = memo(
 										orderByField="processorId"
 										size="xLarge"
 										isTab
-										className="hidden lg:table-cell"
+										className="@t-lg:table-cell hidden"
 									>
 										Procesador
 									</TableHead>
@@ -181,12 +181,12 @@ export const EvaluationHardwareDashboardContainer = memo(
 										{...getResizeProps('reason', 'Motivo')}
 										size="xLarge"
 										isTab
-										className="1xl:table-cell hidden"
+										className="@t-1xl:table-cell hidden"
 									>
 										Motivo
 									</TableHead>
 
-									<TableHead aria-colindex={9} isTab size="xSmall" width={64}>
+									<TableHead aria-colindex={9} isTab stickyRight size="xSmall" width={64}>
 										<span className="sr-only">Acciones</span>
 									</TableHead>
 								</TableRow>

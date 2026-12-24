@@ -334,7 +334,7 @@ export function SoftwareAssignmentsPanel({
 								<TableHead size="small">Estado</TableHead>
 								<TableHead size="medium">Fecha</TableHead>
 								{canUnassign && (
-									<TableHead size="small" className="text-right">
+									<TableHead size="small" stickyRight className="text-right">
 										Acciones
 									</TableHead>
 								)}
@@ -420,7 +420,7 @@ export function SoftwareAssignmentsPanel({
 												{formatIsoDate(item.assignedAt ?? item.createdAt)}
 											</TableCell>
 											{canUnassign && (
-												<TableCell size="small" align="right" className="pe-2">
+												<TableCell size="small" align="right" stickyRight className="pe-2">
 													{item.status === 'INSTALLED' ? (
 														<Button
 															type="button"

@@ -165,7 +165,7 @@ export const TableShipmentWrapper = memo(
 											orderType={query.orderType}
 											orderByField="status"
 											size="xSmall"
-											className="xs:table-cell hidden"
+											className="@t-xs:table-cell hidden"
 										>
 											Estatus
 										</TableHead>
@@ -179,7 +179,7 @@ export const TableShipmentWrapper = memo(
 											orderType={query.orderType}
 											orderByField="sentBy"
 											size="small"
-											className="hidden 2xl:table-cell"
+											className="@t-2xl:table-cell hidden"
 										>
 											Enviado por
 										</TableHead>
@@ -193,7 +193,7 @@ export const TableShipmentWrapper = memo(
 											orderType={query.orderType}
 											orderByField="origin"
 											size="large"
-											className="1xl:table-cell hidden"
+											className="@t-1xl:table-cell hidden"
 										>
 											Origen
 										</TableHead>
@@ -207,7 +207,7 @@ export const TableShipmentWrapper = memo(
 											orderType={query.orderType}
 											orderByField="destination"
 											size="large"
-											className="1md:table-cell hidden"
+											className="@t-1md:table-cell hidden"
 										>
 											Destino
 										</TableHead>
@@ -221,7 +221,7 @@ export const TableShipmentWrapper = memo(
 											orderType={query.orderType}
 											orderByField="reason"
 											size="xSmall"
-											className="hidden lg:table-cell"
+											className="@t-lg:table-cell hidden"
 										>
 											Motivo
 										</TableHead>
@@ -231,7 +231,7 @@ export const TableShipmentWrapper = memo(
 											aria-colindex={7}
 											{...getResizeProps('deviceCount', 'N° de Equipos')}
 											size="xSmall"
-											className="2lg:table-cell hidden"
+											className="@t-2lg:table-cell hidden"
 										>
 											N° de Equipos
 										</TableHead>
@@ -245,7 +245,7 @@ export const TableShipmentWrapper = memo(
 											orderType={query.orderType}
 											orderByField="shipmentDate"
 											size="small"
-											className="hidden md:table-cell"
+											className="@t-md:table-cell hidden"
 										>
 											Fecha de Envio
 										</TableHead>
@@ -259,12 +259,12 @@ export const TableShipmentWrapper = memo(
 											orderType={query.orderType}
 											orderByField="deliveryDate"
 											size="small"
-											className="1md:table-cell hidden"
+											className="@t-1md:table-cell hidden"
 										>
 											Fecha de Entrega
 										</TableHead>
 									)}
-									<TableHead aria-colindex={10} isTab size="xSmall" width={64}>
+									<TableHead aria-colindex={10} isTab stickyRight size="xSmall" width={64}>
 										<span className="sr-only">Acciones</span>
 									</TableHead>
 								</TableRow>

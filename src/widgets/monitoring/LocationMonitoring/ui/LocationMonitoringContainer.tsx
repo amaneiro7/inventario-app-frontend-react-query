@@ -120,7 +120,7 @@ export const LocationMonitoringContainer = memo(
 										orderByField="subnet"
 										size="medium"
 										isTab
-										className="hidden sm:table-cell"
+										className="@t-sm:table-cell hidden"
 									>
 										Dirección IP
 									</TableHead>
@@ -133,7 +133,7 @@ export const LocationMonitoringContainer = memo(
 										orderByField="stateId"
 										size="medium"
 										isTab
-										className="1md:table-cell hidden"
+										className="@t-1md:table-cell hidden"
 									>
 										Estado
 									</TableHead>
@@ -146,7 +146,7 @@ export const LocationMonitoringContainer = memo(
 										orderByField="lastSuccess"
 										size="small"
 										isTab
-										className="hidden lg:table-cell"
+										className="@t-lg:table-cell hidden"
 									>
 										Última Conexión
 									</TableHead>
@@ -159,7 +159,7 @@ export const LocationMonitoringContainer = memo(
 										orderByField="lastFailed"
 										size="small"
 										isTab
-										className="hidden xl:table-cell"
+										className="@t-xl:table-cell hidden"
 									>
 										Última Desconexión
 									</TableHead>
@@ -172,12 +172,12 @@ export const LocationMonitoringContainer = memo(
 										orderByField="lastScan"
 										size="small"
 										isTab
-										className="1xl:table-cell hidden"
+										className="@t-1xl:table-cell hidden"
 									>
 										Último escaneo
 									</TableHead>
 
-									<TableHead aria-colindex={8} isTab size="xSmall" width={64}>
+									<TableHead aria-colindex={8} isTab stickyRight size="xSmall" width={64}>
 										<span className="sr-only">Acciones</span>
 									</TableHead>
 								</TableRow>

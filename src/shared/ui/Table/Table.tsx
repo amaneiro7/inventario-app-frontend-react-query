@@ -12,7 +12,7 @@ export const Table = forwardRef<HTMLTableElement, TableProps>(
 			ref={ref}
 			data-resizable={resizable ? 'true' : undefined}
 			className={cn(
-				'relative clear-both table border-separate border-spacing-0 overflow-hidden rounded-e-lg',
+				'relative clear-both table border-separate border-spacing-0 rounded-e-lg',
 				resizable ? 'w-max min-w-full table-fixed' : 'w-min-content',
 				className
 			)}

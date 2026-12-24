@@ -324,7 +324,7 @@ export function SoftwareLicensesPanel({
 								<TableHead size="medium">Vigencia</TableHead>
 								<TableHead size="small">Estado</TableHead>
 								{showActionsColumn && (
-									<TableHead size="small" className="text-right">
+									<TableHead size="small" stickyRight className="text-right">
 										Acciones
 									</TableHead>
 								)}
@@ -410,7 +410,7 @@ export function SoftwareLicensesPanel({
 												</Badge>
 											</TableCell>
 											{showActionsColumn && (
-												<TableCell size="small" align="right" className="pe-2">
+												<TableCell size="small" align="right" stickyRight className="pe-2">
 													<div className="flex items-center justify-end gap-1">
 														{canUpdate && (
 															<IconButton

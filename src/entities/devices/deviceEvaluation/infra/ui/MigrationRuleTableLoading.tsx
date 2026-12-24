@@ -16,7 +16,7 @@ export const MigrationRuleTableLoading = () => (
 		<TableCell aria-colindex={4} size="auto">
 			<Skeleton className="h-4 w-full" />
 		</TableCell>
-		<TableCell aria-colindex={5} size="xSmall">
+		<TableCell aria-colindex={5} stickyRight size="xSmall">
 			<Skeleton className="h-4 w-full" />
 		</TableCell>
 	</TableRow>

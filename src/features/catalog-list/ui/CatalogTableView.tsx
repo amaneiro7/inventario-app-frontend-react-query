@@ -244,6 +244,7 @@ function CatalogTableViewInner<T>({
 								{canEdit && (
 									<TableHead
 										size="small"
+										stickyRight
 										className="text-right"
 										{...getResizeProps('actions', 'Acciones')}
 									>
@@ -286,7 +287,7 @@ function CatalogTableViewInner<T>({
 												</TableCell>
 											))}
 											{canEdit && (
-												<TableCell size="small" align="right" className="pe-2">
+												<TableCell size="small" align="right" stickyRight className="pe-2">
 													<LinkAsButton
 														to={buildEditCatalogPath(
 															tab.editBasePath,

@@ -40,7 +40,7 @@ export default function ListAccessControl() {
 					onValueChange={handleTabChange}
 					className="w-full space-y-4"
 				>
-					<TabsList className="w-fit">
+					<TabsList className="w-fit max-w-full justify-start">
 						<TabsTrigger value="policies">Políticas de acceso</TabsTrigger>
 						<TabsTrigger value="groups">Grupo de permisos</TabsTrigger>
 						<TabsTrigger value="permissions">Permisos</TabsTrigger>

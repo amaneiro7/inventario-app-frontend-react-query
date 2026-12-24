@@ -406,7 +406,7 @@ export function ManualsPanel({
 								<TableHead size="medium">Formato</TableHead>
 								<TableHead size="small">Estado</TableHead>
 								<TableHead size="small">Actualización</TableHead>
-								<TableHead size="large" className="text-right">
+								<TableHead size="large" stickyRight className="text-right">
 									Acciones
 								</TableHead>
 							</TableRow>
@@ -474,7 +474,7 @@ export function ManualsPanel({
 											<TableCell size="small" className="text-xs">
 												{formatIsoDate(item.updatedAt ?? item.createdAt)}
 											</TableCell>
-											<TableCell size="large" align="right" className="pe-2">
+											<TableCell size="large" align="right" stickyRight className="pe-2">
 												<div className="flex flex-wrap items-center justify-end gap-1">
 													<IconButton
 														label={`Ver ${item.title}`}

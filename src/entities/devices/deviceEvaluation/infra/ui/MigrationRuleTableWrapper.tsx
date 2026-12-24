@@ -105,7 +105,7 @@ export const MigrationRuleTableWrapper = memo(
 									>
 										Lista de CPUs Aprobados
 									</TableHead>
-									<TableHead aria-colindex={5} size="xSmall" width={84}>
+									<TableHead aria-colindex={5} stickyRight size="xSmall" width={84}>
 										{/* <span className="sr-only">Acciones</span> */}
 										Acciones
 									</TableHead>

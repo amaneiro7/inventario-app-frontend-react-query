@@ -18,7 +18,7 @@ const Color = {
 
 export const DetailsWrapper = memo(({ borderColor = 'blue', children, ...props }: Props) => {
 	const classes = twMerge(
-		'mx-auto mb-5 flex h-full w-full flex-col gap-4 rounded border-t-2 bg-gray-200 p-4 dark:bg-slate-900/60',
+		'mx-auto mb-5 flex h-full w-full min-w-0 flex-col gap-4 rounded border-t-2 bg-gray-200 p-4 dark:bg-slate-900/60',
 		cn({
 			[`border-${Color[borderColor]}`]: borderColor
 		}),

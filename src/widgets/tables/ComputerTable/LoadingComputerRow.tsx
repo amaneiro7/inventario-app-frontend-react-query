@@ -21,7 +21,7 @@ export const LoadingComputerRow = ({
 				</TableCell>
 			)}
 			{showCol('locationId') && (
-				<TableCell aria-colindex={3} size="xLarge" className="hidden xl:table-cell">
+				<TableCell aria-colindex={3} size="xLarge" className="@t-xl:table-cell hidden">
 					<Skeleton className="h-4 w-full" />
 				</TableCell>
 			)}
@@ -31,37 +31,37 @@ export const LoadingComputerRow = ({
 				</TableCell>
 			)}
 			{showCol('serial') && (
-				<TableCell aria-colindex={5} size="small" className="hidden md:table-cell">
+				<TableCell aria-colindex={5} size="small" className="@t-md:table-cell hidden">
 					<Skeleton className="h-4 w-full" />
 				</TableCell>
 			)}
 			{showCol('categoryId') && (
-				<TableCell aria-colindex={6} size="small" className="1xl:table-cell hidden">
+				<TableCell aria-colindex={6} size="small" className="@t-1xl:table-cell hidden">
 					<Skeleton className="h-4 w-full" />
 				</TableCell>
 			)}
 			{showCol('brandId') && (
-				<TableCell aria-colindex={7} size="small" className="hidden lg:table-cell">
+				<TableCell aria-colindex={7} size="small" className="@t-lg:table-cell hidden">
 					<Skeleton className="h-4 w-full" />
 				</TableCell>
 			)}
 			{showCol('modelId') && (
-				<TableCell aria-colindex={8} size="xLarge" className="hidden sm:table-cell">
+				<TableCell aria-colindex={8} size="xLarge" className="@t-sm:table-cell hidden">
 					<Skeleton className="h-4 w-full" />
 				</TableCell>
 			)}
 			{showCol('computerName') && (
-				<TableCell aria-colindex={9} size="small" className="hidden lg:table-cell">
+				<TableCell aria-colindex={9} size="small" className="@t-lg:table-cell hidden">
 					<Skeleton className="h-4 w-full" />
 				</TableCell>
 			)}
 			{showCol('operatingSystemId') && (
-				<TableCell aria-colindex={10} size="medium" className="hidden 2xl:table-cell">
+				<TableCell aria-colindex={10} size="medium" className="@t-2xl:table-cell hidden">
 					<Skeleton className="h-4 w-full" />
 				</TableCell>
 			)}
 			{showCol('observation') && (
-				<TableCell aria-colindex={11} size="medium" className="3xl:table-cell hidden">
+				<TableCell aria-colindex={11} size="medium" className="@t-3xl:table-cell hidden">
 					<Skeleton className="h-4 w-full" />
 				</TableCell>
 			)}

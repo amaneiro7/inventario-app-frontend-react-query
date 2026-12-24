@@ -56,7 +56,7 @@ export const TableHistory = memo(({ histories, isError, isColumnVisible }: Table
 							</TableCell>
 						)}
 						{showCol('action') && (
-							<TableCell aria-colindex={2} size="small" className="hidden md:table-cell">
+							<TableCell aria-colindex={2} size="small" className="@t-md:table-cell hidden">
 								<Tag
 									color="white"
 									iconText={getHistoryActionText(history.action)}
@@ -68,7 +68,7 @@ export const TableHistory = memo(({ histories, isError, isColumnVisible }: Table
 						{showCol('categoryId') && (
 							<TableCell
 								aria-colindex={3}
-								className="hidden lg:table-cell"
+								className="@t-lg:table-cell hidden"
 								size="small"
 								value={summary.categoryOrSubLabel}
 							>
@@ -97,7 +97,7 @@ export const TableHistory = memo(({ histories, isError, isColumnVisible }: Table
 								aria-colindex={5}
 								size="small"
 								value={relativeTime}
-								className="hidden lg:table-cell"
+								className="@t-lg:table-cell hidden"
 							>
 								{relativeTime}
 							</TableCell>

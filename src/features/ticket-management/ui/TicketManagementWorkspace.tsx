@@ -393,7 +393,7 @@ export function TicketManagementWorkspace({ dataSource }: TicketManagementWorksp
 								<TableHead size="small">Prioridad</TableHead>
 								<TableHead size="small">Estatus</TableHead>
 								<TableHead size="medium">Fecha límite</TableHead>
-								<TableHead size="small" className="text-right">
+								<TableHead size="small" stickyRight className="text-right">
 									Acciones
 								</TableHead>
 							</TableRow>
@@ -472,7 +472,7 @@ export function TicketManagementWorkspace({ dataSource }: TicketManagementWorksp
 										<TableCell size="medium">
 											{formatTicketDate(ticket.dueAt)}
 										</TableCell>
-										<TableCell size="small" align="right" className="pe-2">
+										<TableCell size="small" align="right" stickyRight className="pe-2">
 											<Button
 												type="button"
 												color="blanco"

@@ -40,7 +40,7 @@ export const TableEmployees = memo(({ employees, isError, isColumnVisible }: Tab
 				<TableRow key={employee.id}>
 					{showCol('employeeCode') && (
 						<TableCell
-							className="hidden xl:table-cell"
+							className="@t-xl:table-cell hidden"
 							aria-colindex={1}
 							size="xxSmall"
 							value={employee?.employeeCode ?? ''}
@@ -57,7 +57,7 @@ export const TableEmployees = memo(({ employees, isError, isColumnVisible }: Tab
 
 					{showCol('name') && (
 						<TableCell
-							className="1md:table-cell hidden"
+							className="@t-1md:table-cell hidden"
 							aria-colindex={3}
 							size="small"
 							value={employee?.name ?? ''}
@@ -68,7 +68,7 @@ export const TableEmployees = memo(({ employees, isError, isColumnVisible }: Tab
 
 					{showCol('lastName') && (
 						<TableCell
-							className="1md:table-cell hidden"
+							className="@t-1md:table-cell hidden"
 							aria-colindex={4}
 							size="small"
 							value={employee?.lastName ?? ''}
@@ -79,7 +79,7 @@ export const TableEmployees = memo(({ employees, isError, isColumnVisible }: Tab
 
 					{showCol('unidadId') && (
 						<TableCell
-							className="hidden lg:table-cell"
+							className="@t-lg:table-cell hidden"
 							aria-colindex={5}
 							size="xLarge"
 							value={employee?.unidad?.name ?? ''}
@@ -90,7 +90,7 @@ export const TableEmployees = memo(({ employees, isError, isColumnVisible }: Tab
 
 					{showCol('cargoId') && (
 						<TableCell
-							className="hidden xl:table-cell"
+							className="@t-xl:table-cell hidden"
 							aria-colindex={6}
 							size="xLarge"
 							value={employee?.cargo?.name ?? ''}

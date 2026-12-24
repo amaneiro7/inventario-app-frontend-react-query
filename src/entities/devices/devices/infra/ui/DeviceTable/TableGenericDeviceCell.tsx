@@ -37,7 +37,7 @@ export const TableGenericDeviceCell = memo(
 
 						<TableCell
 							aria-colindex={2}
-							className="hidden md:table-cell"
+							className="@t-md:table-cell hidden"
 							size="auto"
 							value={device.location?.name}
 						>
@@ -46,7 +46,7 @@ export const TableGenericDeviceCell = memo(
 
 						<TableCell
 							aria-colindex={3}
-							className="1md:table-cell hidden"
+							className="@t-1md:table-cell hidden"
 							size="small"
 							value={device.serial ?? ''}
 						>
@@ -58,7 +58,7 @@ export const TableGenericDeviceCell = memo(
 
 						<TableCell
 							aria-colindex={4}
-							className="2lg:table-cell hidden"
+							className="@t-2lg:table-cell hidden"
 							size="small"
 							value={device.category?.name}
 						>
@@ -67,7 +67,7 @@ export const TableGenericDeviceCell = memo(
 
 						<TableCell
 							aria-colindex={5}
-							className="hidden lg:table-cell"
+							className="@t-lg:table-cell hidden"
 							size="small"
 							value={device.brand?.name}
 						>
@@ -80,7 +80,7 @@ export const TableGenericDeviceCell = memo(
 
 						<TableCell
 							aria-colindex={7}
-							className="hidden xl:table-cell"
+							className="@t-xl:table-cell hidden"
 							size="auto"
 							value={device.observation ?? ''}
 						>

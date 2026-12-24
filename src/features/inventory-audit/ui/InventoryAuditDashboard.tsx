@@ -280,7 +280,7 @@ export function InventoryAuditDashboard() {
 									<TableHead size="large">Dispositivo</TableHead>
 									<TableHead size="xxLarge">Detalle</TableHead>
 									<TableHead size="medium">Contexto</TableHead>
-									<TableHead size="medium" className="text-right">
+									<TableHead size="medium" stickyRight className="text-right">
 										Acciones
 									</TableHead>
 								</TableRow>
@@ -353,7 +353,7 @@ export function InventoryAuditDashboard() {
 														{finding.locationName ?? 'Sin ubicación'}
 													</div>
 												</TableCell>
-												<TableCell size="medium" align="right" className="pe-2">
+												<TableCell size="medium" align="right" stickyRight className="pe-2">
 													<div className="inline-flex items-center gap-1.5">
 														<LinkAsButton
 															to={finding.detailPath}

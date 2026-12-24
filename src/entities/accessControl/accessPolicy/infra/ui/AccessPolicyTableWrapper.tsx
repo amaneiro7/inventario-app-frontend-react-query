@@ -78,7 +78,7 @@ export const AccessPolicyTableWrapper = memo(
 										Nombre
 									</TableHead>
 									<TableHead
-										className="1md:table-cell hidden"
+										className="@t-1md:table-cell hidden"
 										aria-colindex={2}
 										{...getResizeProps('priority', 'Prioridad')}
 										handleSort={eventManager(handleSort)}
@@ -90,7 +90,7 @@ export const AccessPolicyTableWrapper = memo(
 										Prioridad
 									</TableHead>
 									<TableHead
-										className="hidden md:table-cell"
+										className="@t-md:table-cell hidden"
 										aria-colindex={3}
 										{...getResizeProps('roleId', 'Rol')}
 										handleSort={eventManager(handleSort)}
@@ -103,7 +103,7 @@ export const AccessPolicyTableWrapper = memo(
 									</TableHead>
 									<TableHead
 										aria-colindex={4}
-										className="hidden sm:table-cell"
+										className="@t-sm:table-cell hidden"
 										{...getResizeProps('unidadId', 'Unidad Organizativa')}
 										handleSort={eventManager(handleSort)}
 										orderBy={query.orderBy}
@@ -115,7 +115,7 @@ export const AccessPolicyTableWrapper = memo(
 									</TableHead>
 
 									<TableHead
-										className="1sm:table-cell hidden"
+										className="@t-1sm:table-cell hidden"
 										aria-colindex={5}
 										{...getResizeProps('cargoId', 'Cargo')}
 										handleSort={eventManager(handleSort)}
@@ -127,14 +127,14 @@ export const AccessPolicyTableWrapper = memo(
 										Cargo
 									</TableHead>
 									<TableHead
-										className="1xl:table-cell hidden"
+										className="@t-1xl:table-cell hidden"
 										aria-colindex={6}
 										{...getResizeProps('permissionGroup', 'Grupo de permisos')}
 										size="xxLarge"
 									>
 										Grupo de permisos
 									</TableHead>
-									<TableHead aria-colindex={7} size="xSmall" width={84}>
+									<TableHead aria-colindex={7} stickyRight size="xSmall" width={84}>
 										{/* <span className="sr-only">Acciones</span> */}
 										Acciones
 									</TableHead>

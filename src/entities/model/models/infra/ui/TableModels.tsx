@@ -59,7 +59,7 @@ export const TableModels = memo(({ models, isError }: TableModelsProps) => {
 						aria-colindex={5}
 						size="small"
 						value={model?.generic ? 'Si' : 'No'}
-						className="hidden md:table-cell"
+						className="@t-md:table-cell hidden"
 					>
 						{model?.generic ? 'Si' : 'No'}
 					</TableCell>

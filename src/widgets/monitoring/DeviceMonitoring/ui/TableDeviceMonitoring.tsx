@@ -50,7 +50,7 @@ export const TableDeviceMonitoring = memo(({ devices, isError }: TableDeviceMoni
 						aria-colindex={3}
 						size="small"
 						value={device?.ipAddress ?? ''}
-						className="hidden sm:table-cell"
+						className="@t-sm:table-cell hidden"
 					>
 						{device?.ipAddress ?? ''}
 					</TableCell>
@@ -59,7 +59,7 @@ export const TableDeviceMonitoring = memo(({ devices, isError }: TableDeviceMoni
 						aria-colindex={4}
 						size="xxLarge"
 						value={device.location.name ?? ''}
-						className="1md:table-cell hidden"
+						className="@t-1md:table-cell hidden"
 					>
 						{device.location.name ?? ''}
 					</TableCell>
@@ -72,7 +72,7 @@ export const TableDeviceMonitoring = memo(({ devices, isError }: TableDeviceMoni
 								? getRelativeTime(device.lastSuccess)
 								: 'Nunca en línea'
 						}
-						className="hidden lg:table-cell"
+						className="@t-lg:table-cell hidden"
 					>
 						{device.lastSuccess
 							? getRelativeTime(device.lastSuccess)
@@ -85,7 +85,7 @@ export const TableDeviceMonitoring = memo(({ devices, isError }: TableDeviceMoni
 						value={
 							device.lastFailed ? getRelativeTime(device.lastFailed) : 'Nunca offline'
 						}
-						className="hidden xl:table-cell"
+						className="@t-xl:table-cell hidden"
 					>
 						{device.lastFailed ? getRelativeTime(device.lastFailed) : 'Nunca offline'}
 					</TableCell>
@@ -94,7 +94,7 @@ export const TableDeviceMonitoring = memo(({ devices, isError }: TableDeviceMoni
 						aria-colindex={7}
 						size="small"
 						value={device.lastScan ? getRelativeTime(device.lastScan) : 'Pendiente'}
-						className="1xl:table-cell hidden"
+						className="@t-1xl:table-cell hidden"
 					>
 						{device.lastScan ? getRelativeTime(device.lastScan) : 'Pendiente'}
 					</TableCell>

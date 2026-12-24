@@ -8,17 +8,26 @@ type TableCellOpenIconProps = React.DetailedHTMLProps<
 	HTMLTableCellElement
 > & {
 	index?: number
+	stickyRight?: boolean
 	onClick?: React.DOMAttributes<HTMLButtonElement>['onClick']
 }
 export const TableCellOpenIcon = memo(
 	({
 		index,
 		align = 'center',
+		stickyRight = true,
 		onClick,
 		...props
 	}: React.PropsWithChildren<TableCellOpenIconProps>) => {
 		return (
-			<TableCell aria-colindex={index} size="xSmall" align={align} className="p-0" {...props}>
+			<TableCell
+				aria-colindex={index}
+				size="xSmall"
+				align={align}
+				stickyRight={stickyRight}
+				className="p-0"
+				{...props}
+			>
 				<Button
 					buttonSize="small"
 					size="content"

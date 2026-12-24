@@ -70,7 +70,7 @@ export const TableDeviceComputer = memo(
 							{showCol('locationId') && (
 								<TableCell
 									aria-colindex={2 + colOffset}
-									className="hidden xl:table-cell"
+									className="@t-xl:table-cell hidden"
 									size="xLarge"
 									value={device.location?.name}
 								>
@@ -91,7 +91,7 @@ export const TableDeviceComputer = memo(
 							{showCol('serial') && (
 								<TableCell
 									aria-colindex={4 + colOffset}
-									className="hidden md:table-cell"
+									className="@t-md:table-cell hidden"
 									size="small"
 									value={device.serial ?? ''}
 								>
@@ -105,7 +105,7 @@ export const TableDeviceComputer = memo(
 							{showCol('categoryId') && (
 								<TableCell
 									aria-colindex={5 + colOffset}
-									className="1xl:table-cell hidden"
+									className="@t-1xl:table-cell hidden"
 									size="small"
 									value={device.category?.name}
 								>
@@ -116,7 +116,7 @@ export const TableDeviceComputer = memo(
 							{showCol('brandId') && (
 								<TableCell
 									aria-colindex={6 + colOffset}
-									className="hidden lg:table-cell"
+									className="@t-lg:table-cell hidden"
 									size="small"
 									value={device.brand?.name}
 								>
@@ -127,7 +127,7 @@ export const TableDeviceComputer = memo(
 							{showCol('modelId') && (
 								<TableCell
 									aria-colindex={7 + colOffset}
-									className="hidden sm:table-cell"
+									className="@t-sm:table-cell hidden"
 									size="xLarge"
 									value={device.model?.name}
 								>
@@ -138,7 +138,7 @@ export const TableDeviceComputer = memo(
 							{showCol('computerName') && (
 								<TableCell
 									aria-colindex={8 + colOffset}
-									className="hidden lg:table-cell"
+									className="@t-lg:table-cell hidden"
 									size="small"
 									value={device.computer?.computerName ?? ''}
 								>
@@ -149,7 +149,7 @@ export const TableDeviceComputer = memo(
 							{showCol('operatingSystemId') && (
 								<TableCell
 									aria-colindex={9 + colOffset}
-									className="hidden 2xl:table-cell"
+									className="@t-2xl:table-cell hidden"
 									size="medium"
 									value={device.computer?.operatingSystem?.name ?? ''}
 								>
@@ -160,7 +160,7 @@ export const TableDeviceComputer = memo(
 							{showCol('observation') && (
 								<TableCell
 									aria-colindex={10 + colOffset}
-									className="3xl:table-cell hidden"
+									className="@t-3xl:table-cell hidden"
 									size="medium"
 									value={device.observation ?? ''}
 								>

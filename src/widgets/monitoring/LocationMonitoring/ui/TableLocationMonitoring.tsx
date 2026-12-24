@@ -50,7 +50,7 @@ export const TableLocationMonitoring = memo(
 							aria-colindex={3}
 							size="medium"
 							value={location?.subnet ?? ''}
-							className="hidden sm:table-cell"
+							className="@t-sm:table-cell hidden"
 						>
 							{location?.subnet ?? ''}
 						</TableCell>
@@ -59,7 +59,7 @@ export const TableLocationMonitoring = memo(
 							aria-colindex={4}
 							size="medium"
 							value={location.site?.city?.state?.name ?? ''}
-							className="1md:table-cell hidden"
+							className="@t-1md:table-cell hidden"
 						>
 							{location.site?.city?.state?.name ?? ''}
 						</TableCell>
@@ -72,7 +72,7 @@ export const TableLocationMonitoring = memo(
 									? getRelativeTime(location.lastSuccess)
 									: 'Nunca en línea'
 							}
-							className="hidden lg:table-cell"
+							className="@t-lg:table-cell hidden"
 						>
 							{location.lastSuccess
 								? getRelativeTime(location.lastSuccess)
@@ -87,7 +87,7 @@ export const TableLocationMonitoring = memo(
 									? getRelativeTime(location.lastFailed)
 									: 'Nunca offline'
 							}
-							className="hidden xl:table-cell"
+							className="@t-xl:table-cell hidden"
 						>
 							{location.lastFailed
 								? getRelativeTime(location.lastFailed)
@@ -100,7 +100,7 @@ export const TableLocationMonitoring = memo(
 							value={
 								location.lastScan ? getRelativeTime(location.lastScan) : 'Pendiente'
 							}
-							className="1xl:table-cell hidden"
+							className="@t-1xl:table-cell hidden"
 						>
 							{location.lastScan ? getRelativeTime(location.lastScan) : 'Pendiente'}
 						</TableCell>

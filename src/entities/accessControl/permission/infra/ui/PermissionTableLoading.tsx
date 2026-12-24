@@ -10,7 +10,7 @@ export const PermissionTableLoading = () => (
 		<TableCell aria-colindex={2} size="auto">
 			<Skeleton className="h-4 w-full" />
 		</TableCell>
-		<TableCell aria-colindex={3} size="xSmall">
+		<TableCell aria-colindex={3} stickyRight size="xSmall">
 			<Skeleton className="h-4 w-full" />
 		</TableCell>
 	</TableRow>

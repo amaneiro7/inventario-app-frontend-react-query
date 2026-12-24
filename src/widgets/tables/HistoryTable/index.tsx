@@ -153,7 +153,7 @@ export const TableHistoryWrapper = memo(
 											orderType={query.orderType}
 											orderByField="action"
 											size="small"
-											className="hidden md:table-cell"
+											className="@t-md:table-cell hidden"
 										>
 											Acción
 										</TableHead>
@@ -167,7 +167,7 @@ export const TableHistoryWrapper = memo(
 											orderType={query.orderType}
 											orderByField="categoryId"
 											size="small"
-											className="hidden lg:table-cell"
+											className="@t-lg:table-cell hidden"
 										>
 											Entidad / Categoría
 										</TableHead>
@@ -194,12 +194,12 @@ export const TableHistoryWrapper = memo(
 											orderType={query.orderType}
 											orderByField="updatedAt"
 											size="small"
-											className="hidden lg:table-cell"
+											className="@t-lg:table-cell hidden"
 										>
 											Fecha de Actualización
 										</TableHead>
 									)}
-									<TableHead aria-colindex={6} size="xSmall" width={64}>
+									<TableHead aria-colindex={6} stickyRight size="xSmall" width={64}>
 										<span className="sr-only">Acciones</span>
 									</TableHead>
 								</TableRow>

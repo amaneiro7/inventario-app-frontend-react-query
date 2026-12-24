@@ -64,7 +64,7 @@ export const TableShipment = memo(({ shipments, isError, isColumnVisible }: Tabl
 								aria-colindex={2}
 								size="xSmall"
 								value={status}
-								className="xs:table-cell hidden"
+								className="@t-xs:table-cell hidden"
 							>
 								<Tag
 									backgroundColor={getShipmentStatusColor(status)}
@@ -80,7 +80,7 @@ export const TableShipment = memo(({ shipments, isError, isColumnVisible }: Tabl
 								aria-colindex={3}
 								size="small"
 								value={`${shipment?.fromUser?.employee?.name} ${shipment?.fromUser?.employee?.lastName}`}
-								className="hidden 2xl:table-cell"
+								className="@t-2xl:table-cell hidden"
 							>
 								{`${shipment?.fromUser?.employee?.name} ${shipment?.fromUser?.employee?.lastName}`}
 							</TableCell>
@@ -91,7 +91,7 @@ export const TableShipment = memo(({ shipments, isError, isColumnVisible }: Tabl
 								aria-colindex={4}
 								size="large"
 								value={shipment.originLocation?.name}
-								className="1xl:table-cell hidden"
+								className="@t-1xl:table-cell hidden"
 							>
 								{shipment.originLocation?.name}
 							</TableCell>
@@ -102,7 +102,7 @@ export const TableShipment = memo(({ shipments, isError, isColumnVisible }: Tabl
 								aria-colindex={5}
 								size="large"
 								value={shipment.destinationLocation?.name}
-								className="1md:table-cell hidden"
+								className="@t-1md:table-cell hidden"
 							>
 								{shipment.destinationLocation?.name}
 							</TableCell>
@@ -113,7 +113,7 @@ export const TableShipment = memo(({ shipments, isError, isColumnVisible }: Tabl
 								aria-colindex={6}
 								size="xSmall"
 								value={reason}
-								className="hidden lg:table-cell"
+								className="@t-lg:table-cell hidden"
 							>
 								{reason}
 							</TableCell>
@@ -124,7 +124,7 @@ export const TableShipment = memo(({ shipments, isError, isColumnVisible }: Tabl
 								aria-colindex={7}
 								size="xSmall"
 								value={shipment.shipmentDevice.length}
-								className="2lg:table-cell hidden"
+								className="@t-2lg:table-cell hidden"
 							>
 								{shipment.shipmentDevice.length}
 							</TableCell>
@@ -135,7 +135,7 @@ export const TableShipment = memo(({ shipments, isError, isColumnVisible }: Tabl
 								aria-colindex={8}
 								size="small"
 								value={shipmentDate}
-								className="hidden md:table-cell"
+								className="@t-md:table-cell hidden"
 							>
 								{shipmentDate}
 							</TableCell>
@@ -146,7 +146,7 @@ export const TableShipment = memo(({ shipments, isError, isColumnVisible }: Tabl
 								aria-colindex={9}
 								size="small"
 								value={deliveryDate}
-								className="1md:table-cell hidden"
+								className="@t-1md:table-cell hidden"
 							>
 								{deliveryDate}
 							</TableCell>

@@ -20,11 +20,15 @@ interface TableCellProps extends React.TdHTMLAttributes<HTMLTableCellElement> {
 	// Mantenemos `value` opcional para accesibilidad (title, aria-label) si es necesario,
 	// pero el contenido principal es `children`.
 	value?: string | number
+	stickyRight?: boolean
 }
 
 export const TableCell = memo(
 	forwardRef<HTMLTableCellElement, TableCellProps>(
-		({ className, children, size, align = 'left', value, ...props }, ref) => {
+		(
+			{ className, children, size, align = 'left', value, stickyRight = false, ...props },
+			ref
+		) => {
 			const resolvedTitle =
 				props.title ??
 				(typeof value === 'string' || typeof value === 'number'
@@ -37,10 +41,13 @@ export const TableCell = memo(
 				<td
 					ref={ref}
 					align={align}
+					data-sticky-right={stickyRight ? 'true' : undefined}
 					className={cn(
 						'h-8 min-h-8 overflow-hidden border-b-2 border-b-gray-300 py-0 ps-2 text-ellipsis whitespace-nowrap text-gray-800 dark:border-b-slate-800 dark:text-slate-200',
 						{
-							[`${Size[size]}`]: size
+							[`${Size[size]}`]: size,
+							['sticky right-0 z-10 border-l border-gray-300/80 bg-slate-100 shadow-[-6px_0_8px_-6px_rgba(15,23,42,0.18)] dark:border-slate-800 dark:bg-slate-900 dark:shadow-[-6px_0_8px_-6px_rgba(0,0,0,0.45)]']:
+								stickyRight
 						},
 						className
 					)}

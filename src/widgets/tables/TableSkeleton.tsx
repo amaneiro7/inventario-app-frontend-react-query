@@ -11,7 +11,7 @@ export const TableSkeleton = ({
 	rows?: number
 }) => {
 	return (
-		<div className="flex w-full flex-col justify-center">
+		<div className="@container flex w-full min-w-0 flex-col justify-center">
 			{/* Barra superior equivalente a TabsNav */}
 			<div
 				className={cn(
@@ -49,12 +49,12 @@ export const TableSkeleton = ({
 			{/* Contenedor de tabla equivalente a Table + TableHeader + TableCell (h-8 min-h-8) */}
 			<div className="border-border bg-card w-full overflow-hidden rounded-lg border">
 				{/* Table Header */}
-				<div className="bg-azul grid h-10 w-full grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_48px] items-center gap-3 px-3 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1.2fr)_minmax(0,1fr)_48px] lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)_48px] dark:bg-slate-800">
+				<div className="bg-azul @t-sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1.2fr)_minmax(0,1fr)_48px] @t-lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)_48px] grid h-10 w-full grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_48px] items-center gap-3 px-3 dark:bg-slate-800">
 					<Skeleton className="h-3.5 w-3/4 bg-white/30 dark:bg-slate-600" />
 					<Skeleton className="h-3.5 w-2/3 bg-white/30 dark:bg-slate-600" />
-					<Skeleton className="hidden h-3.5 w-2/3 bg-white/30 sm:block dark:bg-slate-600" />
-					<Skeleton className="hidden h-3.5 w-2/3 bg-white/30 lg:block dark:bg-slate-600" />
-					<Skeleton className="hidden h-3.5 w-3/4 bg-white/30 lg:block dark:bg-slate-600" />
+					<Skeleton className="@t-sm:block hidden h-3.5 w-2/3 bg-white/30 dark:bg-slate-600" />
+					<Skeleton className="@t-lg:block hidden h-3.5 w-2/3 bg-white/30 dark:bg-slate-600" />
+					<Skeleton className="@t-lg:block hidden h-3.5 w-3/4 bg-white/30 dark:bg-slate-600" />
 					<span className="sr-only">Acciones</span>
 				</div>
 				{/* Table Body */}
@@ -62,13 +62,13 @@ export const TableSkeleton = ({
 					{Array.from({ length: rows }).map((_, index) => (
 						<div
 							key={index}
-							className="grid h-8 min-h-8 w-full grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_48px] items-center gap-3 px-3 odd:bg-slate-100/80 even:bg-white sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1.2fr)_minmax(0,1fr)_48px] lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)_48px] dark:odd:bg-slate-900/60 dark:even:bg-slate-900/30"
+							className="@t-sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1.2fr)_minmax(0,1fr)_48px] @t-lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)_48px] grid h-8 min-h-8 w-full grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_48px] items-center gap-3 px-3 odd:bg-slate-100/80 even:bg-white dark:odd:bg-slate-900/60 dark:even:bg-slate-900/30"
 						>
 							<Skeleton className="h-3.5 w-4/5" />
 							<Skeleton className="h-3.5 w-3/4" />
-							<Skeleton className="hidden h-3.5 w-3/5 sm:block" />
-							<Skeleton className="hidden h-3.5 w-2/3 lg:block" />
-							<Skeleton className="hidden h-3.5 w-4/5 lg:block" />
+							<Skeleton className="@t-sm:block hidden h-3.5 w-3/5" />
+							<Skeleton className="@t-lg:block hidden h-3.5 w-2/3" />
+							<Skeleton className="@t-lg:block hidden h-3.5 w-4/5" />
 							<Skeleton className="mx-auto h-4 w-4 rounded" />
 						</div>
 					))}

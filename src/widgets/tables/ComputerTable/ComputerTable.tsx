@@ -186,7 +186,7 @@ export const TableWrapper = memo(
 											orderType={query.orderType}
 											orderByField="locationId"
 											size="xLarge"
-											className="hidden xl:table-cell"
+											className="@t-xl:table-cell hidden"
 										>
 											Ubicación
 										</TableHead>
@@ -208,7 +208,7 @@ export const TableWrapper = memo(
 									{isColumnVisible('serial') && (
 										<TableHead
 											aria-colindex={5}
-											className="hidden md:table-cell"
+											className="@t-md:table-cell hidden"
 											isTab
 											{...getResizeProps('serial', 'Serial')}
 											handleSort={eventManager(handleSort)}
@@ -230,7 +230,7 @@ export const TableWrapper = memo(
 											orderType={query.orderType}
 											orderByField="categoryId"
 											size="small"
-											className="1xl:table-cell hidden"
+											className="@t-1xl:table-cell hidden"
 										>
 											Categoria
 										</TableHead>
@@ -245,7 +245,7 @@ export const TableWrapper = memo(
 											orderType={query.orderType}
 											orderByField="brandId"
 											size="small"
-											className="hidden lg:table-cell"
+											className="@t-lg:table-cell hidden"
 										>
 											Marca
 										</TableHead>
@@ -253,7 +253,7 @@ export const TableWrapper = memo(
 									{isColumnVisible('modelId') && (
 										<TableHead
 											aria-colindex={8}
-											className="hidden sm:table-cell"
+											className="@t-sm:table-cell hidden"
 											isTab
 											{...getResizeProps('modelId', 'Modelo')}
 											handleSort={eventManager(handleSort)}
@@ -275,7 +275,7 @@ export const TableWrapper = memo(
 											orderType={query.orderType}
 											orderByField="computerName"
 											size="small"
-											className="hidden lg:table-cell"
+											className="@t-lg:table-cell hidden"
 										>
 											Nombre de Equipo
 										</TableHead>
@@ -290,7 +290,7 @@ export const TableWrapper = memo(
 											orderType={query.orderType}
 											orderByField="operatingSystemId"
 											size="medium"
-											className="hidden 2xl:table-cell"
+											className="@t-2xl:table-cell hidden"
 										>
 											Sistema Operativo
 										</TableHead>
@@ -305,12 +305,12 @@ export const TableWrapper = memo(
 											orderType={query.orderType}
 											orderByField="observation"
 											size="medium"
-											className="3xl:table-cell hidden"
+											className="@t-3xl:table-cell hidden"
 										>
 											Observaciones
 										</TableHead>
 									)}
-									<TableHead aria-colindex={12} isTab size="xSmall" width={64}>
+									<TableHead aria-colindex={12} isTab stickyRight size="xSmall" width={64}>
 										<span className="sr-only">Acciones</span>
 									</TableHead>
 								</TableRow>

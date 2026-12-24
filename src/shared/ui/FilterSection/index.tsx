@@ -8,10 +8,10 @@ export const FilterSection = memo(
 		...props
 	}: React.PropsWithChildren<React.JSX.IntrinsicElements['search']>) => {
 		return (
-			<search {...props}>
+			<search className="@container w-full min-w-0" {...props}>
 				<form
 					className={cn(
-						'relative grid w-full grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5',
+						'@t-sm:grid-cols-2 @t-md:grid-cols-3 @t-lg:grid-cols-4 @t-1xl:grid-cols-5 relative grid w-full grid-cols-1 gap-4',
 						className
 					)}
 				>

@@ -110,7 +110,7 @@ export const TablePrinterWrapper = memo(
 										orderType={query.orderType}
 										orderByField="employeeId"
 										size="small"
-										className="2lg:table-cell hidden"
+										className="@t-2lg:table-cell hidden"
 									>
 										Usuario
 									</TableHead>
@@ -140,7 +140,7 @@ export const TablePrinterWrapper = memo(
 									</TableHead>
 									<TableHead
 										aria-colindex={4}
-										className="1md:table-cell hidden"
+										className="@t-1md:table-cell hidden"
 										isTab
 										{...getResizeProps('serial', 'Serial')}
 										handleSort={eventManager(handleSort)}
@@ -160,7 +160,7 @@ export const TablePrinterWrapper = memo(
 										orderType={query.orderType}
 										orderByField="categoryId"
 										size="xLarge"
-										className="1lg:table-cell hidden"
+										className="@t-1lg:table-cell hidden"
 									>
 										Categoria
 									</TableHead>
@@ -173,13 +173,13 @@ export const TablePrinterWrapper = memo(
 										orderType={query.orderType}
 										orderByField="brandId"
 										size="small"
-										className="hidden md:table-cell"
+										className="@t-md:table-cell hidden"
 									>
 										Marca
 									</TableHead>
 									<TableHead
 										aria-colindex={7}
-										className="1sm:table-cell hidden"
+										className="@t-1sm:table-cell hidden"
 										isTab
 										{...getResizeProps('modelId', 'Modelo')}
 										handleSort={eventManager(handleSort)}
@@ -199,11 +199,11 @@ export const TablePrinterWrapper = memo(
 										orderType={query.orderType}
 										orderByField="observation"
 										size="auto"
-										className="1xl:table-cell hidden"
+										className="@t-1xl:table-cell hidden"
 									>
 										Observaciones
 									</TableHead>
-									<TableHead aria-colindex={9} isTab size="xSmall" width={64}>
+									<TableHead aria-colindex={9} isTab stickyRight size="xSmall" width={64}>
 										<span className="sr-only">Acciones</span>
 									</TableHead>
 								</TableRow>
