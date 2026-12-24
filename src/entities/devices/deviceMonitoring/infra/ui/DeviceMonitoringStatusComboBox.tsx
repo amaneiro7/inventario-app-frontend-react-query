@@ -65,9 +65,9 @@ export function DeviceMonitoringStatusCombobox({
 				error={!!error}
 				errorMessage={error}
 				searchField={false}
-				onChangeValue={(name, value) => {
-					const newValue = value === 'all' ? '' : value
-					handleChange(name, newValue)
+				onChangeValue={(fieldName, fieldValue) => {
+					const newValue = fieldValue === 'all' ? '' : fieldValue
+					handleChange(fieldName, newValue)
 				}}
 				readOnly={readonly}
 			/>

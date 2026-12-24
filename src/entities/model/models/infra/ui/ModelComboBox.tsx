@@ -96,29 +96,29 @@ export const ModelCombobox = memo(
 		const options = useMemo(() => models?.data ?? [], [models])
 
 		const getModelsData = useCallback(
-			(value: string | number) => {
-				return options.find(model => model.id === value)
+			(modelId: string | number) => {
+				return options.find(model => model.id === modelId)
 			},
 			[options]
 		)
 
 		const handleChangeValue = useCallback(
-			(name: string, value: string | number) => {
+			(fieldName: string, fieldValue: string | number) => {
 				if (method === 'form' && 'handleFormChange' in props) {
-					const data = getModelsData(value)
+					const selectedModel = getModelsData(fieldValue)
 					void props.handleFormChange({
-						value: `${value}`,
+						value: `${fieldValue}`,
 						memoryRamSlotQuantity:
-							data?.modelComputer?.memoryRamSlotQuantity ??
-							data?.modelLaptop?.memoryRamSlotQuantity,
+							selectedModel?.modelComputer?.memoryRamSlotQuantity ??
+							selectedModel?.modelLaptop?.memoryRamSlotQuantity,
 						memoryRamType:
-							data?.modelComputer?.memoryRamType.name ??
-							data?.modelLaptop?.memoryRamType.name ??
+							selectedModel?.modelComputer?.memoryRamType.name ??
+							selectedModel?.modelLaptop?.memoryRamType.name ??
 							'',
-						generic: data?.generic ?? undefined
+						generic: selectedModel?.generic ?? undefined
 					})
 				} else if (method === 'search' && 'handleChange' in props) {
-					props.handleChange(name, value)
+					props.handleChange(fieldName, fieldValue)
 				}
 			},
 			[method, props, getModelsData]

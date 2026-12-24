@@ -13,14 +13,13 @@ export function useCloseNavOnRouteChangeOrEscpae(ref: React.RefObject<HTMLInputE
 
 		const handleEscape = (event: KeyboardEvent) => {
 			if (event.key === 'Escape') {
-				void location.pathname
-		closeNavToggle()
-				return
+				closeNavToggle()
 			}
 		}
 
-		void location.pathname
-		closeNavToggle()
+		if (location.pathname) {
+			closeNavToggle()
+		}
 
 		document.addEventListener('keydown', handleEscape)
 

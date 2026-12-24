@@ -44,8 +44,8 @@ api.interceptors.response.use(
 			originalRequest.url === LOGIN_URL || originalRequest.url === REFRESH_URL
 
 		// Si el error es 401, NO es un reintento y NO es la propia petición de refresco
-		if (error.response.status === 401 && !originalRequest._retry && !isExcludedUrl) {
-			originalRequest._retry = true // Marcar como reintento
+		if (error.response.status === 401 && !originalRequest.hasRetried && !isExcludedUrl) {
+			originalRequest.hasRetried = true // Marcar como reintento
 
 			try {
 				// Llama a la lógica para refrescar el token. El store se encargará de devolver la promesa existente si ya hay un refresco en curso.

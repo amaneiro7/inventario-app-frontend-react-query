@@ -88,8 +88,7 @@ export class DeviceEmployee extends AcceptedNullValueObject<Primitives<EmployeeI
 		if (!value) return true
 
 		try {
-			new EmployeeId(value)
-			return true
+			return Boolean(new EmployeeId(value))
 		} catch {
 			DeviceEmployee.updateError('El id del empleado proporcionado no es válido.')
 			return false

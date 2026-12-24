@@ -10,6 +10,12 @@ interface NetworkLinkSelectedListProps {
 	selectedFloor: string | null
 }
 
+function renderNetworkLinkItem(
+	link: React.ComponentProps<typeof NetworkLinkItemCard>['link']
+) {
+	return <NetworkLinkItemCard link={link} />
+}
+
 export const NetworkSiteLinkMonitoring = memo(({ selectedFloor }: NetworkLinkSelectedListProps) => {
 	const query: DeviceMonitoringFilters = useMemo(
 		() => ({
@@ -34,7 +40,7 @@ export const NetworkSiteLinkMonitoring = memo(({ selectedFloor }: NetworkLinkSel
 			listAriaLabel={`Lista de enlaces de red en ${
 				selectedFloor || 'el estado seleccionado'
 			}`}
-			RenderItem={link => <NetworkLinkItemCard link={link} />}
+			RenderItem={renderNetworkLinkItem}
 		/>
 	)
 })

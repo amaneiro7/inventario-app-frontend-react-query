@@ -50,8 +50,8 @@ export function createEntitySearch<T extends { id: string; name: string }>(
 
 		const options = useMemo(() => data?.data ?? [], [data])
 
-		const handleValue = (value: string) => {
-			setValue(value)
+		const handleValue = (nextValue: string) => {
+			setValue(nextValue)
 		}
 		return (
 			<SearchInput

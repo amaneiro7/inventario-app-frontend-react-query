@@ -44,7 +44,7 @@ export function useGenericFormState<
 			type: 'init' as TAction['type'],
 			payload: { formData: structuredClone(initialData) }
 		} as TAction)
-	}, [initialData, reducer]) // Depende de initialData
+	}, [initialData]) // Depende de initialData
 
 	// 2. Lógica hasChanges (isDirty)
 	const hasChanges: boolean = useMemo(() => {

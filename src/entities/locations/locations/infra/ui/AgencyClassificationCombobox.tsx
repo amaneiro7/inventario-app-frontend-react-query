@@ -24,11 +24,11 @@ export function AgencyClassificationCombobox({
 	const options = useMemo(() => {
 		return Object.values(AgencyClassificationEnum).map(type => {
 			const id = type as string
-			const name = `Tipo de Agencia: "${id}"`
+			const label = `Tipo de Agencia: "${id}"`
 
 			return {
 				id,
-				name
+				name: label
 			}
 		})
 	}, [])
@@ -45,8 +45,8 @@ export function AgencyClassificationCombobox({
 				error={!!error}
 				errorMessage={error}
 				searchField={false}
-				onChangeValue={(name, value) => {
-					handleChange(name, value)
+				onChangeValue={(fieldName, fieldValue) => {
+					handleChange(fieldName, fieldValue)
 				}}
 				readOnly={readonly}
 			/>

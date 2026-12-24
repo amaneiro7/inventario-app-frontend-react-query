@@ -32,8 +32,8 @@ export const StateDetailsPanel = ({ selectedState, stateStats }: StateDetailsPan
 			total={total}
 			onlineCount={onlineCount}
 			offlineCount={offlineCount}
-			isDataLoaded={hasSelectedStateData ? true : false}
-			currentStateData={currentStateData ? true : false}
+			isDataLoaded={Boolean(hasSelectedStateData)}
+			currentStateData={Boolean(currentStateData)}
 		>
 			<NetworkStateLinkMonitoring selectedState={selectedState} />
 		</DetailsPanel>

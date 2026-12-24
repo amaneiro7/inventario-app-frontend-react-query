@@ -32,8 +32,8 @@ export function SelectOperatorCombobox({
 				name={name}
 				options={operatorArray}
 				searchField={false}
-				onChangeValue={(name, value) => {
-					handleChange(name, value)
+				onChangeValue={(fieldName, fieldValue) => {
+					handleChange(fieldName, fieldValue)
 				}}
 			/>
 		</>

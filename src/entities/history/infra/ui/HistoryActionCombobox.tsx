@@ -15,10 +15,10 @@ interface HistoryActionComboboxProps {
  */
 export function HistoryActionCombobox({ value, name, handleChange }: HistoryActionComboboxProps) {
 	const options = useMemo(() => {
-		const options = getHistoryActionOptions()
-		options.push({ id: 'all', name: 'Todos' })
-		options.sort((a, b) => a.name.localeCompare(b.name))
-		return options
+		const actionOptions = getHistoryActionOptions()
+		actionOptions.push({ id: 'all', name: 'Todos' })
+		actionOptions.sort((a, b) => a.name.localeCompare(b.name))
+		return actionOptions
 	}, [])
 	return (
 		<>
@@ -29,9 +29,9 @@ export function HistoryActionCombobox({ value, name, handleChange }: HistoryActi
 				name={name}
 				options={options}
 				searchField={false}
-				onChangeValue={(name, value) => {
-					const newValue = value === 'all' ? '' : value
-					handleChange(name, newValue)
+				onChangeValue={(fieldName, fieldValue) => {
+					const newValue = fieldValue === 'all' ? '' : fieldValue
+					handleChange(fieldName, newValue)
 				}}
 			/>
 		</>

@@ -16,8 +16,8 @@ export const LocationDetailsPanel = ({ selectedFloor, locations }: LocationDetai
 
 	const locationSelectedData = locationData?.find(location => location.name === selectedFloor)
 
-	const hasSelectedStateData: boolean = selectedFloor && locationSelectedData ? true : false
-	const currentStateData = hasSelectedStateData ? true : false
+	const hasSelectedStateData: boolean = Boolean(selectedFloor && locationSelectedData)
+	const currentStateData = hasSelectedStateData
 
 	// Unique IDs for ARIA attributes
 	const panelTitleId = 'state-details-title'

@@ -38,9 +38,9 @@ export const HardDriveCapacityCombobox = memo(function ({
 
 	const options = useMemo(() => {
 		return (
-			data?.data?.map(({ id, name }) => ({
+			data?.data?.map(({ id, name: capacityName }) => ({
 				id,
-				name: `${name} Gb`
+				name: `${capacityName} Gb`
 			})) ?? []
 		)
 	}, [data])

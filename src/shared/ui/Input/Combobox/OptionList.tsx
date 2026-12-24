@@ -45,9 +45,9 @@ export function OptionList<O extends { id: string | number }>({
 		}
 		return displayAccessor(option)
 	}
-	const defaultHighlightFunction = (option: O, inputValue?: string) => {
+	const defaultHighlightFunction = (option: O, searchText?: string) => {
 		const text = getDisplayText(option)
-		const matches = match(text, inputValue ?? '', { insideWords: true })
+		const matches = match(text, searchText ?? '', { insideWords: true })
 		return parse(text, matches)
 	}
 

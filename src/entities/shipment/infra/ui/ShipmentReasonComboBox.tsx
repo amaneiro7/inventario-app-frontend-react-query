@@ -28,14 +28,14 @@ export function ShipmentReasonCombobox({
 	const options = useMemo(() => {
 		return Object.values(ReasonEnum).map(stat => {
 			const id = stat as string
-			const name = id
+			const label = id
 				.split('_')
 				.map(word => word.charAt(0).toUpperCase() + word.slice(1))
 				.join(' ')
 
 			return {
 				id,
-				name
+				name: label
 			}
 		})
 	}, [])
@@ -52,8 +52,8 @@ export function ShipmentReasonCombobox({
 				error={!!error}
 				errorMessage={error}
 				searchField={false}
-				onChangeValue={(name, value) => {
-					handleChange(name, value)
+				onChangeValue={(fieldName, fieldValue) => {
+					handleChange(fieldName, fieldValue)
 				}}
 				readOnly={readonly}
 			/>

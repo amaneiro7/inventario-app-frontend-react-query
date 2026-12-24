@@ -12,7 +12,7 @@ import {
 import { type ModalRef } from '@/shared/ui/Modal/Modal'
 
 export function useCreateUserForm() {
-	const { events } = useAuthStore.getState()
+	const events = useAuthStore(state => state.events)
 	const createDialogRef = useRef<ModalRef>(null)
 	const navigate = useNavigate()
 	const [isSaving, setIsSaving] = useState(false)
@@ -42,9 +42,9 @@ export function useCreateUserForm() {
 	const openCreateConfirmation = () => {
 		createDialogRef.current?.handleOpen()
 	}
-	const closeCreateConfirmation = () => {
+	const closeCreateConfirmation = useCallback(() => {
 		createDialogRef.current?.handleClose()
-	}
+	}, [])
 
 	const handleSubmit = useCallback(
 		async (event: React.FormEvent) => {
@@ -65,7 +65,7 @@ export function useCreateUserForm() {
 					closeCreateConfirmation()
 				})
 		},
-		[formData, create, resetForm, navigate]
+		[formData, create, resetForm, navigate, closeCreateConfirmation]
 	)
 
 	return {

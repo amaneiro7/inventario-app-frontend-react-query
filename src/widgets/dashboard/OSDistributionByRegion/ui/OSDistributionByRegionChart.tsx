@@ -24,6 +24,44 @@ interface DistributionDataItem {
 	[key: string]: number | string | undefined // Para los SO dinámicos
 }
 
+interface OSDistributionTooltipProps {
+	active?: boolean
+	payload?: Array<{ payload: DistributionDataItem }>
+}
+
+function OSDistributionTooltip({ active, payload }: OSDistributionTooltipProps) {
+	if (!active || !payload || payload.length === 0) {
+		return null
+	}
+	const dataItem = payload[0].payload
+	return (
+		<div className="bg-background rounded-lg border p-2 text-wrap shadow-md">
+			<div className="flex items-center gap-2">
+				<MapPin className="h-4 w-4" />
+				<span className="font-medium">Ubicación: {dataItem.name}</span>
+			</div>
+			<div className="mt-1 text-sm">
+				{Object.keys(dataItem)
+					.filter(key => key !== 'name')
+					.map((key, index) => (
+						<p key={key} className="flex gap-2">
+							{/* Use BASIC_COLORS_MAP for consistent coloring with the bars */}
+							<span
+								className="font-semibold"
+								style={{
+									color: BASIC_COLORS_MAP[index % BASIC_COLORS_MAP.length]
+								}}
+							>
+								{dataItem[key]}
+							</span>
+							<span className="text-muted-foreground">{key}</span>
+						</p>
+					))}
+			</div>
+		</div>
+	)
+}
+
 export const OSDistributionByRegionChart = memo(
 	({ distributionData, uniqueOperatingSystem, barHeight }: OSDistributionByRegionChartProps) => {
 		return (
@@ -49,46 +87,7 @@ export const OSDistributionByRegionChart = memo(
 					scale="auto"
 					tick={{ fontSize: '0.65rem' }}
 				/>
-				<Tooltip
-					content={({ active, payload }) => {
-						if (active && payload && payload.length) {
-							const dataItem = payload[0].payload as DistributionDataItem
-							return (
-								<div className="bg-background rounded-lg border p-2 text-wrap shadow-md">
-									<div className="flex items-center gap-2">
-										<MapPin className="h-4 w-4" />
-										<span className="font-medium">
-											Ubicación: {dataItem.name}
-										</span>
-									</div>
-									<div className="mt-1 text-sm">
-										{Object.keys(dataItem)
-											.filter(key => key !== 'name')
-											.map((key, index) => (
-												<p key={key} className="flex gap-2">
-													{/* Use BASIC_COLORS_MAP for consistent coloring with the bars */}
-													<span
-														className="font-semibold"
-														style={{
-															color: BASIC_COLORS_MAP[
-																index % BASIC_COLORS_MAP.length
-															]
-														}}
-													>
-														{dataItem[key]}
-													</span>
-													<span className="text-muted-foreground">
-														{key}
-													</span>
-												</p>
-											))}
-									</div>
-								</div>
-							)
-						}
-						return null
-					}}
-				/>
+				<Tooltip content={<OSDistributionTooltip />} />
 				<Legend />
 				{/* Render a Bar for each unique operating system */}
 				{uniqueOperatingSystem.length > 0 &&

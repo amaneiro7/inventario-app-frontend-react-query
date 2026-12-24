@@ -21,15 +21,15 @@ export function SerialSearch() {
 
 	const options = useMemo(() => devices?.data ?? [], [devices])
 
-	const handleValue = (value: string) => {
-		setValue(value)
+	const handleValue = (nextValue: string) => {
+		setValue(nextValue)
 	}
 	return (
 		<SearchInput
 			id="serial-search-form"
 			search={searchValue}
-			handleChange={value => {
-				setSearchValue(value.toUpperCase().trim())
+			handleChange={nextSearch => {
+				setSearchValue(nextSearch.toUpperCase().trim())
 			}}
 			url={`/form/device/edit/${value}`}
 			name="serialSearch"

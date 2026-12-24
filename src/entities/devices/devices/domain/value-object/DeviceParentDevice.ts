@@ -143,7 +143,8 @@ export class DeviceParentDevice extends AcceptedNullValueObject<Primitives<Devic
 		if (!value) return true
 
 		try {
-			new DeviceId(value)
+			const validatedId = new DeviceId(value)
+			if (!validatedId.value) return false
 		} catch {
 			DeviceParentDevice.updateError('El id del dispositivo padre proporcionado no es válido.')
 			return false

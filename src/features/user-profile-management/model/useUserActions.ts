@@ -25,7 +25,7 @@ interface UseUserActionsProps {
 }
 
 export function useUserActions({ userId, onSuccess }: UseUserActionsProps) {
-	const { events } = useAuthStore.getState()
+	const events = useAuthStore(state => state.events)
 
 	const actionDialogRef = useRef<ModalRef>(null)
 	const [actionToConfirm, setActionToConfirm] = useState<ActionType | null>(null)
@@ -53,10 +53,10 @@ export function useUserActions({ userId, onSuccess }: UseUserActionsProps) {
 		},
 		[]
 	)
-	const handleCloseAction = () => {
+	const handleCloseAction = useCallback(() => {
 		actionDialogRef.current?.handleClose()
 		setActionToConfirm(null)
-	}
+	}, [])
 
 	const handleConfirmAction = useCallback(async () => {
 		if (!actionToConfirm || !userId) return
@@ -76,7 +76,7 @@ export function useUserActions({ userId, onSuccess }: UseUserActionsProps) {
 			setActionStatus({ isLoading: false, error: null, action: null })
 			handleCloseAction()
 		}
-	}, [actionToConfirm, userId, services, onSuccess])
+	}, [actionToConfirm, userId, services, onSuccess, handleCloseAction])
 
 	const isActionLoading = (action: ActionType) =>
 		actionStatus.isLoading && actionStatus.action === action

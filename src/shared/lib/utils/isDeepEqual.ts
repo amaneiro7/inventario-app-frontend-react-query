@@ -7,7 +7,7 @@
  * @param {T} obj2 Objeto 2 a comparar.
  * @returns {boolean} true si son iguales en contenido y estructura.
  */
-export const isDeepEqual = <T extends any>(obj1: T, obj2: T): boolean => {
+export const isDeepEqual = <T>(obj1: T, obj2: T): boolean => {
 	// 1. Comparación de identidad (para primitivos y referencias directas)
 	if (obj1 === obj2) return true
 

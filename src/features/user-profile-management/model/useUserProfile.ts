@@ -13,7 +13,7 @@ import {
 import { type ModalRef } from '@/shared/ui/Modal/Modal'
 
 export function useUserProfile(defaultState?: DefaultUsers) {
-	const { events } = useAuthStore.getState()
+	const events = useAuthStore(state => state.events)
 	const saveDialogRef = useRef<ModalRef>(null)
 	const [isSaving, setIsSaving] = useState(false)
 	const [isEditing, setIsEditing] = useState(false)
@@ -67,9 +67,9 @@ export function useUserProfile(defaultState?: DefaultUsers) {
 	const openSaveConfirmation = () => {
 		saveDialogRef.current?.handleOpen()
 	}
-	const closeSaveConfirmation = () => {
+	const closeSaveConfirmation = useCallback(() => {
 		saveDialogRef.current?.handleClose()
-	}
+	}, [])
 
 	const handleSubmit = useCallback(
 		async (event: React.FormEvent) => {
@@ -88,7 +88,7 @@ export function useUserProfile(defaultState?: DefaultUsers) {
 					closeSaveConfirmation()
 				})
 		},
-		[formData, hasChanges, create]
+		[formData, hasChanges, create, closeSaveConfirmation]
 	)
 
 	return {

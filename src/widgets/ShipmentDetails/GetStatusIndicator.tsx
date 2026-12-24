@@ -3,7 +3,7 @@ import { getShipmentStatusText } from '@/entities/shipment/infra/ui/GetShipmentS
 import { getShipmentStatusClassName } from '@/entities/shipment/infra/ui/GetShipmentStatusClassName'
 import { type StatusEnum } from '@/entities/shipment/domain/value-object/ShipmentStatus'
 
-export const GetStatusIndicator = (status?: StatusEnum) => {
+export const GetStatusIndicator = ({ status }: { status?: StatusEnum }) => {
 	if (!status) {
 		return <>N/A</>
 	}

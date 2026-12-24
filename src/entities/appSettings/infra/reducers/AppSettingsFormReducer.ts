@@ -44,7 +44,10 @@ export const appSettingsFormReducer = (state: State, action: Action): State => {
 
 			let error = ''
 			try {
-				new AppSettingsValue(value, type)
+				const validatedValue = new AppSettingsValue(value, type)
+				if (validatedValue.value === undefined) {
+					error = 'Valor inválido'
+				}
 			} catch (e: any) {
 				error = e.message
 			}

@@ -11,6 +11,32 @@ import {
 } from '@/shared/ui/Charts'
 import { BASIC_COLORS_MAP } from '@/shared/lib/utils/colores'
 
+interface MemoryRamLabelProps {
+	value?: string | number | null | boolean
+	x?: string | number
+	y?: string | number
+	width?: string | number
+	height?: string | number
+	labelName: string
+}
+
+function MemoryRamLabel({ value, x, y, width, height, labelName }: MemoryRamLabelProps) {
+	if (!value || !x || !y) return null
+	const labelText = `${labelName}: ${value} memorias`
+	return (
+		<text
+			x={Number(x) + Number(width) + 10}
+			y={Number(y) + Number(height) / 2}
+			fill="hsl(var(--muted-foreground))"
+			fontSize={10}
+			textAnchor="start"
+			dominantBaseline="middle"
+		>
+			{labelText}
+		</text>
+	)
+}
+
 interface MemoryRamChartProps {
 	prepareGroupedBarData: Record<string, unknown>[]
 	availableMemValues: string[]
@@ -51,22 +77,7 @@ export const MemoryRamChart = memo(
 								position="right"
 								orientation={45}
 								style={{ fontSize: '0.65rem' }}
-								content={({ value, x, y, width, height }) => {
-									const labelText = `${type}: ${value} memorias`
-									if (!value || !x || !y) return null
-									return (
-										<text
-											x={Number(x) + Number(width) + 10}
-											y={Number(y) + Number(height) / 2}
-											fill="hsl(var(--muted-foreground))"
-											fontSize={10}
-											textAnchor="start"
-											dominantBaseline="middle"
-										>
-											{labelText}
-										</text>
-									)
-								}}
+								content={<MemoryRamLabel labelName={type} />}
 							/>
 						</Bar>
 					))}

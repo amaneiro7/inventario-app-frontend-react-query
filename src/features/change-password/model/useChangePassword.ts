@@ -10,7 +10,7 @@ import {
 } from '@/entities/user/infra/reducers/changePassword.reducers'
 
 export function useChangePassword() {
-	const { events } = useAuthStore.getState()
+	const events = useAuthStore(state => state.events)
 
 	const changePasswordService = useMemo(() => {
 		return new ChangePassword(new ChangePasswordService(), events)

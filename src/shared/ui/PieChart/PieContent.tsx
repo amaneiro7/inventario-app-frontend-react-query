@@ -18,6 +18,12 @@ interface PieContentProps {
 	isAnimationActive?: boolean
 }
 
+function createPieShapeRenderer(colors?: string[]) {
+	return (props: React.ComponentProps<typeof MyCustomPie>) => (
+		<MyCustomPie {...props} colors={colors} />
+	)
+}
+
 export const PieContent = memo(
 	({
 		data,
@@ -116,7 +122,7 @@ export const PieContent = memo(
 									dataKey={dataKey}
 									tabIndex={0}
 									isAnimationActive={isAnimationActive}
-									shape={props => <MyCustomPie {...props} colors={colors} />}
+									shape={createPieShapeRenderer(colors)}
 								/>
 								<Tooltip
 									formatter={(value, name) => [value, name]}

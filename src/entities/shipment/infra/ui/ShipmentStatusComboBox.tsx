@@ -56,8 +56,8 @@ export function ShipmentStatusCombobox({
 				error={!!error}
 				errorMessage={error}
 				searchField={false}
-				onChangeValue={(name, value) => {
-					handleChange(name, value)
+				onChangeValue={(fieldName, fieldValue) => {
+					handleChange(fieldName, fieldValue)
 				}}
 				readOnly={readonly}
 			/>

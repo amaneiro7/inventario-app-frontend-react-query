@@ -19,16 +19,6 @@ export class EmployeeEmail extends AcceptedNullValueObject<string> {
 	private static error = ''
 
 	/**
-	 * Constructs an EmployeeEmail Value Object.
-	 * @param value - The primitive value of the email address, or null.
-	 */
-	constructor(value: string | null) {
-		super(value)
-		// The validation is now expected to be done externally before instantiation,
-		// for example, in the entity's factory method, because it needs external data (allowed domains).
-	}
-
-	/**
 	 * Validates the given email value.
 	 * @param params - An object containing the value to validate.
 	 * @param params.value - The primitive value of the email address, or null.

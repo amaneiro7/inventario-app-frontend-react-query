@@ -72,16 +72,16 @@ export const UnidadCombobox = memo(
 
 		const options = useMemo(() => data?.data ?? [], [data])
 
-		const handleInternalChange = (name: string, value: string | number) => {
+		const handleInternalChange = (fieldName: string, fieldValue: string | number) => {
 			if (method === 'form' && 'handleFormChange' in props) {
-				const data = options.find(unidad => unidad.id === value)
+				const selectedUnidad = options.find(unidad => unidad.id === fieldValue)
 				props.handleFormChange({
-					value: `${value}`,
-					full_chain: data?.full_chain,
-					parentLevel: data?.level
+					value: `${fieldValue}`,
+					full_chain: selectedUnidad?.full_chain,
+					parentLevel: selectedUnidad?.level
 				})
 			} else if (method === 'search' && 'handleChange' in props) {
-				props.handleChange(name, value)
+				props.handleChange(fieldName, fieldValue)
 			}
 		}
 

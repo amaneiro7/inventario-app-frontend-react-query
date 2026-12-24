@@ -53,8 +53,11 @@ export const ExtensionInput = memo(
 						<option value="">-</option>
 						{codAreaGroupBy.map(([estado, ciudades]) => (
 							<optgroup key={estado} label={estado}>
-								{ciudades.map(({ ciudad, codigo, estado }) => (
-									<option key={`${estado}-${ciudad}-${codigo}`} value={codigo}>
+								{ciudades.map(({ ciudad, codigo, estado: cityEstado }) => (
+									<option
+										key={`${cityEstado}-${ciudad}-${codigo}`}
+										value={codigo}
+									>
 										{codigo}
 									</option>
 								))}

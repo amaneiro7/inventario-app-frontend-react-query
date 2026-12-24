@@ -9,7 +9,7 @@ import { BadRequestError } from '@/entities/shared/domain/errors/BadRequestError
 import { ConflictError } from '@/entities/shared/domain/errors/ConflictError'
 import { ForbiddenError } from '@/entities/shared/domain/errors/ForbiddenError'
 
-type ApiConfig = AxiosRequestConfig & { _retry?: boolean }
+type ApiConfig = AxiosRequestConfig & { hasRetried?: boolean }
 
 // Sobrecarga 1: Para descarga de archivos (cuando 'source' está presente)
 export function fetching(config: ApiConfig, source: Source): Promise<void>

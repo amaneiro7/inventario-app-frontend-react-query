@@ -66,22 +66,22 @@ export const SiteCombobox = memo(
 		const options = useMemo(() => data?.data ?? [], [data])
 
 		const getSiteData = useCallback(
-			(value: string | number) => {
-				return options.find(site => site.id === value)
+			(siteId: string | number) => {
+				return options.find(site => site.id === siteId)
 			},
 			[options]
 		)
 
 		const handleChangeValue = useCallback(
-			(name: string, value: string | number) => {
+			(fieldName: string, fieldValue: string | number) => {
 				if (method === 'form' && 'handleFormChange' in props) {
-					const data = getSiteData(value)
+					const selectedSite = getSiteData(fieldValue)
 					props.handleFormChange({
-						value: `${value}`,
-						siteName: data?.name ?? ''
+						value: `${fieldValue}`,
+						siteName: selectedSite?.name ?? ''
 					})
 				} else if (method === 'search' && 'handleChange' in props) {
-					props.handleChange(name, value)
+					props.handleChange(fieldName, fieldValue)
 				}
 			},
 			[getSiteData, method, props]

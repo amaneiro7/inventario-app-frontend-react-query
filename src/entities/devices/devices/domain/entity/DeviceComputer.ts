@@ -105,12 +105,12 @@ export class DeviceComputer extends Device {
 	 * @returns {boolean} `true` si la categoría es de computadora, `false` en caso contrario.
 	 */
 	static isComputerCategory(categoryId: (typeof CategoryOptions)[keyof typeof CategoryOptions]) {
-		return categoryId === CategoryOptions.COMPUTER ||
+		return (
+			categoryId === CategoryOptions.COMPUTER ||
 			categoryId === CategoryOptions.ALLINONE ||
 			categoryId === CategoryOptions.LAPTOP ||
 			categoryId === CategoryOptions.SERVER
-			? true
-			: false
+		)
 	}
 
 	/**

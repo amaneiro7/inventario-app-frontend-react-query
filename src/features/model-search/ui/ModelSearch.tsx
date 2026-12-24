@@ -19,15 +19,15 @@ export function ModelSearch() {
 
 	const options = useMemo(() => models?.data ?? [], [models])
 
-	const handleValue = (value: string) => {
-		setValue(value)
+	const handleValue = (nextValue: string) => {
+		setValue(nextValue)
 	}
 	return (
 		<SearchInput
 			id="model-search-name"
 			search={searchValue}
-			handleChange={value => {
-				setSearchValue(value)
+			handleChange={nextSearch => {
+				setSearchValue(nextSearch)
 			}}
 			url={`/form/model/edit/${value}`}
 			name="modelSearch"

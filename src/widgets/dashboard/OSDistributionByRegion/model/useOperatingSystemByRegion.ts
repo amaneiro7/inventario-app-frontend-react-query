@@ -103,11 +103,11 @@ export function useOperatingSystemByRegion({ data }: UseOperatingSystemByRegionP
 
 	const filteredData = useMemo(() => {
 		// 1. Copia superficial de 'typeOfSiteFilteredData' y filtrado directo
-		let filteredData = structuredClone(typeOfSiteFilteredData)
+		let result = structuredClone(typeOfSiteFilteredData)
 
 		// 2. Filtrado por sitio
 		if (siteFilter) {
-			filteredData = filteredData
+			result = result
 				.map(operatingSystem => ({
 					...operatingSystem,
 					administrativeRegion: operatingSystem.administrativeRegion
@@ -138,7 +138,7 @@ export function useOperatingSystemByRegion({ data }: UseOperatingSystemByRegionP
 		}
 		// 3. Filtrado por ciudad
 		else if (cityFilter) {
-			filteredData = filteredData
+			result = result
 				.map(operatingSystem => ({
 					...operatingSystem,
 					administrativeRegion: operatingSystem.administrativeRegion
@@ -165,7 +165,7 @@ export function useOperatingSystemByRegion({ data }: UseOperatingSystemByRegionP
 
 		// 3. Filtrado por estado
 		else if (stateFilter) {
-			filteredData = filteredData
+			result = result
 				.map(operatingSystem => ({
 					...operatingSystem,
 					administrativeRegion: operatingSystem.administrativeRegion
@@ -187,7 +187,7 @@ export function useOperatingSystemByRegion({ data }: UseOperatingSystemByRegionP
 
 		// 4. Aplicar los filtros de región
 		else if (regionFilter) {
-			filteredData = filteredData
+			result = result
 				.map(operatingSystem => ({
 					...operatingSystem,
 					administrativeRegion: operatingSystem.administrativeRegion
@@ -201,7 +201,7 @@ export function useOperatingSystemByRegion({ data }: UseOperatingSystemByRegionP
 		}
 		// 5. Aplicar los filtros de región
 		else if (admRegionFilter) {
-			filteredData = filteredData
+			result = result
 				.map(operatingSystem => ({
 					...operatingSystem,
 					administrativeRegion: operatingSystem.administrativeRegion.filter(
@@ -211,7 +211,7 @@ export function useOperatingSystemByRegion({ data }: UseOperatingSystemByRegionP
 				.filter(operatingSystem => operatingSystem.administrativeRegion.length > 0)
 		}
 
-		return filteredData
+		return result
 	}, [typeOfSiteFilteredData, admRegionFilter, siteFilter, cityFilter, stateFilter, regionFilter])
 
 	const distributionData = useMemo(() => {

@@ -19,8 +19,8 @@ export const useSignatureEmployeeSearch = () => {
 		setSubmitError(null)
 
 		try {
-			const { data } = await getSignature.execute({ identifier: value })
-			setData(data)
+			const { data: signatureData } = await getSignature.execute({ identifier: value })
+			setData(signatureData)
 		} catch (error) {
 			const message =
 				error instanceof Error ? error.message : 'Ha ocurrido un error inesperado.'
@@ -30,8 +30,8 @@ export const useSignatureEmployeeSearch = () => {
 		}
 	}
 
-	const handleChange = (value: string) => {
-		setValue(value.trim())
+	const handleChange = (nextValue: string) => {
+		setValue(nextValue.trim())
 	}
 
 	return {

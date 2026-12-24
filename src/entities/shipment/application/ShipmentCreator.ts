@@ -50,7 +50,7 @@ export class ShipmentCreator {
 			// Notifica el error y lanza una excepción.
 			const errorMessage = `${error}`
 			this.events.notify({ type: 'error', message: errorMessage })
-			throw new Error(errorMessage)
+			throw new Error(errorMessage, { cause: error })
 		}
 	}
 }

@@ -58,8 +58,8 @@ export const MemoryRamCapacitySlotInput = ({
 			isLoading={isLoading}
 			transform
 			onChange={event => {
-				const { value } = event.target
-				onChange(value, index)
+				const nextValue = event.target.value
+				onChange(nextValue, index)
 			}}
 			max={MemoryRamValues.max}
 			onKeyDown={handleKeyDown}

@@ -63,11 +63,11 @@ export function EmployeeTypeCombobox({
 		// El resto de la lógica para dar formato a los nombres se mantiene igual.
 		return availableTypes.map(type => {
 			const id = type as string
-			const name = employeeTypeTranslations[type] ?? id
+			const label = employeeTypeTranslations[type] ?? id
 
 			return {
 				id,
-				name
+				name: label
 			}
 		})
 	}, [mode, formMode, value])

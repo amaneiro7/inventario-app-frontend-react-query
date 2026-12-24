@@ -42,7 +42,7 @@ export const ShipmentDetails = ({ data }: ShipmentDetailsProps) => {
 				{/* MODIFICADO: Usamos la función para mostrar el estatus */}
 				<DetailItem
 					label="Estatus del envío"
-					value={GetStatusIndicator(data?.status as StatusEnum)}
+					value={<GetStatusIndicator status={data?.status as StatusEnum} />}
 				/>
 				<DetailItem
 					label="Motivo del envío"

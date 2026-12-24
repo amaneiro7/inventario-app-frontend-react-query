@@ -67,7 +67,7 @@ export function ChangePassowrdForm({ userEmail }: ChangePassowrdFormProps) {
 						onChange={handleChange}
 						value={formData.password}
 						errorMessage={errors.password}
-						error={errors.password ? true : false}
+						error={Boolean(errors.password)}
 						required
 						rightIcon={
 							toggleInputs.password ? (
@@ -91,7 +91,7 @@ export function ChangePassowrdForm({ userEmail }: ChangePassowrdFormProps) {
 						onChange={handleChange}
 						value={formData.newPassword}
 						errorMessage={errors.newPassword}
-						error={errors.newPassword ? true : false}
+						error={Boolean(errors.newPassword)}
 						required
 						rightIcon={
 							toggleInputs.newPassword ? (
@@ -115,7 +115,7 @@ export function ChangePassowrdForm({ userEmail }: ChangePassowrdFormProps) {
 						onChange={handleChange}
 						value={formData.reTypePassword}
 						errorMessage={errors.reTypePassword}
-						error={errors.reTypePassword ? true : false}
+						error={Boolean(errors.reTypePassword)}
 						required
 						rightIcon={
 							toggleInputs.reTypePassword ? (

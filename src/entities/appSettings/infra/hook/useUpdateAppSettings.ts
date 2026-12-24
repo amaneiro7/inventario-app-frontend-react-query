@@ -11,7 +11,7 @@ import { type ModalRef } from '@/shared/ui/Modal/Modal'
 const formId = 'app-settings-form'
 
 export function useUpdateAppSettings() {
-	const { events } = useAuthStore.getState()
+	const events = useAuthStore(state => state.events)
 	const [isSubmitting, setIsSubmitting] = useState(false)
 	const [submitError, setSubmitError] = useState<string | null>(null)
 	const saveDialogRef = useRef<ModalRef>(null)
@@ -19,9 +19,9 @@ export function useUpdateAppSettings() {
 	const handleOpen = () => {
 		saveDialogRef.current?.handleOpen()
 	}
-	const handleClose = () => {
+	const handleClose = useCallback(() => {
 		saveDialogRef.current?.handleClose()
-	}
+	}, [])
 
 	const updateSettings = useMemo(() => {
 		return new AppSettingsUpdater(new AppSettingsSaveService(), events)
@@ -110,7 +110,7 @@ export function useUpdateAppSettings() {
 				handleClose()
 			}
 		},
-		[settings, errors, updateSettings, initialSettings]
+		[settings, errors, updateSettings, initialSettings, handleClose]
 	)
 
 	const getGroupSettings = (group: string) => settings.filter(s => s.group === group)

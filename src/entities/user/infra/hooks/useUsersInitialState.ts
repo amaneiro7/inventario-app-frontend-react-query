@@ -53,14 +53,14 @@ export function useUserInitialState(defaultState: DefaultUsers): {
 		queryKey: ['users', id], // Clave de la consulta para la caché.
 		queryFn: () => (id ? get.execute({ id }) : Promise.reject('ID is missing')), // Función para obtener los datos del usuario.
 		enabled: !!id && !location?.state?.user, // Habilita la consulta solo si hay un ID, el modo es editar y no hay datos en el estado de la ubicación.
-		retry: (failureCount, error: AxiosError) => {
+		retry: (failureCount, retryError: AxiosError) => {
 			// No reintentar si es un error 404
-			if (error.response?.status === 404) {
+			if (retryError.response?.status === 404) {
 				return false
 			}
 			// No reintentar si es un error 401 (el interceptor ya lo maneja, pero un reintento de RQ no haría daño)
 			// O si el interceptor falla, permitir que RQ lo intente de nuevo.
-			if (error.response?.status === 401) {
+			if (retryError.response?.status === 401) {
 				return failureCount < 2 // Intentar solo una vez más, por ejemplo
 			}
 			// Para otros errores, usar el comportamiento por defecto (hasta 3 reintentos)

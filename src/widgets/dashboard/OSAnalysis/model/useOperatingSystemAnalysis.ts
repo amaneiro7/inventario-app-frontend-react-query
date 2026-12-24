@@ -55,9 +55,9 @@ export function useOperatingSystemAnalysis({ data }: UseOperatingSystemAnalysisP
 			}
 
 			// Add counts for each site type
-			Array.from(arqOS).forEach(arqOS => {
-				const arq = operatingSystem.arq.find(s => s.name === arqOS)
-				result[arqOS] = arq ? arq.count : 0
+			Array.from(arqOS).forEach(arqName => {
+				const arq = operatingSystem.arq.find(s => s.name === arqName)
+				result[arqName] = arq ? arq.count : 0
 			})
 
 			return result
