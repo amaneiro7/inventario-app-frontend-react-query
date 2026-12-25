@@ -1,6 +1,6 @@
 import { lazy } from 'react'
 import { Route, Routes } from 'react-router-dom'
-import { suspended } from './suspendedComponent'
+import FormWrapper from '@/app/layouts/FormWrapper'
 import { ProtectedByPermissionRoute } from './ProtectedByPermissionRoute'
 import { PERMISSIONS } from '@/shared/config/permissions'
 
@@ -27,12 +27,11 @@ const FormManual = lazy(() => import('@/pages/FormManual'))
 const FormKnownError = lazy(() => import('@/pages/FormKnownError'))
 const FormDevice = lazy(() => import('@/pages/FormDevice'))
 const FormMigrationRule = lazy(() => import('@/pages/FormMigrationRule'))
-const FormWrapper = lazy(() => import('@/app/layouts/FormWrapper'))
 
 export default function FormRoutes() {
 	return (
 		<Routes>
-			<Route element={suspended(FormWrapper)}>
+			<Route element={<FormWrapper />}>
 				<Route index element={<Form />} />
 				<Route
 					element={

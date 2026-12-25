@@ -6,6 +6,7 @@ import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
 import { AuthContextProvider } from './providers/AuthContextProvider'
 import { ThemeProvider } from './providers/ThemeProvider'
 import { AppRoutes } from './providers/routes/AppRoutes'
+import { RouteProgressBar } from '@/widgets/Layout/RouteProgressBar'
 import { TooltipProvider } from '@/shared/ui/Tooltip'
 
 const Notification = lazy(() =>
@@ -20,6 +21,7 @@ function App() {
 					<BrowserRouter>
 						<AuthContextProvider>
 							<ThemeProvider>
+								<RouteProgressBar />
 								<AppRoutes />
 								<Suspense fallback={null}>
 									<Notification />

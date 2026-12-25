@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { useNavigate } from 'react-router-dom'
 import {
 	ArrowRight,
 	Bookmark,
@@ -16,9 +15,11 @@ import {
 	User,
 	X
 } from 'lucide-react'
+import { prefetchRoute } from '@/app/providers/routes/routePrefetch'
 import { useTheme } from '@/app/providers/ThemeContext'
 import { PERMISSIONS } from '@/shared/config/permissions'
 import { useDebounce } from '@/shared/lib/hooks/useDebounce'
+import { useTransitionNavigate } from '@/shared/lib/navigation/useTransitionNavigate'
 import { cn } from '@/shared/lib/utils'
 import { type ThemePreference } from '@/shared/lib/theme/themeUtils'
 import { usePermissionCheck } from '@/features/auth/hook/usePermissionCheck'
@@ -122,7 +123,7 @@ const THEME_COMMAND_DEFINITIONS: ReadonlyArray<{
 ]
 
 export function CommandPaletteModal({ onClose }: CommandPaletteModalProps) {
-	const navigate = useNavigate()
+	const { navigateWithFeedback } = useTransitionNavigate()
 	const { hasPermission, allowedCategoryIds } = usePermissionCheck()
 	const { theme, setTheme } = useTheme()
 	const inputRef = useRef<HTMLInputElement>(null)
@@ -358,7 +359,7 @@ export function CommandPaletteModal({ onClose }: CommandPaletteModalProps) {
 		if (entry.trackRecent) {
 			pushRecentPath(entry.path)
 		}
-		navigate(entry.path)
+		navigateWithFeedback(entry.path)
 		onClose()
 	}
 
@@ -367,11 +368,17 @@ export function CommandPaletteModal({ onClose }: CommandPaletteModalProps) {
 
 		if (event.key === 'ArrowDown') {
 			event.preventDefault()
-			setActiveIndex((clampedIndex + 1) % entries.length)
+			const nextIndex = (clampedIndex + 1) % entries.length
+			const nextEntry = entries[nextIndex]
+			if (nextEntry && nextEntry.group !== 'theme') prefetchRoute(nextEntry.path)
+			setActiveIndex(nextIndex)
 			scrollActiveItemIntoView()
 		} else if (event.key === 'ArrowUp') {
 			event.preventDefault()
-			setActiveIndex((clampedIndex - 1 + entries.length) % entries.length)
+			const nextIndex = (clampedIndex - 1 + entries.length) % entries.length
+			const nextEntry = entries[nextIndex]
+			if (nextEntry && nextEntry.group !== 'theme') prefetchRoute(nextEntry.path)
+			setActiveIndex(nextIndex)
 			scrollActiveItemIntoView()
 		} else if (event.key === 'Enter') {
 			event.preventDefault()
@@ -536,7 +543,12 @@ export function CommandPaletteModal({ onClose }: CommandPaletteModalProps) {
 													<button
 														ref={isActive ? activeItemRef : undefined}
 														type="button"
-														onMouseEnter={() => setActiveIndex(index)}
+														onMouseEnter={() => {
+															setActiveIndex(index)
+															if (entry.group !== 'theme') {
+																prefetchRoute(entry.path)
+															}
+														}}
 														onClick={() => handleSelectEntry(entry)}
 														className={cn(
 															'flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-left transition-colors',

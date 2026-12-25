@@ -1,10 +1,9 @@
 import { lazy } from 'react'
 import { Route, Routes } from 'react-router-dom'
-import { suspended } from './suspendedComponent'
+import MonitoringWrapper from '@/app/layouts/MonitoringWrapper'
 import { ProtectedByPermissionRoute } from './ProtectedByPermissionRoute'
 import { PERMISSIONS } from '@/shared/config/permissions'
 
-const MonitoringWrapper = lazy(() => import('@/app/layouts/MonitoringWrapper'))
 const AgencyMapPage = lazy(() => import('@/pages/MonitoringAgencyMapChart'))
 const AdministrativeSiteMapPage = lazy(() => import('@/pages/MonitoringSiteMapChart'))
 const Monitoring = lazy(() => import('@/pages/Monitoring'))
@@ -14,7 +13,7 @@ const MonitoringLocation = lazy(() => import('@/pages/MonitoringLocation'))
 export default function MonitoringRoutes() {
 	return (
 		<Routes>
-			<Route element={suspended(MonitoringWrapper)}>
+			<Route element={<MonitoringWrapper />}>
 				<Route index element={<Monitoring />} />
 				<Route
 					element={

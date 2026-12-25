@@ -16,11 +16,7 @@ const EXACT_ROUTE_LOADERS: Record<string, ChunkLoader[]> = {
 	'/knowledge-base': [() => import('@/pages/KnowledgeBase')],
 	'/payment-schedules': [() => import('@/pages/PaymentSchedules')],
 	'/employee-signature': [() => import('@/pages/EmployeeSignature')],
-	'/list': [
-		() => import('./ListRoutes'),
-		() => import('@/app/layouts/ListWrapper'),
-		() => import('@/pages/List')
-	],
+	'/list': [() => import('@/pages/List')],
 	'/list/usuarios': [() => import('@/pages/ListEmployee')],
 	'/list/computer': [() => import('@/pages/ListComputer')],
 	'/list/monitor': [() => import('@/pages/ListMonitor')],
@@ -34,11 +30,7 @@ const EXACT_ROUTE_LOADERS: Record<string, ChunkLoader[]> = {
 	'/list/access-control': [() => import('@/pages/ListAccessControl')],
 	'/list/migration-rules': [() => import('@/pages/ListMigrationRules')],
 	'/list/catalogs': [() => import('@/pages/ListCatalogs')],
-	'/form': [
-		() => import('./FormRoutes'),
-		() => import('@/app/layouts/FormWrapper'),
-		() => import('@/pages/Form')
-	],
+	'/form': [() => import('@/pages/Form')],
 	'/form/device/add': [() => import('@/pages/FormDevice')],
 	'/form/employee/add': [() => import('@/pages/FormEmployee')],
 	'/form/model/add': [() => import('@/pages/FormModel')],
@@ -56,53 +48,43 @@ const EXACT_ROUTE_LOADERS: Record<string, ChunkLoader[]> = {
 	'/form/permission-groups/add': [() => import('@/pages/FormPermissionGroup')],
 	'/form/cargo/add': [() => import('@/pages/FormCargo')],
 	'/form/unidad/add': [() => import('@/pages/FormUnidad')],
-	'/form/region/add': [() => import('@/pages/FormRegion')],
+	'/form/region': [() => import('@/pages/FormRegion')],
 	'/form/city/add': [() => import('@/pages/FormCity')],
 	'/form/site/add': [() => import('@/pages/FormSite')],
 	'/form/isp-link/add': [() => import('@/pages/FormISPLink')],
-	'/monitoring': [
-		() => import('./MonitoringRoutes'),
-		() => import('@/app/layouts/MonitoringWrapper'),
-		() => import('@/pages/Monitoring')
-	],
+	'/form/isplink/add': [() => import('@/pages/FormISPLink')],
+	'/form/admin-clear-cache': [() => import('@/pages/FormClearCache')],
+	'/monitoring': [() => import('@/pages/Monitoring')],
 	'/monitoring/device': [() => import('@/pages/MonitoringDevice')],
 	'/monitoring/location': [() => import('@/pages/MonitoringLocation')],
 	'/monitoring/agencymap': [() => import('@/pages/MonitoringAgencyMapChart')],
 	'/monitoring/administrativesitemap': [() => import('@/pages/MonitoringSiteMapChart')],
-	'/dashboard': [
-		() => import('./DashboardRoutes'),
-		() => import('@/app/layouts/DashBoardWrapper'),
-		() => import('@/pages/Dashboard')
-	],
+	'/dashboard': [() => import('@/pages/Dashboard')],
 	'/dashboard/computer': [() => import('@/pages/DashboardComputer')],
 	'/dashboard/evaluationhardware': [() => import('@/pages/DashboardDeviceEvaluationHardware')],
-	'/user-management': [
-		() => import('./UserManagementRoutes'),
-		() => import('@/pages/UserManagement')
-	],
+	'/dashboard/shipments': [() => import('@/pages/DashboardShipments')],
+	'/user-management': [() => import('@/pages/UserManagement')],
 	'/user-management/register': [() => import('@/pages/UserManagementRegister')]
 }
 
 const GROUP_PREFIX_LOADERS: Array<[string, ChunkLoader[]]> = [
-	['/list', [() => import('./ListRoutes'), () => import('@/app/layouts/ListWrapper')]],
-	['/form', [() => import('./FormRoutes'), () => import('@/app/layouts/FormWrapper')]],
-	[
-		'/monitoring',
-		[() => import('./MonitoringRoutes'), () => import('@/app/layouts/MonitoringWrapper')]
-	],
-	[
-		'/dashboard',
-		[() => import('./DashboardRoutes'), () => import('@/app/layouts/DashBoardWrapper')]
-	],
-	['/user-management', [() => import('./UserManagementRoutes')]],
 	['/device/', [() => import('@/pages/DeviceDetail')]],
 	['/employee/', [() => import('@/pages/EmployeeDetail')]],
-	['/location/', [() => import('@/pages/LocationDetail')]]
+	['/location/', [() => import('@/pages/LocationDetail')]],
+	['/form/device/', [() => import('@/pages/FormDevice')]],
+	['/form/employee/', [() => import('@/pages/FormEmployee')]],
+	['/form/model/', [() => import('@/pages/FormModel')]],
+	['/form/location/', [() => import('@/pages/FormLocation')]],
+	['/form/shipment/', [() => import('@/pages/FormShipment')]],
+	['/form/software-profile/', [() => import('@/pages/FormSoftwareProfile')]],
+	['/form/manual/', [() => import('@/pages/FormManual')]],
+	['/form/known-error/', [() => import('@/pages/FormKnownError')]],
+	['/user-management/profile/', [() => import('@/pages/UserManagementProfile')]]
 ]
 
 /**
- * Precarga en segundo plano los chunks de ruta y layout correspondientes a una ruta
- * cuando el usuario sitúa el cursor o enfoca un enlace de navegación.
+ * Precarga en segundo plano el chunk de página correspondiente cuando el usuario
+ * sitúa el cursor, enfoca o presiona un enlace de navegación.
  */
 export function prefetchRoute(rawPath: string): void {
 	if (typeof window === 'undefined' || !rawPath) return

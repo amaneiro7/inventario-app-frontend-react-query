@@ -1,6 +1,6 @@
-import { memo, useEffect, useMemo, useRef, useState } from 'react'
+import { type MouseEvent, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { ChevronDown, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
+import { ChevronDown, Loader2, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
 import {
 	canAccessNavItem,
 	findActiveGlpiGroupId,
@@ -11,6 +11,8 @@ import {
 import { prefetchRoute } from '@/app/providers/routes/routePrefetch'
 import { usePermissionCheck } from '@/features/auth/hook/usePermissionCheck'
 import { titleLogo } from '@/shared/config'
+import { useNavigationProgressStore } from '@/shared/lib/navigation/useNavigationProgressStore'
+import { useTransitionNavigate } from '@/shared/lib/navigation/useTransitionNavigate'
 import { cn } from '@/shared/lib/utils'
 import { Icon } from '@/shared/ui/icon/Icon'
 import { LazyWhiteLogoImage } from '@/shared/ui/Images/LazyWhiteLogoImage'
@@ -21,6 +23,16 @@ interface SidebarProps {
 	mobileOpen: boolean
 	onToggleCollapse: () => void
 	onCloseMobile: () => void
+}
+
+function isModifiedClick(event: MouseEvent<HTMLAnchorElement>): boolean {
+	return (
+		event.metaKey ||
+		event.ctrlKey ||
+		event.shiftKey ||
+		event.altKey ||
+		event.button !== 0
+	)
 }
 
 function SidebarContent({
@@ -35,6 +47,8 @@ function SidebarContent({
 	onCloseMobile: () => void
 }) {
 	const location = useLocation()
+	const { navigateWithFeedback } = useTransitionNavigate()
+	const pendingPath = useNavigationProgressStore(state => state.pendingPath)
 	const { hasPermission, allowedCategoryIds } = usePermissionCheck()
 
 	const visibleGroups = useMemo(() => {
@@ -75,25 +89,42 @@ function SidebarContent({
 		setToggledGroups(prev => ({ ...prev, [groupId]: !currentlyExpanded }))
 	}
 
+	const handleLinkClick = useCallback(
+		(event: MouseEvent<HTMLAnchorElement>, path: string) => {
+			if (isModifiedClick(event)) return
+			event.preventDefault()
+			if (isMobile) onCloseMobile()
+			navigateWithFeedback(path)
+		},
+		[isMobile, onCloseMobile, navigateWithFeedback]
+	)
+
 	const isHomeActive = isNavPathActive(location.pathname, glpiHomeItem.path)
+	const isHomePending = pendingPath === glpiHomeItem.path && !isHomeActive
 
 	const homeLink = (
 		<Link
 			to={glpiHomeItem.path}
 			aria-current={isHomeActive ? 'page' : undefined}
-			onClick={isMobile ? onCloseMobile : undefined}
+			onClick={event => handleLinkClick(event, glpiHomeItem.path)}
 			onMouseEnter={() => prefetchRoute(glpiHomeItem.path)}
 			onFocus={() => prefetchRoute(glpiHomeItem.path)}
+			onPointerDown={() => prefetchRoute(glpiHomeItem.path)}
 			className={cn(
 				'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
 				collapsed && !isMobile ? 'justify-center px-2' : '',
 				isHomeActive
 					? 'bg-sidebar-accent text-sidebar-accent-foreground border-naranja border-l-3'
-					: 'text-sidebar-foreground/85 hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground'
+					: isHomePending
+						? 'bg-sidebar-accent/80 text-white'
+						: 'text-sidebar-foreground/85 hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground'
 			)}
 		>
 			<Icon name="home" className="h-4 w-4 shrink-0" aria-hidden="true" />
 			{(!collapsed || isMobile) && <span className="truncate">{glpiHomeItem.title}</span>}
+			{(!collapsed || isMobile) && isHomePending && (
+				<Loader2 className="ml-auto h-3.5 w-3.5 shrink-0 animate-spin" aria-hidden="true" />
+			)}
 		</Link>
 	)
 
@@ -109,7 +140,8 @@ function SidebarContent({
 				{(!collapsed || isMobile) && (
 					<Link
 						to="/"
-						onClick={isMobile ? onCloseMobile : undefined}
+						onClick={event => handleLinkClick(event, '/')}
+						onPointerDown={() => prefetchRoute('/')}
 						className="flex min-w-0 items-center gap-2.5 rounded-md focus-visible:outline-none"
 						aria-label="Ir al inicio de Inventario"
 					>
@@ -238,24 +270,30 @@ function SidebarContent({
 												item.path,
 												item.exactMatch
 											)
+											const isItemPending = pendingPath === item.path && !active
 											return (
 												<li key={item.path}>
 													<Link
 														to={item.path}
 														title={item.desc}
 														aria-current={active ? 'page' : undefined}
-														onClick={
-															isMobile ? onCloseMobile : undefined
+														onClick={event =>
+															handleLinkClick(event, item.path)
 														}
 														onMouseEnter={() =>
 															prefetchRoute(item.path)
 														}
 														onFocus={() => prefetchRoute(item.path)}
+														onPointerDown={() =>
+															prefetchRoute(item.path)
+														}
 														className={cn(
 															'flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm transition-colors',
 															active
 																? 'bg-naranja font-medium text-white shadow-xs'
-																: 'text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-white'
+																: isItemPending
+																	? 'bg-sidebar-accent/80 text-white'
+																	: 'text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-white'
 														)}
 													>
 														{item.icon && (
@@ -268,6 +306,12 @@ function SidebarContent({
 														<span className="truncate">
 															{item.title}
 														</span>
+														{isItemPending && (
+															<Loader2
+																className="ml-auto h-3.5 w-3.5 shrink-0 animate-spin"
+																aria-hidden="true"
+															/>
+														)}
 													</Link>
 												</li>
 											)

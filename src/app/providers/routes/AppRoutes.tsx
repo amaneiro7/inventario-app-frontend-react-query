@@ -9,12 +9,11 @@ import { Loading } from '@/shared/ui/Loading'
 import UnauthorizedPage from '@/pages/403'
 import NotFound from '@/pages/404'
 import ErrorPage from '@/pages/500'
-
-const ListRoutes = lazy(() => import('./ListRoutes'))
-const FormRoutes = lazy(() => import('./FormRoutes'))
-const MonitoringRoutes = lazy(() => import('./MonitoringRoutes'))
-const DashboardRoutes = lazy(() => import('./DashboardRoutes'))
-const UserManagementRoutes = lazy(() => import('./UserManagementRoutes'))
+import ListRoutes from './ListRoutes'
+import FormRoutes from './FormRoutes'
+import MonitoringRoutes from './MonitoringRoutes'
+import DashboardRoutes from './DashboardRoutes'
+import UserManagementRoutes from './UserManagementRoutes'
 
 const Login = lazy(() => import('@/pages/Login'))
 const EmployeeSignature = lazy(() => import('@/pages/EmployeeSignature'))
@@ -149,11 +148,11 @@ export function AppRoutes(): JSX.Element {
 					>
 						<Route path="knowledge-base" element={suspended(KnowledgeBase)} />
 					</Route>
-					<Route path="list/*" element={suspended(ListRoutes)} />
-					<Route path="form/*" element={suspended(FormRoutes)} />
-					<Route path="monitoring/*" element={suspended(MonitoringRoutes)} />
-					<Route path="dashboard/*" element={suspended(DashboardRoutes)} />
-					<Route path="user-management/*" element={suspended(UserManagementRoutes)} />
+					<Route path="list/*" element={<ListRoutes />} />
+					<Route path="form/*" element={<FormRoutes />} />
+					<Route path="monitoring/*" element={<MonitoringRoutes />} />
+					<Route path="dashboard/*" element={<DashboardRoutes />} />
+					<Route path="user-management/*" element={<UserManagementRoutes />} />
 				</Route>
 				<Route path="*" element={<NotFound />} />
 			</Routes>

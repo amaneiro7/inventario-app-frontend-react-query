@@ -1,10 +1,9 @@
 import { lazy } from 'react'
 import { Route, Routes } from 'react-router-dom'
-import { suspended } from './suspendedComponent'
+import ListWrapper from '@/app/layouts/ListWrapper'
 import { ProtectedByPermissionRoute } from './ProtectedByPermissionRoute'
 import { PERMISSIONS } from '@/shared/config/permissions'
 
-const ListWrapper = lazy(() => import('@/app/layouts/ListWrapper'))
 const List = lazy(() => import('@/pages/List'))
 const ListComputer = lazy(() => import('@/pages/ListComputer'))
 const ListMonitor = lazy(() => import('@/pages/ListMonitor'))
@@ -23,7 +22,7 @@ const ListCatalogs = lazy(() => import('@/pages/ListCatalogs'))
 export default function ListRoutes() {
 	return (
 		<Routes>
-			<Route element={suspended(ListWrapper)}>
+			<Route element={<ListWrapper />}>
 				<Route index element={<List />} />
 				<Route
 					element={

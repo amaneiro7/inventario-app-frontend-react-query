@@ -11,7 +11,9 @@ const Layout = memo(() => {
 	return (
 		<Suspense fallback={<Loading />}>
 			<PrivateLayout>
-				<Outlet />
+				<Suspense fallback={<Loading />}>
+					<Outlet />
+				</Suspense>
 			</PrivateLayout>
 		</Suspense>
 	)
