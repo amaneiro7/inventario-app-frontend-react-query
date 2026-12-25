@@ -50,6 +50,10 @@ import { TablePageWrapper } from '@/shared/ui/Table/TablePageWrapper'
 import { TableRow } from '@/shared/ui/Table/TableRow'
 import Typography from '@/shared/ui/Typography'
 import { KbScopeAssociationsField } from './KbScopeAssociationsField'
+import {
+	ROLE_USER_GUIDE_TEMPLATES,
+	type RoleUserGuideTemplate
+} from '../model/roleUserGuideTemplates'
 
 interface ManualsPanelProps {
 	canCreate: boolean
@@ -573,6 +577,36 @@ export function ManualsPanel({
 				onSubmit={handleFormSubmit}
 				onClose={closeFormModal}
 			>
+				{!formValues.id && (
+					<div className="border-border/70 bg-muted/30 space-y-2 rounded-xl border p-3">
+						<p className="text-foreground text-xs font-semibold">
+							Plantillas rápidas de Guía de Usuario
+						</p>
+						<div className="flex flex-wrap gap-2">
+							{ROLE_USER_GUIDE_TEMPLATES.map((template: RoleUserGuideTemplate) => (
+								<Button
+									key={template.id}
+									type="button"
+									color="blanco"
+									size="content"
+									buttonSize="small"
+									text={template.roleLabel}
+									onClick={() =>
+										setFormValues(prev => ({
+											...prev,
+											title: template.title,
+											summary: template.summary,
+											manualType: 'USER_GUIDE',
+											format: 'MARKDOWN',
+											content: template.content
+										}))
+									}
+								/>
+							))}
+						</div>
+					</div>
+				)}
+
 				<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 					<CompactInput
 						label="Título *"
