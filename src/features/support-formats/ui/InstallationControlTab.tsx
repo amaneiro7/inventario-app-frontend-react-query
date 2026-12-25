@@ -1,10 +1,9 @@
 import { lazy, Suspense } from 'react'
 import { InstallationControlFields } from '@/features/delivery-act/ui/InstallationControlFields'
 import { Alert, AlertDescription } from '@/shared/ui/Alert'
-import Button from '@/shared/ui/Button'
-import { Icon } from '@/shared/ui/icon/Icon'
 import { InputFallback } from '@/shared/ui/Loading/InputFallback'
 import { useInstallationControlTab } from '../model/useInstallationControlTab'
+import { SupportFormatActions } from './SupportFormatActions'
 
 const EmployeeCombobox = lazy(() =>
 	import('@/entities/employee/employee/infra/ui/EmployeeComboBox').then(m => ({
@@ -41,7 +40,6 @@ export function InstallationControlTab() {
 								isLoading={isFetchingEmployee}
 								handleChange={handleSelectEmployee}
 							/>
-
 						</Suspense>
 						{fetchError && (
 							<Alert variant="destructive" className="mt-2 py-2">
@@ -49,26 +47,11 @@ export function InstallationControlTab() {
 							</Alert>
 						)}
 					</div>
-					<div className="mb-5.5 flex flex-wrap gap-2">
-						<Button
-							type="button"
-							text="Limpiar"
-							color="outline"
-							size="content"
-							buttonSize="medium"
-							onClick={handleReset}
-							icon={<Icon name='rotateCcw' className="h-3.5 w-3.5" aria-hidden="true" />}
-						/>
-						<Button
-							type="button"
-							text="Imprimir / Guardar PDF"
-							color="primary"
-							size="content"
-							buttonSize="medium"
-							onClick={handlePrint}
-							icon={<Icon name='printer' className="h-4 w-4" aria-hidden="true" />}
-						/>
-					</div>
+					<SupportFormatActions
+						onReset={handleReset}
+						onPrint={handlePrint}
+						className="mb-5.5"
+					/>
 				</div>
 			</section>
 

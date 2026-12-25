@@ -1,13 +1,9 @@
-import { DeviceCombobox } from '@/entities/devices/devices/infra/ui/DeviceComboBox'
-import { Alert, AlertDescription } from '@/shared/ui/Alert'
-import Button, { IconButton } from '@/shared/ui/Button'
-import { Icon } from '@/shared/ui/icon/Icon'
-import {
-	CompactInput,
-	CompactTextarea,
-	compactFieldControlClass
-} from '@/shared/ui/Input/CompactField'
+import { CompactInput, CompactTextarea } from '@/shared/ui/Input/CompactField'
 import { useAssetTransferTab } from '../model/useAssetTransferTab'
+import { CostCenterCard, ResponsibleCard } from './AssetTransferCards'
+import { AssetTransferItemsSection } from './AssetTransferItemsSection'
+import { SupportFormatActions } from './SupportFormatActions'
+import { SupportFormatSection } from './SupportFormatSection'
 
 export function AssetTransferTab() {
 	const {
@@ -25,7 +21,6 @@ export function AssetTransferTab() {
 		handlePrint
 	} = useAssetTransferTab()
 
-
 	return (
 		<div className="border-border bg-card text-card-foreground space-y-5 rounded-xl border p-5 shadow-xs">
 			<section className="border-border bg-surface-subtle flex flex-wrap items-end justify-between gap-3 rounded-lg border p-4">
@@ -37,88 +32,28 @@ export function AssetTransferTab() {
 						onChange={value => setFormData(prev => ({ ...prev, fecha: value }))}
 					/>
 				</div>
-				<div className="flex flex-wrap gap-2">
-					<Button
-						type="button"
-						text="Limpiar"
-						color="outline"
-						size="content"
-						buttonSize="medium"
-						onClick={handleReset}
-						icon={<Icon name="rotateCcw" className="h-3.5 w-3.5" aria-hidden="true" />}
-					/>
-					<Button
-						type="button"
-						text="Imprimir / Guardar PDF"
-						color="primary"
-						size="content"
-						buttonSize="medium"
-						onClick={handlePrint}
-						icon={<Icon name='printer' className="h-4 w-4" aria-hidden="true" />}
-					/>
-				</div>
+				<SupportFormatActions onReset={handleReset} onPrint={handlePrint} />
 			</section>
 
 			<div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-				<section className="border-border bg-surface-subtle space-y-3 rounded-lg border p-3.5">
-					<h2 className="text-azul dark:text-azul-300 text-xs font-bold uppercase">
-						Centro de Costo que Envía el Activo
-					</h2>
-					<div className="grid grid-cols-1 gap-2.5 sm:grid-cols-[1fr_2fr]">
-						<CompactInput
-							label="Código"
-							value={formData.centroCostoEnvia.codigo}
-							placeholder="Ej. Soporte Técnico"
-							onChange={value =>
-								setFormData(prev => ({
-									...prev,
-									centroCostoEnvia: { ...prev.centroCostoEnvia, codigo: value }
-								}))
-							}
-						/>
-						<CompactInput
-							label="Nombre"
-							value={formData.centroCostoEnvia.nombre}
-							onChange={value =>
-								setFormData(prev => ({
-									...prev,
-									centroCostoEnvia: { ...prev.centroCostoEnvia, nombre: value }
-								}))
-							}
-						/>
-					</div>
-				</section>
-
-				<section className="border-border bg-surface-subtle space-y-3 rounded-lg border p-3.5">
-					<h2 className="text-azul dark:text-azul-300 text-xs font-bold uppercase">
-						Centro de Costo que Recibe el Activo
-					</h2>
-					<div className="grid grid-cols-1 gap-2.5 sm:grid-cols-[1fr_2fr]">
-						<CompactInput
-							label="Código"
-							value={formData.centroCostoRecibe.codigo}
-							onChange={value =>
-								setFormData(prev => ({
-									...prev,
-									centroCostoRecibe: { ...prev.centroCostoRecibe, codigo: value }
-								}))
-							}
-						/>
-						<CompactInput
-							label="Nombre"
-							value={formData.centroCostoRecibe.nombre}
-							onChange={value =>
-								setFormData(prev => ({
-									...prev,
-									centroCostoRecibe: { ...prev.centroCostoRecibe, nombre: value }
-								}))
-							}
-						/>
-					</div>
-				</section>
+				<CostCenterCard
+					title="Centro de Costo que Envía el Activo"
+					value={formData.centroCostoEnvia}
+					codePlaceholder="Ej. Soporte Técnico"
+					onChange={centroCostoEnvia =>
+						setFormData(prev => ({ ...prev, centroCostoEnvia }))
+					}
+				/>
+				<CostCenterCard
+					title="Centro de Costo que Recibe el Activo"
+					value={formData.centroCostoRecibe}
+					onChange={centroCostoRecibe =>
+						setFormData(prev => ({ ...prev, centroCostoRecibe }))
+					}
+				/>
 			</div>
 
-			<section className="border-border bg-surface-subtle rounded-lg border p-3.5">
+			<SupportFormatSection>
 				<CompactTextarea
 					label="Observaciones del Traslado (motivo detallado)"
 					labelClassName="text-azul dark:text-azul-300 font-bold uppercase"
@@ -132,12 +67,9 @@ export function AssetTransferTab() {
 						}))
 					}
 				/>
-			</section>
+			</SupportFormatSection>
 
-			<section className="border-border bg-surface-subtle space-y-3 rounded-lg border p-3.5">
-				<h2 className="text-azul dark:text-azul-300 text-xs font-bold uppercase">
-					Datos de la Empresa de Transporte (Opcional)
-				</h2>
+			<SupportFormatSection title="Datos de la Empresa de Transporte (Opcional)">
 				<div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
 					<CompactInput
 						label="Nº C.I. Responsable"
@@ -192,207 +124,42 @@ export function AssetTransferTab() {
 						}
 					/>
 				</div>
-			</section>
+			</SupportFormatSection>
 
-			<section className="border-border bg-surface-subtle space-y-3 rounded-lg border p-3.5">
-				<div className="flex flex-wrap items-end justify-between gap-3">
-					<div className="min-w-64 flex-1">
-						<DeviceCombobox
-							name="transferDeviceId"
-							value={selectedDeviceId}
-							handleChange={(_name, value) =>
-								setSelectedDeviceId(String(value ?? ''))
-							}
-						/>
-					</div>
-					<div className="mb-5.5 flex flex-wrap gap-2">
-						<Button
-							type="button"
-							text={isAddingDevice ? 'Cargando...' : 'Agregar del inventario'}
-							color="primary"
-							size="content"
-							buttonSize="medium"
-							disabled={!selectedDeviceId || isAddingDevice}
-							onClick={handleAddFromInventory}
-							icon={<Icon name='plus' className="h-3.5 w-3.5" aria-hidden="true" />}
-						/>
-						<Button
-							type="button"
-							text="Ítem manual"
-							color="blanco"
-							size="content"
-							buttonSize="medium"
-							onClick={handleAddManualItem}
-							icon={<Icon name='plus' className="h-3.5 w-3.5" aria-hidden="true" />}
-						/>
-					</div>
-				</div>
-				{fetchError && (
-					<Alert variant="destructive" className="py-2">
-						<AlertDescription className="text-xs">{fetchError}</AlertDescription>
-					</Alert>
-				)}
-
-				<div className="space-y-2">
-					{formData.items.length === 0 ? (
-						<p className="border-border bg-card text-muted-foreground rounded border border-dashed py-4 text-center text-xs">
-							Agrega equipos del inventario o ítems manuales (ej. &quot;3 teclados&quot;,
-							&quot;3 mouse&quot;). La planilla imprimirá las filas vacías restantes
-							automáticamente.
-						</p>
-					) : (
-						formData.items.map((item, idx) => (
-							<div
-								key={idx}
-								className="grid grid-cols-2 gap-2 sm:grid-cols-[0.9fr_1.4fr_1fr_1fr_1.1fr_auto]"
-							>
-								<input
-									type="text"
-									aria-label={`Nº Inventario ítem ${idx + 1}`}
-									placeholder="Nº Inventario"
-									value={item.numeroInventario}
-									onChange={event =>
-										handleItemChange(idx, 'numeroInventario', event.target.value)
-									}
-									className={compactFieldControlClass}
-								/>
-								<input
-									type="text"
-									aria-label={`Descripción ítem ${idx + 1}`}
-									placeholder="Descripción"
-									value={item.descripcion}
-									onChange={event =>
-										handleItemChange(idx, 'descripcion', event.target.value)
-									}
-									className={compactFieldControlClass}
-								/>
-								<input
-									type="text"
-									aria-label={`Marca ítem ${idx + 1}`}
-									placeholder="Marca"
-									value={item.marca}
-									onChange={event =>
-										handleItemChange(idx, 'marca', event.target.value)
-									}
-									className={compactFieldControlClass}
-								/>
-								<input
-									type="text"
-									aria-label={`Modelo ítem ${idx + 1}`}
-									placeholder="Modelo"
-									value={item.modelo}
-									onChange={event =>
-										handleItemChange(idx, 'modelo', event.target.value)
-									}
-									className={compactFieldControlClass}
-								/>
-								<input
-									type="text"
-									aria-label={`Serial ítem ${idx + 1}`}
-									placeholder="Serial"
-									value={item.serial}
-									onChange={event =>
-										handleItemChange(idx, 'serial', event.target.value)
-									}
-									className={compactFieldControlClass}
-								/>
-								<IconButton
-									label={`Eliminar ítem ${idx + 1}`}
-									color="blancoRed"
-									size="sm"
-									onClick={() => handleRemoveItem(idx)}
-									icon={<Icon name='trash' className="h-3.5 w-3.5" />}
-								/>
-							</div>
-						))
-					)}
-				</div>
-			</section>
+			<AssetTransferItemsSection
+				selectedDeviceId={selectedDeviceId}
+				isAddingDevice={isAddingDevice}
+				fetchError={fetchError}
+				items={formData.items}
+				onSelectDevice={setSelectedDeviceId}
+				onAddFromInventory={handleAddFromInventory}
+				onAddManualItem={handleAddManualItem}
+				onItemChange={handleItemChange}
+				onRemoveItem={handleRemoveItem}
+			/>
 
 			<section className="grid grid-cols-1 gap-4 md:grid-cols-3">
-				<div className="border-border bg-surface-subtle space-y-2 rounded-lg border p-3.5">
-					<h2 className="text-azul dark:text-azul-300 text-xs font-bold uppercase">
-						Responsable que Envía
-					</h2>
-					<CompactInput
-						label="Nombre"
-						value={formData.responsableEnvia.nombre}
-						onChange={value =>
-							setFormData(prev => ({
-								...prev,
-								responsableEnvia: { ...prev.responsableEnvia, nombre: value }
-							}))
-						}
-					/>
-					<CompactInput
-						label="Nº C.I."
-						value={formData.responsableEnvia.ci}
-						onChange={value =>
-							setFormData(prev => ({
-								...prev,
-								responsableEnvia: { ...prev.responsableEnvia, ci: value }
-							}))
-						}
-					/>
-				</div>
-
-				<div className="border-border bg-surface-subtle space-y-2 rounded-lg border p-3.5">
-					<h2 className="text-azul dark:text-azul-300 text-xs font-bold uppercase">
-						Responsable que Recibe
-					</h2>
-					<CompactInput
-						label="Nombre"
-						value={formData.responsableRecibe.nombre}
-						onChange={value =>
-							setFormData(prev => ({
-								...prev,
-								responsableRecibe: { ...prev.responsableRecibe, nombre: value }
-							}))
-						}
-					/>
-					<CompactInput
-						label="Nº C.I."
-						value={formData.responsableRecibe.ci}
-						onChange={value =>
-							setFormData(prev => ({
-								...prev,
-								responsableRecibe: { ...prev.responsableRecibe, ci: value }
-							}))
-						}
-					/>
-				</div>
-
-				<div className="border-border bg-surface-subtle space-y-2 rounded-lg border p-3.5">
-					<h2 className="text-azul dark:text-azul-300 text-xs font-bold uppercase">
-						Responsable del Transporte
-					</h2>
-					<CompactInput
-						label="Nombre"
-						value={formData.responsableTransporte.nombre}
-						onChange={value =>
-							setFormData(prev => ({
-								...prev,
-								responsableTransporte: {
-									...prev.responsableTransporte,
-									nombre: value
-								}
-							}))
-						}
-					/>
-					<CompactInput
-						label="Nº C.I."
-						value={formData.responsableTransporte.ci}
-						onChange={value =>
-							setFormData(prev => ({
-								...prev,
-								responsableTransporte: {
-									...prev.responsableTransporte,
-									ci: value
-								}
-							}))
-						}
-					/>
-				</div>
+				<ResponsibleCard
+					title="Responsable que Envía"
+					value={formData.responsableEnvia}
+					onChange={responsableEnvia =>
+						setFormData(prev => ({ ...prev, responsableEnvia }))
+					}
+				/>
+				<ResponsibleCard
+					title="Responsable que Recibe"
+					value={formData.responsableRecibe}
+					onChange={responsableRecibe =>
+						setFormData(prev => ({ ...prev, responsableRecibe }))
+					}
+				/>
+				<ResponsibleCard
+					title="Responsable del Transporte"
+					value={formData.responsableTransporte}
+					onChange={responsableTransporte =>
+						setFormData(prev => ({ ...prev, responsableTransporte }))
+					}
+				/>
 			</section>
 		</div>
 	)
