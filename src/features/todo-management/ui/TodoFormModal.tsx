@@ -28,7 +28,8 @@ import {
 	filterUnidadesForTodoScope,
 	filterUsersForTodoScope
 } from '@/entities/todo/domain/todoScope'
-import { todoApi } from '@/entities/todo/infra/todoApi'
+import { TodoGetter } from '@/entities/todo/application/TodoUseCases'
+import { TodoHttpRepository } from '@/entities/todo/infra/service/TodoHttpRepository'
 import { useSaveTodoMutation } from '@/entities/todo/infra/useTodoQueries'
 import { useGetAllUser } from '@/entities/user/infra/hooks/useGetAlUser'
 import { usePermissionCheck } from '@/features/auth/hook/usePermissionCheck'
@@ -196,7 +197,8 @@ export function TodoFormModal({
 		if (!formValues.id) return
 		setIsReloadingConflict(true)
 		try {
-			const fresh = await todoApi.getTodoById(formValues.id)
+			const getter = new TodoGetter(new TodoHttpRepository())
+			const fresh = await getter.execute(formValues.id)
 			setFormValues(mapTodoDtoToForm(fresh))
 			setFormError(null)
 			setHasConflict(false)

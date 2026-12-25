@@ -1,4 +1,9 @@
 import { type BadgeProps } from '@/shared/ui/Badge'
+import { Todo, validateTodoVisibilityRules } from './entity/Todo'
+import { TodoBulkBatch } from './entity/TodoBulkBatch'
+import { TodoBatchName } from './value-object/TodoBatchName'
+import { TodoBulkDeviceIds } from './value-object/TodoBulkDeviceIds'
+import { TodoTitle } from './value-object/TodoTitle'
 
 export const TODO_STATUSES = [
 	'pendiente',
@@ -273,59 +278,22 @@ export function parseChecklistLines(rawText: string): string[] {
 }
 
 export function validateTodoForm(values: TodoFormValues): string | null {
-	if (values.title.trim().length < 3) {
-		return 'El título de la tarea debe tener al menos 3 caracteres.'
+	if (!TodoTitle.isValid(values.title)) {
+		return TodoTitle.invalidMessage()
 	}
-	if (values.visibility === 'equipo' && !values.unidadId) {
-		return 'Las tareas de equipo requieren seleccionar una unidad.'
-	}
-	if (values.visibility === 'asignada' && !values.assignedTo) {
-		return 'Las tareas asignadas requieren seleccionar un usuario responsable.'
-	}
-	return null
+	return validateTodoVisibilityRules({
+		visibility: values.visibility,
+		unidadId: values.unidadId,
+		assignedTo: values.assignedTo
+	})
 }
 
 export function buildCreateTodoPayload(values: TodoFormValues): CreateTodoPayload {
-	const isPrivate = values.visibility === 'privada'
-	const description = values.description.trim()
-	const checklistItems = parseChecklistLines(values.checklistItemsText)
-
-	return {
-		title: values.title.trim(),
-		description: description ? description : null,
-		parentId: values.parentId || null,
-		status: values.status,
-		visibility: values.visibility,
-		priority: values.priority,
-		dueDate: values.dueDate ? values.dueDate : null,
-		unidadId: isPrivate ? null : values.unidadId || null,
-		assignedTo: isPrivate ? null : values.assignedTo || null,
-		deviceId: values.deviceId || null,
-		locationId: values.locationId || null,
-		employeeId: values.employeeId || null,
-		...(checklistItems.length > 0 ? { checklistItems } : {})
-	}
+	return Todo.create(values).toCreatePayload()
 }
 
 export function buildUpdateTodoPayload(values: TodoFormValues): UpdateTodoPayload {
-	const isPrivate = values.visibility === 'privada'
-	const description = values.description.trim()
-
-	return {
-		title: values.title.trim(),
-		description: description ? description : null,
-		parentId: values.parentId || null,
-		status: values.status,
-		visibility: values.visibility,
-		priority: values.priority,
-		dueDate: values.dueDate ? values.dueDate : null,
-		unidadId: isPrivate ? null : values.unidadId || null,
-		assignedTo: isPrivate ? null : values.assignedTo || null,
-		deviceId: values.deviceId || null,
-		locationId: values.locationId || null,
-		employeeId: values.employeeId || null,
-		version: values.version
-	}
+	return Todo.create(values).toUpdatePayload()
 }
 
 export function mapTodoDtoToForm(todo: TodoDto): TodoFormValues {
@@ -349,8 +317,8 @@ export function mapTodoDtoToForm(todo: TodoDto): TodoFormValues {
 }
 
 export function validateBulkTodoForm(values: BulkTodoFormValues): string | null {
-	if (values.batchName.trim().length < 3) {
-		return 'El nombre del lote debe tener al menos 3 caracteres.'
+	if (!TodoBatchName.isValid(values.batchName)) {
+		return TodoBatchName.invalidMessage()
 	}
 	if (values.visibility === 'equipo' && !values.unidadId) {
 		return 'Los lotes con visibilidad de equipo requieren seleccionar una unidad.'
@@ -362,60 +330,20 @@ export function validateBulkTodoForm(values: BulkTodoFormValues): string | null 
 		if (values.titleTemplate.trim().length < 3) {
 			return 'La plantilla de título debe tener al menos 3 caracteres.'
 		}
-		if (values.deviceIds.length === 0) {
-			return 'Selecciona al menos un equipo para generar las tareas.'
-		}
-		if (new Set(values.deviceIds).size > MAX_TODO_BULK_ITEMS) {
-			return `Solo puedes generar un máximo de ${MAX_TODO_BULK_ITEMS} tareas por lote.`
-		}
-	} else if (!values.file) {
+		return TodoBulkDeviceIds.validate(values.deviceIds)
+	}
+	if (!values.file) {
 		return 'Adjunta un archivo Excel (.xlsx) para procesar el lote.'
 	}
 	return null
 }
 
 export function buildBulkJsonPayload(values: BulkTodoFormValues): BulkTodoJsonPayload {
-	const checklistItems = parseChecklistLines(values.checklistItemsText)
-	return {
-		batchName: values.batchName.trim(),
-		batchDescription: values.batchDescription.trim() || undefined,
-		visibility: values.visibility,
-		priority: values.priority,
-		dueDate: values.dueDate || undefined,
-		unidadId: values.visibility === 'equipo' ? values.unidadId || undefined : values.unidadId || undefined,
-		assignedTo: values.visibility === 'asignada' ? values.assignedTo || undefined : undefined,
-		titleTemplate: values.titleTemplate.trim(),
-		descriptionTemplate: values.descriptionTemplate.trim() || undefined,
-		deviceIds: Array.from(new Set(values.deviceIds)),
-		...(checklistItems.length > 0 ? { checklistItems } : {})
-	}
+	return TodoBulkBatch.create(values).toJsonPayload()
 }
 
 export function buildBulkExcelFormData(values: BulkTodoFormValues): FormData {
-	const formData = new FormData()
-	formData.append('batchName', values.batchName.trim())
-	if (values.batchDescription.trim()) {
-		formData.append('batchDescription', values.batchDescription.trim())
-	}
-	formData.append('visibility', values.visibility)
-	formData.append('priority', values.priority)
-	if (values.dueDate) {
-		formData.append('dueDate', values.dueDate)
-	}
-	if (values.unidadId) {
-		formData.append('unidadId', values.unidadId)
-	}
-	if (values.visibility === 'asignada' && values.assignedTo) {
-		formData.append('assignedTo', values.assignedTo)
-	}
-	const checklistItems = parseChecklistLines(values.checklistItemsText)
-	if (checklistItems.length > 0) {
-		formData.append('checklistItems', JSON.stringify(checklistItems))
-	}
-	if (values.file) {
-		formData.append('file', values.file)
-	}
-	return formData
+	return TodoBulkBatch.create(values).toExcelFormData()
 }
 
 export function resolveTodoUserLabel(
