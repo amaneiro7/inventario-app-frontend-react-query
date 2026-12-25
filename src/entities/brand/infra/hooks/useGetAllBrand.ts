@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { BrandGetAllService } from '@/entities/brand/infra/service/brandGetAll.service'
+import { BrandHttpRepository } from '@/entities/brand/infra/service/BrandHttpRepository'
 import { BrandGetByCriteria } from '../../application/BrandGetByCriteria'
 import { type BrandFilters } from '../../application/createBrandQueryParams'
 
@@ -17,7 +17,7 @@ import { type BrandFilters } from '../../application/createBrandQueryParams'
  * @property {import('@/entities/shared/domain/methods/Response').Response<import('../domain/dto/Brand.dto').BrandDto> | undefined} data - Los datos de las marcas obtenidos de la consulta.
  */
 export const useGetAllBrands = (query: BrandFilters) => {
-	const repository = useMemo(() => new BrandGetAllService(), [])
+	const repository = useMemo(() => new BrandHttpRepository(), [])
 	const getAll = useMemo(() => new BrandGetByCriteria(repository), [repository])
 	const { isLoading, isFetching, refetch, isError, data } = useQuery({
 		queryKey: ['brands', query],

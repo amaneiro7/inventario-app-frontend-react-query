@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useFormRoutingContext } from '@/shared/lib/hooks/useFormRoutingContext'
 import { BrandGetter } from '@/entities/brand/application/BrandGetter'
-import { BrandGetService } from '@/entities/brand/infra/service/brandGet.service'
+import { BrandHttpRepository } from '@/entities/brand/infra/service/BrandHttpRepository'
 import { mapBrandToState } from '../../lib/mapBrandToState'
 import { NotFoundError } from '@/entities/shared/domain/errors/NotFoundError'
 import { type FormMode } from '@/shared/lib/hooks/useGetFormMode'
@@ -10,7 +10,7 @@ import { type DefaultBrand } from '../reducers/brandFormReducer'
 import { type AxiosError } from 'axios'
 
 // Instancias de los servicios y el getter fuera del componente para evitar recreaciones innecesarias.
-const repository = new BrandGetService()
+const repository = new BrandHttpRepository()
 const get = new BrandGetter(repository)
 
 /**

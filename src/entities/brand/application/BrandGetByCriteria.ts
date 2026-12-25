@@ -1,6 +1,6 @@
 import { BrandGetAll } from './BrandGetAll'
 import { type BrandFilters, createBrandParams } from './createBrandQueryParams'
-import { type BrandGetAllRepository } from '../domain/repository/BrandGetAllRepository'
+import { type BrandRepository } from '../domain/repository/BrandRepository'
 
 /**
  * `BrandGetByCriteria`
@@ -31,9 +31,9 @@ export class BrandGetByCriteria {
 
 	/**
 	 * Crea una instancia de `BrandGetByCriteria`.
-	 * @param {BrandGetAllRepository} repository - El repositorio para obtener todas las marcas.
+	 * @param {BrandRepository} repository - El repositorio consolidado de marcas.
 	 */
-	constructor(private readonly repository: BrandGetAllRepository) {
+	constructor(private readonly repository: BrandRepository) {
 		this.getAll = new BrandGetAll(this.repository)
 	}
 

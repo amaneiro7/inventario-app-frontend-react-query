@@ -32,7 +32,9 @@ export default function FormBrand() {
 		handleChange,
 		handleSubmit,
 		discardChanges,
-		submitError
+		submitError,
+		isConflictError,
+		reloadAfterConflict
 	} = useCreateBrand()
 	const hasUpdatePermission = useHasPermission(PERMISSIONS.BRANDS.UPDATE)
 
@@ -58,6 +60,14 @@ export default function FormBrand() {
 					canEdit={canEdit}
 					isSubmitting={isSubmitting}
 					submitError={submitError}
+					submitErrorActionLabel={isConflictError ? 'Recargar datos' : undefined}
+					onSubmitErrorAction={
+						isConflictError
+							? () => {
+									void reloadAfterConflict()
+								}
+							: undefined
+					}
 					isDirty={hasChanges}
 					isLoading={isLoading}
 					lastUpdated={formData?.updatedAt}
