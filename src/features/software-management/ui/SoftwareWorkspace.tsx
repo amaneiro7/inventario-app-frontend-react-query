@@ -237,6 +237,7 @@ export function SoftwareWorkspace() {
 									canCreate={hasPermission(PERMISSIONS.SOFTWARE_PROFILES.CREATE)}
 									canUpdate={hasPermission(PERMISSIONS.SOFTWARE_PROFILES.UPDATE)}
 									canDelete={hasPermission(PERMISSIONS.SOFTWARE_PROFILES.DELETE)}
+									canApply={hasPermission(PERMISSIONS.SOFTWARE_PROFILES.APPLY)}
 								/>
 							)}
 						</TabsContent>

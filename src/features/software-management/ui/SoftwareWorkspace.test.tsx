@@ -131,6 +131,7 @@ vi.mock('@/entities/software/infra/useSoftwareQueries', () => ({
 	useDeleteLicenseMutation: () => ({ mutateAsync: mockDeleteLicense, isPending: false }),
 	useAssignSoftwareMutation: () => ({ mutateAsync: mockAssignSoftware, isPending: false }),
 	useUnassignSoftwareMutation: () => ({ mutateAsync: mockUnassignSoftware, isPending: false }),
+	useApplySoftwareProfileMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
 	useSoftwareProfilesList: () => ({
 		data: {
 			data: [
