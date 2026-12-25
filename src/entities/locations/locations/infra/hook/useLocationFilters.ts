@@ -14,7 +14,6 @@ export function useLocationFilter() {
 			'regionId',
 			'orderBy',
 			'orderType',
-			'name',
 			'agencyClassification',
 			'typeOfSiteId',
 			'locationStatusId',

@@ -1,7 +1,9 @@
 import { Link, useParams } from 'react-router-dom'
+import { ExternalLink, MapPin } from 'lucide-react'
 import { useGetAllDevicesInputSearch } from '@/entities/devices/devices/infra/hook/useGetAllDevicesInputSearch'
 import { useGetAllEmployees } from '@/entities/employee/employee/infra/hook/useGetAllEmployee'
 import { useGetLocation } from '@/entities/locations/locations/infra/hook/useGetLocation'
+import { buildGoogleMapsUrl } from '@/entities/locations/site/lib/buildGoogleMapsUrl'
 import { usePermissionCheck } from '@/features/auth/hook/usePermissionCheck'
 import {
 	buildDetailPath,
@@ -42,6 +44,7 @@ export default function LocationDetail() {
 	const displayTitle = location?.name ?? 'Detalle de Ubicación'
 	const locationDevices = devicesResponse?.data ?? []
 	const locationEmployees = employeesResponse?.data ?? []
+	const mapsLink = buildGoogleMapsUrl(location?.site)
 
 	return (
 		<EntityDetailShell
@@ -99,14 +102,35 @@ export default function LocationDetail() {
 			editPath={location ? `/form/location/edit/${location.id}` : undefined}
 			canEdit={canEdit}
 			extraActions={
-				canReadMonitoring ? (
-					<LinkAsButton
-						to="/monitoring/location"
-						text="Monitoreo"
-						color="blanco"
-						buttonSize="medium"
-						icon={<Icon name="activity" aria-hidden="true" className="h-4 w-4" />}
-					/>
+				mapsLink || canReadMonitoring ? (
+					<div className="flex flex-wrap items-center gap-2">
+						{mapsLink && (
+							<a
+								href={mapsLink.url}
+								target="_blank"
+								rel="noopener noreferrer"
+								title={
+									mapsLink.mode === 'coordinates'
+										? 'Abrir ubicación exacta en Google Maps'
+										: 'Buscar dirección en Google Maps'
+								}
+								className="border-azul-200 bg-card text-azul hover:bg-azul dark:hover:bg-azul-700 dark:text-azul-300 inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium shadow-xs transition-colors hover:text-white dark:border-slate-700"
+							>
+								<MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+								<span>Google Maps</span>
+								<ExternalLink className="h-3 w-3" aria-hidden="true" />
+							</a>
+						)}
+						{canReadMonitoring && (
+							<LinkAsButton
+								to="/monitoring/location"
+								text="Monitoreo"
+								color="blanco"
+								buttonSize="medium"
+								icon={<Icon name="activity" aria-hidden="true" className="h-4 w-4" />}
+							/>
+						)}
+					</div>
 				) : undefined
 			}
 			notFoundTitle="Ubicación no encontrada"
@@ -139,6 +163,31 @@ export default function LocationDetail() {
 							/>
 						</div>
 						<DetailItem label="Dirección" value={location.site?.address} />
+						{mapsLink?.mode === 'coordinates' && mapsLink.coordinatesLabel && (
+							<DetailItem
+								label="Coordenadas"
+								classNameText="font-mono"
+								value={mapsLink.coordinatesLabel}
+							/>
+						)}
+						{mapsLink && (
+							<div className="pt-2">
+								<a
+									href={mapsLink.url}
+									target="_blank"
+									rel="noopener noreferrer"
+									className="text-azul dark:text-azul-300 inline-flex items-center gap-1.5 text-xs font-semibold hover:underline"
+								>
+									<MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+									<span>
+										{mapsLink.mode === 'coordinates'
+											? 'Abrir ubicación exacta en Google Maps'
+											: 'Buscar dirección en Google Maps'}
+									</span>
+									<ExternalLink className="h-3 w-3" aria-hidden="true" />
+								</a>
+							</div>
+						)}
 						</CardDetail>
 					</div>
 

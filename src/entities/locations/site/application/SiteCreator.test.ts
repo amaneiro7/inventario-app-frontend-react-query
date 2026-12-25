@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { ConflictError } from '@/entities/shared/domain/errors/ConflictError'
 import { ForbiddenError } from '@/entities/shared/domain/errors/ForbiddenError'
+import { InvalidArgumentError } from '@/entities/shared/domain/value-objects/InvalidArgumentError'
 import { type SiteRepository } from '../domain/repository/SiteRepository'
 import { SiteCreator } from './SiteCreator'
 
@@ -33,6 +34,53 @@ describe('SiteCreator', () => {
 
 		await creator.create({ ...baseParams, id: VALID_ID })
 		expect(repository.update).toHaveBeenCalledWith(expect.objectContaining({ id: VALID_ID }))
+	})
+
+	it('envía latitude y longitude como números cuando se especifican y rechaza fuera de rango', async () => {
+		const repository = createMockRepository()
+		const creator = new SiteCreator(repository)
+
+		await creator.create({
+			...baseParams,
+			latitude: '10.491016',
+			longitude: '-66.854120'
+		})
+
+		expect(repository.save).toHaveBeenCalledWith({
+			payload: expect.objectContaining({
+				latitude: 10.491016,
+				longitude: -66.85412
+			})
+		})
+
+		await expect(
+			creator.create({ ...baseParams, latitude: 95, longitude: -66.8 })
+		).rejects.toBeInstanceOf(InvalidArgumentError)
+
+		await expect(
+			creator.create({ ...baseParams, latitude: 10.4, longitude: -200 })
+		).rejects.toBeInstanceOf(InvalidArgumentError)
+	})
+
+	it('exige enviar latitud y longitud en pareja y permite limpiar ambas', async () => {
+		const repository = createMockRepository()
+		const creator = new SiteCreator(repository)
+
+		await expect(
+			creator.create({ ...baseParams, latitude: '10.491016', longitude: '' })
+		).rejects.toBeInstanceOf(InvalidArgumentError)
+
+		await expect(
+			creator.create({ ...baseParams, latitude: '', longitude: '-66.854120' })
+		).rejects.toBeInstanceOf(InvalidArgumentError)
+
+		await creator.create({ ...baseParams, latitude: '', longitude: '' })
+		expect(repository.save).toHaveBeenCalledWith({
+			payload: expect.objectContaining({
+				latitude: null,
+				longitude: null
+			})
+		})
 	})
 
 	it('preserva ConflictError y ForbiddenError sin envolverlos', async () => {

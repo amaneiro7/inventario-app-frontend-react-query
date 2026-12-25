@@ -8,5 +8,7 @@ export const mapSiteToState = (data: SiteDto): DefaultSite => ({
 	cityId: data.cityId,
 	stateId: data.city?.stateId,
 	regionId: data.city?.state?.regionId,
+	latitude: data.latitude != null ? String(data.latitude) : '',
+	longitude: data.longitude != null ? String(data.longitude) : '',
 	updatedAt: data?.updatedAt
 })

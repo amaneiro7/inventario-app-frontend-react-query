@@ -10,12 +10,16 @@ export interface Site {
 	name: Primitives<SiteName>
 	cityId: Primitives<CityId>
 	address: Primitives<SiteAddress>
+	latitude?: number | null
+	longitude?: number | null
 }
 
 export type SitePrimitives = Omit<Site, 'id'>
 
-export type SiteParams = SitePrimitives & {
+export type SiteParams = Omit<SitePrimitives, 'latitude' | 'longitude'> & {
 	id?: Primitives<SiteId> | undefined
+	latitude?: number | string | null
+	longitude?: number | string | null
 }
 
 export type SiteDto = Site & {
