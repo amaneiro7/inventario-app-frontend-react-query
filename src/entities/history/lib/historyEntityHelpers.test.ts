@@ -150,5 +150,35 @@ describe('historyEntityHelpers', () => {
 		expect(profileSummary.typeLabel).toBe('Perfil de Software')
 		expect(profileSummary.editUrl).toBe('/form/software-profile/edit/prof-2')
 		expect(profileSummary.detailUrl).toBe('/software?tab=profiles')
+
+		const manualSummary = resolveHistoryEntitySummary(
+			makeHistory({
+				entityType: 'MANUAL',
+				entityId: 'man-7',
+				targetEntity: {
+					id: 'man-7',
+					entityType: 'MANUAL',
+					label: 'Manual VPN',
+					exists: true
+				}
+			})
+		)
+		expect(manualSummary.editUrl).toBe('/form/manual/edit/man-7')
+		expect(manualSummary.detailUrl).toBe('/knowledge-base?tab=manuals')
+
+		const knownErrorSummary = resolveHistoryEntitySummary(
+			makeHistory({
+				entityType: 'KNOWN_ERROR',
+				entityId: 'ke-3',
+				targetEntity: {
+					id: 'ke-3',
+					entityType: 'KNOWN_ERROR',
+					label: 'ERR-VPN-01',
+					exists: true
+				}
+			})
+		)
+		expect(knownErrorSummary.editUrl).toBe('/form/known-error/edit/ke-3')
+		expect(knownErrorSummary.detailUrl).toBe('/knowledge-base?tab=known-errors')
 	})
 })

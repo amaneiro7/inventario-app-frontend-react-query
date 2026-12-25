@@ -86,12 +86,18 @@ vi.mock('@/entities/knowledgeBase/infra/useKnowledgeBaseQueries', () => ({
 		isPending: false
 	}),
 	useVerifyKnownErrorMutation: () => ({ mutateAsync: mockVerifyKnownError, isPending: false }),
-	useDeleteKnownErrorMutation: () => ({ mutateAsync: mockDeleteKnownError, isPending: false })
+	useDeleteKnownErrorMutation: () => ({ mutateAsync: mockDeleteKnownError, isPending: false }),
+	useDownloadManualPdfMutation: () => ({ mutateAsync: vi.fn(), isPending: false })
 }))
 
-function KbSearchProbe() {
-	const { search } = useLocation()
-	return <output data-testid="kb-search">{search}</output>
+function KbRouteProbe() {
+	const { pathname, search } = useLocation()
+	return (
+		<>
+			<output data-testid="kb-pathname">{pathname}</output>
+			<output data-testid="kb-search">{search}</output>
+		</>
+	)
 }
 
 describe('KnowledgeBaseWorkspace', () => {
@@ -190,7 +196,7 @@ describe('KnowledgeBaseWorkspace', () => {
 		render(
 			<MemoryRouter initialEntries={['/knowledge-base']}>
 				<KnowledgeBaseWorkspace />
-				<KbSearchProbe />
+				<KbRouteProbe />
 			</MemoryRouter>
 		)
 
@@ -225,5 +231,49 @@ describe('KnowledgeBaseWorkspace', () => {
 		expect(
 			screen.getByRole('heading', { name: 'Sin permisos para la Base de Conocimiento' })
 		).toBeInTheDocument()
+	})
+
+	it('navega a /form/manual/* y /form/known-error/* desde los paneles', async () => {
+		const user = userEvent.setup()
+
+		const { unmount } = render(
+			<MemoryRouter initialEntries={['/knowledge-base?tab=manuals']}>
+				<KnowledgeBaseWorkspace />
+				<KbRouteProbe />
+			</MemoryRouter>
+		)
+
+		await user.click(screen.getByRole('button', { name: 'Nuevo manual' }))
+		expect(screen.getByTestId('kb-pathname')).toHaveTextContent('/form/manual/add')
+		unmount()
+
+		const editManualRender = render(
+			<MemoryRouter initialEntries={['/knowledge-base?tab=manuals']}>
+				<KnowledgeBaseWorkspace />
+				<KbRouteProbe />
+			</MemoryRouter>
+		)
+		await user.click(screen.getByRole('button', { name: 'Editar Manual VPN Corporativa' }))
+		expect(screen.getByTestId('kb-pathname')).toHaveTextContent('/form/manual/edit/man-1')
+		editManualRender.unmount()
+
+		const addKeRender = render(
+			<MemoryRouter initialEntries={['/knowledge-base?tab=known-errors']}>
+				<KnowledgeBaseWorkspace />
+				<KbRouteProbe />
+			</MemoryRouter>
+		)
+		await user.click(screen.getByRole('button', { name: 'Nuevo error conocido' }))
+		expect(screen.getByTestId('kb-pathname')).toHaveTextContent('/form/known-error/add')
+		addKeRender.unmount()
+
+		render(
+			<MemoryRouter initialEntries={['/knowledge-base?tab=known-errors']}>
+				<KnowledgeBaseWorkspace />
+				<KbRouteProbe />
+			</MemoryRouter>
+		)
+		await user.click(screen.getByRole('button', { name: 'Editar ERR-VPN-01' }))
+		expect(screen.getByTestId('kb-pathname')).toHaveTextContent('/form/known-error/edit/ke-1')
 	})
 })

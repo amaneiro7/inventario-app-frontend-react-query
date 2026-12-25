@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
-	buildManualRequestBody,
 	hasManualPdf,
 	MANUAL_FORMAT_LABELS,
 	MANUAL_FORMATS,
@@ -10,32 +10,24 @@ import {
 	MANUAL_TYPE_LABELS,
 	MANUAL_TYPES,
 	type ManualDto,
-	type ManualFormat,
-	type ManualFormValues,
-	type ManualStatus,
-	type ManualType,
-	validateManualForm,
-	validateManualPublishRequirements
+	type ManualStatus
 } from '@/entities/knowledgeBase/domain/knowledgeBase.types'
-import { knowledgeBaseApi } from '@/entities/knowledgeBase/infra/knowledgeBaseApi'
 import {
 	useDeleteManualMutation,
+	useDownloadManualPdfMutation,
 	useManualsList,
-	usePublishManualMutation,
-	useSaveManualMutation
+	usePublishManualMutation
 } from '@/entities/knowledgeBase/infra/useKnowledgeBaseQueries'
 import { formatIsoDate } from '@/entities/software/domain/software.types'
-import { useAuthStore } from '@/features/auth/model/useAuthStore'
 import { SoftwareModalFrame } from '@/features/software-management/ui/SoftwareModalFrame'
 import { SoftwareSelectField } from '@/features/software-management/ui/SoftwareSelectField'
 import { useDebounce } from '@/shared/lib/hooks/useDebounce'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/Alert'
 import { Badge } from '@/shared/ui/Badge'
 import Button, { IconButton } from '@/shared/ui/Button'
-import { Checkbox } from '@/shared/ui/Checkbox'
 import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
 import { Icon } from '@/shared/ui/icon/Icon'
-import { CompactInput, CompactTextarea } from '@/shared/ui/Input/CompactField'
+import { CompactInput } from '@/shared/ui/Input/CompactField'
 import { ConfirmationModal } from '@/shared/ui/Modal/ConfirmationModal'
 import { Dialog, type ModalRef } from '@/shared/ui/Modal/Modal'
 import { PaginationBar } from '@/shared/ui/Pagination/PaginationBar'
@@ -49,11 +41,6 @@ import { TableHeader } from '@/shared/ui/Table/TableHeader'
 import { TablePageWrapper } from '@/shared/ui/Table/TablePageWrapper'
 import { TableRow } from '@/shared/ui/Table/TableRow'
 import Typography from '@/shared/ui/Typography'
-import { KbScopeAssociationsField } from './KbScopeAssociationsField'
-import {
-	ROLE_USER_GUIDE_TEMPLATES,
-	type RoleUserGuideTemplate
-} from '../model/roleUserGuideTemplates'
 
 interface ManualsPanelProps {
 	canCreate: boolean
@@ -61,25 +48,6 @@ interface ManualsPanelProps {
 	canPublish: boolean
 	canDelete: boolean
 	canDownload: boolean
-}
-
-const INITIAL_MANUAL_FORM: ManualFormValues = {
-	title: '',
-	slug: '',
-	summary: '',
-	manualType: 'USER_GUIDE',
-	format: 'MARKDOWN',
-	content: '',
-	documentVersion: '1.0',
-	status: 'DRAFT',
-	file: null,
-	removeFile: false,
-	hasExistingFile: false,
-	existingFileName: null,
-	categoryIds: [],
-	modelIds: [],
-	softwareIds: [],
-	operatingSystemFamilyIds: []
 }
 
 const TYPE_OPTIONS = MANUAL_TYPES.map(value => ({ value, label: MANUAL_TYPE_LABELS[value] }))
@@ -92,28 +60,6 @@ const STATUS_OPTIONS = MANUAL_STATUSES.map(value => ({
 	label: MANUAL_STATUS_LABELS[value]
 }))
 
-function toFormValues(item: ManualDto): ManualFormValues {
-	return {
-		id: item.id,
-		title: item.title,
-		slug: item.slug ?? '',
-		summary: item.summary ?? '',
-		manualType: item.manualType,
-		format: item.format,
-		content: item.content ?? '',
-		documentVersion: item.documentVersion || '1.0',
-		status: item.status,
-		file: null,
-		removeFile: false,
-		hasExistingFile: hasManualPdf(item),
-		existingFileName: item.fileName ?? null,
-		categoryIds: item.categoryIds ?? [],
-		modelIds: item.modelIds ?? [],
-		softwareIds: item.softwareIds ?? [],
-		operatingSystemFamilyIds: item.operatingSystemFamilyIds ?? []
-	}
-}
-
 export function ManualsPanel({
 	canCreate,
 	canUpdate,
@@ -121,6 +67,7 @@ export function ManualsPanel({
 	canDelete,
 	canDownload
 }: ManualsPanelProps) {
+	const navigate = useNavigate()
 	const [search, setSearch] = useState('')
 	const [debouncedSearch] = useDebounce(search, 250)
 	const [manualType, setManualType] = useState('')
@@ -129,10 +76,6 @@ export function ManualsPanel({
 	const [pageNumber, setPageNumber] = useState(1)
 	const [pageSize, setPageSize] = useState(10)
 
-	const [isFormOpen, setIsFormOpen] = useState(false)
-	const [formValues, setFormValues] = useState<ManualFormValues>(INITIAL_MANUAL_FORM)
-	const [formError, setFormError] = useState<string | null>(null)
-
 	const [viewTarget, setViewTarget] = useState<ManualDto | null>(null)
 	const [publishTarget, setPublishTarget] = useState<ManualDto | null>(null)
 	const [publishStatus, setPublishStatus] = useState<ManualStatus>('PUBLISHED')
@@ -140,7 +83,6 @@ export function ManualsPanel({
 	const [deleteTarget, setDeleteTarget] = useState<ManualDto | null>(null)
 	const [downloadingId, setDownloadingId] = useState<string | null>(null)
 
-	const formDialogRef = useRef<ModalRef>(null)
 	const viewDialogRef = useRef<ModalRef>(null)
 	const publishDialogRef = useRef<ModalRef>(null)
 	const deleteDialogRef = useRef<ModalRef>(null)
@@ -158,33 +100,13 @@ export function ManualsPanel({
 	)
 
 	const { data, isLoading, isError, refetch } = useManualsList(query)
-	const saveMutation = useSaveManualMutation()
 	const publishMutation = usePublishManualMutation()
 	const deleteMutation = useDeleteManualMutation()
+	const downloadMutation = useDownloadManualPdfMutation()
 
 	const rows = data?.data ?? []
 	const total = data?.info?.total ?? 0
 	const totalPages = data?.info?.totalPage ?? 0
-
-	const openCreateModal = () => {
-		setFormValues(INITIAL_MANUAL_FORM)
-		setFormError(null)
-		setIsFormOpen(true)
-		formDialogRef.current?.handleOpen()
-	}
-
-	const openEditModal = (item: ManualDto) => {
-		setFormValues(toFormValues(item))
-		setFormError(null)
-		setIsFormOpen(true)
-		formDialogRef.current?.handleOpen()
-	}
-
-	const closeFormModal = () => {
-		setIsFormOpen(false)
-		setFormError(null)
-		formDialogRef.current?.handleClose()
-	}
 
 	const openViewModal = (item: ManualDto) => {
 		setViewTarget(item)
@@ -222,51 +144,27 @@ export function ManualsPanel({
 	const handleDownloadPdf = async (item: ManualDto) => {
 		setDownloadingId(item.id)
 		try {
-			await knowledgeBaseApi.downloadManualPdf(item.id, item.slug || item.title)
-		} catch (error) {
-			const msg = error instanceof Error ? error.message : 'No se pudo descargar el PDF.'
-			useAuthStore.getState().events.notify({ type: 'error', message: msg })
+			await downloadMutation.mutateAsync({
+				id: item.id,
+				fallbackName: item.slug || item.title
+			})
+		} catch {
+			// Notificado por la mutación
 		} finally {
 			setDownloadingId(null)
-		}
-	}
-
-	const handleFormSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-		event.preventDefault()
-		const validationError = validateManualForm(formValues)
-		if (validationError) {
-			setFormError(validationError)
-			return
-		}
-		setFormError(null)
-		try {
-			await saveMutation.mutateAsync({
-				id: formValues.id,
-				body: buildManualRequestBody(formValues)
-			})
-			closeFormModal()
-		} catch (error) {
-			setFormError(error instanceof Error ? error.message : 'No se pudo guardar el manual.')
 		}
 	}
 
 	const handlePublishSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
 		event.preventDefault()
 		if (!publishTarget) return
-		if (publishStatus === 'PUBLISHED') {
-			const reqError = validateManualPublishRequirements({
-				format: publishTarget.format,
-				content: publishTarget.content,
-				hasPdf: hasManualPdf(publishTarget)
-			})
-			if (reqError) {
-				setPublishError(reqError)
-				return
-			}
-		}
 		setPublishError(null)
 		try {
-			await publishMutation.mutateAsync({ id: publishTarget.id, status: publishStatus })
+			await publishMutation.mutateAsync({
+				id: publishTarget.id,
+				status: publishStatus,
+				manual: publishTarget
+			})
 			closePublishModal()
 		} catch (error) {
 			setPublishError(
@@ -313,7 +211,7 @@ export function ManualsPanel({
 							buttonSize="medium"
 							size="content"
 							text="Nuevo manual"
-							onClick={openCreateModal}
+							onClick={() => navigate('/form/manual/add')}
 							icon={<Icon name="plusCircle" aria-hidden="true" className="h-4 w-4" />}
 						/>
 					)}
@@ -478,7 +376,12 @@ export function ManualsPanel({
 											<TableCell size="small" className="text-xs">
 												{formatIsoDate(item.updatedAt ?? item.createdAt)}
 											</TableCell>
-											<TableCell size="large" align="right" stickyRight className="pe-2">
+											<TableCell
+												size="large"
+												align="right"
+												stickyRight
+												className="pe-2"
+											>
 												<div className="flex flex-wrap items-center justify-end gap-1">
 													<IconButton
 														label={`Ver ${item.title}`}
@@ -486,7 +389,12 @@ export function ManualsPanel({
 														color="ghost"
 														onClick={() => openViewModal(item)}
 														className="text-foreground hover:bg-muted border-transparent"
-														icon={<Icon name="eye" className="h-4 w-4" />}
+														icon={
+															<Icon
+																name="eye"
+																className="h-4 w-4"
+															/>
+														}
 													/>
 													{canDownload && hasPdf && (
 														<IconButton
@@ -526,9 +434,19 @@ export function ManualsPanel({
 															label={`Editar ${item.title}`}
 															size="sm"
 															color="ghost"
-															onClick={() => openEditModal(item)}
+															onClick={() =>
+																navigate(
+																	`/form/manual/edit/${encodeURIComponent(item.id)}`,
+																	{ state: { manual: item } }
+																)
+															}
 															className="text-azul hover:bg-azul/10 dark:text-azul-300 border-transparent"
-															icon={<Icon name="edit" className="h-4 w-4" />}
+															icon={
+																<Icon
+																	name="edit"
+																	className="h-4 w-4"
+																/>
+															}
 														/>
 													)}
 													{canDelete && (
@@ -538,7 +456,12 @@ export function ManualsPanel({
 															color="ghost"
 															onClick={() => openDeleteModal(item)}
 															className="text-rojo hover:bg-rojo/10 border-transparent"
-															icon={<Icon name="trash" className="h-4 w-4" />}
+															icon={
+																<Icon
+																	name="trash"
+																	className="h-4 w-4"
+																/>
+															}
 														/>
 													)}
 												</div>
@@ -563,174 +486,6 @@ export function ManualsPanel({
 					setPageNumber(1)
 				}}
 			/>
-
-			<SoftwareModalFrame
-				dialogRef={formDialogRef}
-				open={isFormOpen}
-				onOpenChange={setIsFormOpen}
-				size="xl"
-				title={formValues.id ? 'Editar Manual' : 'Registrar Nuevo Manual'}
-				subtitle="Redacta en Markdown, adjunta un archivo PDF o combina ambos en modo Híbrido."
-				formError={formError}
-				isSubmitting={saveMutation.isPending}
-				submitText={formValues.id ? 'Guardar cambios' : 'Crear manual'}
-				onSubmit={handleFormSubmit}
-				onClose={closeFormModal}
-			>
-				{!formValues.id && (
-					<div className="border-border/70 bg-muted/30 space-y-2 rounded-xl border p-3">
-						<p className="text-foreground text-xs font-semibold">
-							Plantillas rápidas de Guía de Usuario
-						</p>
-						<div className="flex flex-wrap gap-2">
-							{ROLE_USER_GUIDE_TEMPLATES.map((template: RoleUserGuideTemplate) => (
-								<Button
-									key={template.id}
-									type="button"
-									color="blanco"
-									size="content"
-									buttonSize="small"
-									text={template.roleLabel}
-									onClick={() =>
-										setFormValues(prev => ({
-											...prev,
-											title: template.title,
-											summary: template.summary,
-											manualType: 'USER_GUIDE',
-											format: 'MARKDOWN',
-											content: template.content
-										}))
-									}
-								/>
-							))}
-						</div>
-					</div>
-				)}
-
-				<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-					<CompactInput
-						label="Título *"
-						value={formValues.title}
-						onChange={val => setFormValues(prev => ({ ...prev, title: val }))}
-						required
-						placeholder="Ej. Guía de instalación de VPN corporativa"
-					/>
-					<CompactInput
-						label="Slug (opcional, se autogenera)"
-						value={formValues.slug}
-						onChange={val => setFormValues(prev => ({ ...prev, slug: val }))}
-						placeholder="guia-instalacion-vpn"
-					/>
-					<SoftwareSelectField
-						inModal
-						label="Tipo de manual *"
-						value={formValues.manualType}
-						options={TYPE_OPTIONS}
-						onValueChange={val =>
-							setFormValues(prev => ({ ...prev, manualType: val as ManualType }))
-						}
-					/>
-					<SoftwareSelectField
-						inModal
-						label="Formato *"
-						value={formValues.format}
-						options={FORMAT_OPTIONS}
-						onValueChange={val =>
-							setFormValues(prev => ({ ...prev, format: val as ManualFormat }))
-						}
-					/>
-					<CompactInput
-						label="Versión del documento"
-						value={formValues.documentVersion}
-						onChange={val =>
-							setFormValues(prev => ({ ...prev, documentVersion: val }))
-						}
-						placeholder="1.0"
-					/>
-					<SoftwareSelectField
-						inModal
-						label="Estado inicial"
-						value={formValues.status}
-						options={STATUS_OPTIONS}
-						onValueChange={val =>
-							setFormValues(prev => ({ ...prev, status: val as ManualStatus }))
-						}
-					/>
-				</div>
-
-				<CompactTextarea
-					label="Resumen (máx. 500 caracteres)"
-					rows={2}
-					value={formValues.summary}
-					onChange={val => setFormValues(prev => ({ ...prev, summary: val }))}
-					placeholder="Breve descripción del objetivo y público de este manual..."
-				/>
-
-				{formValues.format !== 'PDF' && (
-					<CompactTextarea
-						label={
-							formValues.format === 'MARKDOWN'
-								? 'Contenido Markdown *'
-								: 'Contenido Markdown (requerido en Híbrido)'
-						}
-						rows={6}
-						value={formValues.content}
-						onChange={val => setFormValues(prev => ({ ...prev, content: val }))}
-						placeholder="# Título&#10;1. Paso uno..."
-					/>
-				)}
-
-				{formValues.format !== 'MARKDOWN' && (
-					<div className="border-border space-y-2 rounded-lg border p-3">
-						<label htmlFor="manual-pdf-file" className="text-xs font-medium">
-							Archivo PDF adjunto{' '}
-							{formValues.hasExistingFile && !formValues.removeFile
-								? `(actual: ${formValues.existingFileName || 'adjunto.pdf'})`
-								: ''}
-						</label>
-						<input
-							id="manual-pdf-file"
-							type="file"
-							accept="application/pdf,.pdf"
-							onChange={e => {
-								const selected = e.target.files?.[0] ?? null
-								setFormValues(prev => ({
-									...prev,
-									file: selected,
-									removeFile: selected ? false : prev.removeFile
-								}))
-							}}
-							className="text-foreground block w-full text-xs file:mr-3 file:rounded-md file:border-0 file:bg-slate-200 file:px-3 file:py-1.5 file:text-xs file:font-medium dark:file:bg-slate-800"
-						/>
-						{formValues.id && formValues.hasExistingFile && !formValues.file && (
-							<Checkbox
-								id="manual-remove-file"
-								name="removeFile"
-								text="Eliminar archivo PDF adjunto actual"
-								value={formValues.removeFile}
-								onChange={e =>
-									setFormValues(prev => ({
-										...prev,
-										removeFile: e.target.checked
-									}))
-								}
-							/>
-						)}
-					</div>
-				)}
-
-				{isFormOpen && (
-					<KbScopeAssociationsField
-						value={{
-							categoryIds: formValues.categoryIds,
-							modelIds: formValues.modelIds,
-							softwareIds: formValues.softwareIds,
-							operatingSystemFamilyIds: formValues.operatingSystemFamilyIds
-						}}
-						onChange={scope => setFormValues(prev => ({ ...prev, ...scope }))}
-					/>
-				)}
-			</SoftwareModalFrame>
 
 			<Dialog
 				ref={viewDialogRef}

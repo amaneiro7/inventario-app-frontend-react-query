@@ -174,6 +174,12 @@ export function resolveHistoryEntitySummary(history: HistoryDto): HistoryEntityS
 		else if (entityType === 'SOFTWARE_PROFILE') {
 			editUrl = `/form/software-profile/edit/${encodeURIComponent(targetId)}`
 			detailUrl = '/software?tab=profiles'
+		} else if (entityType === 'MANUAL') {
+			editUrl = `/form/manual/edit/${encodeURIComponent(targetId)}`
+			detailUrl = '/knowledge-base?tab=manuals'
+		} else if (entityType === 'KNOWN_ERROR') {
+			editUrl = `/form/known-error/edit/${encodeURIComponent(targetId)}`
+			detailUrl = '/knowledge-base?tab=known-errors'
 		}
 	}
 

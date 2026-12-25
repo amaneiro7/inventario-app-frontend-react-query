@@ -274,6 +274,20 @@ const ITEMS = {
 		permission: PERMISSIONS.SOFTWARE_PROFILES.CREATE,
 		icon: 'package' as IconName
 	},
+	ADD_MANUAL: {
+		title: 'Nuevo Manual Técnico',
+		path: '/form/manual/add',
+		desc: 'Publica guías técnicas en Markdown o PDF.',
+		permission: PERMISSIONS.MANUALS.CREATE,
+		icon: 'bookOpen' as IconName
+	},
+	ADD_KNOWN_ERROR: {
+		title: 'Nuevo Error Conocido',
+		path: '/form/known-error/add',
+		desc: 'Documenta fallas recurrentes y su solución.',
+		permission: PERMISSIONS.KNOWN_ERRORS.CREATE,
+		icon: 'alertTriangle' as IconName
+	},
 	ADD_MIGRATION: {
 		title: 'Agregar Regla de Migración',
 		path: '/form/migration-rules/add',
@@ -463,7 +477,9 @@ export const navigationByCategory: Navigation[] = [
 			ITEMS.ADD_SHIPMENT,
 			...(FEATURE_FLAGS.tickets ? [ITEMS.TICKETS] : []),
 			ITEMS.TODOS,
-			ITEMS.KNOWLEDGE_BASE
+			ITEMS.KNOWLEDGE_BASE,
+			ITEMS.ADD_MANUAL,
+			ITEMS.ADD_KNOWN_ERROR
 		]
 	},
 	{
@@ -552,6 +568,8 @@ export const navigationByType: Navigation[] = [
 			ITEMS.ADD_PROCESSOR,
 			ITEMS.ADD_OPERATING_SYSTEM,
 			ITEMS.ADD_SOFTWARE_PROFILE,
+			ITEMS.ADD_MANUAL,
+			ITEMS.ADD_KNOWN_ERROR,
 			ITEMS.ADD_UNIT,
 			ITEMS.ADD_CARGO,
 			ITEMS.ADD_SITE,
@@ -623,6 +641,8 @@ export const glpiNavigationGroups: GlpiNavigationGroup[] = [
 			...(FEATURE_FLAGS.tickets ? [ITEMS.TICKETS] : []),
 			ITEMS.TODOS,
 			ITEMS.KNOWLEDGE_BASE,
+			ITEMS.ADD_MANUAL,
+			ITEMS.ADD_KNOWN_ERROR,
 			ITEMS.SUPPORT_FORMATS,
 			ITEMS.PAYMENT_SCHEDULES,
 			ITEMS.EMPLOYEE_SIGNATURE

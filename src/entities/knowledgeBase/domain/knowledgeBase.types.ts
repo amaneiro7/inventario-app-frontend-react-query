@@ -1,4 +1,15 @@
 import { type BadgeProps } from '@/shared/ui/Badge'
+import { KnownError } from './entity/KnownError'
+import { Manual, validateManualPdfFile } from './entity/Manual'
+import { KnownErrorCode } from './value-object/KnownErrorCode'
+import { KnownErrorOccurrenceCount } from './value-object/KnownErrorOccurrenceCount'
+import { KnownErrorResolutionSteps } from './value-object/KnownErrorResolutionSteps'
+import { KnownErrorSymptoms } from './value-object/KnownErrorSymptoms'
+import { KnownErrorTitle } from './value-object/KnownErrorTitle'
+import { ManualDocumentVersion } from './value-object/ManualDocumentVersion'
+import { ManualSlug } from './value-object/ManualSlug'
+import { ManualSummary } from './value-object/ManualSummary'
+import { ManualTitle } from './value-object/ManualTitle'
 
 export const MANUAL_TYPES = [
 	'INSTALLATION',
@@ -237,28 +248,17 @@ export function validateManualPublishRequirements(params: {
 }
 
 export function validateManualForm(values: ManualFormValues): string | null {
-	const titleLen = values.title.trim().length
-	if (titleLen < 3 || titleLen > 200) {
-		return 'El título debe tener entre 3 y 200 caracteres.'
+	if (!ManualTitle.isValid(values.title)) {
+		return ManualTitle.invalidMessage(values.title)
 	}
-	const slugTrimmed = values.slug.trim()
-	if (slugTrimmed.length > 0 && (slugTrimmed.length < 3 || slugTrimmed.length > 220)) {
-		return 'El slug debe tener entre 3 y 220 caracteres.'
-	}
-	if (values.summary.trim().length > 500) {
-		return 'El resumen no puede superar los 500 caracteres.'
-	}
-	const versionLen = values.documentVersion.trim().length
-	if (versionLen > 0 && versionLen > 30) {
-		return 'La versión del documento no puede superar los 30 caracteres.'
-	}
-	if (values.file) {
-		const isPdfMime = values.file.type === 'application/pdf' || values.file.type === ''
-		const isPdfName = values.file.name.toLowerCase().endsWith('.pdf')
-		if (!isPdfMime || !isPdfName) {
-			return 'El archivo adjunto debe ser un documento PDF válido (.pdf).'
-		}
-	}
+	const slugError = ManualSlug.validate(values.slug)
+	if (slugError) return slugError
+	const summaryError = ManualSummary.validate(values.summary)
+	if (summaryError) return summaryError
+	const versionError = ManualDocumentVersion.validate(values.documentVersion)
+	if (versionError) return versionError
+	const fileError = validateManualPdfFile(values.file)
+	if (fileError) return fileError
 	if (values.status === 'PUBLISHED') {
 		const hasPdf = Boolean(values.file) || (values.hasExistingFile && !values.removeFile)
 		const publishError = validateManualPublishRequirements({
@@ -272,97 +272,30 @@ export function validateManualForm(values: ManualFormValues): string | null {
 }
 
 export function buildManualRequestBody(values: ManualFormValues): FormData | ManualJsonPayload {
-	const categoryIds = Array.from(new Set(values.categoryIds))
-	const modelIds = Array.from(new Set(values.modelIds))
-	const softwareIds = Array.from(new Set(values.softwareIds))
-	const operatingSystemFamilyIds = Array.from(new Set(values.operatingSystemFamilyIds))
-	const documentVersion = values.documentVersion.trim() || '1.0'
-
-	if (values.file) {
-		const formData = new FormData()
-		formData.append('title', values.title.trim())
-		if (values.slug.trim()) formData.append('slug', values.slug.trim())
-		if (values.summary.trim()) formData.append('summary', values.summary.trim())
-		formData.append('manualType', values.manualType)
-		formData.append('format', values.format)
-		if (values.content.trim()) formData.append('content', values.content)
-		formData.append('documentVersion', documentVersion)
-		formData.append('status', values.status)
-		if (values.id) {
-			formData.append('removeFile', values.removeFile ? 'true' : 'false')
-		}
-		formData.append('categoryIds', JSON.stringify(categoryIds))
-		formData.append('modelIds', JSON.stringify(modelIds))
-		formData.append('softwareIds', JSON.stringify(softwareIds))
-		formData.append('operatingSystemFamilyIds', JSON.stringify(operatingSystemFamilyIds))
-		formData.append('file', values.file)
-		return formData
-	}
-
-	const payload: ManualJsonPayload = {
-		title: values.title.trim(),
-		manualType: values.manualType,
-		format: values.format,
-		documentVersion,
-		status: values.status,
-		categoryIds,
-		modelIds,
-		softwareIds,
-		operatingSystemFamilyIds
-	}
-	if (values.slug.trim()) payload.slug = values.slug.trim()
-	if (values.summary.trim()) payload.summary = values.summary.trim()
-	if (values.content.trim()) payload.content = values.content
-	if (values.id && values.removeFile) payload.removeFile = true
-	return payload
+	return Manual.create(values).toRequestBody()
 }
 
 export function validateKnownErrorForm(values: KnownErrorFormValues): string | null {
-	const codeLen = values.code.trim().length
-	if (codeLen < 2 || codeLen > 50) {
-		return 'El código debe tener entre 2 y 50 caracteres.'
+	if (!KnownErrorCode.isValid(values.code)) {
+		return KnownErrorCode.invalidMessage()
 	}
-	if (values.technicalCode.trim().length > 100) {
-		return 'El código técnico no puede superar los 100 caracteres.'
+	if (values.technicalCode.trim().length > KnownError.TECHNICAL_CODE_MAX_LENGTH) {
+		return `El código técnico no puede superar los ${KnownError.TECHNICAL_CODE_MAX_LENGTH} caracteres.`
 	}
-	const titleLen = values.title.trim().length
-	if (titleLen < 3 || titleLen > 200) {
-		return 'El título debe tener entre 3 y 200 caracteres.'
+	if (!KnownErrorTitle.isValid(values.title)) {
+		return KnownErrorTitle.invalidMessage()
 	}
-	if (values.symptoms.trim().length < 5) {
-		return 'Los síntomas deben tener al menos 5 caracteres.'
+	if (!KnownErrorSymptoms.isValid(values.symptoms)) {
+		return KnownErrorSymptoms.invalidMessage()
 	}
-	if (values.resolutionSteps.trim().length < 5) {
-		return 'Los pasos de resolución deben tener al menos 5 caracteres.'
+	if (!KnownErrorResolutionSteps.isValid(values.resolutionSteps)) {
+		return KnownErrorResolutionSteps.invalidMessage()
 	}
-	if (values.occurrenceCount.trim() !== '') {
-		const count = Number(values.occurrenceCount.trim())
-		if (!Number.isInteger(count) || count < 0) {
-			return 'El conteo de ocurrencias debe ser un número entero mayor o igual a 0.'
-		}
-	}
-	return null
+	return KnownErrorOccurrenceCount.validate(values.occurrenceCount)
 }
 
 export function buildKnownErrorPayload(values: KnownErrorFormValues): KnownErrorPayload {
-	const countTrimmed = values.occurrenceCount.trim()
-	const payload: KnownErrorPayload = {
-		code: values.code.trim().toUpperCase(),
-		title: values.title.trim(),
-		symptoms: values.symptoms.trim(),
-		resolutionSteps: values.resolutionSteps.trim(),
-		severity: values.severity,
-		status: values.status,
-		occurrenceCount: countTrimmed === '' ? 0 : Number.parseInt(countTrimmed, 10),
-		categoryIds: Array.from(new Set(values.categoryIds)),
-		modelIds: Array.from(new Set(values.modelIds)),
-		softwareIds: Array.from(new Set(values.softwareIds)),
-		operatingSystemFamilyIds: Array.from(new Set(values.operatingSystemFamilyIds))
-	}
-	if (values.technicalCode.trim()) payload.technicalCode = values.technicalCode.trim()
-	if (values.rootCause.trim()) payload.rootCause = values.rootCause.trim()
-	if (values.workaround.trim()) payload.workaround = values.workaround.trim()
-	return payload
+	return KnownError.create(values).toPrimitives()
 }
 
 export interface KnowledgeBaseDashboardDto {

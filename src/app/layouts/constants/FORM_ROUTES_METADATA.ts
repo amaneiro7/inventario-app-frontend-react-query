@@ -67,6 +67,21 @@ export const FORM_ROUTES_METADATA: Record<string, RouterMetadata> = {
 		pathSegment: 'software-profile/add',
 		iconName: 'package'
 	},
+	[`${formIndexPath}/manual`]: {
+		title: 'Manual Técnico',
+		description: 'Formulario para crear o editar manuales técnicos en Markdown o PDF.',
+		permission: PERMISSIONS.MANUALS.CREATE,
+		pathSegment: 'manual/add',
+		iconName: 'bookOpen'
+	},
+	[`${formIndexPath}/known-error`]: {
+		title: 'Error Conocido (KEDB)',
+		description:
+			'Formulario para documentar síntomas, causa raíz y solución de errores conocidos.',
+		permission: PERMISSIONS.KNOWN_ERRORS.CREATE,
+		pathSegment: 'known-error/add',
+		iconName: 'alertTriangle'
+	},
 	[`${formIndexPath}/employee`]: {
 		title: 'Empleado',
 		description: 'Formulario para registrar o editar un empleado.',

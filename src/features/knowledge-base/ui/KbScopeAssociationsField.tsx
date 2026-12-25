@@ -7,7 +7,7 @@ import { SoftwareSelectField } from '@/features/software-management/ui/SoftwareS
 import { Badge } from '@/shared/ui/Badge'
 import { Icon } from '@/shared/ui/icon/Icon'
 
-interface ScopeSelection {
+export interface ScopeSelection {
 	categoryIds: string[]
 	modelIds: string[]
 	softwareIds: string[]
@@ -17,17 +17,29 @@ interface ScopeSelection {
 interface KbScopeAssociationsFieldProps {
 	value: ScopeSelection
 	onChange: (next: ScopeSelection) => void
+	disabled?: boolean
+	inModal?: boolean
 }
 
 interface ChipGroupProps {
 	label: string
 	selectedIds: string[]
 	options: { value: string; label: string }[]
+	disabled?: boolean
+	inModal?: boolean
 	onAdd: (id: string) => void
 	onRemove: (id: string) => void
 }
 
-function ChipGroupPicker({ label, selectedIds, options, onAdd, onRemove }: ChipGroupProps) {
+function ChipGroupPicker({
+	label,
+	selectedIds,
+	options,
+	disabled = false,
+	inModal = false,
+	onAdd,
+	onRemove
+}: ChipGroupProps) {
 	const availableOptions = useMemo(
 		() => options.filter(opt => !selectedIds.includes(opt.value)),
 		[options, selectedIds]
@@ -40,12 +52,12 @@ function ChipGroupPicker({ label, selectedIds, options, onAdd, onRemove }: ChipG
 	return (
 		<div className="space-y-1.5">
 			<SoftwareSelectField
-				inModal
+				inModal={inModal}
 				label={label}
 				value=""
 				options={availableOptions}
 				placeholder="Agregar..."
-				disabled={availableOptions.length === 0}
+				disabled={disabled || availableOptions.length === 0}
 				onValueChange={val => {
 					if (val) onAdd(val)
 				}}
@@ -55,14 +67,16 @@ function ChipGroupPicker({ label, selectedIds, options, onAdd, onRemove }: ChipG
 					{selectedIds.map(id => (
 						<Badge key={id} variant="neutral" size="sm" className="gap-1 pe-1">
 							<span>{labelMap.get(id) ?? id}</span>
-							<button
-								type="button"
-								aria-label={`Quitar ${labelMap.get(id) ?? id} de ${label}`}
-								onClick={() => onRemove(id)}
-								className="hover:text-rojo rounded-full p-0.5"
-							>
-								<Icon name="x" aria-hidden="true" className="h-3 w-3" />
-							</button>
+							{!disabled && (
+								<button
+									type="button"
+									aria-label={`Quitar ${labelMap.get(id) ?? id} de ${label}`}
+									onClick={() => onRemove(id)}
+									className="hover:text-rojo rounded-full p-0.5"
+								>
+									<Icon name="x" aria-hidden="true" className="h-3 w-3" />
+								</button>
+							)}
 						</Badge>
 					))}
 				</div>
@@ -71,7 +85,12 @@ function ChipGroupPicker({ label, selectedIds, options, onAdd, onRemove }: ChipG
 	)
 }
 
-export function KbScopeAssociationsField({ value, onChange }: KbScopeAssociationsFieldProps) {
+export function KbScopeAssociationsField({
+	value,
+	onChange,
+	disabled = false,
+	inModal = false
+}: KbScopeAssociationsFieldProps) {
 	const { data: categoriesData } = useGetAllCategory({ pageSize: 100 })
 	const { data: modelsData } = useGetAllModel({ query: { pageSize: 100 } })
 	const { data: softwareData } = useSoftwareList({ pageSize: 100 })
@@ -112,6 +131,8 @@ export function KbScopeAssociationsField({ value, onChange }: KbScopeAssociation
 				label="Categorías"
 				selectedIds={value.categoryIds}
 				options={categoryOptions}
+				disabled={disabled}
+				inModal={inModal}
 				onAdd={id => addId('categoryIds', id)}
 				onRemove={id => removeId('categoryIds', id)}
 			/>
@@ -119,6 +140,8 @@ export function KbScopeAssociationsField({ value, onChange }: KbScopeAssociation
 				label="Modelos"
 				selectedIds={value.modelIds}
 				options={modelOptions}
+				disabled={disabled}
+				inModal={inModal}
 				onAdd={id => addId('modelIds', id)}
 				onRemove={id => removeId('modelIds', id)}
 			/>
@@ -126,6 +149,8 @@ export function KbScopeAssociationsField({ value, onChange }: KbScopeAssociation
 				label="Software"
 				selectedIds={value.softwareIds}
 				options={softwareOptions}
+				disabled={disabled}
+				inModal={inModal}
 				onAdd={id => addId('softwareIds', id)}
 				onRemove={id => removeId('softwareIds', id)}
 			/>
@@ -133,6 +158,8 @@ export function KbScopeAssociationsField({ value, onChange }: KbScopeAssociation
 				label="Familias de S.O."
 				selectedIds={value.operatingSystemFamilyIds}
 				options={osFamilyOptions}
+				disabled={disabled}
+				inModal={inModal}
 				onAdd={id => addId('operatingSystemFamilyIds', id)}
 				onRemove={id => removeId('operatingSystemFamilyIds', id)}
 			/>

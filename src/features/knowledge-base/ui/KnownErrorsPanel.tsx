@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
-	buildKnownErrorPayload,
 	KNOWN_ERROR_SEVERITIES,
 	KNOWN_ERROR_SEVERITY_BADGE_VARIANT,
 	KNOWN_ERROR_SEVERITY_LABELS,
@@ -8,16 +8,12 @@ import {
 	KNOWN_ERROR_STATUS_LABELS,
 	KNOWN_ERROR_STATUSES,
 	type KnownErrorDto,
-	type KnownErrorFormValues,
-	type KnownErrorSeverity,
-	type KnownErrorStatus,
-	validateKnownErrorForm
+	type KnownErrorStatus
 } from '@/entities/knowledgeBase/domain/knowledgeBase.types'
 import {
 	useDeleteKnownErrorMutation,
 	useIncrementKnownErrorOccurrenceMutation,
 	useKnownErrorsList,
-	useSaveKnownErrorMutation,
 	useVerifyKnownErrorMutation
 } from '@/entities/knowledgeBase/infra/useKnowledgeBaseQueries'
 import { formatIsoDate } from '@/entities/software/domain/software.types'
@@ -29,7 +25,7 @@ import { Badge } from '@/shared/ui/Badge'
 import Button, { IconButton } from '@/shared/ui/Button'
 import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
 import { Icon } from '@/shared/ui/icon/Icon'
-import { CompactInput, CompactTextarea } from '@/shared/ui/Input/CompactField'
+import { CompactInput } from '@/shared/ui/Input/CompactField'
 import { ConfirmationModal } from '@/shared/ui/Modal/ConfirmationModal'
 import { Dialog, type ModalRef } from '@/shared/ui/Modal/Modal'
 import { PaginationBar } from '@/shared/ui/Pagination/PaginationBar'
@@ -43,30 +39,12 @@ import { TableHeader } from '@/shared/ui/Table/TableHeader'
 import { TablePageWrapper } from '@/shared/ui/Table/TablePageWrapper'
 import { TableRow } from '@/shared/ui/Table/TableRow'
 import Typography from '@/shared/ui/Typography'
-import { KbScopeAssociationsField } from './KbScopeAssociationsField'
 
 interface KnownErrorsPanelProps {
 	canCreate: boolean
 	canUpdate: boolean
 	canVerify: boolean
 	canDelete: boolean
-}
-
-const INITIAL_KNOWN_ERROR_FORM: KnownErrorFormValues = {
-	code: '',
-	technicalCode: '',
-	title: '',
-	symptoms: '',
-	rootCause: '',
-	resolutionSteps: '',
-	workaround: '',
-	severity: 'MEDIUM',
-	status: 'DRAFT',
-	occurrenceCount: '0',
-	categoryIds: [],
-	modelIds: [],
-	softwareIds: [],
-	operatingSystemFamilyIds: []
 }
 
 const SEVERITY_OPTIONS = KNOWN_ERROR_SEVERITIES.map(value => ({
@@ -79,32 +57,13 @@ const STATUS_OPTIONS = KNOWN_ERROR_STATUSES.map(value => ({
 	label: KNOWN_ERROR_STATUS_LABELS[value]
 }))
 
-function toFormValues(item: KnownErrorDto): KnownErrorFormValues {
-	return {
-		id: item.id,
-		code: item.code,
-		technicalCode: item.technicalCode ?? '',
-		title: item.title,
-		symptoms: item.symptoms,
-		rootCause: item.rootCause ?? '',
-		resolutionSteps: item.resolutionSteps,
-		workaround: item.workaround ?? '',
-		severity: item.severity,
-		status: item.status,
-		occurrenceCount: String(item.occurrenceCount ?? 0),
-		categoryIds: item.categoryIds ?? [],
-		modelIds: item.modelIds ?? [],
-		softwareIds: item.softwareIds ?? [],
-		operatingSystemFamilyIds: item.operatingSystemFamilyIds ?? []
-	}
-}
-
 export function KnownErrorsPanel({
 	canCreate,
 	canUpdate,
 	canVerify,
 	canDelete
 }: KnownErrorsPanelProps) {
+	const navigate = useNavigate()
 	const [search, setSearch] = useState('')
 	const [debouncedSearch] = useDebounce(search, 250)
 	const [severity, setSeverity] = useState('')
@@ -112,17 +71,12 @@ export function KnownErrorsPanel({
 	const [pageNumber, setPageNumber] = useState(1)
 	const [pageSize, setPageSize] = useState(10)
 
-	const [isFormOpen, setIsFormOpen] = useState(false)
-	const [formValues, setFormValues] = useState<KnownErrorFormValues>(INITIAL_KNOWN_ERROR_FORM)
-	const [formError, setFormError] = useState<string | null>(null)
-
 	const [viewTarget, setViewTarget] = useState<KnownErrorDto | null>(null)
 	const [verifyTarget, setVerifyTarget] = useState<KnownErrorDto | null>(null)
 	const [verifyStatus, setVerifyStatus] = useState<KnownErrorStatus>('ACTIVE')
 	const [verifyError, setVerifyError] = useState<string | null>(null)
 	const [deleteTarget, setDeleteTarget] = useState<KnownErrorDto | null>(null)
 
-	const formDialogRef = useRef<ModalRef>(null)
 	const viewDialogRef = useRef<ModalRef>(null)
 	const verifyDialogRef = useRef<ModalRef>(null)
 	const deleteDialogRef = useRef<ModalRef>(null)
@@ -139,7 +93,6 @@ export function KnownErrorsPanel({
 	)
 
 	const { data, isLoading, isError, refetch } = useKnownErrorsList(query)
-	const saveMutation = useSaveKnownErrorMutation()
 	const incrementMutation = useIncrementKnownErrorOccurrenceMutation()
 	const verifyMutation = useVerifyKnownErrorMutation()
 	const deleteMutation = useDeleteKnownErrorMutation()
@@ -147,26 +100,6 @@ export function KnownErrorsPanel({
 	const rows = data?.data ?? []
 	const total = data?.info?.total ?? 0
 	const totalPages = data?.info?.totalPage ?? 0
-
-	const openCreateModal = () => {
-		setFormValues(INITIAL_KNOWN_ERROR_FORM)
-		setFormError(null)
-		setIsFormOpen(true)
-		formDialogRef.current?.handleOpen()
-	}
-
-	const openEditModal = (item: KnownErrorDto) => {
-		setFormValues(toFormValues(item))
-		setFormError(null)
-		setIsFormOpen(true)
-		formDialogRef.current?.handleOpen()
-	}
-
-	const closeFormModal = () => {
-		setIsFormOpen(false)
-		setFormError(null)
-		formDialogRef.current?.handleClose()
-	}
 
 	const openViewModal = (item: KnownErrorDto) => {
 		setViewTarget(item)
@@ -199,27 +132,6 @@ export function KnownErrorsPanel({
 	const closeDeleteModal = () => {
 		setDeleteTarget(null)
 		deleteDialogRef.current?.handleClose()
-	}
-
-	const handleFormSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-		event.preventDefault()
-		const validationError = validateKnownErrorForm(formValues)
-		if (validationError) {
-			setFormError(validationError)
-			return
-		}
-		setFormError(null)
-		try {
-			await saveMutation.mutateAsync({
-				id: formValues.id,
-				payload: buildKnownErrorPayload(formValues)
-			})
-			closeFormModal()
-		} catch (error) {
-			setFormError(
-				error instanceof Error ? error.message : 'No se pudo guardar el error conocido.'
-			)
-		}
 	}
 
 	const handleVerifySubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -274,7 +186,7 @@ export function KnownErrorsPanel({
 							buttonSize="medium"
 							size="content"
 							text="Nuevo error conocido"
-							onClick={openCreateModal}
+							onClick={() => navigate('/form/known-error/add')}
 							icon={<Icon name="plusCircle" aria-hidden="true" className="h-4 w-4" />}
 						/>
 					)}
@@ -449,7 +361,12 @@ export function KnownErrorsPanel({
 										<TableCell size="small" className="text-xs">
 											{formatIsoDate(item.updatedAt ?? item.createdAt)}
 										</TableCell>
-										<TableCell size="large" align="right" stickyRight className="pe-2">
+										<TableCell
+											size="large"
+											align="right"
+											stickyRight
+											className="pe-2"
+										>
 											<div className="flex items-center justify-end gap-1">
 												<IconButton
 													label={`Ver detalle de ${item.code}`}
@@ -479,9 +396,19 @@ export function KnownErrorsPanel({
 														label={`Editar ${item.code}`}
 														size="sm"
 														color="ghost"
-														onClick={() => openEditModal(item)}
+														onClick={() =>
+															navigate(
+																`/form/known-error/edit/${encodeURIComponent(item.id)}`,
+																{ state: { knownError: item } }
+															)
+														}
 														className="text-azul hover:bg-azul/10 dark:text-azul-300 border-transparent"
-														icon={<Icon name="edit" className="h-4 w-4" />}
+														icon={
+															<Icon
+																name="edit"
+																className="h-4 w-4"
+															/>
+														}
 													/>
 												)}
 												{canDelete && (
@@ -491,7 +418,12 @@ export function KnownErrorsPanel({
 														color="ghost"
 														onClick={() => openDeleteModal(item)}
 														className="text-rojo hover:bg-rojo/10 border-transparent"
-														icon={<Icon name="trash" className="h-4 w-4" />}
+														icon={
+															<Icon
+																name="trash"
+																className="h-4 w-4"
+															/>
+														}
 													/>
 												)}
 											</div>
@@ -516,122 +448,6 @@ export function KnownErrorsPanel({
 				}}
 			/>
 
-			<SoftwareModalFrame
-				dialogRef={formDialogRef}
-				open={isFormOpen}
-				onOpenChange={setIsFormOpen}
-				size="xl"
-				title={formValues.id ? 'Editar Error Conocido' : 'Registrar Error Conocido'}
-				subtitle="Documenta síntomas, causa raíz y procedimiento de resolución."
-				formError={formError}
-				isSubmitting={saveMutation.isPending}
-				submitText={formValues.id ? 'Guardar cambios' : 'Crear registro'}
-				onSubmit={handleFormSubmit}
-				onClose={closeFormModal}
-			>
-				<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-					<CompactInput
-						label="Código * (se guarda en mayúsculas)"
-						value={formValues.code}
-						onChange={val => setFormValues(prev => ({ ...prev, code: val }))}
-						required
-						placeholder="Ej. ERR-VPN-01"
-					/>
-					<CompactInput
-						label="Código técnico / Error del sistema"
-						value={formValues.technicalCode}
-						onChange={val => setFormValues(prev => ({ ...prev, technicalCode: val }))}
-						placeholder="Ej. 0x80070005 / ERR_TIMEOUT"
-					/>
-					<CompactInput
-						label="Título *"
-						value={formValues.title}
-						onChange={val => setFormValues(prev => ({ ...prev, title: val }))}
-						required
-						placeholder="Ej. Fallo de autenticación en impresora red"
-					/>
-					<div className="grid grid-cols-3 gap-2">
-						<SoftwareSelectField
-							inModal
-							label="Severidad *"
-							value={formValues.severity}
-							options={SEVERITY_OPTIONS}
-							onValueChange={val =>
-								setFormValues(prev => ({
-									...prev,
-									severity: val as KnownErrorSeverity
-								}))
-							}
-						/>
-						<SoftwareSelectField
-							inModal
-							label="Estado"
-							value={formValues.status}
-							options={STATUS_OPTIONS}
-							onValueChange={val =>
-								setFormValues(prev => ({
-									...prev,
-									status: val as KnownErrorStatus
-								}))
-							}
-						/>
-						<CompactInput
-							label="Ocurrencias"
-							type="number"
-							min={0}
-							step={1}
-							value={formValues.occurrenceCount}
-							onChange={val =>
-								setFormValues(prev => ({ ...prev, occurrenceCount: val }))
-							}
-						/>
-					</div>
-				</div>
-
-				<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-					<CompactTextarea
-						label="Síntomas * (mín. 5 caracteres)"
-						rows={3}
-						value={formValues.symptoms}
-						onChange={val => setFormValues(prev => ({ ...prev, symptoms: val }))}
-						required
-					/>
-					<CompactTextarea
-						label="Causa raíz (opcional)"
-						rows={3}
-						value={formValues.rootCause}
-						onChange={val => setFormValues(prev => ({ ...prev, rootCause: val }))}
-					/>
-					<CompactTextarea
-						label="Pasos de resolución * (mín. 5 caracteres)"
-						rows={4}
-						value={formValues.resolutionSteps}
-						onChange={val =>
-							setFormValues(prev => ({ ...prev, resolutionSteps: val }))
-						}
-						required
-					/>
-					<CompactTextarea
-						label="Solución temporal / Workaround (opcional)"
-						rows={4}
-						value={formValues.workaround}
-						onChange={val => setFormValues(prev => ({ ...prev, workaround: val }))}
-					/>
-				</div>
-
-				{isFormOpen && (
-					<KbScopeAssociationsField
-						value={{
-							categoryIds: formValues.categoryIds,
-							modelIds: formValues.modelIds,
-							softwareIds: formValues.softwareIds,
-							operatingSystemFamilyIds: formValues.operatingSystemFamilyIds
-						}}
-						onChange={scope => setFormValues(prev => ({ ...prev, ...scope }))}
-					/>
-				)}
-			</SoftwareModalFrame>
-
 			<Dialog
 				ref={viewDialogRef}
 				open={Boolean(viewTarget)}
@@ -639,7 +455,9 @@ export function KnownErrorsPanel({
 					if (!open) setViewTarget(null)
 				}}
 				size="xl"
-				ariaLabel={viewTarget ? `Detalle de ${viewTarget.code}` : 'Detalle de error conocido'}
+				ariaLabel={
+					viewTarget ? `Detalle de ${viewTarget.code}` : 'Detalle de error conocido'
+				}
 			>
 				{viewTarget && (
 					<>
@@ -686,7 +504,9 @@ export function KnownErrorsPanel({
 							</div>
 							{viewTarget.workaround && (
 								<div>
-									<h4 className="font-semibold">Solución temporal (Workaround)</h4>
+									<h4 className="font-semibold">
+										Solución temporal (Workaround)
+									</h4>
 									<p className="text-muted-foreground whitespace-pre-wrap">
 										{viewTarget.workaround}
 									</p>
