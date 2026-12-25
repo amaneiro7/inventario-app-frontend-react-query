@@ -137,11 +137,11 @@ export default function EmployeeDetail() {
 						})}
 					</CardDetail>
 
-					<CardDetail
-						title={`Equipos asignados (${employee.devices?.length ?? 0})`}
-						icon={<Icon name="laptop" aria-hidden="true" className="h-5 w-5" />}
-						className="lg:col-span-2"
-					>
+					<div data-tour="employee-devices" className="lg:col-span-2">
+						<CardDetail
+							title={`Equipos asignados (${employee.devices?.length ?? 0})`}
+							icon={<Icon name="laptop" aria-hidden="true" className="h-5 w-5" />}
+						>
 						{!employee.devices || employee.devices.length === 0 ? (
 							<p className="text-muted-foreground text-xs">
 								Este empleado no tiene equipos asignados actualmente.
@@ -165,7 +165,8 @@ export default function EmployeeDetail() {
 								))}
 							</div>
 						)}
-					</CardDetail>
+						</CardDetail>
+					</div>
 
 					<EntityTodosCard
 						entityType="employee"

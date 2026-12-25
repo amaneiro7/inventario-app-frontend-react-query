@@ -43,7 +43,7 @@ export default function ListSite() {
 				fallbackMessage="Error al cargar los filtros."
 					fallbackVariant="default"
 			>
-				<DetailsBoxWrapper>
+				<DetailsBoxWrapper data-tour="location-filters">
 					<CollapsableBoxWrapper
 						title="Ubicaciones y sitios"
 						titleBadge={

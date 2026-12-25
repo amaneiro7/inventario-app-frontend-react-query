@@ -114,10 +114,11 @@ export default function LocationDetail() {
 		>
 			{location && (
 				<div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-					<CardDetail
-						title="Ubicación Geográfica y Sitio"
-						icon={<Icon name="map" aria-hidden="true" className="h-5 w-5" />}
-					>
+					<div data-tour="location-detail-summary">
+						<CardDetail
+							title="Ubicación Geográfica y Sitio"
+							icon={<Icon name="map" aria-hidden="true" className="h-5 w-5" />}
+						>
 						<div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
 							<DetailItem
 								label="Región Administrativa"
@@ -138,7 +139,8 @@ export default function LocationDetail() {
 							/>
 						</div>
 						<DetailItem label="Dirección" value={location.site?.address} />
-					</CardDetail>
+						</CardDetail>
+					</div>
 
 					<CardDetail
 						title="Red y Enlaces ISP"

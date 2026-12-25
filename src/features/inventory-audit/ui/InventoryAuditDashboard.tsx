@@ -116,7 +116,11 @@ export function InventoryAuditDashboard() {
 
 	return (
 		<div className="flex w-full flex-col gap-4">
-			<section aria-label="Resumen de auditoría" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+			<section
+				data-tour="audit-kpis"
+				aria-label="Resumen de auditoría"
+				className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"
+			>
 				{kpiCards.map(card => (
 					<div
 						key={card.label}
@@ -132,7 +136,7 @@ export function InventoryAuditDashboard() {
 				))}
 			</section>
 
-			<DetailsBoxWrapper>
+			<DetailsBoxWrapper data-tour="audit-findings">
 				<div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
 					<div className="space-y-1">
 						<div className="flex flex-wrap items-center gap-2">

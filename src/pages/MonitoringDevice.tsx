@@ -39,7 +39,7 @@ export default function MonitoringDevice() {
 			>
 				<DeviceMonitoringSummary query={query} />
 			</ErrorBoundary>
-			<DetailsBoxWrapper>
+			<DetailsBoxWrapper data-tour="monitoring-filters">
 				<ErrorBoundary
 					fallbackMessage="No se pudieron cargar los filtros."
 					fallbackVariant="default"
@@ -67,7 +67,10 @@ export default function MonitoringDevice() {
 
 			<Tabs defaultValue="chart">
 				{/* <DetailsBoxWrapper> */}
-				<TabsList className="grid h-auto w-full grid-cols-2 sm:w-fit sm:grid-cols-4">
+				<TabsList
+					data-tour="monitoring-tabs"
+					className="grid h-auto w-full grid-cols-2 sm:w-fit sm:grid-cols-4"
+				>
 					<TabsTrigger bgColor="darkBlue" value="chart">
 						Gráficos
 					</TabsTrigger>

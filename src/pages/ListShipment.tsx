@@ -43,7 +43,7 @@ export default function ListShipment() {
 				fallbackMessage="Error al cargar los filtros."
 					fallbackVariant="default"
 			>
-				<DetailsBoxWrapper>
+				<DetailsBoxWrapper data-tour="shipment-filters">
 					<CollapsableBoxWrapper
 						title="Envíos"
 						titleBadge={

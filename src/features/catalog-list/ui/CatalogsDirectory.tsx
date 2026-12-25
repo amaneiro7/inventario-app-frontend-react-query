@@ -74,6 +74,7 @@ export function CatalogsDirectory() {
 				className="w-full space-y-4"
 			>
 				<TabsList
+					data-tour="catalogs-tabs"
 					aria-label="Catálogos del sistema"
 					className="flex h-auto w-full flex-wrap justify-start gap-1"
 				>

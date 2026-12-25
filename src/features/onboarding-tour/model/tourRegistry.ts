@@ -10,6 +10,13 @@ export type TourId =
 	| 'history'
 	| 'employees-list'
 	| 'device-detail'
+	| 'shipments-list'
+	| 'locations-list'
+	| 'catalogs'
+	| 'monitoring'
+	| 'audit'
+	| 'employee-detail'
+	| 'location-detail'
 
 export interface TourStepDef {
 	element?: string
@@ -492,6 +499,234 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
 				}
 			}
 		]
+	},
+	'shipments-list': {
+		id: 'shipments-list',
+		title: 'Relaciones de Envío',
+		description: 'Seguimiento logístico de guías, estatus y actas de entrega.',
+		steps: [
+			{
+				popover: {
+					title: 'Gestión de Envíos',
+					description:
+						'Supervisa traslados de equipos entre sedes y agencias, verifica estatus de entrega e imprime actas.'
+				}
+			},
+			{
+				element: '[data-tour="shipment-filters"]',
+				popover: {
+					title: 'Filtros de envío',
+					description:
+						'Busca por código de envío, estatus, destino, responsable o despliega el panel lateral para filtrar por motivo o serial.',
+					side: 'bottom',
+					align: 'start'
+				}
+			},
+			{
+				element: '[data-tour="saved-filters"]',
+				popover: {
+					title: 'Vistas guardadas',
+					description:
+						'Guarda tus filtros logísticos frecuentes para consultarlos con un clic.',
+					side: 'top',
+					align: 'start'
+				}
+			}
+		]
+	},
+	'locations-list': {
+		id: 'locations-list',
+		title: 'Sitios y Ubicaciones',
+		description: 'Catálogo de agencias, sedes administrativas, subredes e ISPs.',
+		steps: [
+			{
+				popover: {
+					title: 'Ubicaciones físicas',
+					description:
+						'Administra agencias y torres, revisa sus subredes/enlaces y entra a la ficha completa de cada sitio.'
+				}
+			},
+			{
+				element: '[data-tour="location-filters"]',
+				popover: {
+					title: 'Filtros geográficos',
+					description:
+						'Filtra por región administrativa, estado, ciudad, tipo de sitio o subred.',
+					side: 'bottom',
+					align: 'start'
+				}
+			},
+			{
+				element: '[data-tour="saved-filters"]',
+				popover: {
+					title: 'Vistas frecuentes',
+					description:
+						'Guarda combinaciones de búsqueda habituales para reutilizarlas rápidamente.',
+					side: 'top',
+					align: 'start'
+				}
+			}
+		]
+	},
+	catalogs: {
+		id: 'catalogs',
+		title: 'Catálogos Maestros',
+		description: 'Marcas, procesadores, sistemas operativos, cargos, unidades e ISPs.',
+		steps: [
+			{
+				popover: {
+					title: 'Catálogos del sistema',
+					description:
+						'Centraliza las tablas maestras que alimentan los formularios y filtros de inventario.'
+				}
+			},
+			{
+				element: '[data-tour="catalogs-tabs"]',
+				popover: {
+					title: 'Pestañas por catálogo',
+					description:
+						'Solo aparecen los catálogos para los que tu rol tiene permisos de lectura. Selecciona cualquiera para listar, crear o editar registros.',
+					side: 'bottom',
+					align: 'start'
+				}
+			}
+		]
+	},
+	monitoring: {
+		id: 'monitoring',
+		title: 'Monitoreo en Tiempo Real',
+		description: 'Conectividad, gráficos, mapa nacional y uptime global.',
+		steps: [
+			{
+				popover: {
+					title: 'Panel de Monitoreo',
+					description:
+						'Supervisa el estado en línea de ubicaciones o dispositivos y analiza el uptime acumulado.'
+				}
+			},
+			{
+				element: '[data-tour="monitoring-filters"]',
+				popover: {
+					title: 'Filtros de conectividad',
+					description:
+						'Segmenta por subred/IP, estatus, región, estado, ciudad o sede para acotar el monitoreo.',
+					side: 'bottom',
+					align: 'start'
+				}
+			},
+			{
+				element: '[data-tour="monitoring-tabs"]',
+				popover: {
+					title: 'Vistas disponibles',
+					description:
+						'Alterna entre Gráficos, Tabla detallada, Mapa interactivo y Uptime Global.',
+					side: 'bottom',
+					align: 'start'
+				}
+			}
+		]
+	},
+	audit: {
+		id: 'audit',
+		title: 'Auditoría de Inventario',
+		description: 'Detecta inconsistencias en estatus, asignaciones y seriales.',
+		steps: [
+			{
+				popover: {
+					title: 'Auditoría automatizada',
+					description:
+						'Cruza reglas de consistencia para identificar equipos asignados a empleados egresados, periféricos huérfanos o duplicados.'
+				}
+			},
+			{
+				element: '[data-tour="audit-kpis"]',
+				popover: {
+					title: 'Resumen por severidad',
+					description:
+						'Revisa rápidamente el tamaño de la muestra y cuántos hallazgos son de severidad alta, media o baja.',
+					side: 'bottom',
+					align: 'start'
+				}
+			},
+			{
+				element: '[data-tour="audit-findings"]',
+				popover: {
+					title: 'Filtros y exportación',
+					description:
+						'Filtra por regla o severidad, actualiza el análisis o exporta los hallazgos para su seguimiento.',
+					side: 'top',
+					align: 'start'
+				}
+			}
+		]
+	},
+	'employee-detail': {
+		id: 'employee-detail',
+		title: 'Ficha de Empleado',
+		description: 'Datos organizacionales, equipos asignados y tareas pendientes.',
+		steps: [
+			{
+				popover: {
+					title: 'Ficha integral del colaborador',
+					description:
+						'Consulta contacto, jerarquía organizacional, equipos bajo su cargo, tareas vinculadas e historial.'
+				}
+			},
+			{
+				element: '[data-tour="employee-devices"]',
+				popover: {
+					title: 'Equipos asignados',
+					description:
+						'Revisa los dispositivos actualmente asignados al empleado y salta a la ficha técnica de cada uno.',
+					side: 'top',
+					align: 'start'
+				}
+			},
+			{
+				element: '[data-tour="entity-todos"]',
+				popover: {
+					title: 'Tareas vinculadas al empleado',
+					description:
+						'Gestiona pendientes asociados a este usuario o crea una nueva tarea preasociada.',
+					side: 'top',
+					align: 'start'
+				}
+			}
+		]
+	},
+	'location-detail': {
+		id: 'location-detail',
+		title: 'Ficha de Ubicación',
+		description: 'Información geográfica, equipos, personal y tareas de la sede.',
+		steps: [
+			{
+				popover: {
+					title: 'Ficha integral de la ubicación',
+					description:
+						'Visualiza la información del sitio, enlaces ISP, inventario asignado, colaboradores y tareas locales.'
+				}
+			},
+			{
+				element: '[data-tour="location-detail-summary"]',
+				popover: {
+					title: 'Datos del sitio',
+					description:
+						'Revisa la jerarquía geográfica, clasificación y datos técnicos de la ubicación.',
+					side: 'bottom',
+					align: 'start'
+				}
+			},
+			{
+				element: '[data-tour="entity-todos"]',
+				popover: {
+					title: 'Tareas vinculadas a la ubicación',
+					description:
+						'Consulta o registra tareas operativas para esta sede o agencia.',
+					side: 'top',
+					align: 'start'
+				}
+			}
+		]
 	}
 }
 
@@ -529,6 +764,32 @@ export function resolveContextualTourId(pathname: string): TourId {
 	}
 	if (normalized.startsWith('/device/')) {
 		return 'device-detail'
+	}
+	if (normalized === '/list/shipment' || normalized.startsWith('/list/shipment/')) {
+		return 'shipments-list'
+	}
+	if (normalized === '/list/location' || normalized.startsWith('/list/location/')) {
+		return 'locations-list'
+	}
+	if (normalized === '/list/catalogs' || normalized.startsWith('/list/catalogs/')) {
+		return 'catalogs'
+	}
+	if (
+		normalized === '/monitoring/location' ||
+		normalized.startsWith('/monitoring/location/') ||
+		normalized === '/monitoring/device' ||
+		normalized.startsWith('/monitoring/device/')
+	) {
+		return 'monitoring'
+	}
+	if (normalized === '/audit' || normalized.startsWith('/audit/')) {
+		return 'audit'
+	}
+	if (normalized.startsWith('/employee/')) {
+		return 'employee-detail'
+	}
+	if (normalized.startsWith('/location/')) {
+		return 'location-detail'
 	}
 	if (
 		DEVICE_LIST_PATHS.some(
