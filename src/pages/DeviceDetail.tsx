@@ -18,6 +18,7 @@ import {
 import { EntityDetailShell } from '@/features/entity-detail/ui/EntityDetailShell'
 import { EntityHistoryCard } from '@/features/entity-detail/ui/EntityHistoryCard'
 import { DeviceSoftwareCard } from '@/features/software-management/ui/DeviceSoftwareCard'
+import { EntityTodosCard } from '@/features/todo-management/ui/EntityTodosCard'
 import { PERMISSIONS } from '@/shared/config/permissions'
 import { Badge } from '@/shared/ui/Badge'
 import { LinkAsButton } from '@/shared/ui/Button/LinkAsButton'
@@ -237,7 +238,16 @@ export default function DeviceDetail() {
 						</CardDetail>
 					)}
 
-					<DeviceSoftwareCard deviceId={device.id} />
+					<div data-tour="device-software-card">
+						<DeviceSoftwareCard deviceId={device.id} />
+					</div>
+
+					<EntityTodosCard
+						entityType="device"
+						entityId={device.id}
+						entityLabel={displayTitle}
+						className="lg:col-span-2"
+					/>
 
 					<EntityHistoryCard history={device.history} className="lg:col-span-2" />
 				</div>

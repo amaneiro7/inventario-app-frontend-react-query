@@ -68,6 +68,42 @@ vi.mock('@/entities/software/infra/useSoftwareQueries', () => ({
 	})
 }))
 
+vi.mock('@/entities/todo/infra/useTodoQueries', () => ({
+	useTodosList: () => ({
+		data: {
+			data: [
+				{
+					id: 'todo-linked-1',
+					title: 'Validar agente EDR vinculado',
+					description: null,
+					parentId: null,
+					status: 'pendiente',
+					visibility: 'equipo',
+					priority: 'HIGH',
+					dueDate: '2026-12-30',
+					unidadId: 'uni-1',
+					assignedTo: null,
+					deviceId: 'dev-1',
+					locationId: null,
+					employeeId: null,
+					version: 1
+				}
+			],
+			info: { total: 1, page: 1, totalPage: 1 }
+		},
+		isLoading: false,
+		isError: false,
+		refetch: vi.fn()
+	}),
+	useTodoDetail: () => ({ data: undefined, isLoading: false, isError: false, refetch: vi.fn() }),
+	useSaveTodoMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
+	useClaimTodoMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
+	useAddTodoChecklistMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
+	useUpdateTodoChecklistMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
+	useDeleteTodoChecklistMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
+	useAddTodoCommentMutation: () => ({ mutateAsync: vi.fn(), isPending: false })
+}))
+
 describe('Detail pages (/device/:id, /employee/:id, /location/:id)', () => {
 	beforeEach(() => {
 		vi.clearAllMocks()

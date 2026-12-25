@@ -10,6 +10,7 @@ import {
 } from '@/features/entity-detail/model/detailFormatters'
 import { EntityDetailShell } from '@/features/entity-detail/ui/EntityDetailShell'
 import { EntityHistoryCard } from '@/features/entity-detail/ui/EntityHistoryCard'
+import { EntityTodosCard } from '@/features/todo-management/ui/EntityTodosCard'
 import { PERMISSIONS } from '@/shared/config/permissions'
 import { convertNumberMiles } from '@/shared/lib/utils/convertNumberMiles'
 import { formatearTelefono } from '@/shared/lib/utils/formatearTelefono'
@@ -165,6 +166,13 @@ export default function EmployeeDetail() {
 							</div>
 						)}
 					</CardDetail>
+
+					<EntityTodosCard
+						entityType="employee"
+						entityId={employee.id}
+						entityLabel={displayName}
+						className="lg:col-span-2"
+					/>
 
 					<EntityHistoryCard history={employee.history} className="lg:col-span-2" />
 				</div>

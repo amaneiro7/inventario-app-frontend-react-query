@@ -48,6 +48,9 @@ interface TodoFormModalProps {
 	open: boolean
 	editingTodo: TodoDto | null
 	defaultParentId?: string
+	defaultDeviceId?: string
+	defaultLocationId?: string
+	defaultEmployeeId?: string
 	canCreateTeam: boolean
 	canAssign: boolean
 	onClose: () => void
@@ -74,6 +77,9 @@ export function TodoFormModal({
 	open,
 	editingTodo,
 	defaultParentId = '',
+	defaultDeviceId = '',
+	defaultLocationId = '',
+	defaultEmployeeId = '',
 	canCreateTeam,
 	canAssign,
 	onClose
@@ -88,7 +94,10 @@ export function TodoFormModal({
 			? mapTodoDtoToForm(editingTodo)
 			: {
 					...INITIAL_TODO_FORM,
-					parentId: defaultParentId
+					parentId: defaultParentId,
+					deviceId: defaultDeviceId,
+					locationId: defaultLocationId,
+					employeeId: defaultEmployeeId
 				}
 	)
 	const [formError, setFormError] = useState<string | null>(null)

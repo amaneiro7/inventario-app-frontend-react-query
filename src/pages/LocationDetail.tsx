@@ -11,6 +11,7 @@ import {
 	resolveEmployeeDisplayName
 } from '@/features/entity-detail/model/detailFormatters'
 import { EntityDetailShell } from '@/features/entity-detail/ui/EntityDetailShell'
+import { EntityTodosCard } from '@/features/todo-management/ui/EntityTodosCard'
 import { PERMISSIONS } from '@/shared/config/permissions'
 import { Badge } from '@/shared/ui/Badge'
 import { LinkAsButton } from '@/shared/ui/Button/LinkAsButton'
@@ -265,6 +266,13 @@ export default function LocationDetail() {
 							)}
 						</CardDetail>
 					)}
+
+					<EntityTodosCard
+						entityType="location"
+						entityId={location.id}
+						entityLabel={displayTitle}
+						className="lg:col-span-2"
+					/>
 				</div>
 			)}
 		</EntityDetailShell>
