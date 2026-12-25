@@ -22,6 +22,7 @@ const FormUnidad = lazy(() => import('@/pages/FormUnidad'))
 const FormLocation = lazy(() => import('@/pages/FormLocation'))
 const FormProcessor = lazy(() => import('@/pages/FormProcessor'))
 const FormOperatingSystem = lazy(() => import('@/pages/FormOperatingSystem'))
+const FormSoftwareProfile = lazy(() => import('@/pages/FormSoftwareProfile'))
 const FormDevice = lazy(() => import('@/pages/FormDevice'))
 const FormMigrationRule = lazy(() => import('@/pages/FormMigrationRule'))
 const FormWrapper = lazy(() => import('@/app/layouts/FormWrapper'))
@@ -250,6 +251,24 @@ export default function FormRoutes() {
 					}
 				>
 					<Route path="operating-system/edit/:id" element={<FormOperatingSystem />} />
+				</Route>
+				<Route
+					element={
+						<ProtectedByPermissionRoute
+							permission={PERMISSIONS.SOFTWARE_PROFILES.CREATE}
+						/>
+					}
+				>
+					<Route path="software-profile/add" element={<FormSoftwareProfile />} />
+				</Route>
+				<Route
+					element={
+						<ProtectedByPermissionRoute
+							permission={PERMISSIONS.SOFTWARE_PROFILES.READ}
+						/>
+					}
+				>
+					<Route path="software-profile/edit/:id" element={<FormSoftwareProfile />} />
 				</Route>
 				<Route
 					element={

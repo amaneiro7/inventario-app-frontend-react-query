@@ -1,5 +1,12 @@
 import { type Response } from '@/entities/shared/domain/methods/Response'
 import { type BadgeProps } from '@/shared/ui/Badge'
+import { Software } from './entity/Software'
+import { SoftwareAssignment } from './entity/SoftwareAssignment'
+import { SoftwareLicense } from './entity/SoftwareLicense'
+import { SoftwareLicenseSeats } from './value-object/SoftwareLicenseSeats'
+import { SoftwareName } from './value-object/SoftwareName'
+import { SoftwareOfficialUrl } from './value-object/SoftwareOfficialUrl'
+import { SoftwarePublisher } from './value-object/SoftwarePublisher'
 
 export const SOFTWARE_TYPES = [
 	'OFFICE',
@@ -293,66 +300,49 @@ export function normalizeListResponse<T>(
 }
 
 export function buildSoftwarePayload(values: SoftwareFormValues): SoftwarePayload {
-	const officialUrl = values.officialUrl.trim()
-	const description = values.description.trim()
-	return {
-		name: values.name.trim(),
-		publisher: values.publisher.trim(),
+	return Software.create({
+		name: values.name,
+		publisher: values.publisher,
 		softwareType: values.softwareType,
 		licenseModel: values.licenseModel,
 		approvalStatus: values.approvalStatus,
-		officialUrl: officialUrl ? officialUrl : null,
-		description: description ? description : null,
+		officialUrl: values.officialUrl,
+		description: values.description,
 		isActive: values.isActive,
-		compatibleOsFamilies: Array.from(new Set(values.compatibleOsFamilies))
-	}
+		compatibleOsFamilies: values.compatibleOsFamilies
+	}).toPrimitives()
 }
 
 export function validateSoftwareForm(values: SoftwareFormValues): string | null {
-	if (values.name.trim().length < 2) {
-		return 'El nombre del software debe tener al menos 2 caracteres.'
+	if (!SoftwareName.isValid(values.name)) {
+		return SoftwareName.invalidMessage(values.name)
 	}
-	if (values.publisher.trim().length < 2) {
-		return 'El fabricante o editor debe tener al menos 2 caracteres.'
+	if (!SoftwarePublisher.isValid(values.publisher)) {
+		return SoftwarePublisher.invalidMessage(values.publisher)
 	}
-	if (values.officialUrl.trim()) {
-		try {
-			const parsed = new URL(values.officialUrl.trim())
-			if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-				return 'La URL oficial debe comenzar por http:// o https://.'
-			}
-		} catch {
-			return 'La URL oficial no tiene un formato válido.'
-		}
-	}
-	return null
+	return SoftwareOfficialUrl.validate(values.officialUrl)
 }
 
 export function buildLicensePayload(values: SoftwareLicenseFormValues): SoftwareLicensePayload {
-	const trimmedSeats = values.totalSeats.trim()
-	const totalSeats = trimmedSeats === '' ? null : Number.parseInt(trimmedSeats, 10)
-	const payload: SoftwareLicensePayload = {
+	return SoftwareLicense.create({
 		softwareId: values.softwareId,
-		totalSeats: Number.isNaN(totalSeats) ? null : totalSeats,
-		status: values.status
-	}
-	if (values.licenseKey.trim()) payload.licenseKey = values.licenseKey.trim()
-	if (values.contractCode.trim()) payload.contractCode = values.contractCode.trim()
-	if (values.purchaseDate.trim()) payload.purchaseDate = values.purchaseDate.trim()
-	if (values.expirationDate.trim()) payload.expirationDate = values.expirationDate.trim()
-	if (values.notes.trim()) payload.notes = values.notes.trim()
-	return payload
+		totalSeats: SoftwareLicenseSeats.normalize(values.totalSeats),
+		status: values.status,
+		licenseKey: values.licenseKey,
+		contractCode: values.contractCode,
+		purchaseDate: values.purchaseDate,
+		expirationDate: values.expirationDate,
+		notes: values.notes
+	}).toPrimitives()
 }
 
 export function validateLicenseForm(values: SoftwareLicenseFormValues): string | null {
 	if (!values.softwareId) {
 		return 'Debes seleccionar el software asociado a esta licencia.'
 	}
-	if (values.totalSeats.trim() !== '') {
-		const seats = Number(values.totalSeats.trim())
-		if (!Number.isInteger(seats) || seats < 1) {
-			return 'La cantidad de puestos debe ser un número entero mayor o igual a 1.'
-		}
+	const seatsError = SoftwareLicenseSeats.validate(values.totalSeats)
+	if (seatsError) {
+		return seatsError
 	}
 	if (
 		values.purchaseDate &&
@@ -367,19 +357,14 @@ export function validateLicenseForm(values: SoftwareLicenseFormValues): string |
 export function buildAssignPayload(
 	values: SoftwareAssignmentFormValues
 ): SoftwareAssignmentAssignPayload {
-	const payload: SoftwareAssignmentAssignPayload = {
+	return SoftwareAssignment.create({
 		softwareId: values.softwareId,
 		softwareLicenseId: values.softwareLicenseId || null,
 		deviceId: values.deviceId || null,
-		employeeId: values.employeeId || null
-	}
-	if (values.installedVersion.trim()) {
-		payload.installedVersion = values.installedVersion.trim()
-	}
-	if (values.notes.trim()) {
-		payload.notes = values.notes.trim()
-	}
-	return payload
+		employeeId: values.employeeId || null,
+		installedVersion: values.installedVersion,
+		notes: values.notes
+	}).toPrimitives()
 }
 
 export function validateAssignmentForm(values: SoftwareAssignmentFormValues): string | null {

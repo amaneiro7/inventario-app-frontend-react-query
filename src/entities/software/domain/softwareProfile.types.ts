@@ -1,4 +1,7 @@
 import { type SoftwareDto, type SoftwareLicenseDto } from './software.types'
+import { SoftwareProfile } from './entity/SoftwareProfile'
+import { SoftwareProfileItems } from './value-object/SoftwareProfileItems'
+import { SoftwareProfileName } from './value-object/SoftwareProfileName'
 
 export interface SoftwareProfileItemDto {
 	id: string
@@ -123,51 +126,26 @@ export interface ApplySoftwareProfileResponse {
 }
 
 export function validateSoftwareProfileForm(values: SoftwareProfileFormValues): string | null {
-	if (values.name.trim().length < 2) {
-		return 'El nombre del perfil estándar debe tener al menos 2 caracteres.'
+	if (!SoftwareProfileName.isValid(values.name)) {
+		return SoftwareProfileName.invalidMessage(values.name)
 	}
-	if (values.items.length === 0) {
-		return 'Agrega al menos un programa al perfil estándar.'
-	}
-	const seenSoftware = new Set<string>()
-	for (const item of values.items) {
-		if (!item.softwareId) {
-			return 'Todos los programas agregados deben tener un software seleccionado.'
-		}
-		if (seenSoftware.has(item.softwareId)) {
-			return 'No puedes repetir el mismo software dentro de un mismo perfil.'
-		}
-		seenSoftware.add(item.softwareId)
-	}
-	return null
+	return SoftwareProfileItems.validate(values.items)
 }
 
 export function buildSoftwareProfilePayload(
 	values: SoftwareProfileFormValues,
 	includeVersion = false
 ): SoftwareProfilePayload {
-	const description = values.description.trim()
-	const payload: SoftwareProfilePayload = {
-		name: values.name.trim(),
-		description: description ? description : null,
+	return SoftwareProfile.create({
+		name: values.name,
+		description: values.description,
 		isBaseDefault: values.isBaseDefault,
 		isActive: values.isActive,
-		cargoIds: Array.from(new Set(values.cargoIds)),
-		categoryIds: Array.from(new Set(values.categoryIds)),
-		items: values.items.map(item => {
-			const notes = item.notes.trim()
-			return {
-				softwareId: item.softwareId,
-				defaultLicenseId: item.defaultLicenseId || null,
-				isRequired: item.isRequired,
-				notes: notes ? notes : null
-			}
-		})
-	}
-	if (includeVersion) {
-		payload.version = values.version
-	}
-	return payload
+		cargoIds: values.cargoIds,
+		categoryIds: values.categoryIds,
+		items: values.items,
+		version: values.version
+	}).toPrimitives(includeVersion)
 }
 
 export function mapSoftwareProfileDtoToForm(profile: SoftwareProfileDto): SoftwareProfileFormValues {

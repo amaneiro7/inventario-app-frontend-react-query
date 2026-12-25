@@ -148,6 +148,7 @@ describe('historyEntityHelpers', () => {
 			})
 		)
 		expect(profileSummary.typeLabel).toBe('Perfil de Software')
+		expect(profileSummary.editUrl).toBe('/form/software-profile/edit/prof-2')
 		expect(profileSummary.detailUrl).toBe('/software?tab=profiles')
 	})
 })

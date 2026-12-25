@@ -1,6 +1,31 @@
+import { useMemo } from 'react'
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
 import { useAuthStore } from '@/features/auth/model/useAuthStore'
 import { queryClient } from '@/shared/lib/queryClient'
+import {
+	SoftwareAssigner,
+	SoftwareAssignmentGetByCriteria,
+	SoftwareUnassigner
+} from '../application/SoftwareAssignmentUseCases'
+import {
+	SoftwareLicenseCreator,
+	SoftwareLicenseDeleter,
+	SoftwareLicenseGetByCriteria
+} from '../application/SoftwareLicenseUseCases'
+import {
+	DeviceSoftwareComplianceGetter,
+	SoftwareProfileApplier,
+	SoftwareProfileCreator,
+	SoftwareProfileDeleter,
+	SoftwareProfileGetByCriteria,
+	SoftwareProfileGetter
+} from '../application/SoftwareProfileUseCases'
+import {
+	SoftwareCreator,
+	SoftwareDashboardGetter,
+	SoftwareDeleter,
+	SoftwareGetByCriteria
+} from '../application/SoftwareUseCases'
 import {
 	type SoftwareAssignmentAssignPayload,
 	type SoftwareAssignmentUnassignPayload,
@@ -13,7 +38,10 @@ import {
 	type SoftwareProfilePayload,
 	type SoftwareProfileQueryParams
 } from '../domain/softwareProfile.types'
-import { softwareApi } from './softwareApi'
+import { SoftwareAssignmentHttpRepository } from './service/SoftwareAssignmentHttpRepository'
+import { SoftwareHttpRepository } from './service/SoftwareHttpRepository'
+import { SoftwareLicenseHttpRepository } from './service/SoftwareLicenseHttpRepository'
+import { SoftwareProfileHttpRepository } from './service/SoftwareProfileHttpRepository'
 
 export const SOFTWARE_QUERY_KEYS = {
 	all: ['software'] as const,
@@ -24,228 +52,261 @@ export const SOFTWARE_QUERY_KEYS = {
 	dashboard: ['software-dashboard'] as const
 }
 
-function notifySuccess(message: string) {
-	useAuthStore.getState().events.notify({ type: 'success', message })
-}
-
-function notifyError(error: unknown) {
-	const message = error instanceof Error ? error.message : 'Ocurrió un error inesperado.'
-	useAuthStore.getState().events.notify({ type: 'error', message })
+function useNotify() {
+	const events = useAuthStore(state => state.events)
+	return useMemo(
+		() => ({
+			success: (message: string) => events.notify({ type: 'success', message }),
+			error: (error: unknown) => {
+				const message =
+					error instanceof Error ? error.message : 'Ocurrió un error inesperado.'
+				events.notify({ type: 'error', message })
+			}
+		}),
+		[events]
+	)
 }
 
 export function useSoftwareDashboard(enabled = true) {
+	const getter = useMemo(() => new SoftwareDashboardGetter(new SoftwareHttpRepository()), [])
 	return useQuery({
 		queryKey: SOFTWARE_QUERY_KEYS.dashboard,
-		queryFn: () => softwareApi.getDashboard(),
+		queryFn: () => getter.execute(),
 		enabled
 	})
 }
 
 export function useSoftwareList(params: SoftwareQueryParams, enabled = true) {
+	const searchUseCase = useMemo(
+		() => new SoftwareGetByCriteria(new SoftwareHttpRepository()),
+		[]
+	)
 	return useQuery({
 		queryKey: [...SOFTWARE_QUERY_KEYS.all, params],
-		queryFn: () => softwareApi.listSoftware(params),
+		queryFn: () => searchUseCase.search(params),
 		enabled,
 		placeholderData: keepPreviousData
 	})
 }
 
 export function useSoftwareLicensesList(params: SoftwareQueryParams, enabled = true) {
+	const searchUseCase = useMemo(
+		() => new SoftwareLicenseGetByCriteria(new SoftwareLicenseHttpRepository()),
+		[]
+	)
 	return useQuery({
 		queryKey: [...SOFTWARE_QUERY_KEYS.licenses, params],
-		queryFn: () => softwareApi.listLicenses(params),
+		queryFn: () => searchUseCase.search(params),
 		enabled,
 		placeholderData: keepPreviousData
 	})
 }
 
 export function useSoftwareAssignmentsList(params: SoftwareQueryParams, enabled = true) {
+	const searchUseCase = useMemo(
+		() => new SoftwareAssignmentGetByCriteria(new SoftwareAssignmentHttpRepository()),
+		[]
+	)
 	return useQuery({
 		queryKey: [...SOFTWARE_QUERY_KEYS.assignments, params],
-		queryFn: () => softwareApi.listAssignments(params),
+		queryFn: () => searchUseCase.search(params),
 		enabled,
 		placeholderData: keepPreviousData
 	})
 }
 
 export function useSaveSoftwareMutation() {
+	const notify = useNotify()
+	const creator = useMemo(() => new SoftwareCreator(new SoftwareHttpRepository()), [])
 	return useMutation({
-		mutationFn: async ({
-			id,
-			payload
-		}: {
-			id?: string
-			payload: SoftwarePayload
-		}) => {
-			if (id) {
-				return await softwareApi.updateSoftware(id, payload)
-			}
-			return await softwareApi.createSoftware(payload)
-		},
+		mutationFn: (params: { id?: string; payload: SoftwarePayload }) => creator.create(params),
 		onSuccess: res => {
 			void queryClient.invalidateQueries({ queryKey: SOFTWARE_QUERY_KEYS.all })
 			void queryClient.invalidateQueries({ queryKey: SOFTWARE_QUERY_KEYS.licenses })
-			notifySuccess(res?.message || 'Software guardado correctamente.')
+			notify.success(res?.message || 'Software guardado correctamente.')
 		},
-		onError: notifyError
+		onError: notify.error
 	})
 }
 
 export function useDeleteSoftwareMutation() {
+	const notify = useNotify()
+	const deleter = useMemo(() => new SoftwareDeleter(new SoftwareHttpRepository()), [])
 	return useMutation({
-		mutationFn: (id: string) => softwareApi.deleteSoftware(id),
+		mutationFn: (id: string) => deleter.execute(id),
 		onSuccess: res => {
 			void queryClient.invalidateQueries({ queryKey: SOFTWARE_QUERY_KEYS.all })
-			notifySuccess(res?.message || 'Software eliminado correctamente.')
+			notify.success(res?.message || 'Software eliminado correctamente.')
 		},
-		onError: notifyError
+		onError: notify.error
 	})
 }
 
 export function useSaveLicenseMutation() {
+	const notify = useNotify()
+	const creator = useMemo(
+		() => new SoftwareLicenseCreator(new SoftwareLicenseHttpRepository()),
+		[]
+	)
 	return useMutation({
-		mutationFn: async ({
-			id,
-			payload
-		}: {
-			id?: string
-			payload: SoftwareLicensePayload
-		}) => {
-			if (id) {
-				return await softwareApi.updateLicense(id, payload)
-			}
-			return await softwareApi.createLicense(payload)
-		},
+		mutationFn: (params: { id?: string; payload: SoftwareLicensePayload }) =>
+			creator.create(params),
 		onSuccess: res => {
 			void queryClient.invalidateQueries({ queryKey: SOFTWARE_QUERY_KEYS.licenses })
-			notifySuccess(res?.message || 'Licencia guardada correctamente.')
+			notify.success(res?.message || 'Licencia guardada correctamente.')
 		},
-		onError: notifyError
+		onError: notify.error
 	})
 }
 
 export function useDeleteLicenseMutation() {
+	const notify = useNotify()
+	const deleter = useMemo(
+		() => new SoftwareLicenseDeleter(new SoftwareLicenseHttpRepository()),
+		[]
+	)
 	return useMutation({
-		mutationFn: (id: string) => softwareApi.deleteLicense(id),
+		mutationFn: (id: string) => deleter.execute(id),
 		onSuccess: res => {
 			void queryClient.invalidateQueries({ queryKey: SOFTWARE_QUERY_KEYS.licenses })
-			notifySuccess(res?.message || 'Licencia eliminada correctamente.')
+			notify.success(res?.message || 'Licencia eliminada correctamente.')
 		},
-		onError: notifyError
+		onError: notify.error
 	})
 }
 
 export function useAssignSoftwareMutation() {
+	const notify = useNotify()
+	const assigner = useMemo(
+		() => new SoftwareAssigner(new SoftwareAssignmentHttpRepository()),
+		[]
+	)
 	return useMutation({
-		mutationFn: (payload: SoftwareAssignmentAssignPayload) =>
-			softwareApi.assignSoftware(payload),
+		mutationFn: (payload: SoftwareAssignmentAssignPayload) => assigner.assign(payload),
 		onSuccess: res => {
 			void queryClient.invalidateQueries({ queryKey: SOFTWARE_QUERY_KEYS.assignments })
 			void queryClient.invalidateQueries({ queryKey: SOFTWARE_QUERY_KEYS.licenses })
 			void queryClient.invalidateQueries({ queryKey: SOFTWARE_QUERY_KEYS.compliance })
-			notifySuccess(res?.message || 'Software asignado correctamente.')
+			notify.success(res?.message || 'Software asignado correctamente.')
 		},
-		onError: notifyError
+		onError: notify.error
 	})
 }
 
 export function useUnassignSoftwareMutation() {
+	const notify = useNotify()
+	const unassigner = useMemo(
+		() => new SoftwareUnassigner(new SoftwareAssignmentHttpRepository()),
+		[]
+	)
 	return useMutation({
-		mutationFn: ({
-			id,
-			payload
-		}: {
-			id: string
-			payload: SoftwareAssignmentUnassignPayload
-		}) => softwareApi.unassignSoftware(id, payload),
+		mutationFn: (params: { id: string; payload: SoftwareAssignmentUnassignPayload }) =>
+			unassigner.unassign(params),
 		onSuccess: res => {
 			void queryClient.invalidateQueries({ queryKey: SOFTWARE_QUERY_KEYS.assignments })
 			void queryClient.invalidateQueries({ queryKey: SOFTWARE_QUERY_KEYS.licenses })
 			void queryClient.invalidateQueries({ queryKey: SOFTWARE_QUERY_KEYS.compliance })
-			notifySuccess(res?.message || 'Asignación finalizada correctamente.')
+			notify.success(res?.message || 'Asignación finalizada correctamente.')
 		},
-		onError: notifyError
+		onError: notify.error
 	})
 }
 
 export function useSoftwareProfilesList(params: SoftwareProfileQueryParams, enabled = true) {
+	const searchUseCase = useMemo(
+		() => new SoftwareProfileGetByCriteria(new SoftwareProfileHttpRepository()),
+		[]
+	)
 	return useQuery({
 		queryKey: [...SOFTWARE_QUERY_KEYS.profiles, params],
-		queryFn: () => softwareApi.listProfiles(params),
+		queryFn: () => searchUseCase.search(params),
 		enabled,
 		placeholderData: keepPreviousData
 	})
 }
 
+export function useSoftwareProfileById(id: string | undefined, enabled = true) {
+	const getter = useMemo(
+		() => new SoftwareProfileGetter(new SoftwareProfileHttpRepository()),
+		[]
+	)
+	return useQuery({
+		queryKey: ['software-profile', id],
+		queryFn: () => {
+			if (!id) throw new Error('ID is missing in edit mode.')
+			return getter.execute(id)
+		},
+		enabled: enabled && Boolean(id)
+	})
+}
+
 export function useDeviceSoftwareCompliance(deviceId: string | undefined, enabled = true) {
+	const getter = useMemo(
+		() => new DeviceSoftwareComplianceGetter(new SoftwareProfileHttpRepository()),
+		[]
+	)
 	return useQuery({
 		queryKey: [...SOFTWARE_QUERY_KEYS.compliance, deviceId ?? ''],
-		queryFn: () => softwareApi.getDeviceCompliance(deviceId ?? ''),
+		queryFn: () => getter.execute(deviceId ?? ''),
 		enabled: enabled && Boolean(deviceId)
 	})
 }
 
 export function useSaveSoftwareProfileMutation() {
+	const notify = useNotify()
+	const creator = useMemo(
+		() => new SoftwareProfileCreator(new SoftwareProfileHttpRepository()),
+		[]
+	)
 	return useMutation({
-		mutationFn: async ({
-			id,
-			payload
-		}: {
-			id?: string
-			payload: SoftwareProfilePayload
-		}) => {
-			if (id) {
-				if (payload.version === undefined) {
-					throw new Error('Falta el número de versión para actualizar el perfil.')
-				}
-				return await softwareApi.updateProfile(id, {
-					...payload,
-					version: payload.version
-				})
-			}
-			return await softwareApi.createProfile(payload)
-		},
+		mutationFn: (params: { id?: string; payload: SoftwareProfilePayload }) =>
+			creator.create(params),
 		onSuccess: res => {
 			void queryClient.invalidateQueries({ queryKey: SOFTWARE_QUERY_KEYS.profiles })
 			void queryClient.invalidateQueries({ queryKey: SOFTWARE_QUERY_KEYS.compliance })
-			notifySuccess(res?.message || 'Perfil estándar guardado correctamente.')
+			notify.success(res?.message || 'Perfil estándar guardado correctamente.')
 		},
-		onError: notifyError
+		onError: notify.error
 	})
 }
 
 export function useDeleteSoftwareProfileMutation() {
+	const notify = useNotify()
+	const deleter = useMemo(
+		() => new SoftwareProfileDeleter(new SoftwareProfileHttpRepository()),
+		[]
+	)
 	return useMutation({
-		mutationFn: (id: string) => softwareApi.deleteProfile(id),
+		mutationFn: (id: string) => deleter.execute(id),
 		onSuccess: res => {
 			void queryClient.invalidateQueries({ queryKey: SOFTWARE_QUERY_KEYS.profiles })
 			void queryClient.invalidateQueries({ queryKey: SOFTWARE_QUERY_KEYS.compliance })
-			notifySuccess(res?.message || 'Perfil estándar eliminado correctamente.')
+			notify.success(res?.message || 'Perfil estándar eliminado correctamente.')
 		},
-		onError: notifyError
+		onError: notify.error
 	})
 }
 
 export function useApplySoftwareProfileMutation() {
+	const notify = useNotify()
+	const applier = useMemo(
+		() => new SoftwareProfileApplier(new SoftwareProfileHttpRepository()),
+		[]
+	)
 	return useMutation({
-		mutationFn: ({
-			deviceId,
-			payload
-		}: {
-			deviceId: string
-			payload?: ApplySoftwareProfilePayload
-		}) => softwareApi.applyProfilesToDevice(deviceId, payload),
+		mutationFn: (params: { deviceId: string; payload?: ApplySoftwareProfilePayload }) =>
+			applier.execute(params),
 		onSuccess: res => {
 			void queryClient.invalidateQueries({ queryKey: SOFTWARE_QUERY_KEYS.assignments })
 			void queryClient.invalidateQueries({ queryKey: SOFTWARE_QUERY_KEYS.licenses })
 			void queryClient.invalidateQueries({ queryKey: SOFTWARE_QUERY_KEYS.compliance })
 			const appliedCount = res.appliedSoftwareIds.length
-			notifySuccess(
+			notify.success(
 				appliedCount > 0
 					? `Se aplicaron ${appliedCount} programas al equipo (${res.skippedAlreadyAssignedCount} ya estaban asignados).`
 					: 'El equipo ya contaba con todo el software del perfil.'
 			)
 		},
-		onError: notifyError
+		onError: notify.error
 	})
 }

@@ -47,6 +47,7 @@ const EXACT_ROUTE_LOADERS: Record<string, ChunkLoader[]> = {
 	'/form/brand/add': [() => import('@/pages/FormBrand')],
 	'/form/processor/add': [() => import('@/pages/FormProcessor')],
 	'/form/operating-system/add': [() => import('@/pages/FormOperatingSystem')],
+	'/form/software-profile/add': [() => import('@/pages/FormSoftwareProfile')],
 	'/form/migration-rules/add': [() => import('@/pages/FormMigrationRule')],
 	'/form/access-policy/add': [() => import('@/pages/FormAccessPolicy')],
 	'/form/permission/add': [() => import('@/pages/FormPermission')],

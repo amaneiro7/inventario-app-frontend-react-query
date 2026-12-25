@@ -171,7 +171,10 @@ export function resolveHistoryEntitySummary(history: HistoryDto): HistoryEntityS
 		else if (entityType === 'OPERATING_SYSTEM')
 			editUrl = `/form/operating-system/edit/${encodeURIComponent(targetId)}`
 		else if (entityType === 'TODO') detailUrl = '/todos'
-		else if (entityType === 'SOFTWARE_PROFILE') detailUrl = '/software?tab=profiles'
+		else if (entityType === 'SOFTWARE_PROFILE') {
+			editUrl = `/form/software-profile/edit/${encodeURIComponent(targetId)}`
+			detailUrl = '/software?tab=profiles'
+		}
 	}
 
 	return {

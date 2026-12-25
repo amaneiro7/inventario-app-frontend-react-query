@@ -267,6 +267,13 @@ const ITEMS = {
 		permission: PERMISSIONS.OPERATING_SYSTEM.CREATE,
 		icon: 'settings' as IconName
 	},
+	ADD_SOFTWARE_PROFILE: {
+		title: 'Nuevo Perfil de Software',
+		path: '/form/software-profile/add',
+		desc: 'Crea paquetes estándar de software por cargo o categoría.',
+		permission: PERMISSIONS.SOFTWARE_PROFILES.CREATE,
+		icon: 'package' as IconName
+	},
 	ADD_MIGRATION: {
 		title: 'Agregar Regla de Migración',
 		path: '/form/migration-rules/add',
@@ -445,6 +452,7 @@ export const navigationByCategory: Navigation[] = [
 			ITEMS.ADD_BRAND,
 			ITEMS.ADD_PROCESSOR,
 			ITEMS.ADD_OPERATING_SYSTEM,
+			ITEMS.ADD_SOFTWARE_PROFILE,
 			ITEMS.ADD_MIGRATION
 		]
 	},
@@ -543,6 +551,7 @@ export const navigationByType: Navigation[] = [
 			ITEMS.ADD_BRAND,
 			ITEMS.ADD_PROCESSOR,
 			ITEMS.ADD_OPERATING_SYSTEM,
+			ITEMS.ADD_SOFTWARE_PROFILE,
 			ITEMS.ADD_UNIT,
 			ITEMS.ADD_CARGO,
 			ITEMS.ADD_SITE,

@@ -59,6 +59,14 @@ export const FORM_ROUTES_METADATA: Record<string, RouterMetadata> = {
 		pathSegment: 'operating-system/add',
 		iconName: 'settings'
 	},
+	[`${formIndexPath}/software-profile`]: {
+		title: 'Perfil Estándar de Software',
+		description:
+			'Formulario para definir paquetes estándar de software base o por cargo/categoría.',
+		permission: PERMISSIONS.SOFTWARE_PROFILES.CREATE,
+		pathSegment: 'software-profile/add',
+		iconName: 'package'
+	},
 	[`${formIndexPath}/employee`]: {
 		title: 'Empleado',
 		description: 'Formulario para registrar o editar un empleado.',

@@ -166,9 +166,14 @@ vi.mock('@/entities/software/infra/useSoftwareQueries', () => ({
 	useDeleteSoftwareProfileMutation: () => ({ mutateAsync: vi.fn(), isPending: false })
 }))
 
-function SearchProbe() {
-	const { search } = useLocation()
-	return <output data-testid="software-search">{search}</output>
+function RouteProbe() {
+	const { pathname, search } = useLocation()
+	return (
+		<>
+			<output data-testid="software-pathname">{pathname}</output>
+			<output data-testid="software-search">{search}</output>
+		</>
+	)
 }
 
 describe('SoftwareWorkspace', () => {
@@ -304,7 +309,7 @@ describe('SoftwareWorkspace', () => {
 		render(
 			<MemoryRouter initialEntries={['/software']}>
 				<SoftwareWorkspace />
-				<SearchProbe />
+				<RouteProbe />
 			</MemoryRouter>
 		)
 
@@ -356,5 +361,47 @@ describe('SoftwareWorkspace', () => {
 		expect(
 			screen.getByRole('heading', { name: 'Sin permisos para el módulo de Software' })
 		).toBeInTheDocument()
+	})
+
+	it('navega a las páginas /form/software-profile/* y abre el modal para aplicar perfil a equipo', async () => {
+		const user = userEvent.setup()
+		mockHasPermission.mockImplementation(() => true)
+
+		render(
+			<MemoryRouter initialEntries={['/software?tab=profiles']}>
+				<SoftwareWorkspace />
+				<RouteProbe />
+			</MemoryRouter>
+		)
+
+		expect(screen.getAllByText('Estándar Base').length).toBeGreaterThan(0)
+
+		await user.click(
+			screen.getByRole('button', { name: 'Aplicar perfil Estándar Base a un equipo' })
+		)
+		expect(screen.getByText('Aplicar perfil estándar a equipo')).toBeInTheDocument()
+		await user.click(screen.getByRole('button', { name: 'Cancelar' }))
+
+		await user.click(screen.getByRole('button', { name: 'Nuevo perfil' }))
+		expect(screen.getByTestId('software-pathname')).toHaveTextContent(
+			'/form/software-profile/add'
+		)
+	})
+
+	it('navega a edición de perfil estándar al pulsar editar', async () => {
+		const user = userEvent.setup()
+		mockHasPermission.mockImplementation(() => true)
+
+		render(
+			<MemoryRouter initialEntries={['/software?tab=profiles']}>
+				<SoftwareWorkspace />
+				<RouteProbe />
+			</MemoryRouter>
+		)
+
+		await user.click(screen.getByRole('button', { name: 'Editar perfil Estándar Base' }))
+		expect(screen.getByTestId('software-pathname')).toHaveTextContent(
+			'/form/software-profile/edit/prof-1'
+		)
 	})
 })
