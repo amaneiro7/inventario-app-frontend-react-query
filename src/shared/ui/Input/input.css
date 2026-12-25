@@ -108,8 +108,27 @@
 	}
 	&::placeholder {
 		color: var(--text-color-secondary);
-		opacity: 0.75;
+		opacity: 0;
+		transition: opacity 150ms cubic-bezier(0, 0, 0.2, 1);
 	}
+}
+
+.inputBox textarea::placeholder {
+	color: var(--text-color-secondary);
+	opacity: 0;
+	transition: opacity 150ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.inputBox:focus-within input::placeholder,
+.inputBox:focus-within textarea::placeholder,
+.inputBox:has(label.transform) input::placeholder,
+.inputBox:has(label.transform) textarea::placeholder {
+	opacity: 0.75;
+}
+
+.inputBox:has(input:disabled):focus-within input::placeholder,
+.inputBox:has(textarea:disabled):focus-within textarea::placeholder {
+	opacity: 0;
 }
 .button-popover:disabled {
 	cursor: default;
