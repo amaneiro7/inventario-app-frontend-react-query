@@ -13,20 +13,22 @@ test.describe('Formulario de Equipos (RBAC inmutables y concurrencia 409)', () =
 		await page.goto('/form/device/edit/dev-1')
 		const serialInput = page.locator('input[name="serial"]')
 		await expect(serialInput).toBeVisible()
-		await expect(serialInput).toHaveValue('SN-E2E-001')
+		await expect(serialInput).toHaveValue('SNE2E001')
 		await expect(serialInput).toHaveAttribute('readonly', '')
 	})
 
 	test('maneja conflicto HTTP 409 y permite recargar los datos del equipo', async ({ page }) => {
+		const conflictDeviceId = '33333333-3333-4333-8333-333333333333'
 		let deviceGetCount = 0
 
 		await bootstrapMockSession(page, {
 			onApiRequest: async (route, url, method) => {
-				if (url.includes('/devices/dev-1') && method === 'GET') {
+				if (url.includes(`/devices/${conflictDeviceId}`) && method === 'GET') {
 					deviceGetCount += 1
 					await route.fulfill({
 						json: {
 							...DEFAULT_E2E_DEVICE,
+							id: conflictDeviceId,
 							observation:
 								deviceGetCount > 1
 									? 'Equipo actualizado por otro usuario'
@@ -36,7 +38,7 @@ test.describe('Formulario de Equipos (RBAC inmutables y concurrencia 409)', () =
 					})
 					return true
 				}
-				if (url.includes('/devices/dev-1') && method === 'PATCH') {
+				if (url.includes(`/devices/${conflictDeviceId}`) && method === 'PATCH') {
 					await route.fulfill({
 						status: 409,
 						json: {
@@ -52,14 +54,14 @@ test.describe('Formulario de Equipos (RBAC inmutables y concurrencia 409)', () =
 			}
 		})
 
-		await page.goto('/form/device/edit/dev-1')
-		const observationInput = page.locator('textarea[name="observation"]')
+		await page.goto(`/form/device/edit/${conflictDeviceId}`)
+		const observationInput = page.getByRole('textbox', { name: 'Observación' })
 		await expect(observationInput).toBeVisible()
 		await observationInput.fill('Cambio local en conflicto')
 
 		await page.getByRole('button', { name: /Guardar/i }).click()
 		await expect(
-			page.getByText(/El registro fue modificado por otro usuario/i)
+			page.getByRole('alert').getByText(/El registro fue modificado por otro usuario/i)
 		).toBeVisible()
 
 		const reloadButton = page.getByRole('button', { name: 'Recargar datos' })

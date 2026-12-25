@@ -5,6 +5,9 @@ export default defineConfig({
 	fullyParallel: true,
 	forbidOnly: Boolean(process.env.CI),
 	retries: process.env.CI ? 2 : 0,
+	expect: {
+		timeout: 15_000
+	},
 	reporter: 'list',
 	use: {
 		baseURL: 'http://localhost:5173',

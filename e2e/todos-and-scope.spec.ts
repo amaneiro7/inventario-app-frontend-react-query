@@ -67,6 +67,8 @@ test.describe('To-Do (cola de equipo, alcance de unidad y errores 403 en Excel)'
 		await page.getByRole('button', { name: 'Importar desde Excel (.xlsx)' }).click()
 
 		await page.locator('#todo-bulk-batch-name').fill('Lote Prueba ABAC')
+		await page.getByRole('combobox', { name: /Unidad de equipo/i }).click()
+		await page.getByRole('option', { name: 'Soporte Técnico' }).click()
 		await page.locator('#todo-bulk-excel-file').setInputFiles({
 			name: 'lote-prueba.xlsx',
 			mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -78,7 +80,9 @@ test.describe('To-Do (cola de equipo, alcance de unidad y errores 403 en Excel)'
 			page.getByText('Validación ABAC o de alcance rechazada en Excel (403)')
 		).toBeVisible()
 		await expect(
-			page.getByText('El archivo contiene un equipo fuera de tus categorías permitidas.')
+			page
+				.getByRole('alert')
+				.getByText('El archivo contiene un equipo fuera de tus categorías permitidas.')
 		).toBeVisible()
 	})
 })
