@@ -9,17 +9,14 @@ import {
 	MANUAL_STATUSES,
 	MANUAL_TYPE_LABELS,
 	MANUAL_TYPES,
-	type ManualDto,
-	type ManualStatus
+	type ManualDto
 } from '@/entities/knowledgeBase/domain/knowledgeBase.types'
 import {
 	useDeleteManualMutation,
 	useDownloadManualPdfMutation,
-	useManualsList,
-	usePublishManualMutation
+	useManualsList
 } from '@/entities/knowledgeBase/infra/useKnowledgeBaseQueries'
 import { formatIsoDate } from '@/entities/software/domain/software.types'
-import { SoftwareModalFrame } from '@/features/software-management/ui/SoftwareModalFrame'
 import { SoftwareSelectField } from '@/features/software-management/ui/SoftwareSelectField'
 import { useDebounce } from '@/shared/lib/hooks/useDebounce'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/Alert'
@@ -42,6 +39,8 @@ import { TablePageWrapper } from '@/shared/ui/Table/TablePageWrapper'
 import { TableRow } from '@/shared/ui/Table/TableRow'
 import { TableScrollContainer } from '@/shared/ui/Table/TableScrollContainer'
 import Typography from '@/shared/ui/Typography'
+import { ManualPreviewModal } from './ManualPreviewModal'
+import { ManualPublishModal } from './ManualPublishModal'
 
 interface ManualsPanelProps {
 	canCreate: boolean
@@ -79,13 +78,9 @@ export function ManualsPanel({
 
 	const [viewTarget, setViewTarget] = useState<ManualDto | null>(null)
 	const [publishTarget, setPublishTarget] = useState<ManualDto | null>(null)
-	const [publishStatus, setPublishStatus] = useState<ManualStatus>('PUBLISHED')
-	const [publishError, setPublishError] = useState<string | null>(null)
 	const [deleteTarget, setDeleteTarget] = useState<ManualDto | null>(null)
 	const [downloadingId, setDownloadingId] = useState<string | null>(null)
 
-	const viewDialogRef = useRef<ModalRef>(null)
-	const publishDialogRef = useRef<ModalRef>(null)
 	const deleteDialogRef = useRef<ModalRef>(null)
 
 	const query = useMemo(
@@ -104,7 +99,6 @@ export function ManualsPanel({
 		useManualsList(query)
 	const isRefreshing = Boolean(isFetching && !isLoading)
 	const isStaleData = Boolean(isRefreshing && isPlaceholderData)
-	const publishMutation = usePublishManualMutation()
 	const deleteMutation = useDeleteManualMutation()
 	const downloadMutation = useDownloadManualPdfMutation()
 
@@ -112,28 +106,8 @@ export function ManualsPanel({
 	const total = data?.info?.total ?? 0
 	const totalPages = data?.info?.totalPage ?? 0
 
-	const openViewModal = (item: ManualDto) => {
-		setViewTarget(item)
-		viewDialogRef.current?.handleOpen()
-	}
-
-	const closeViewModal = () => {
-		setViewTarget(null)
-		viewDialogRef.current?.handleClose()
-	}
-
-	const openPublishModal = (item: ManualDto) => {
-		setPublishTarget(item)
-		setPublishStatus(item.status === 'PUBLISHED' ? 'ARCHIVED' : 'PUBLISHED')
-		setPublishError(null)
-		publishDialogRef.current?.handleOpen()
-	}
-
-	const closePublishModal = () => {
-		setPublishTarget(null)
-		setPublishError(null)
-		publishDialogRef.current?.handleClose()
-	}
+	const openViewModal = (item: ManualDto) => setViewTarget(item)
+	const openPublishModal = (item: ManualDto) => setPublishTarget(item)
 
 	const openDeleteModal = (item: ManualDto) => {
 		setDeleteTarget(item)
@@ -156,24 +130,6 @@ export function ManualsPanel({
 			// Notificado por la mutación
 		} finally {
 			setDownloadingId(null)
-		}
-	}
-
-	const handlePublishSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-		event.preventDefault()
-		if (!publishTarget) return
-		setPublishError(null)
-		try {
-			await publishMutation.mutateAsync({
-				id: publishTarget.id,
-				status: publishStatus,
-				manual: publishTarget
-			})
-			closePublishModal()
-		} catch (error) {
-			setPublishError(
-				error instanceof Error ? error.message : 'No se pudo actualizar el estado.'
-			)
 		}
 	}
 
@@ -495,108 +451,25 @@ export function ManualsPanel({
 				}}
 			/>
 
-			<Dialog
-				ref={viewDialogRef}
-				open={Boolean(viewTarget)}
-				onOpenChange={open => {
-					if (!open) setViewTarget(null)
-				}}
-				size="xl"
-				ariaLabel={viewTarget ? `Detalle de ${viewTarget.title}` : 'Detalle de manual'}
-			>
-				{viewTarget && (
-					<>
-						<div className="bg-azul flex items-start justify-between gap-4 rounded-t-xl px-5 py-4 text-white dark:bg-slate-900">
-							<div className="space-y-1">
-								<Typography variant="h3" color="white">
-									{viewTarget.title}
-								</Typography>
-								<p className="text-xs text-white/80">
-									{MANUAL_TYPE_LABELS[viewTarget.manualType]} ·{' '}
-									{MANUAL_FORMAT_LABELS[viewTarget.format]} · v
-									{viewTarget.documentVersion}
-								</p>
-							</div>
-							<button
-								type="button"
-								aria-label="Cerrar lectura de manual"
-								onClick={closeViewModal}
-								className="rounded-md p-1 text-white/80 hover:bg-white/10 hover:text-white"
-							>
-								<Icon name="x" aria-hidden="true" className="h-4 w-4" />
-							</button>
-						</div>
-						<div className="space-y-4 p-5">
-							{viewTarget.summary && (
-								<p className="text-muted-foreground text-sm">{viewTarget.summary}</p>
-							)}
-							{viewTarget.content ? (
-								<pre className="bg-muted/50 border-border max-h-96 overflow-y-auto rounded-lg border p-4 font-sans text-sm whitespace-pre-wrap">
-									{viewTarget.content}
-								</pre>
-							) : (
-								<p className="text-muted-foreground text-xs italic">
-									Este manual no contiene texto Markdown; consulta el documento PDF
-									adjunto.
-								</p>
-							)}
-							<div className="border-border flex flex-wrap justify-end gap-2 border-t pt-4">
-								{canDownload && hasManualPdf(viewTarget) && (
-									<Button
-										type="button"
-										color="blue"
-										buttonSize="medium"
-										size="content"
-										text="Descargar PDF"
-										onClick={() => {
-											void handleDownloadPdf(viewTarget)
-										}}
-										icon={
-											<Icon
-												name="download"
-												aria-hidden="true"
-												className="h-4 w-4"
-											/>
-										}
-									/>
-								)}
-								<Button
-									type="button"
-									color="gray"
-									buttonSize="medium"
-									size="content"
-									text="Cerrar"
-									onClick={closeViewModal}
-								/>
-							</div>
-						</div>
-					</>
-				)}
-			</Dialog>
-
-			<SoftwareModalFrame
-				dialogRef={publishDialogRef}
-				open={Boolean(publishTarget)}
-				onOpenChange={open => {
-					if (!open) setPublishTarget(null)
-				}}
-				size="md"
-				title="Cambiar estado de publicación"
-				subtitle={publishTarget?.title}
-				formError={publishError}
-				isSubmitting={publishMutation.isPending}
-				submitText="Actualizar estado"
-				onSubmit={handlePublishSubmit}
-				onClose={closePublishModal}
-			>
-				<SoftwareSelectField
-					inModal
-					label="Estado del manual"
-					value={publishStatus}
-					options={STATUS_OPTIONS}
-					onValueChange={val => setPublishStatus(val as ManualStatus)}
+			{viewTarget && (
+				<ManualPreviewModal
+					key={viewTarget.id}
+					manual={viewTarget}
+					canDownload={canDownload}
+					onDownloadPdf={item => {
+						void handleDownloadPdf(item)
+					}}
+					onClose={() => setViewTarget(null)}
 				/>
-			</SoftwareModalFrame>
+			)}
+
+			{publishTarget && (
+				<ManualPublishModal
+					key={publishTarget.id}
+					manual={publishTarget}
+					onClose={() => setPublishTarget(null)}
+				/>
+			)}
 
 			<Dialog
 				ref={deleteDialogRef}

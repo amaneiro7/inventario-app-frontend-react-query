@@ -7,17 +7,14 @@ import {
 	KNOWN_ERROR_STATUS_BADGE_VARIANT,
 	KNOWN_ERROR_STATUS_LABELS,
 	KNOWN_ERROR_STATUSES,
-	type KnownErrorDto,
-	type KnownErrorStatus
+	type KnownErrorDto
 } from '@/entities/knowledgeBase/domain/knowledgeBase.types'
 import {
 	useDeleteKnownErrorMutation,
 	useIncrementKnownErrorOccurrenceMutation,
-	useKnownErrorsList,
-	useVerifyKnownErrorMutation
+	useKnownErrorsList
 } from '@/entities/knowledgeBase/infra/useKnowledgeBaseQueries'
 import { formatIsoDate } from '@/entities/software/domain/software.types'
-import { SoftwareModalFrame } from '@/features/software-management/ui/SoftwareModalFrame'
 import { SoftwareSelectField } from '@/features/software-management/ui/SoftwareSelectField'
 import { useDebounce } from '@/shared/lib/hooks/useDebounce'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/Alert'
@@ -40,6 +37,8 @@ import { TablePageWrapper } from '@/shared/ui/Table/TablePageWrapper'
 import { TableRow } from '@/shared/ui/Table/TableRow'
 import { TableScrollContainer } from '@/shared/ui/Table/TableScrollContainer'
 import Typography from '@/shared/ui/Typography'
+import { KnownErrorDetailModal } from './KnownErrorDetailModal'
+import { KnownErrorVerifyModal } from './KnownErrorVerifyModal'
 
 interface KnownErrorsPanelProps {
 	canCreate: boolean
@@ -74,12 +73,8 @@ export function KnownErrorsPanel({
 
 	const [viewTarget, setViewTarget] = useState<KnownErrorDto | null>(null)
 	const [verifyTarget, setVerifyTarget] = useState<KnownErrorDto | null>(null)
-	const [verifyStatus, setVerifyStatus] = useState<KnownErrorStatus>('ACTIVE')
-	const [verifyError, setVerifyError] = useState<string | null>(null)
 	const [deleteTarget, setDeleteTarget] = useState<KnownErrorDto | null>(null)
 
-	const viewDialogRef = useRef<ModalRef>(null)
-	const verifyDialogRef = useRef<ModalRef>(null)
 	const deleteDialogRef = useRef<ModalRef>(null)
 
 	const query = useMemo(
@@ -98,35 +93,14 @@ export function KnownErrorsPanel({
 	const isRefreshing = Boolean(isFetching && !isLoading)
 	const isStaleData = Boolean(isRefreshing && isPlaceholderData)
 	const incrementMutation = useIncrementKnownErrorOccurrenceMutation()
-	const verifyMutation = useVerifyKnownErrorMutation()
 	const deleteMutation = useDeleteKnownErrorMutation()
 
 	const rows = data?.data ?? []
 	const total = data?.info?.total ?? 0
 	const totalPages = data?.info?.totalPage ?? 0
 
-	const openViewModal = (item: KnownErrorDto) => {
-		setViewTarget(item)
-		viewDialogRef.current?.handleOpen()
-	}
-
-	const closeViewModal = () => {
-		setViewTarget(null)
-		viewDialogRef.current?.handleClose()
-	}
-
-	const openVerifyModal = (item: KnownErrorDto) => {
-		setVerifyTarget(item)
-		setVerifyStatus(item.status === 'ACTIVE' ? 'MITIGATED' : 'ACTIVE')
-		setVerifyError(null)
-		verifyDialogRef.current?.handleOpen()
-	}
-
-	const closeVerifyModal = () => {
-		setVerifyTarget(null)
-		setVerifyError(null)
-		verifyDialogRef.current?.handleClose()
-	}
+	const openViewModal = (item: KnownErrorDto) => setViewTarget(item)
+	const openVerifyModal = (item: KnownErrorDto) => setVerifyTarget(item)
 
 	const openDeleteModal = (item: KnownErrorDto) => {
 		setDeleteTarget(item)
@@ -136,20 +110,6 @@ export function KnownErrorsPanel({
 	const closeDeleteModal = () => {
 		setDeleteTarget(null)
 		deleteDialogRef.current?.handleClose()
-	}
-
-	const handleVerifySubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-		event.preventDefault()
-		if (!verifyTarget) return
-		setVerifyError(null)
-		try {
-			await verifyMutation.mutateAsync({ id: verifyTarget.id, status: verifyStatus })
-			closeVerifyModal()
-		} catch (error) {
-			setVerifyError(
-				error instanceof Error ? error.message : 'No se pudo verificar el error.'
-			)
-		}
 	}
 
 	const handleConfirmDelete = async () => {
@@ -456,108 +416,21 @@ export function KnownErrorsPanel({
 				}}
 			/>
 
-			<Dialog
-				ref={viewDialogRef}
-				open={Boolean(viewTarget)}
-				onOpenChange={open => {
-					if (!open) setViewTarget(null)
-				}}
-				size="xl"
-				ariaLabel={
-					viewTarget ? `Detalle de ${viewTarget.code}` : 'Detalle de error conocido'
-				}
-			>
-				{viewTarget && (
-					<>
-						<div className="bg-azul flex items-start justify-between gap-4 rounded-t-xl px-5 py-4 text-white dark:bg-slate-900">
-							<div className="space-y-1">
-								<Typography variant="h3" color="white">
-									{viewTarget.code} · {viewTarget.title}
-								</Typography>
-								<p className="text-xs text-white/80">
-									Severidad: {KNOWN_ERROR_SEVERITY_LABELS[viewTarget.severity]} ·
-									Estado: {KNOWN_ERROR_STATUS_LABELS[viewTarget.status]} ·
-									Ocurrencias: {viewTarget.occurrenceCount}
-								</p>
-							</div>
-							<IconButton
-								label="Cerrar detalle de error"
-								size="sm"
-								color="ghost"
-								onClick={closeViewModal}
-								className="border-transparent text-white/80 hover:bg-white/10 hover:text-white"
-								icon={<Icon name="x" className="h-4 w-4" />}
-							/>
-						</div>
-						<div className="space-y-4 p-5 text-sm">
-							<div>
-								<h4 className="font-semibold">Síntomas</h4>
-								<p className="text-muted-foreground whitespace-pre-wrap">
-									{viewTarget.symptoms}
-								</p>
-							</div>
-							{viewTarget.rootCause && (
-								<div>
-									<h4 className="font-semibold">Causa raíz</h4>
-									<p className="text-muted-foreground whitespace-pre-wrap">
-										{viewTarget.rootCause}
-									</p>
-								</div>
-							)}
-							<div>
-								<h4 className="font-semibold">Pasos de resolución</h4>
-								<p className="bg-muted/50 border-border rounded-lg border p-3 whitespace-pre-wrap">
-									{viewTarget.resolutionSteps}
-								</p>
-							</div>
-							{viewTarget.workaround && (
-								<div>
-									<h4 className="font-semibold">
-										Solución temporal (Workaround)
-									</h4>
-									<p className="text-muted-foreground whitespace-pre-wrap">
-										{viewTarget.workaround}
-									</p>
-								</div>
-							)}
-							<div className="border-border flex justify-end border-t pt-4">
-								<Button
-									type="button"
-									color="gray"
-									buttonSize="medium"
-									size="content"
-									text="Cerrar"
-									onClick={closeViewModal}
-								/>
-							</div>
-						</div>
-					</>
-				)}
-			</Dialog>
-
-			<SoftwareModalFrame
-				dialogRef={verifyDialogRef}
-				open={Boolean(verifyTarget)}
-				onOpenChange={open => {
-					if (!open) setVerifyTarget(null)
-				}}
-				size="md"
-				title="Verificar / Cambiar estado"
-				subtitle={verifyTarget ? `${verifyTarget.code} — ${verifyTarget.title}` : undefined}
-				formError={verifyError}
-				isSubmitting={verifyMutation.isPending}
-				submitText="Actualizar estado"
-				onSubmit={handleVerifySubmit}
-				onClose={closeVerifyModal}
-			>
-				<SoftwareSelectField
-					inModal
-					label="Estado del error conocido"
-					value={verifyStatus}
-					options={STATUS_OPTIONS}
-					onValueChange={val => setVerifyStatus(val as KnownErrorStatus)}
+			{viewTarget && (
+				<KnownErrorDetailModal
+					key={viewTarget.id}
+					item={viewTarget}
+					onClose={() => setViewTarget(null)}
 				/>
-			</SoftwareModalFrame>
+			)}
+
+			{verifyTarget && (
+				<KnownErrorVerifyModal
+					key={verifyTarget.id}
+					item={verifyTarget}
+					onClose={() => setVerifyTarget(null)}
+				/>
+			)}
 
 			<Dialog
 				ref={deleteDialogRef}
