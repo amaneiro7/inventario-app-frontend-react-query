@@ -8,10 +8,7 @@ import { BasicStatCard } from '@/shared/ui/BasicStatCard'
 import Button from '@/shared/ui/Button'
 import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
 import { DetailsWrapper } from '@/shared/ui/DetailsWrapper/DetailsWrapper'
-import { DynamicBreadcrumb } from '@/shared/ui/DynamicBreadcrumb'
 import { Icon } from '@/shared/ui/icon/Icon'
-import { PageTitle } from '@/shared/ui/PageTitle'
-import { Seo } from '@/shared/ui/Seo'
 import { Table } from '@/shared/ui/Table/Table'
 import { TableBody } from '@/shared/ui/Table/TableBody'
 import { TableCell } from '@/shared/ui/Table/TableCell'
@@ -30,15 +27,7 @@ export default function DashboardShipments() {
 	const maxMonthlyCount = Math.max(1, ...(data?.monthlyShipments.map(m => m.count) ?? [1]))
 
 	return (
-		<>
-			<Seo
-				title="Dashboard Logístico"
-				description="Métricas operativas de envíos, despachos mensuales, destinos frecuentes y envíos en tránsito."
-			/>
-			<DynamicBreadcrumb segments={['Tableros y Monitoreo', 'Dashboard Logístico']} />
-			<PageTitle title="Dashboard Logístico de Envíos" />
-
-			<DetailsWrapper>
+		<DetailsWrapper>
 				{isError ? (
 					<Alert variant="destructive">
 						<Icon name="alertCircle" aria-hidden="true" className="h-4 w-4" />
@@ -204,11 +193,13 @@ export default function DashboardShipments() {
 										</Badge>
 									</div>
 									<div className="overflow-x-auto">
-										<Table>
+										<Table className="w-full">
 											<TableHeader>
 												<TableRow>
 													<TableHead size="small">Código</TableHead>
-													<TableHead size="large">Destino</TableHead>
+													<TableHead size="auto" className="min-w-40">
+														Destino
+													</TableHead>
 													<TableHead size="small">Fecha</TableHead>
 													<TableHead size="small">Guía</TableHead>
 												</TableRow>
@@ -231,7 +222,10 @@ export default function DashboardShipments() {
 															>
 																{item.shipmentCode}
 															</TableCell>
-															<TableCell size="large">
+															<TableCell
+																size="auto"
+																className="min-w-40 py-1.5 whitespace-normal"
+															>
 																{item.destinationSiteName}
 															</TableCell>
 															<TableCell size="small" className="text-xs">
@@ -263,10 +257,12 @@ export default function DashboardShipments() {
 										</Badge>
 									</div>
 									<div className="overflow-x-auto">
-										<Table>
+										<Table className="w-full">
 											<TableHeader>
 												<TableRow>
-													<TableHead size="large">Sede / Destino</TableHead>
+													<TableHead size="auto" className="w-full">
+														Sede / Destino
+													</TableHead>
 													<TableHead size="small" className="text-right">
 														Envíos
 													</TableHead>
@@ -284,10 +280,17 @@ export default function DashboardShipments() {
 												) : (
 													data?.topDestinations.map(dest => (
 														<TableRow key={dest.siteId}>
-															<TableCell size="large" className="font-medium">
+															<TableCell
+																size="auto"
+																className="w-full py-1.5 font-medium whitespace-normal"
+															>
 																{dest.siteName}
 															</TableCell>
-															<TableCell size="small" align="right">
+															<TableCell
+																size="small"
+																align="right"
+																className="pe-2"
+															>
 																<Badge variant="info-soft" size="sm">
 																	{dest.count}
 																</Badge>
@@ -303,7 +306,6 @@ export default function DashboardShipments() {
 						</div>
 					</div>
 				)}
-			</DetailsWrapper>
-		</>
+		</DetailsWrapper>
 	)
 }

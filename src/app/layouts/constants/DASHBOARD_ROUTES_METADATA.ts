@@ -25,6 +25,14 @@ export const DASHBOARD_ROUTES_METADATA: Record<string, RouterMetadata> = {
 		permission: PERMISSIONS.DASHBOARD.READ_HARDWARE_EVALUATION_DASHBOARD,
 		pathSegment: 'evaluationhardware',
 		iconName: 'cpu'
+	},
+	[`${dashboardIndexPath}/shipments`]: {
+		title: 'Dashboard Logístico de Envíos',
+		description:
+			'Métricas operativas de envíos, despachos mensuales, destinos frecuentes y envíos en tránsito.',
+		permission: PERMISSIONS.SHIPMENTS.READ_LIST,
+		pathSegment: 'shipments',
+		iconName: 'truck'
 	}
 	// [`${dashboardIndexPath}/monitor`]: {
 	// 	title: 'Monitores | Dashboard',
