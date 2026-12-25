@@ -1,5 +1,8 @@
 import bncLogo from '@/shared/assets/bnclogo.png'
+import { type DeviceDto } from '@/entities/devices/devices/domain/dto/Device.dto'
+import { type EmployeeDto } from '@/entities/employee/employee/domain/dto/Employee.dto'
 import { escapeHtml, resolveAssetUrl } from '@/features/delivery-act/lib/escapeHtml'
+import { extractEquipmentSpecsFromDevice } from '@/features/delivery-act/model/buildInstallationControlHtml'
 import printFormatsCssUrl from '@/features/delivery-act/lib/printFormats.css?url'
 
 export interface CapacityAnalysisData {
@@ -24,6 +27,38 @@ export interface CapacityAnalysisData {
 	recomendacion: string
 	responsableNombre: string
 	responsableCargo: string
+}
+
+export function mapDeviceToCurrentHardware(
+	device: DeviceDto
+): Omit<CapacityAnalysisData['equipoActual'], 'softwareInstalado'> {
+	const specs = extractEquipmentSpecsFromDevice(device)
+	return {
+		modelo: device.model?.name ?? '',
+		memoriaRam: specs.memoriaRam,
+		procesador: specs.velocidadPc,
+		discoDuro: specs.capacidadDd,
+		sistemaOperativo: specs.sistemaOperativo
+	}
+}
+
+export function mapEmployeeToCapacityAnalysisPatch(employee: EmployeeDto): {
+	usuarioNombre: string
+	usuarioUnidad: string
+	equipoActual?: Omit<CapacityAnalysisData['equipoActual'], 'softwareInstalado'>
+} {
+	const usuarioNombre =
+		[employee.name, employee.lastName].filter(Boolean).join(' ') || employee.userName || ''
+	const usuarioUnidad = employee.unidad?.name ?? ''
+	const primaryDevice =
+		(employee.devices ?? []).find(device => Boolean(device.computer)) ??
+		(employee.devices ?? [])[0]
+
+	return {
+		usuarioNombre,
+		usuarioUnidad,
+		...(primaryDevice ? { equipoActual: mapDeviceToCurrentHardware(primaryDevice) } : {})
+	}
 }
 
 export function createEmptyCapacityAnalysisData(

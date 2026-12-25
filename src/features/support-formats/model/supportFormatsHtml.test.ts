@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest'
+import { type DeviceDto } from '@/entities/devices/devices/domain/dto/Device.dto'
 import { type EmployeeDto } from '@/entities/employee/employee/domain/dto/Employee.dto'
 import {
 	buildInstallationControlHtml,
 	mapEmployeeToInstallationControlData
 } from '@/features/delivery-act/model/buildInstallationControlHtml'
-import { buildAssetTransferHtml } from './buildAssetTransferHtml'
-import { buildCapacityAnalysisHtml } from './buildCapacityAnalysisHtml'
+import { buildAssetTransferHtml, mapDeviceToAssetTransferItem } from './buildAssetTransferHtml'
+import {
+	buildCapacityAnalysisHtml,
+	mapDeviceToCurrentHardware,
+	mapEmployeeToCapacityAnalysisPatch
+} from './buildCapacityAnalysisHtml'
 
 describe('supportFormatsHtml', () => {
 	it('mapea unidades sin doble GB y permite filtrar equipos incluidos en Control de Instalación', () => {
@@ -157,5 +162,67 @@ describe('supportFormatsHtml', () => {
 		expect(html).toContain('<link rel="stylesheet"')
 		expect(html).not.toContain('<style')
 		expect(html).not.toMatch(/\sstyle=/)
+	})
+
+	it('mapea un dispositivo a ítem de traslado usando activo o correlativo con padding', () => {
+		const withActivo = {
+			activo: '223046',
+			category: { name: 'Laptop' },
+			brand: { name: 'Lenovo' },
+			model: { name: 'L14' },
+			serial: 'SN-123'
+		} as unknown as DeviceDto
+
+		expect(mapDeviceToAssetTransferItem(withActivo, 0)).toEqual({
+			numeroInventario: '223046',
+			descripcion: 'Laptop',
+			marca: 'Lenovo',
+			modelo: 'L14',
+			serial: 'SN-123'
+		})
+
+		const withoutActivo = { ...withActivo, activo: '' } as unknown as DeviceDto
+		expect(mapDeviceToAssetTransferItem(withoutActivo, 3).numeroInventario).toBe('00000004')
+	})
+
+	it('mapea hardware de equipo y datos de empleado para Análisis de Capacidad', () => {
+		const primaryDevice = {
+			model: { name: 'OptiPlex 7010' },
+			computer: {
+				memoryRamCapacity: '16 GB',
+				processor: { name: 'i5-13500' },
+				hardDriveCapacity: { name: '512 GB' },
+				hardDriveType: { name: 'NVMe' },
+				operatingSystem: { name: 'Windows 11 Pro' }
+			}
+		} as unknown as DeviceDto
+
+		expect(mapDeviceToCurrentHardware(primaryDevice)).toEqual({
+			modelo: 'OptiPlex 7010',
+			memoriaRam: '16 GB',
+			procesador: 'i5-13500',
+			discoDuro: '512 GB NVMe',
+			sistemaOperativo: 'Windows 11 Pro'
+		})
+
+		const employee = {
+			name: 'Ana',
+			lastName: 'Perez',
+			userName: 'aperez',
+			unidad: { name: 'Soporte Técnico' },
+			devices: [{ model: { name: 'Monitor Dell' } }, primaryDevice]
+		} as unknown as EmployeeDto
+
+		expect(mapEmployeeToCapacityAnalysisPatch(employee)).toEqual({
+			usuarioNombre: 'Ana Perez',
+			usuarioUnidad: 'Soporte Técnico',
+			equipoActual: {
+				modelo: 'OptiPlex 7010',
+				memoriaRam: '16 GB',
+				procesador: 'i5-13500',
+				discoDuro: '512 GB NVMe',
+				sistemaOperativo: 'Windows 11 Pro'
+			}
+		})
 	})
 })

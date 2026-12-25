@@ -1,113 +1,30 @@
-import { use, useState } from 'react'
-import { Plus, Printer, RotateCcw, Trash2 } from 'lucide-react'
-import { AuthContext } from '@/app/providers/AuthContext'
 import { DeviceCombobox } from '@/entities/devices/devices/infra/ui/DeviceComboBox'
-import { printHtmlDocument } from '@/features/delivery-act/lib/printHtmlDocument'
 import { Alert, AlertDescription } from '@/shared/ui/Alert'
 import Button, { IconButton } from '@/shared/ui/Button'
+import { Icon } from '@/shared/ui/icon/Icon'
 import {
 	CompactInput,
 	CompactTextarea,
 	compactFieldControlClass
 } from '@/shared/ui/Input/CompactField'
-import { fetchDeviceById } from '../lib/fetchSupportEntities'
-import {
-	type AssetTransferData,
-	type AssetTransferItem,
-	buildAssetTransferHtml,
-	createEmptyAssetTransferData
-} from '../model/buildAssetTransferHtml'
+import { useAssetTransferTab } from '../model/useAssetTransferTab'
 
 export function AssetTransferTab() {
-	const authContext = use(AuthContext)
-	const technician = authContext?.auth?.user?.employee
-	const analystDefaults = {
-		nombre: technician
-			? [technician.name, technician.lastName].filter(Boolean).join(' ')
-			: '',
-		ci:
-			technician?.cedula !== undefined && technician?.cedula !== null
-				? String(technician.cedula)
-				: ''
-	}
+	const {
+		isAddingDevice,
+		fetchError,
+		formData,
+		setFormData,
+		selectedDeviceId,
+		setSelectedDeviceId,
+		handleAddFromInventory,
+		handleAddManualItem,
+		handleItemChange,
+		handleRemoveItem,
+		handleReset,
+		handlePrint
+	} = useAssetTransferTab()
 
-	const [selectedDeviceId, setSelectedDeviceId] = useState('')
-	const [isAddingDevice, setIsAddingDevice] = useState(false)
-	const [fetchError, setFetchError] = useState('')
-	const [formData, setFormData] = useState<AssetTransferData>(() =>
-		createEmptyAssetTransferData(analystDefaults)
-	)
-
-	const handleAddFromInventory = async () => {
-		if (!selectedDeviceId) return
-		setFetchError('')
-		setIsAddingDevice(true)
-		try {
-			const device = await fetchDeviceById(selectedDeviceId)
-			const nextNumber = String(formData.items.length + 1).padStart(8, '0')
-			const newItem: AssetTransferItem = {
-				numeroInventario: device.activo || nextNumber,
-				descripcion: device.category?.name ?? '',
-				marca: device.brand?.name ?? '',
-				modelo: device.model?.name ?? '',
-				serial: device.serial ?? ''
-			}
-			setFormData(prev => ({
-				...prev,
-				items: [...prev.items, newItem]
-			}))
-			setSelectedDeviceId('')
-		} catch {
-			setFetchError('No se pudo obtener el equipo del inventario.')
-		} finally {
-			setIsAddingDevice(false)
-		}
-	}
-
-	const handleAddManualItem = () => {
-		const nextNumber = String(formData.items.length + 1).padStart(8, '0')
-		setFormData(prev => ({
-			...prev,
-			items: [
-				...prev.items,
-				{
-					numeroInventario: nextNumber,
-					descripcion: '',
-					marca: '',
-					modelo: '',
-					serial: ''
-				}
-			]
-		}))
-	}
-
-	const handleItemChange = (
-		index: number,
-		field: keyof AssetTransferItem,
-		value: string
-	) => {
-		setFormData(prev => ({
-			...prev,
-			items: prev.items.map((item, idx) => (idx === index ? { ...item, [field]: value } : item))
-		}))
-	}
-
-	const handleRemoveItem = (index: number) => {
-		setFormData(prev => ({
-			...prev,
-			items: prev.items.filter((_, idx) => idx !== index)
-		}))
-	}
-
-	const handleReset = () => {
-		setSelectedDeviceId('')
-		setFetchError('')
-		setFormData(createEmptyAssetTransferData(analystDefaults))
-	}
-
-	const handlePrint = () => {
-		printHtmlDocument(buildAssetTransferHtml(formData))
-	}
 
 	return (
 		<div className="border-border bg-card text-card-foreground space-y-5 rounded-xl border p-5 shadow-xs">
@@ -128,7 +45,7 @@ export function AssetTransferTab() {
 						size="content"
 						buttonSize="medium"
 						onClick={handleReset}
-						icon={<RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />}
+						icon={<Icon name="rotateCcw" className="h-3.5 w-3.5" aria-hidden="true" />}
 					/>
 					<Button
 						type="button"
@@ -137,7 +54,7 @@ export function AssetTransferTab() {
 						size="content"
 						buttonSize="medium"
 						onClick={handlePrint}
-						icon={<Printer className="h-4 w-4" aria-hidden="true" />}
+						icon={<Icon name='printer' className="h-4 w-4" aria-hidden="true" />}
 					/>
 				</div>
 			</section>
@@ -297,7 +214,7 @@ export function AssetTransferTab() {
 							buttonSize="medium"
 							disabled={!selectedDeviceId || isAddingDevice}
 							onClick={handleAddFromInventory}
-							icon={<Plus className="h-3.5 w-3.5" aria-hidden="true" />}
+							icon={<Icon name='plus' className="h-3.5 w-3.5" aria-hidden="true" />}
 						/>
 						<Button
 							type="button"
@@ -306,7 +223,7 @@ export function AssetTransferTab() {
 							size="content"
 							buttonSize="medium"
 							onClick={handleAddManualItem}
-							icon={<Plus className="h-3.5 w-3.5" aria-hidden="true" />}
+							icon={<Icon name='plus' className="h-3.5 w-3.5" aria-hidden="true" />}
 						/>
 					</div>
 				</div>
@@ -384,7 +301,7 @@ export function AssetTransferTab() {
 									color="blancoRed"
 									size="sm"
 									onClick={() => handleRemoveItem(idx)}
-									icon={<Trash2 className="h-3.5 w-3.5" />}
+									icon={<Icon name='trash' className="h-3.5 w-3.5" />}
 								/>
 							</div>
 						))

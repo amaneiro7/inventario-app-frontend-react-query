@@ -1,124 +1,28 @@
-import { use, useState } from 'react'
-import { Printer, RotateCcw } from 'lucide-react'
-import { AuthContext } from '@/app/providers/AuthContext'
-import { type DeviceDto } from '@/entities/devices/devices/domain/dto/Device.dto'
 import { DeviceCombobox } from '@/entities/devices/devices/infra/ui/DeviceComboBox'
 import { EmployeeCombobox } from '@/entities/employee/employee/infra/ui/EmployeeComboBox'
-import { printHtmlDocument } from '@/features/delivery-act/lib/printHtmlDocument'
-import { extractEquipmentSpecsFromDevice } from '@/features/delivery-act/model/buildInstallationControlHtml'
 import { Alert, AlertDescription } from '@/shared/ui/Alert'
 import Button from '@/shared/ui/Button'
+import { Icon } from '@/shared/ui/icon/Icon'
 import {
 	CompactInput,
 	CompactTextarea,
 	compactFieldControlClass
 } from '@/shared/ui/Input/CompactField'
-import { fetchDeviceById, fetchEmployeeById } from '../lib/fetchSupportEntities'
-import {
-	buildCapacityAnalysisHtml,
-	type CapacityAnalysisData,
-	createEmptyCapacityAnalysisData
-} from '../model/buildCapacityAnalysisHtml'
-
-const mapDeviceToCurrentHardware = (
-	device: DeviceDto
-): Omit<CapacityAnalysisData['equipoActual'], 'softwareInstalado'> => {
-	const specs = extractEquipmentSpecsFromDevice(device)
-	return {
-		modelo: device.model?.name ?? '',
-		memoriaRam: specs.memoriaRam,
-		procesador: specs.velocidadPc,
-		discoDuro: specs.capacidadDd,
-		sistemaOperativo: specs.sistemaOperativo
-	}
-}
+import { useCapacityAnalysisTab } from '../model/useCapacityAnalysisTab'
 
 export function CapacityAnalysisTab() {
-	const authContext = use(AuthContext)
-	const technician = authContext?.auth?.user?.employee
-	const analystName = technician
-		? [technician.name, technician.lastName].filter(Boolean).join(' ')
-		: ''
-
-	const [selectedEmployeeId, setSelectedEmployeeId] = useState('')
-	const [selectedDeviceId, setSelectedDeviceId] = useState('')
-	const [isLoadingLookup, setIsLoadingLookup] = useState(false)
-	const [fetchError, setFetchError] = useState('')
-	const [formData, setFormData] = useState<CapacityAnalysisData>(() =>
-		createEmptyCapacityAnalysisData(analystName)
-	)
-
-	const handleSelectEmployee = async (_name: string, value: string | number) => {
-		const id = String(value ?? '').trim()
-		setSelectedEmployeeId(id)
-		setFetchError('')
-		if (!id) return
-
-		setIsLoadingLookup(true)
-		try {
-			const employee = await fetchEmployeeById(id)
-			const fullName =
-				[employee.name, employee.lastName].filter(Boolean).join(' ') ||
-				employee.userName ||
-				''
-			const unitName = employee.unidad?.name ?? ''
-			const primaryDevice =
-				(employee.devices ?? []).find(device => Boolean(device.computer)) ??
-				(employee.devices ?? [])[0]
-
-			setFormData(prev => ({
-				...prev,
-				usuarioNombre: fullName,
-				usuarioUnidad: unitName,
-				...(primaryDevice
-					? {
-							equipoActual: {
-								...prev.equipoActual,
-								...mapDeviceToCurrentHardware(primaryDevice)
-							}
-						}
-					: {})
-			}))
-		} catch {
-			setFetchError('No se pudo cargar la información del usuario seleccionado.')
-		} finally {
-			setIsLoadingLookup(false)
-		}
-	}
-
-	const handleSelectDevice = async (_name: string, value: string | number) => {
-		const id = String(value ?? '').trim()
-		setSelectedDeviceId(id)
-		setFetchError('')
-		if (!id) return
-
-		setIsLoadingLookup(true)
-		try {
-			const device = await fetchDeviceById(id)
-			setFormData(prev => ({
-				...prev,
-				equipoActual: {
-					...prev.equipoActual,
-					...mapDeviceToCurrentHardware(device)
-				}
-			}))
-		} catch {
-			setFetchError('No se pudo cargar la información del equipo seleccionado.')
-		} finally {
-			setIsLoadingLookup(false)
-		}
-	}
-
-	const handleReset = () => {
-		setSelectedEmployeeId('')
-		setSelectedDeviceId('')
-		setFetchError('')
-		setFormData(createEmptyCapacityAnalysisData(analystName))
-	}
-
-	const handlePrint = () => {
-		printHtmlDocument(buildCapacityAnalysisHtml(formData))
-	}
+	const {
+		formData,
+		setFormData,
+		selectedEmployeeId,
+		selectedDeviceId,
+		isLoadingLookup,
+		fetchError,
+		handleSelectEmployee,
+		handleSelectDevice,
+		handleReset,
+		handlePrint
+	} = useCapacityAnalysisTab()
 
 	return (
 		<div className="border-border bg-card text-card-foreground space-y-5 rounded-xl border p-5 shadow-xs">
@@ -144,7 +48,7 @@ export function CapacityAnalysisTab() {
 							size="content"
 							buttonSize="medium"
 							onClick={handleReset}
-							icon={<RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />}
+							icon={<Icon name="rotateCcw" className="h-3.5 w-3.5" aria-hidden="true" />}
 						/>
 						<Button
 							type="button"
@@ -153,7 +57,7 @@ export function CapacityAnalysisTab() {
 							size="content"
 							buttonSize="medium"
 							onClick={handlePrint}
-							icon={<Printer className="h-4 w-4" aria-hidden="true" />}
+							icon={<Icon name="printer" className="h-4 w-4" aria-hidden="true" />}
 						/>
 					</div>
 				</div>

@@ -1,4 +1,5 @@
 import bncLogo from '@/shared/assets/bnclogo.png'
+import { type DeviceDto } from '@/entities/devices/devices/domain/dto/Device.dto'
 import {
 	escapeHtml,
 	formatCedulaNumber,
@@ -62,6 +63,20 @@ const splitDateParts = (fecha: string): { day: string; month: string; year: stri
 		day: String(now.getDate()).padStart(2, '0'),
 		month: String(now.getMonth() + 1).padStart(2, '0'),
 		year: String(now.getFullYear())
+	}
+}
+
+export function mapDeviceToAssetTransferItem(
+	device: DeviceDto,
+	itemIndex: number
+): AssetTransferItem {
+	const nextNumber = String(itemIndex + 1).padStart(8, '0')
+	return {
+		numeroInventario: device.activo || nextNumber,
+		descripcion: device.category?.name ?? '',
+		marca: device.brand?.name ?? '',
+		modelo: device.model?.name ?? '',
+		serial: device.serial ?? ''
 	}
 }
 
