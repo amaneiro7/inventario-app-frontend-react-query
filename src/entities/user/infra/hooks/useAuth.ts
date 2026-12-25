@@ -6,6 +6,7 @@ import { isTokenExpired } from '@/shared/lib/utils/isTokenExpired'
 export function useAuth() {
 	const {
 		user,
+		userType,
 		loading,
 		token,
 		tempToken,
@@ -14,6 +15,7 @@ export function useAuth() {
 		refreshTokenValidity,
 		getUser,
 		setUser,
+		setUserType,
 		deleteTempToken
 	} = useAuthStore()
 	const location = useLocation()
@@ -27,8 +29,9 @@ export function useAuth() {
 			// Si el token es válido pero falta el objeto de usuario, lo restauramos
 			const cacheUser = getUser()
 			setUser(cacheUser ?? null)
+			setUserType(cacheUser?.userType ?? null)
 		}
-	}, [token, user, refreshTokenValidity, getUser, setUser])
+	}, [token, user, refreshTokenValidity, getUser, setUser, setUserType])
 
 	useLayoutEffect(() => {
 		if (location.pathname === '/login') return
@@ -36,6 +39,7 @@ export function useAuth() {
 	}, [checkTokenValidity, location])
 
 	const isLogged = Boolean(token)
+	const effectiveUserType = userType ?? user?.userType ?? null
 
 	return {
 		login,
@@ -43,6 +47,7 @@ export function useAuth() {
 		tempToken,
 		deleteTempToken,
 		user,
+		userType: effectiveUserType,
 		isLogged,
 		isPasswordExpired: Boolean(tempToken),
 		isLoginLoading: loading,

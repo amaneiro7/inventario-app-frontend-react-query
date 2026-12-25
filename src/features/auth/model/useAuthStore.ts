@@ -75,15 +75,15 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 	setTempToken: tempToken => set({ tempToken }),
 	deleteTempToken: () => set({ tempToken: null }),
 
-	login: async ({ userNameOrEmail, password }: LoginParams) => {
+	login: async ({ userNameOrEmail, password, method = 'local' }: LoginParams) => {
 		try {
 			set({ loading: true })
-			const response = await loginService.execute({ userNameOrEmail, password })
+			const response = await loginService.execute({ userNameOrEmail, password, method })
 			if (response) {
 				set({
 					user: response?.user,
 					token: response?.accessToken,
-					userType: response?.user?.userType ?? get().userType ?? null
+					userType: response?.user?.userType ?? null
 				})
 				saveToken(response?.accessToken)
 				saveUser(response?.user)
@@ -136,7 +136,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 				.catch(refreshError => {
 					if (refreshError instanceof PasswordExpiredError) {
 						const tempToken = refreshError?.tempToken
-						set({ tempToken, user: null, token: null }) // Guardamos tempToken y limpiamos sesión
+						set({ tempToken, user: null, token: null, userType: null }) // Guardamos tempToken y limpiamos sesión
 						removeToken()
 						removeUser()
 					} else {

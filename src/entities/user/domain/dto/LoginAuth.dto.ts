@@ -9,7 +9,10 @@ export interface UserAuthDTO {
 	permissions: string[]
 }
 
+export type LoginMethod = 'local' | 'ldap'
+
 export interface LoginParams {
 	userNameOrEmail: string
 	password: string
+	method?: LoginMethod
 }

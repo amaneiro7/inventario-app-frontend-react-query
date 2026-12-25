@@ -21,6 +21,7 @@ const EmployeeSignature = lazy(() => import('@/pages/EmployeeSignature'))
 const Layout = lazy(() => import('@/widgets/Layout/Layout'))
 const Home = lazy(() => import('@/pages/Home'))
 const NoPermissionsPage = lazy(() => import('@/pages/NoPermissionsPage'))
+const Portal = lazy(() => import('@/pages/Portal'))
 const Profile = lazy(() => import('@/pages/Profile'))
 const Settings = lazy(() => import('@/pages/Settings'))
 const PaymentSchedules = lazy(() => import('@/pages/PaymentSchedules'))
@@ -54,6 +55,7 @@ export function AppRoutes(): JSX.Element {
 				<Route path="/employee-signature" element={suspended(EmployeeSignature)} />
 				<Route path="payment-schedules" element={suspended(PaymentSchedules)} />
 				<Route path="/no-permissions" element={suspended(NoPermissionsPage)} />
+				<Route path="/portal" element={suspended(Portal)} />
 				<Route path="/" element={suspended(Layout)}>
 					<Route index element={suspended(Home)} />
 					<Route path="profile" element={suspended(Profile)} />

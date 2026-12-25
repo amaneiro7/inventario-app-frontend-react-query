@@ -2,6 +2,7 @@ import { lazy, Suspense, use, type ComponentProps } from 'react'
 import { Navigate } from 'react-router-dom'
 import { AuthContext } from '@/app/providers/AuthContext'
 import { useUserPermissions } from '@/features/auth/hook/useUserPermissions'
+import { UserTypeEnum } from '@/entities/user/domain/value-objects/UserType'
 import { queryClient } from '@/shared/lib/queryClient'
 import { Loading } from '@/shared/ui/Loading'
 
@@ -39,9 +40,17 @@ export function ProtectedRoute(Component: React.ComponentType): React.ComponentT
 			return <Navigate to="/login" replace={true} />
 		}
 
+		if (auth.userType === UserTypeEnum.PORTAL) {
+			return <Navigate to="/portal" replace={true} />
+		}
+
 		// 1. Manejar el estado de carga primero.
 		if (isLoading) {
 			return <Loading />
+		}
+
+		if (data?.userType === UserTypeEnum.PORTAL) {
+			return <Navigate to="/portal" replace={true} />
 		}
 
 		if (auth.isLogged && (!data || data.permissions.length === 0)) {

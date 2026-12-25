@@ -1,6 +1,7 @@
 import { lazy, Suspense, useContext } from 'react'
 import { AuthContext } from '@/app/providers/AuthContext'
 import { Navigate } from 'react-router-dom'
+import { UserTypeEnum } from '@/entities/user/domain/value-objects/UserType'
 import { Loading } from '@/shared/ui/Loading'
 
 const FormLogin = lazy(async () =>
@@ -9,11 +10,11 @@ const FormLogin = lazy(async () =>
 
 export default function Login() {
 	const {
-		auth: { isLogged }
+		auth: { isLogged, userType }
 	} = useContext(AuthContext)
 
 	if (isLogged) {
-		return <Navigate to={'/'} />
+		return <Navigate to={userType === UserTypeEnum.PORTAL ? '/portal' : '/'} replace />
 	}
 
 	return (

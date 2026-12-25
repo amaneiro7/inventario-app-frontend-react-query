@@ -35,16 +35,20 @@ api.interceptors.response.use(
 	async error => {
 		const originalRequest = error.config
 
-		// Define la ruta de login
-		const LOGIN_URL = 'auth/login/local'
-		const REFRESH_URL = 'auth/refresh-token'
+		// Define las rutas de autenticación excluidas del refresco automático en 401
+		const EXCLUDED_AUTH_URLS = new Set([
+			'auth/login/local',
+			'auth/login/ldap',
+			'auth/refresh-token'
+		])
 
-		// Comprobar si la ruta original es la de Login, Refresh o ya es un reintento
-		const isExcludedUrl =
-			originalRequest.url === LOGIN_URL || originalRequest.url === REFRESH_URL
+		// Comprobar si la ruta original es de login, refresh o ya es un reintento
+		const isExcludedUrl = Boolean(
+			originalRequest?.url && EXCLUDED_AUTH_URLS.has(originalRequest.url)
+		)
 
-		// Si el error es 401, NO es un reintento y NO es la propia petición de refresco
-		if (error.response.status === 401 && !originalRequest.hasRetried && !isExcludedUrl) {
+		// Si el error es 401, NO es un reintento y NO es una ruta excluida
+		if (error.response?.status === 401 && !originalRequest?.hasRetried && !isExcludedUrl) {
 			originalRequest.hasRetried = true // Marcar como reintento
 
 			try {

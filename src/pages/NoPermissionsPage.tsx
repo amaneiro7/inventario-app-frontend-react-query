@@ -2,6 +2,7 @@ import { Suspense, use, useRef, type JSX } from 'react'
 import { Navigate } from 'react-router-dom'
 import { AuthContext } from '@/app/providers/AuthContext'
 import { useUserPermissions } from '@/features/auth/hook/useUserPermissions'
+import { UserTypeEnum } from '@/entities/user/domain/value-objects/UserType'
 import { Badge } from '@/shared/ui/Badge'
 import Button from '@/shared/ui/Button'
 import { LogoutIcon } from '@/shared/ui/icon/LogoutIcon'
@@ -17,7 +18,7 @@ import { Seo } from '@/shared/ui/Seo'
 const NoPermissionsPage = (): JSX.Element => {
 	const dialogExitRef = useRef<ModalRef>(null)
 	const {
-		auth: { logout, user, isLogged }
+		auth: { logout, user, isLogged, userType }
 	} = use(AuthContext)
 	const { data } = useUserPermissions()
 	const handleOpen = () => dialogExitRef.current?.handleOpen()
@@ -29,6 +30,10 @@ const NoPermissionsPage = (): JSX.Element => {
 
 	if (!isLogged) {
 		return <Navigate to={'/login'} />
+	}
+
+	if (isLogged && (userType === UserTypeEnum.PORTAL || data?.userType === UserTypeEnum.PORTAL)) {
+		return <Navigate to="/portal" replace />
 	}
 
 	if (isLogged && data && data.permissions.length > 0) {
