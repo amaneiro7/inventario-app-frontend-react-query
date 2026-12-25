@@ -7,24 +7,18 @@ import {
 	buildBulkJsonPayload,
 	MAX_TODO_BULK_ITEMS,
 	type BulkTodoFormValues,
-	type TodoPriority,
 	validateBulkTodoForm
 } from '@/entities/todo/domain/todo.types'
 import { filterDevicesByAllowedCategories } from '@/entities/todo/domain/todoScope'
 import { useCreateTodoBulkMutation } from '@/entities/todo/infra/useTodoQueries'
 import { isCategoryAllowed } from '@/features/auth/lib/allowedCategories'
 import { SoftwareModalFrame } from '@/features/software-management/ui/SoftwareModalFrame'
-import {
-	SoftwareSelectField,
-	type SoftwareSelectOption
-} from '@/features/software-management/ui/SoftwareSelectField'
+import { type SoftwareSelectOption } from '@/features/software-management/ui/SoftwareSelectField'
 import { useDebounce } from '@/shared/lib/hooks/useDebounce'
-import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/Alert'
-import Button from '@/shared/ui/Button'
-import { Icon } from '@/shared/ui/icon/Icon'
-import { CompactInput, CompactTextarea } from '@/shared/ui/Input/CompactField'
+import { CompactTextarea } from '@/shared/ui/Input/CompactField'
 import { type ModalRef } from '@/shared/ui/Modal/Modal'
 import { useTodoScopeOptions } from '../model/useTodoScopeOptions'
+import { TodoBulkBaseFields } from './TodoBulkBaseFields'
 import { TodoBulkExcelSection } from './TodoBulkExcelSection'
 import { TodoBulkJsonSection } from './TodoBulkJsonSection'
 
@@ -81,14 +75,12 @@ export function TodoBulkModal({
 	const allowedPreselectedDevices = useMemo(
 		() =>
 			preselectedDevices.filter(
-				item =>
-					!item.categoryId || isCategoryAllowed(item.categoryId, allowedCategoryIds)
+				item => !item.categoryId || isCategoryAllowed(item.categoryId, allowedCategoryIds)
 			),
 		[preselectedDevices, allowedCategoryIds]
 	)
 
-	const hasExcludedPreselected =
-		allowedPreselectedDevices.length < preselectedDevices.length
+	const hasExcludedPreselected = allowedPreselectedDevices.length < preselectedDevices.length
 	const hasTruncatedPreselected = allowedPreselectedDevices.length > MAX_TODO_BULK_ITEMS
 
 	const [formValues, setFormValues] = useState<BulkTodoFormValues>(() => {
@@ -262,137 +254,28 @@ export function TodoBulkModal({
 			onClose={onClose}
 			size="xl"
 		>
-			<div className="flex flex-wrap gap-2">
-				<Button
-					type="button"
-					color={formValues.mode === 'json' ? 'primary' : 'blanco'}
-					size="content"
-					buttonSize="small"
-					text="Por equipos seleccionados"
-					onClick={() => setFormValues(prev => ({ ...prev, mode: 'json' }))}
-				/>
-				<Button
-					type="button"
-					color={formValues.mode === 'excel' ? 'primary' : 'blanco'}
-					size="content"
-					buttonSize="small"
-					text="Importar desde Excel (.xlsx)"
-					onClick={() => setFormValues(prev => ({ ...prev, mode: 'excel' }))}
-				/>
-			</div>
-
-			<div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-				<CompactInput
-					id="todo-bulk-batch-name"
-					label="Nombre del lote"
-					required
-					placeholder="Ej. Mantenimiento preventivo Q1 Agencias"
-					value={formValues.batchName}
-					onChange={value => setFormValues(prev => ({ ...prev, batchName: value }))}
-				/>
-
-				<CompactInput
-					id="todo-bulk-batch-desc"
-					label="Descripción del lote"
-					placeholder="Alcance u objetivo operativo del lote..."
-					value={formValues.batchDescription}
-					onChange={value =>
-						setFormValues(prev => ({ ...prev, batchDescription: value }))
-					}
-				/>
-			</div>
-
-			<div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-				<SoftwareSelectField
-					inModal
-					id="todo-bulk-visibility"
-					label="Visibilidad"
-					value={effectiveVisibility}
-					options={visibilityOptions}
-					onValueChange={value =>
-						setFormValues(prev => ({
-							...prev,
-							visibility: value as 'equipo' | 'asignada'
-						}))
-					}
-				/>
-
-				<SoftwareSelectField
-					inModal
-					id="todo-bulk-priority"
-					label="Prioridad"
-					value={formValues.priority}
-					options={priorityOptions}
-					onValueChange={value =>
-						setFormValues(prev => ({ ...prev, priority: value as TodoPriority }))
-					}
-				/>
-
-				<CompactInput
-					id="todo-bulk-due-date"
-					type="date"
-					label="Fecha límite"
-					value={formValues.dueDate}
-					onChange={value => setFormValues(prev => ({ ...prev, dueDate: value }))}
-				/>
-			</div>
-
-			{!isAdmin && !isResolvingUserUnidad && !userUnidadId && (
-				<Alert variant="warning">
-					<Icon name="alertTriangle" aria-hidden="true" className="h-4 w-4" />
-					<AlertTitle as="h4">Sin unidad organizacional asignada</AlertTitle>
-					<AlertDescription>
-						Tu usuario no tiene una unidad asignada. La visibilidad «Equipo (Cola)» está
-						deshabilitada; solo puedes crear lotes con visibilidad «Asignada» hacia tu
-						propio usuario.
-					</AlertDescription>
-				</Alert>
-			)}
-
-			{(hasExcludedPreselected || hasTruncatedPreselected) && (
-				<Alert variant="info">
-					<Icon name="info" aria-hidden="true" className="h-4 w-4" />
-					<AlertTitle as="h4">Selección ajustada automáticamente</AlertTitle>
-					<AlertDescription>
-						{hasExcludedPreselected &&
-							'Se omitieron equipos cuya categoría no pertenece a tu política ABAC. '}
-						{hasTruncatedPreselected &&
-							`Se limitó la selección inicial al máximo permitido de ${MAX_TODO_BULK_ITEMS} equipos por lote.`}
-					</AlertDescription>
-				</Alert>
-			)}
-
-			<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-				<SoftwareSelectField
-					inModal
-					id="todo-bulk-unidad"
-					label={
-						effectiveVisibility === 'equipo'
-							? 'Unidad de equipo *'
-							: 'Unidad (opcional)'
-					}
-					placeholder="Selecciona una unidad..."
-					value={effectiveUnidadId}
-					allLabel={effectiveVisibility === 'equipo' ? undefined : 'Sin unidad'}
-					disabled={unidadOptions.length === 0}
-					options={unidadOptions}
-					onValueChange={value => setFormValues(prev => ({ ...prev, unidadId: value }))}
-				/>
-
-				{effectiveVisibility === 'asignada' && (
-					<SoftwareSelectField
-						inModal
-						id="todo-bulk-assignee"
-						label="Responsable asignado *"
-						placeholder="Selecciona un responsable..."
-						value={formValues.assignedTo}
-						options={userOptions}
-						onValueChange={value =>
-							setFormValues(prev => ({ ...prev, assignedTo: value }))
-						}
-					/>
-				)}
-			</div>
+			<TodoBulkBaseFields
+				formValues={formValues}
+				effectiveVisibility={effectiveVisibility}
+				effectiveUnidadId={effectiveUnidadId}
+				visibilityOptions={visibilityOptions}
+				priorityOptions={priorityOptions}
+				unidadOptions={unidadOptions}
+				userOptions={userOptions}
+				showMissingUnitWarning={!isAdmin && !isResolvingUserUnidad && !userUnidadId}
+				hasExcludedPreselected={hasExcludedPreselected}
+				hasTruncatedPreselected={hasTruncatedPreselected}
+				onModeChange={mode => setFormValues(prev => ({ ...prev, mode }))}
+				onBatchNameChange={batchName => setFormValues(prev => ({ ...prev, batchName }))}
+				onBatchDescriptionChange={batchDescription =>
+					setFormValues(prev => ({ ...prev, batchDescription }))
+				}
+				onVisibilityChange={visibility => setFormValues(prev => ({ ...prev, visibility }))}
+				onPriorityChange={priority => setFormValues(prev => ({ ...prev, priority }))}
+				onDueDateChange={dueDate => setFormValues(prev => ({ ...prev, dueDate }))}
+				onUnidadChange={unidadId => setFormValues(prev => ({ ...prev, unidadId }))}
+				onAssignedToChange={assignedTo => setFormValues(prev => ({ ...prev, assignedTo }))}
+			/>
 
 			{formValues.mode === 'json' ? (
 				<TodoBulkJsonSection
