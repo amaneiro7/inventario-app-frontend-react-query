@@ -31,7 +31,7 @@ export default function ListHistory() {
 				fallbackMessage="Error al cargar los filtros."
 					fallbackVariant="default"
 			>
-				<DetailsBoxWrapper>
+				<DetailsBoxWrapper data-tour="history-filters">
 					<CollapsableBoxWrapper
 						title="Historial de cambios"
 						titleBadge={
@@ -70,12 +70,14 @@ export default function ListHistory() {
 				fallbackMessage="No se pudo cargar la tabla de datos."
 					fallbackVariant="default"
 			>
+			<div data-tour="history-table">
 				<TableHistoryWrapper
 					handlePageSize={handlePageSize}
 					handlePageClick={handlePageClick}
 					handleSort={handleSort}
 					query={query}
 				/>
+			</div>
 			</ErrorBoundary>
 		</>
 	)

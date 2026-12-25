@@ -7,6 +7,9 @@ export type TourId =
 	| 'location-explorer'
 	| 'device-form'
 	| 'knowledge-base'
+	| 'history'
+	| 'employees-list'
+	| 'device-detail'
 
 export interface TourStepDef {
 	element?: string
@@ -377,6 +380,118 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
 				}
 			}
 		]
+	},
+	history: {
+		id: 'history',
+		title: 'Historial de Cambios',
+		description: 'Audita eventos polimórficos por entidad, acción, usuario y fecha.',
+		steps: [
+			{
+				popover: {
+					title: 'Auditoría e Historial',
+					description:
+						'Consulta quién realizó cada creación, modificación, eliminación o asignación en los módulos autorizados para tu rol.'
+				}
+			},
+			{
+				element: '[data-tour="history-filters"]',
+				popover: {
+					title: 'Filtros por entidad y rango',
+					description:
+						'Filtra por tipo de entidad (incluyendo Tareas y Perfiles de Software), acción, equipo, empleado o fechas.',
+					side: 'bottom',
+					align: 'start'
+				}
+			},
+			{
+				element: '[data-tour="saved-filters"]',
+				popover: {
+					title: 'Vistas frecuentes',
+					description:
+						'Guarda tus combinaciones de auditoría más usadas para repetirlas en un clic.',
+					side: 'top',
+					align: 'start'
+				}
+			},
+			{
+				element: '[data-tour="history-table"]',
+				popover: {
+					title: 'Detalle de cambios',
+					description:
+						'Revisa los valores anteriores y nuevos enriquecidos con nombres legibles; los registros eliminados muestran su snapshot.',
+					side: 'top',
+					align: 'start'
+				}
+			}
+		]
+	},
+	'employees-list': {
+		id: 'employees-list',
+		title: 'Lista de Empleados',
+		description: 'Busca personal por unidad, cargo, ubicación o estatus laboral.',
+		steps: [
+			{
+				popover: {
+					title: 'Directorio de Empleados',
+					description:
+						'Consulta datos organizacionales, exporta listados a Excel y navega a las fichas de cada colaborador.'
+				}
+			},
+			{
+				element: '[data-tour="employee-filters"]',
+				popover: {
+					title: 'Filtros organizacionales',
+					description:
+						'Segmenta por unidad, cargo, ubicación, estatus activo/egresado o despliega el panel lateral para búsquedas por cédula y correo.',
+					side: 'bottom',
+					align: 'start'
+				}
+			},
+			{
+				element: '[data-tour="saved-filters"]',
+				popover: {
+					title: 'Vistas guardadas',
+					description:
+						'Conserva tus filtros habituales de personal para volver a ellos rápidamente.',
+					side: 'top',
+					align: 'start'
+				}
+			}
+		]
+	},
+	'device-detail': {
+		id: 'device-detail',
+		title: 'Ficha de Equipo',
+		description: 'Información técnica, software estándar y tareas vinculadas.',
+		steps: [
+			{
+				popover: {
+					title: 'Ficha integral del dispositivo',
+					description:
+						'Reúne hardware, asignación, ubicación, periféricos, cumplimiento de software, tareas pendientes e historial.'
+				}
+			},
+			{
+				element: '[data-tour="device-software-card"]',
+				popover: {
+					title: 'Software y perfiles estándar',
+					description:
+						'Verifica si el equipo cumple con los paquetes base o por cargo/categoría y aplica asignaciones faltantes.',
+					side: 'left',
+					align: 'start'
+				}
+			},
+			{
+				element: '[data-tour="entity-todos"]',
+				popover: {
+					title: 'Tareas vinculadas al equipo',
+					description:
+						'Consulta pendientes asociados a este dispositivo, toma tareas de cola o crea una nueva tarea preasociada.',
+					side: 'top',
+					align: 'start'
+				}
+			}
+		]
 	}
 }
 
@@ -405,6 +520,15 @@ export function resolveContextualTourId(pathname: string): TourId {
 	}
 	if (normalized === '/knowledge-base' || normalized.startsWith('/knowledge-base/')) {
 		return 'knowledge-base'
+	}
+	if (normalized === '/list/history' || normalized.startsWith('/list/history/')) {
+		return 'history'
+	}
+	if (normalized === '/list/usuarios' || normalized.startsWith('/list/usuarios/')) {
+		return 'employees-list'
+	}
+	if (normalized.startsWith('/device/')) {
+		return 'device-detail'
 	}
 	if (
 		DEVICE_LIST_PATHS.some(

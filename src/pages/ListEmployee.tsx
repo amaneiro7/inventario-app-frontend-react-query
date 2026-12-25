@@ -41,7 +41,7 @@ export default function ListEmployee() {
 				fallbackMessage="Error al cargar los filtros."
 					fallbackVariant="default"
 			>
-				<DetailsBoxWrapper>
+				<DetailsBoxWrapper data-tour="employee-filters">
 					<CollapsableBoxWrapper
 						title="Empleados"
 						titleBadge={

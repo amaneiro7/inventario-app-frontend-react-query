@@ -45,6 +45,9 @@ describe('tourRegistry', () => {
 		expect(resolveContextualTourId('/form/device/add')).toBe('device-form')
 		expect(resolveContextualTourId('/form/device/edit/123')).toBe('device-form')
 		expect(resolveContextualTourId('/knowledge-base')).toBe('knowledge-base')
+		expect(resolveContextualTourId('/list/history')).toBe('history')
+		expect(resolveContextualTourId('/list/usuarios?isStillWorking=true')).toBe('employees-list')
+		expect(resolveContextualTourId('/device/dev-123')).toBe('device-detail')
 		expect(resolveContextualTourId('/')).toBe('welcome')
 	})
 
