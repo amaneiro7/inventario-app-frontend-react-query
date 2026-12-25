@@ -1,33 +1,18 @@
 import { useMemo, useRef, useState } from 'react'
 import { useGetAllDevicesInputSearch } from '@/entities/devices/devices/infra/hook/useGetAllDevicesInputSearch'
-import { useGetAllUnidad } from '@/entities/employee/unidad/infra/hook/useGetAllUnidad'
-import { RoleOptions } from '@/entities/role/domain/entity/RoleOptions'
 import { BadRequestError } from '@/entities/shared/domain/errors/BadRequestError'
 import { ForbiddenError } from '@/entities/shared/domain/errors/ForbiddenError'
-import { OrderTypes } from '@/entities/shared/domain/criteria/OrderType'
 import {
 	buildBulkExcelFormData,
 	buildBulkJsonPayload,
-	BULK_TEMPLATE_PLACEHOLDERS,
 	MAX_TODO_BULK_ITEMS,
-	TODO_PRIORITIES,
-	TODO_PRIORITY_LABELS,
 	type BulkTodoFormValues,
 	type TodoPriority,
 	validateBulkTodoForm
 } from '@/entities/todo/domain/todo.types'
-import {
-	canUseTeamTodoVisibility,
-	collectUnidadSubtreeIds,
-	filterDevicesByAllowedCategories,
-	filterUnidadesForTodoScope,
-	filterUsersForTodoScope
-} from '@/entities/todo/domain/todoScope'
+import { filterDevicesByAllowedCategories } from '@/entities/todo/domain/todoScope'
 import { useCreateTodoBulkMutation } from '@/entities/todo/infra/useTodoQueries'
-import { useGetAllUser } from '@/entities/user/infra/hooks/useGetAlUser'
-import { usePermissionCheck } from '@/features/auth/hook/usePermissionCheck'
 import { isCategoryAllowed } from '@/features/auth/lib/allowedCategories'
-import { useAuthStore } from '@/features/auth/model/useAuthStore'
 import { SoftwareModalFrame } from '@/features/software-management/ui/SoftwareModalFrame'
 import {
 	SoftwareSelectField,
@@ -35,11 +20,13 @@ import {
 } from '@/features/software-management/ui/SoftwareSelectField'
 import { useDebounce } from '@/shared/lib/hooks/useDebounce'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/Alert'
-import { Badge } from '@/shared/ui/Badge'
 import Button from '@/shared/ui/Button'
 import { Icon } from '@/shared/ui/icon/Icon'
 import { CompactInput, CompactTextarea } from '@/shared/ui/Input/CompactField'
 import { type ModalRef } from '@/shared/ui/Modal/Modal'
+import { useTodoScopeOptions } from '../model/useTodoScopeOptions'
+import { TodoBulkExcelSection } from './TodoBulkExcelSection'
+import { TodoBulkJsonSection } from './TodoBulkJsonSection'
 
 export interface PreselectedBulkDevice {
 	id: string
@@ -79,9 +66,17 @@ export function TodoBulkModal({
 	onClose
 }: TodoBulkModalProps) {
 	const dialogRef = useRef<ModalRef>(null)
-	const user = useAuthStore(state => state.user)
-	const { allowedCategoryIds } = usePermissionCheck()
-	const isAdmin = user?.roleId === RoleOptions.ADMIN
+	const {
+		user,
+		allowedCategoryIds,
+		isAdmin,
+		userUnidadId,
+		isResolvingUserUnidad,
+		canUseTeamVisibility,
+		priorityOptions,
+		unidadOptions,
+		userOptions
+	} = useTodoScopeOptions()
 
 	const allowedPreselectedDevices = useMemo(
 		() =>
@@ -94,8 +89,7 @@ export function TodoBulkModal({
 
 	const hasExcludedPreselected =
 		allowedPreselectedDevices.length < preselectedDevices.length
-	const hasTruncatedPreselected =
-		allowedPreselectedDevices.length > MAX_TODO_BULK_ITEMS
+	const hasTruncatedPreselected = allowedPreselectedDevices.length > MAX_TODO_BULK_ITEMS
 
 	const [formValues, setFormValues] = useState<BulkTodoFormValues>(() => {
 		const hasSyncUnit = isAdmin || Boolean(user?.employee?.unidadId)
@@ -103,9 +97,7 @@ export function TodoBulkModal({
 			...INITIAL_BULK_FORM,
 			visibility: canCreateTeam && hasSyncUnit ? 'equipo' : canAssign ? 'asignada' : 'equipo',
 			unidadId: !isAdmin && user?.employee?.unidadId ? user.employee.unidadId : '',
-			deviceIds: allowedPreselectedDevices
-				.slice(0, MAX_TODO_BULK_ITEMS)
-				.map(d => d.id)
+			deviceIds: allowedPreselectedDevices.slice(0, MAX_TODO_BULK_ITEMS).map(d => d.id)
 		}
 	})
 	const [formError, setFormError] = useState<string | null>(null)
@@ -120,13 +112,6 @@ export function TodoBulkModal({
 		return initialLabels
 	})
 
-	const unidadesQuery = useGetAllUnidad({
-		pageNumber: 1,
-		pageSize: 500,
-		orderBy: 'name',
-		orderType: OrderTypes.ASC
-	})
-	const usersQuery = useGetAllUser({})
 	const devicesQuery = useGetAllDevicesInputSearch(
 		{
 			serial: debouncedDeviceSearch || undefined,
@@ -136,23 +121,6 @@ export function TodoBulkModal({
 	)
 
 	const bulkMutation = useCreateTodoBulkMutation()
-
-	const allUnidades = useMemo(() => unidadesQuery.data?.data ?? [], [unidadesQuery.data?.data])
-	const allUsers = useMemo(() => usersQuery.data?.data ?? [], [usersQuery.data?.data])
-	const currentUserFromList = useMemo(
-		() => allUsers.find(candidate => candidate.id === user?.id),
-		[allUsers, user?.id]
-	)
-	const userUnidadId =
-		user?.employee?.unidadId ?? currentUserFromList?.employee?.unidadId ?? null
-	const isResolvingUserUnidad = !isAdmin && !user?.employee?.unidadId && usersQuery.isLoading
-	const canUseTeamVisibility =
-		isResolvingUserUnidad || canUseTeamTodoVisibility({ isAdmin, userUnidadId })
-
-	const allowedUnidadIds = useMemo(
-		() => collectUnidadSubtreeIds(allUnidades, userUnidadId),
-		[allUnidades, userUnidadId]
-	)
 
 	const effectiveVisibility: 'equipo' | 'asignada' =
 		!canUseTeamVisibility && formValues.visibility === 'equipo' && canAssign
@@ -182,39 +150,6 @@ export function TodoBulkModal({
 		}
 		return opts
 	}, [canCreateTeam, canAssign, canUseTeamVisibility])
-
-	const priorityOptions = useMemo(
-		() =>
-			TODO_PRIORITIES.map(value => ({
-				value,
-				label: TODO_PRIORITY_LABELS[value]
-			})),
-		[]
-	)
-
-	const unidadOptions = useMemo(
-		() =>
-			filterUnidadesForTodoScope(allUnidades, { isAdmin, userUnidadId }).map(u => ({
-				value: u.id,
-				label: u.name
-			})),
-		[allUnidades, isAdmin, userUnidadId]
-	)
-
-	const userOptions = useMemo(
-		() =>
-			filterUsersForTodoScope(allUsers, {
-				isAdmin,
-				currentUserId: user?.id,
-				allowedUnidadIds
-			}).map(u => ({
-				value: u.id,
-				label: u.employee
-					? `${[u.employee.name, u.employee.lastName].filter(Boolean).join(' ')} (@${u.userName})`
-					: u.userName
-			})),
-		[allUsers, isAdmin, user?.id, allowedUnidadIds]
-	)
 
 	const isAtDeviceLimit = formValues.deviceIds.length >= MAX_TODO_BULK_ITEMS
 
@@ -460,197 +395,29 @@ export function TodoBulkModal({
 			</div>
 
 			{formValues.mode === 'json' ? (
-				<div className="space-y-3">
-					<div className="border-border/70 space-y-2 rounded-xl border p-3">
-						<CompactInput
-							id="todo-bulk-title-template"
-							label="Plantilla de título"
-							required
-							placeholder="Ej. Mantenimiento {{computerName}} ({{serial}})"
-							value={formValues.titleTemplate}
-							onChange={value =>
-								setFormValues(prev => ({ ...prev, titleTemplate: value }))
-							}
-						/>
-						<div className="flex flex-wrap items-center gap-1.5">
-							<span className="text-muted-foreground text-[11px]">
-								Insertar placeholder:
-							</span>
-							{BULK_TEMPLATE_PLACEHOLDERS.map(token => (
-								<button
-									key={token}
-									type="button"
-									onClick={() => appendPlaceholder(token)}
-									className="border-border bg-muted/40 hover:bg-muted rounded border px-1.5 py-0.5 font-mono text-[11px]"
-								>
-									{token}
-								</button>
-							))}
-						</div>
-						<CompactTextarea
-							id="todo-bulk-desc-template"
-							label="Plantilla de descripción (opcional)"
-							rows={2}
-							placeholder="Ej. Equipo activo {{activo}} ubicado en {{locationName}}."
-							value={formValues.descriptionTemplate}
-							onChange={value =>
-								setFormValues(prev => ({ ...prev, descriptionTemplate: value }))
-							}
-						/>
-					</div>
-
-					<div className="border-border/70 space-y-2 rounded-xl border p-3">
-						<div className="flex flex-wrap items-center justify-between gap-2">
-							<p className="text-foreground text-xs font-semibold">
-								Equipos seleccionados ({formValues.deviceIds.length} /{' '}
-								{MAX_TODO_BULK_ITEMS})
-							</p>
-							{formValues.deviceIds.length > 0 && (
-								<Button
-									type="button"
-									color="gray"
-									size="content"
-									buttonSize="small"
-									text="Limpiar selección"
-									onClick={() =>
-										setFormValues(prev => ({ ...prev, deviceIds: [] }))
-									}
-								/>
-							)}
-						</div>
-						{isAtDeviceLimit && (
-							<p className="text-amber-700 dark:text-amber-400 text-[11px] font-medium">
-								Has alcanzado el límite máximo de {MAX_TODO_BULK_ITEMS} equipos por
-								lote.
-							</p>
-						)}
-						{allowedCategoryIds !== null && (
-							<p className="text-muted-foreground text-[11px]">
-								Solo se listan equipos cuyas categorías están autorizadas por tu
-								política ABAC (pueden pertenecer a cualquier área o agencia).
-							</p>
-						)}
-
-						{formValues.deviceIds.length > 0 && (
-							<div className="flex max-h-24 flex-wrap gap-1.5 overflow-y-auto">
-								{formValues.deviceIds.map(id => (
-									<Badge key={id} variant="info-soft" size="sm" className="gap-1">
-										<span>{selectedDeviceLabels.get(id) ?? id}</span>
-										<button
-											type="button"
-											aria-label={`Quitar equipo ${selectedDeviceLabels.get(id) ?? id}`}
-											onClick={() =>
-												toggleDeviceSelection(
-													id,
-													selectedDeviceLabels.get(id) ?? id
-												)
-											}
-											className="ml-1 font-bold hover:opacity-75"
-										>
-											×
-										</button>
-									</Badge>
-								))}
-							</div>
-						)}
-
-						<CompactInput
-							id="todo-bulk-device-search"
-							type="search"
-							label="Buscar equipos por serial"
-							placeholder="Escribe al menos 2 caracteres del serial..."
-							value={deviceSearch}
-							onChange={setDeviceSearch}
-						/>
-
-						<div className="max-h-36 space-y-1 overflow-y-auto rounded-lg border p-2">
-							{devicesQuery.isLoading ? (
-								<p className="text-muted-foreground text-xs">
-									Buscando equipos...
-								</p>
-							) : searchedDevices.length === 0 ? (
-								<p className="text-muted-foreground text-xs">
-									No hay resultados de equipos para agregar.
-								</p>
-							) : (
-								searchedDevices.map(dev => {
-									const isChecked = formValues.deviceIds.includes(dev.id)
-									const label = [
-										dev.computer?.computerName || dev.serial || dev.id,
-										dev.serial && dev.computer?.computerName
-											? `(${dev.serial})`
-											: undefined
-									]
-										.filter(Boolean)
-										.join(' ')
-									const isDisabledCheckbox = isAtDeviceLimit && !isChecked
-									return (
-										<label
-											key={dev.id}
-											className={`flex items-center gap-2 rounded px-1.5 py-1 text-xs ${
-												isDisabledCheckbox
-													? 'cursor-not-allowed opacity-50'
-													: 'hover:bg-muted/40 cursor-pointer'
-											}`}
-										>
-											<input
-												type="checkbox"
-												checked={isChecked}
-												disabled={isDisabledCheckbox}
-												onChange={() =>
-													toggleDeviceSelection(dev.id, label)
-												}
-												className="accent-azul h-3.5 w-3.5 rounded"
-											/>
-											<span className="font-mono">{label}</span>
-											{dev.location?.name && (
-												<span className="text-muted-foreground truncate">
-													· {dev.location.name}
-												</span>
-											)}
-										</label>
-									)
-								})
-							)}
-						</div>
-					</div>
-				</div>
+				<TodoBulkJsonSection
+					formValues={formValues}
+					allowedCategoryIds={allowedCategoryIds}
+					isAtDeviceLimit={isAtDeviceLimit}
+					selectedDeviceLabels={selectedDeviceLabels}
+					deviceSearch={deviceSearch}
+					isSearchingDevices={devicesQuery.isLoading}
+					searchedDevices={searchedDevices}
+					onTitleTemplateChange={value =>
+						setFormValues(prev => ({ ...prev, titleTemplate: value }))
+					}
+					onDescriptionTemplateChange={value =>
+						setFormValues(prev => ({ ...prev, descriptionTemplate: value }))
+					}
+					onAppendPlaceholder={appendPlaceholder}
+					onClearDevices={() => setFormValues(prev => ({ ...prev, deviceIds: [] }))}
+					onToggleDevice={toggleDeviceSelection}
+					onDeviceSearchChange={setDeviceSearch}
+				/>
 			) : (
-				<div className="border-border/70 bg-muted/20 space-y-2 rounded-xl border p-3">
-					<label
-						htmlFor="todo-bulk-excel-file"
-						className="text-foreground block text-xs font-semibold"
-					>
-						Archivo Excel (.xlsx) *
-					</label>
-					<input
-						id="todo-bulk-excel-file"
-						type="file"
-						accept=".xlsx,.xls"
-						onChange={event => {
-							const file = event.target.files?.[0] ?? null
-							setFormValues(prev => ({ ...prev, file }))
-						}}
-						className="text-foreground file:bg-azul block w-full text-xs file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
-					/>
-					<div className="text-muted-foreground space-y-1 text-[11px]">
-						<p>
-							Columnas soportadas: <code>titulo</code> / <code>title</code> /{' '}
-							<code>tarea</code> (obligatoria), <code>descripcion</code>,{' '}
-							<code>serial</code>, <code>activo</code>, <code>computerName</code>,{' '}
-							<code>prioridad</code>, <code>fechaLimite</code> y{' '}
-							<code>responsable</code>.
-						</p>
-						<p>
-							<strong>Límite y restricciones:</strong> máximo{' '}
-							<strong>{MAX_TODO_BULK_ITEMS} filas (tareas)</strong> por archivo{' '}
-							<code>.xlsx</code>. La columna <code>responsable</code> solo acepta
-							usuarios de tu misma estructura de unidad (o auto-asignación), y los
-							equipos referenciados deben pertenecer a categorías permitidas por tu
-							política ABAC (de lo contrario el servidor responderá 403/400).
-						</p>
-					</div>
-				</div>
+				<TodoBulkExcelSection
+					onFileChange={file => setFormValues(prev => ({ ...prev, file }))}
+				/>
 			)}
 
 			<CompactTextarea

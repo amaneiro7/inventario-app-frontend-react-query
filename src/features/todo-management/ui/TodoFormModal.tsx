@@ -1,17 +1,13 @@
 import { useMemo, useRef, useState } from 'react'
 import { DeviceCombobox } from '@/entities/devices/devices/infra/ui/DeviceComboBox'
-import { useGetAllUnidad } from '@/entities/employee/unidad/infra/hook/useGetAllUnidad'
-import { RoleOptions } from '@/entities/role/domain/entity/RoleOptions'
 import { BadRequestError } from '@/entities/shared/domain/errors/BadRequestError'
 import { ConflictError } from '@/entities/shared/domain/errors/ConflictError'
 import { ForbiddenError } from '@/entities/shared/domain/errors/ForbiddenError'
-import { OrderTypes } from '@/entities/shared/domain/criteria/OrderType'
+import { TodoGetter } from '@/entities/todo/application/TodoUseCases'
 import {
 	buildCreateTodoPayload,
 	buildUpdateTodoPayload,
 	mapTodoDtoToForm,
-	TODO_PRIORITIES,
-	TODO_PRIORITY_LABELS,
 	TODO_STATUS_LABELS,
 	TODO_STATUSES,
 	TODO_VISIBILITY_LABELS,
@@ -22,18 +18,8 @@ import {
 	type TodoVisibility,
 	validateTodoForm
 } from '@/entities/todo/domain/todo.types'
-import {
-	canUseTeamTodoVisibility,
-	collectUnidadSubtreeIds,
-	filterUnidadesForTodoScope,
-	filterUsersForTodoScope
-} from '@/entities/todo/domain/todoScope'
-import { TodoGetter } from '@/entities/todo/application/TodoUseCases'
 import { TodoHttpRepository } from '@/entities/todo/infra/service/TodoHttpRepository'
 import { useSaveTodoMutation } from '@/entities/todo/infra/useTodoQueries'
-import { useGetAllUser } from '@/entities/user/infra/hooks/useGetAlUser'
-import { usePermissionCheck } from '@/features/auth/hook/usePermissionCheck'
-import { useAuthStore } from '@/features/auth/model/useAuthStore'
 import { SoftwareModalFrame } from '@/features/software-management/ui/SoftwareModalFrame'
 import {
 	SoftwareSelectField,
@@ -44,6 +30,8 @@ import Button from '@/shared/ui/Button'
 import { Icon } from '@/shared/ui/icon/Icon'
 import { CompactInput, CompactTextarea } from '@/shared/ui/Input/CompactField'
 import { type ModalRef } from '@/shared/ui/Modal/Modal'
+import { useTodoScopeOptions } from '../model/useTodoScopeOptions'
+import { TodoAssignmentFields } from './TodoAssignmentFields'
 
 interface TodoFormModalProps {
 	open: boolean
@@ -86,9 +74,16 @@ export function TodoFormModal({
 	onClose
 }: TodoFormModalProps) {
 	const dialogRef = useRef<ModalRef>(null)
-	const user = useAuthStore(state => state.user)
-	const { allowedCategoryIds } = usePermissionCheck()
-	const isAdmin = user?.roleId === RoleOptions.ADMIN
+	const {
+		allowedCategoryIds,
+		isAdmin,
+		userUnidadId,
+		isResolvingUserUnidad,
+		canUseTeamVisibility,
+		priorityOptions,
+		unidadOptions,
+		userOptions
+	} = useTodoScopeOptions()
 
 	const [formValues, setFormValues] = useState<TodoFormValues>(() =>
 		editingTodo
@@ -106,31 +101,7 @@ export function TodoFormModal({
 	const [hasConflict, setHasConflict] = useState(false)
 	const [isReloadingConflict, setIsReloadingConflict] = useState(false)
 
-	const unidadesQuery = useGetAllUnidad({
-		pageNumber: 1,
-		pageSize: 500,
-		orderBy: 'name',
-		orderType: OrderTypes.ASC
-	})
-	const usersQuery = useGetAllUser({})
 	const saveMutation = useSaveTodoMutation()
-
-	const allUnidades = useMemo(() => unidadesQuery.data?.data ?? [], [unidadesQuery.data?.data])
-	const allUsers = useMemo(() => usersQuery.data?.data ?? [], [usersQuery.data?.data])
-	const currentUserFromList = useMemo(
-		() => allUsers.find(candidate => candidate.id === user?.id),
-		[allUsers, user?.id]
-	)
-	const userUnidadId =
-		user?.employee?.unidadId ?? currentUserFromList?.employee?.unidadId ?? null
-	const isResolvingUserUnidad = !isAdmin && !user?.employee?.unidadId && usersQuery.isLoading
-	const canUseTeamVisibility =
-		isResolvingUserUnidad || canUseTeamTodoVisibility({ isAdmin, userUnidadId })
-
-	const allowedUnidadIds = useMemo(
-		() => collectUnidadSubtreeIds(allUnidades, userUnidadId),
-		[allUnidades, userUnidadId]
-	)
 
 	const visibilityOptions = useMemo(() => {
 		const opts: SoftwareSelectOption[] = [
@@ -157,41 +128,6 @@ export function TodoFormModal({
 			})),
 		[]
 	)
-
-	const priorityOptions = useMemo(
-		() =>
-			TODO_PRIORITIES.map(value => ({
-				value,
-				label: TODO_PRIORITY_LABELS[value]
-			})),
-		[]
-	)
-
-	const unidadOptions = useMemo(
-		() =>
-			filterUnidadesForTodoScope(allUnidades, { isAdmin, userUnidadId }).map(u => ({
-				value: u.id,
-				label: u.name
-			})),
-		[allUnidades, isAdmin, userUnidadId]
-	)
-
-	const userOptions = useMemo(
-		() =>
-			filterUsersForTodoScope(allUsers, {
-				isAdmin,
-				currentUserId: user?.id,
-				allowedUnidadIds
-			}).map(u => ({
-				value: u.id,
-				label: u.employee
-					? `${[u.employee.name, u.employee.lastName].filter(Boolean).join(' ')} (@${u.userName})`
-					: u.userName
-			})),
-		[allUsers, isAdmin, user?.id, allowedUnidadIds]
-	)
-
-	const isPrivate = formValues.visibility === 'privada'
 
 	const handleReloadAfterConflict = async () => {
 		if (!formValues.id) return
@@ -373,69 +309,20 @@ export function TodoFormModal({
 				/>
 			</div>
 
-			{!isAdmin && !isResolvingUserUnidad && !userUnidadId && canCreateTeam && (
-				<Alert variant="warning">
-					<Icon name="alertTriangle" aria-hidden="true" className="h-4 w-4" />
-					<AlertTitle as="h4">Sin unidad organizacional asignada</AlertTitle>
-					<AlertDescription>
-						Tu usuario no posee una unidad asociada. La visibilidad «Equipo (Cola)»
-						permanece deshabilitada y solo puedes asignar tareas a tu propio usuario.
-					</AlertDescription>
-				</Alert>
-			)}
-
-			{isPrivate ? (
-				<Alert variant="info">
-					<Icon name="lockIcon" aria-hidden="true" className="h-4 w-4" />
-					<AlertTitle as="h4">Tarea privada cifrada</AlertTitle>
-					<AlertDescription>
-						Solo tú puedes ver, editar o comentar esta tarea. No se asigna a unidades ni
-						usuarios y no genera registros en el historial.
-					</AlertDescription>
-				</Alert>
-			) : (
-				<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-					<SoftwareSelectField
-						inModal
-						id="todo-form-unidad"
-						label={
-							formValues.visibility === 'equipo'
-								? 'Unidad de equipo *'
-								: 'Unidad (opcional)'
-						}
-						placeholder="Selecciona una unidad..."
-						value={formValues.unidadId}
-						allLabel={formValues.visibility === 'equipo' ? undefined : 'Sin unidad'}
-						disabled={unidadOptions.length === 0}
-						options={unidadOptions}
-						onValueChange={value =>
-							setFormValues(prev => ({ ...prev, unidadId: value }))
-						}
-					/>
-
-					<SoftwareSelectField
-						inModal
-						id="todo-form-assignee"
-						label={
-							formValues.visibility === 'asignada'
-								? 'Responsable asignado *'
-								: 'Responsable (opcional en cola)'
-						}
-						placeholder="Selecciona un responsable..."
-						value={formValues.assignedTo}
-						allLabel={
-							formValues.visibility === 'asignada'
-								? undefined
-								: 'Sin responsable (en cola)'
-						}
-						disabled={!canAssign && formValues.visibility === 'equipo'}
-						options={userOptions}
-						onValueChange={value =>
-							setFormValues(prev => ({ ...prev, assignedTo: value }))
-						}
-					/>
-				</div>
-			)}
+			<TodoAssignmentFields
+				visibility={formValues.visibility}
+				unidadId={formValues.unidadId}
+				assignedTo={formValues.assignedTo}
+				isAdmin={isAdmin}
+				isResolvingUserUnidad={isResolvingUserUnidad}
+				userUnidadId={userUnidadId}
+				canCreateTeam={canCreateTeam}
+				canAssign={canAssign}
+				unidadOptions={unidadOptions}
+				userOptions={userOptions}
+				onUnidadChange={unidadId => setFormValues(prev => ({ ...prev, unidadId }))}
+				onAssignedToChange={assignedTo => setFormValues(prev => ({ ...prev, assignedTo }))}
+			/>
 
 			<div className="space-y-1">
 				<DeviceCombobox
@@ -459,7 +346,9 @@ export function TodoFormModal({
 					id="todo-form-checklist"
 					label="Checklist inicial (opcional, un paso por línea)"
 					rows={3}
-					placeholder={'Verificar respaldo de datos\nAplicar paquete estándar de software\nValidar conectividad y cierre'}
+					placeholder={
+						'Verificar respaldo de datos\nAplicar paquete estándar de software\nValidar conectividad y cierre'
+					}
 					value={formValues.checklistItemsText}
 					onChange={value =>
 						setFormValues(prev => ({ ...prev, checklistItemsText: value }))
