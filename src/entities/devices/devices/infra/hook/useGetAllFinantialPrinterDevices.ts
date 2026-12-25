@@ -1,10 +1,10 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { DeviceGetAllService } from '@/entities/devices/devices/infra/service/deviceGetAll.service'
+import { DeviceHttpRepository } from '@/entities/devices/devices/infra/service/DeviceHttpRepository'
 import { DeviceFinantialPrinterFilter } from '../../application/finantialPrinter/DeviceFinantialPrinterFilter'
 import { REFETCH_INTERVAL_IN_MS } from '../../domain/entity/refetchIntervalInMs'
 import { type DeviceBaseFilters } from '../../application/createDeviceQueryParams'
 
-const repository = new DeviceGetAllService()
+const repository = new DeviceHttpRepository()
 const getAll = new DeviceFinantialPrinterFilter(repository)
 export const useGetAllFinantialPrinterDevices = (query: DeviceBaseFilters) => {
 	const {

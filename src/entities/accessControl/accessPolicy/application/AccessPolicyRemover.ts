@@ -1,12 +1,11 @@
 import { type Primitives } from '@/entities/shared/domain/value-objects/Primitives'
-import { type AccessPolicyId } from '../domain/value-object/AccessPolicyId'
-import { DeleteBaseService } from '@/entities/shared/domain/methods/remover.abstract'
+import { type AccessPolicyRepository } from '../domain/repository/AccessPolicyRepository'
+import { AccessPolicyId } from '../domain/value-object/AccessPolicyId'
 
-/**
- * `AccessPolicyRemover`
- * @class
- * @extends {DeleteBaseService<Primitives<AccessPolicyId>, void>}
- * @description Servicio de aplicación para eliminar una entidad `AccessPolicy` por su ID.
- * Extiende de `DeleteBaseService` para reutilizar la lógica común de eliminación por ID.
- */
-export class AccessPolicyRemover extends DeleteBaseService<Primitives<AccessPolicyId>, void> {}
+export class AccessPolicyRemover {
+	constructor(private readonly repository: AccessPolicyRepository) {}
+
+	async execute({ id }: { id: Primitives<AccessPolicyId> }): Promise<void> {
+		return await this.repository.deleteById({ id: new AccessPolicyId(id).value })
+	}
+}

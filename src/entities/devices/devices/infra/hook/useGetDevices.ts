@@ -2,12 +2,12 @@ import { useQuery } from '@tanstack/react-query'
 import { NotFoundError } from '@/entities/shared/domain/errors/NotFoundError'
 import { ForbiddenError } from '@/entities/shared/domain/errors/ForbiddenError'
 import { DeviceGetter } from '../../application/DeviceGetter'
-import { DeviceGetService } from '../service/deviceGet.service'
+import { DeviceHttpRepository } from '../service/DeviceHttpRepository'
 import { type Primitives } from '@/entities/shared/domain/value-objects/Primitives'
 import { type DeviceId } from '../../domain/value-object/DeviceId'
 import { type DeviceDto } from '../../domain/dto/Device.dto'
 
-const repository = new DeviceGetService()
+const repository = new DeviceHttpRepository()
 const get = new DeviceGetter(repository)
 
 /**

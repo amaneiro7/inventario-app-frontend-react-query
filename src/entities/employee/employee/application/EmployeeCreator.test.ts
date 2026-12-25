@@ -1,9 +1,22 @@
 import { describe, expect, it, vi } from 'vitest'
-import { EmployeeTypes } from '../domain/value-object/EmployeeType'
+import { ConflictError } from '@/entities/shared/domain/errors/ConflictError'
+import { ForbiddenError } from '@/entities/shared/domain/errors/ForbiddenError'
+import { type EmployeeRepository } from '../domain/repository/EmployeeRepository'
 import { Nationalities } from '../domain/value-object/EmployeeNationality'
-import { type EventManager } from '@/entities/shared/domain/Observer/EventManager'
-import { type EmployeeSaveRepository } from '../domain/repository/EmployeeSaveRepository'
+import { EmployeeTypes } from '../domain/value-object/EmployeeType'
 import { EmployeeCreator } from './EmployeeCreator'
+
+function createMockRepository(overrides: Partial<EmployeeRepository> = {}): EmployeeRepository {
+	return {
+		getById: vi.fn(),
+		getAll: vi.fn(),
+		save: vi.fn().mockResolvedValue({ message: 'Creado' }),
+		update: vi.fn().mockResolvedValue({ message: 'Actualizado' }),
+		download: vi.fn(),
+		get: vi.fn(),
+		...overrides
+	}
+}
 
 describe('EmployeeCreator', () => {
 	const baseParams = {
@@ -24,15 +37,14 @@ describe('EmployeeCreator', () => {
 	}
 
 	it('omite version al crear e incluye version al actualizar', async () => {
-		const save = vi.fn().mockResolvedValue({ message: 'Creado' })
-		const update = vi.fn().mockResolvedValue({ message: 'Actualizado' })
-		const repository: EmployeeSaveRepository = { save, update }
-		const events: EventManager = { notify: vi.fn() } as unknown as EventManager
-		const creator = new EmployeeCreator(repository, events)
+		const repository = createMockRepository()
+		const creator = new EmployeeCreator(repository)
 
 		await creator.create(baseParams)
-		expect(save).toHaveBeenCalledTimes(1)
-		expect(save.mock.calls[0][0].payload).not.toHaveProperty('version')
+		expect(repository.save).toHaveBeenCalledTimes(1)
+		expect(
+			(repository.save as ReturnType<typeof vi.fn>).mock.calls[0][0].payload
+		).not.toHaveProperty('version')
 
 		const employeeId = '44444444-4444-4444-8444-444444444444'
 		await creator.create({
@@ -41,11 +53,41 @@ describe('EmployeeCreator', () => {
 			version: 2
 		})
 
-		expect(update).toHaveBeenCalledWith(
+		expect(repository.update).toHaveBeenCalledWith(
 			expect.objectContaining({
 				id: employeeId,
 				payload: expect.objectContaining({ version: 2 })
 			})
 		)
+	})
+
+	it('preserva ConflictError (409) y ForbiddenError (403 campos inmutables)', async () => {
+		const conflictCreator = new EmployeeCreator(
+			createMockRepository({
+				update: vi.fn().mockRejectedValue(new ConflictError('Conflicto 409'))
+			})
+		)
+		await expect(
+			conflictCreator.create({
+				...baseParams,
+				id: '44444444-4444-4444-8444-444444444444',
+				version: 1
+			})
+		).rejects.toBeInstanceOf(ConflictError)
+
+		const forbiddenCreator = new EmployeeCreator(
+			createMockRepository({
+				update: vi
+					.fn()
+					.mockRejectedValue(new ForbiddenError('Campos inmutables restringidos'))
+			})
+		)
+		await expect(
+			forbiddenCreator.create({
+				...baseParams,
+				id: '44444444-4444-4444-8444-444444444444',
+				version: 1
+			})
+		).rejects.toBeInstanceOf(ForbiddenError)
 	})
 })

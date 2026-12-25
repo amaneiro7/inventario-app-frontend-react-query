@@ -1,4 +1,4 @@
-import { DeviceGetAllRepository } from '../../domain/repository/DeviceGetAllRepository'
+import { type DeviceRepository } from '../../domain/repository/DeviceRepository'
 import { DeviceGetAll } from '../DeviceGetAll'
 
 import {
@@ -37,7 +37,7 @@ export class DeviceGetByCriteria {
 	 * Crea una instancia de `DeviceGetByCriteria`.
 	 * @param {DeviceGetAllRepository} repository - El repositorio para obtener todos los dispositivos.
 	 */
-	constructor(private readonly repository: DeviceGetAllRepository) {
+	constructor(private readonly repository: DeviceRepository) {
 		this.getAll = new DeviceGetAll(this.repository)
 	}
 

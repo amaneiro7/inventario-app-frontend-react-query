@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { DeviceGetService } from '../service/deviceGet.service'
+import { DeviceHttpRepository } from '../service/DeviceHttpRepository'
 import { DeviceGetter } from '../../application/DeviceGetter'
 import { useFormRoutingContext } from '@/shared/lib/hooks/useFormRoutingContext'
 import { mapDeviceToState } from '../../lib/mapDeviceToState'
@@ -12,7 +12,7 @@ import { type DefaultDevice } from '../reducers/devicesFormReducer'
 import { type DeviceDto } from '../../domain/dto/Device.dto'
 
 // Instancias de los servicios y el getter fuera del componente para evitar recreaciones innecesarias.
-const repository = new DeviceGetService() // Servicio para obtener datos de dispositivos.
+const repository = new DeviceHttpRepository() // Servicio para obtener datos de dispositivos.
 const get = new DeviceGetter(repository) // Getter para obtener datos de un dispositivo específico.
 
 /**

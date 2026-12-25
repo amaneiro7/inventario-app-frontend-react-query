@@ -1,13 +1,13 @@
 import { queryClient } from '@/shared/lib/queryClient'
 import { DeviceGetter } from '@/entities/devices/devices/application/DeviceGetter'
 import { type DeviceDto } from '@/entities/devices/devices/domain/dto/Device.dto'
-import { DeviceGetService } from '@/entities/devices/devices/infra/service/deviceGet.service'
+import { DeviceHttpRepository } from '@/entities/devices/devices/infra/service/DeviceHttpRepository'
 import { EmployeeGetter } from '@/entities/employee/employee/application/EmployeeGetter'
 import { type EmployeeDto } from '@/entities/employee/employee/domain/dto/Employee.dto'
-import { EmployeeGetService } from '@/entities/employee/employee/infra/service/employeeGet.service'
+import { EmployeeHttpRepository } from '@/entities/employee/employee/infra/service/EmployeeHttpRepository'
 
-const employeeGetter = new EmployeeGetter(new EmployeeGetService())
-const deviceGetter = new DeviceGetter(new DeviceGetService())
+const employeeGetter = new EmployeeGetter(new EmployeeHttpRepository())
+const deviceGetter = new DeviceGetter(new DeviceHttpRepository())
 
 /**
  * Obtiene los datos completos de un empleado bajo demanda usando la caché de React Query.

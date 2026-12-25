@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useFormRoutingContext } from '@/shared/lib/hooks/useFormRoutingContext'
 import { AccessPolicyGetter } from '../../application/AccessPolicyGetter'
-import { AccessPolicyGetService } from '../service/accessPolicyGet.service'
+import { AccessPolicyHttpRepository } from '../service/AccessPolicyHttpRepository'
 import { mapAccessPolicyToState } from '../../lib/mapAccessPolicyToState'
 import { NotFoundError } from '@/entities/shared/domain/errors/NotFoundError'
 import { type AxiosError } from 'axios'
@@ -10,7 +10,7 @@ import { type FormMode } from '@/shared/lib/hooks/useGetFormMode'
 import { type DefaultAccessPolicy } from '../reducers/accessPolicyFormReducer'
 
 // Instancias de los servicios y el getter fuera del componente para evitar recreaciones innecesarias.
-const repository = new AccessPolicyGetService()
+const repository = new AccessPolicyHttpRepository()
 const get = new AccessPolicyGetter(repository)
 
 /**

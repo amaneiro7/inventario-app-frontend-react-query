@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { EmployeeGetSignatureInfo } from '@/entities/employee/employee/application/EmployeeGetSignatureInfo'
-import { EmployeeGetSignatureInfoService } from '@/entities/employee/employee/infra/service/employeeGetSignatureInfo.service'
+import { EmployeeHttpRepository } from '@/entities/employee/employee/infra/service/EmployeeHttpRepository'
 import type { EmployeeSignature } from '@/entities/employee/employee/domain/dto/EmployeeSignature.dto'
 
-const repository = new EmployeeGetSignatureInfoService()
+const repository = new EmployeeHttpRepository()
 const getSignature = new EmployeeGetSignatureInfo(repository)
 
 export const useSignatureEmployeeSearch = () => {

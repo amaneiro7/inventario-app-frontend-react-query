@@ -48,6 +48,8 @@ export default function FormOperatingSystem() {
 		hasChanges,
 		isSubmitting,
 		submitError,
+		isConflictError,
+		reloadAfterConflict,
 		onRetry,
 		handleChange,
 		handleSubmit,
@@ -73,6 +75,14 @@ export default function FormOperatingSystem() {
 					canEdit={canEdit}
 					isSubmitting={isSubmitting}
 					submitError={submitError}
+					submitErrorActionLabel={isConflictError ? 'Recargar datos' : undefined}
+					onSubmitErrorAction={
+						isConflictError
+							? () => {
+									void reloadAfterConflict()
+								}
+							: undefined
+					}
 					isDirty={hasChanges}
 					lastUpdated={formData?.updatedAt}
 					isLoading={isLoading}

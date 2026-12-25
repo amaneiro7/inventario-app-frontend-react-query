@@ -1,10 +1,22 @@
 import { describe, expect, it, vi } from 'vitest'
-import { DeviceCreator } from './DeviceCreator'
-import { type DeviceSaveRepository } from '../domain/repository/DeviceSaveRepository'
-import { type EventManager } from '@/entities/shared/domain/Observer/EventManager'
-import { StatusOptions } from '@/entities/status/status/domain/entity/StatusOptions'
 import { CategoryOptions } from '@/entities/category/domain/entity/CategoryOptions'
 import { TypeOfSiteOptions } from '@/entities/locations/typeOfSites/domain/entity/TypeOfSiteOptions'
+import { ConflictError } from '@/entities/shared/domain/errors/ConflictError'
+import { ForbiddenError } from '@/entities/shared/domain/errors/ForbiddenError'
+import { StatusOptions } from '@/entities/status/status/domain/entity/StatusOptions'
+import { type DeviceRepository } from '../domain/repository/DeviceRepository'
+import { DeviceCreator } from './DeviceCreator'
+
+function createMockRepository(overrides: Partial<DeviceRepository> = {}): DeviceRepository {
+	return {
+		getById: vi.fn(),
+		getAll: vi.fn(),
+		save: vi.fn().mockResolvedValue({ message: 'Creado' }),
+		update: vi.fn().mockResolvedValue({ message: 'Actualizado' }),
+		download: vi.fn(),
+		...overrides
+	}
+}
 
 describe('DeviceCreator', () => {
 	const baseParams = {
@@ -24,15 +36,14 @@ describe('DeviceCreator', () => {
 	}
 
 	it('omite version al crear un nuevo dispositivo y la incluye al actualizar un existente', async () => {
-		const save = vi.fn().mockResolvedValue({ message: 'Creado' })
-		const update = vi.fn().mockResolvedValue({ message: 'Actualizado' })
-		const repository: DeviceSaveRepository = { save, update }
-		const events: EventManager = { notify: vi.fn() } as unknown as EventManager
-		const creator = new DeviceCreator(repository, events)
+		const repository = createMockRepository()
+		const creator = new DeviceCreator(repository)
 
 		await creator.create(baseParams as never)
-		expect(save).toHaveBeenCalledTimes(1)
-		expect(save.mock.calls[0][0].payload).not.toHaveProperty('version')
+		expect(repository.save).toHaveBeenCalledTimes(1)
+		expect(
+			(repository.save as ReturnType<typeof vi.fn>).mock.calls[0][0].payload
+		).not.toHaveProperty('version')
 
 		const deviceUuid = '22222222-2222-4222-8222-222222222222'
 		await creator.create({
@@ -41,7 +52,7 @@ describe('DeviceCreator', () => {
 			version: 4
 		} as never)
 
-		expect(update).toHaveBeenCalledWith(
+		expect(repository.update).toHaveBeenCalledWith(
 			expect.objectContaining({
 				id: deviceUuid,
 				payload: expect.objectContaining({
@@ -49,5 +60,35 @@ describe('DeviceCreator', () => {
 				})
 			})
 		)
+	})
+
+	it('preserva ConflictError (409) y ForbiddenError (403 campos inmutables / ABAC)', async () => {
+		const conflictCreator = new DeviceCreator(
+			createMockRepository({
+				update: vi.fn().mockRejectedValue(new ConflictError('Conflicto 409'))
+			})
+		)
+		await expect(
+			conflictCreator.create({
+				...baseParams,
+				id: '22222222-2222-4222-8222-222222222222',
+				version: 1
+			} as never)
+		).rejects.toBeInstanceOf(ConflictError)
+
+		const forbiddenCreator = new DeviceCreator(
+			createMockRepository({
+				update: vi
+					.fn()
+					.mockRejectedValue(new ForbiddenError('No puedes editar serial/marca/modelo'))
+			})
+		)
+		await expect(
+			forbiddenCreator.create({
+				...baseParams,
+				id: '22222222-2222-4222-8222-222222222222',
+				version: 1
+			} as never)
+		).rejects.toBeInstanceOf(ForbiddenError)
 	})
 })

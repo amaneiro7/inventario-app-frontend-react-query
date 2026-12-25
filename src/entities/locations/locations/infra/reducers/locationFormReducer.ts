@@ -273,7 +273,7 @@ export const locationFormReducer = (state: State, action: Action): State => {
 				formData: { ...state.formData, name },
 				errors: {
 					...state.errors,
-					name: LocationName.isValid(name) ? '' : LocationName.invalidMessage()
+					name: LocationName.isValid(name) ? '' : LocationName.invalidMessage(name)
 				}
 			}
 		}

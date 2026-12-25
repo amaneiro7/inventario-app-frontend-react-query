@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { OperatingSystemGetByCriteria } from '@/entities/devices/features/operatingSystem/operatingSystem/application/OperatingSystemGetByCriteria'
-import { OperatingSystemGetAllService } from '../service/operatingSystemGetAll.service'
+import { OperatingSystemHttpRepository } from '../service/OperatingSystemHttpRepository'
 import { type OperatingSystemFilters } from '../../application/createOperatingSystemQueryParams'
 
-const repository = new OperatingSystemGetAllService()
+const repository = new OperatingSystemHttpRepository()
 const getAll = new OperatingSystemGetByCriteria(repository)
 
 /**

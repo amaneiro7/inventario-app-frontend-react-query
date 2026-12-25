@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { EmployeeGetService } from '../service/employeeGet.service'
+import { EmployeeHttpRepository } from '../service/EmployeeHttpRepository'
 import { EmployeeGetter } from '../../application/EmployeeGetter'
 import { useFormRoutingContext } from '@/shared/lib/hooks/useFormRoutingContext'
 import { NotFoundError } from '@/entities/shared/domain/errors/NotFoundError'
@@ -10,7 +10,7 @@ import { type FormMode } from '@/shared/lib/hooks/useGetFormMode'
 import { type DefaultEmployee } from '../reducers/employeeFormReducer'
 import { type EmployeeDto } from '../../domain/dto/Employee.dto'
 
-const repository = new EmployeeGetService()
+const repository = new EmployeeHttpRepository()
 const get = new EmployeeGetter(repository)
 
 /**

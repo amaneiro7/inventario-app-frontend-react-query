@@ -4,9 +4,9 @@ import { type Primitives } from '@/entities/shared/domain/value-objects/Primitiv
 import { EmployeeGetter } from '../../application/EmployeeGetter'
 import { type EmployeeDto } from '../../domain/dto/Employee.dto'
 import { type EmployeeId } from '../../domain/value-object/EmployeeId'
-import { EmployeeGetService } from '../service/employeeGet.service'
+import { EmployeeHttpRepository } from '../service/EmployeeHttpRepository'
 
-const repository = new EmployeeGetService()
+const repository = new EmployeeHttpRepository()
 const get = new EmployeeGetter(repository)
 
 /**

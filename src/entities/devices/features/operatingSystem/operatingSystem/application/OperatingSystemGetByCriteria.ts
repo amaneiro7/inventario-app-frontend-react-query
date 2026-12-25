@@ -1,5 +1,5 @@
 import { OperatingSystemGetAll } from './OperatingSystemGetAll'
-import { type OperatingSystemGetAllRepository } from '../domain/repository/OperatingSystemGetAllRepository'
+import { type OperatingSystemRepository } from '../domain/repository/OperatingSystemRepository'
 import {
 	createOperatingSystemParams,
 	type OperatingSystemFilters
@@ -15,9 +15,9 @@ export class OperatingSystemGetByCriteria {
 
 	/**
 	 * Crea una instancia de `OperatingSystemGetByCriteria`.
-	 * @param {OperatingSystemGetAllRepository} repository - El repositorio para obtener todos los sistemas operativos.
+	 * @param {OperatingSystemRepository} repository - El repositorio consolidado de sistemas operativos.
 	 */
-	constructor(private readonly repository: OperatingSystemGetAllRepository) {
+	constructor(private readonly repository: OperatingSystemRepository) {
 		this.getAll = new OperatingSystemGetAll(this.repository)
 	}
 

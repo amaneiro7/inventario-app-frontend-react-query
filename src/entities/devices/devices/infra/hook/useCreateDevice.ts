@@ -1,4 +1,5 @@
 import { useCallback, useLayoutEffect, useMemo, useReducer, useState } from 'react'
+import { useMutation } from '@tanstack/react-query'
 import { useAuthStore } from '@/features/auth/model/useAuthStore'
 import { isDeepEqual } from '@/shared/lib/utils/isDeepEqual'
 import { queryClient } from '@/shared/lib/queryClient'
@@ -10,13 +11,10 @@ import {
 	initialDeviceState
 } from '../reducers/devicesFormReducer'
 import { DeviceCreator } from '../../application/DeviceCreator'
-import { DeviceSaveService } from '../service/deviceSave.service'
+import { DeviceHttpRepository } from '../service/DeviceHttpRepository'
 import { useDeviceInitialData } from './useDeviceInitialData'
 import { type ParentDeviceValidationContext } from '../../domain/value-object/DeviceParentDevice'
 import { ConflictError } from '@/entities/shared/domain/errors/ConflictError'
-
-const repository = new DeviceSaveService()
-const deviceCreator = new DeviceCreator(repository, useAuthStore.getState().events)
 
 /**
  * `useCreateDevice`
@@ -39,9 +37,26 @@ const deviceCreator = new DeviceCreator(repository, useAuthStore.getState().even
  * @property {(value: string, index: number) => Promise<void>} handleMemory - Función para manejar cambios en la memoria RAM.
  */
 export function useCreateDevice(defaultState?: DefaultDevice) {
+	const events = useAuthStore(state => state.events)
+	const repository = useMemo(() => new DeviceHttpRepository(), [])
+	const deviceCreator = useMemo(() => new DeviceCreator(repository), [repository])
 	const [isSubmitting, setIsSubmitting] = useState(false)
 	const [submitError, setSubmitError] = useState<string | null>(null)
 	const [isConflictError, setIsConflictError] = useState(false)
+
+	const saveMutation = useMutation({
+		mutationFn: (data: DefaultDevice) => deviceCreator.create(data as never),
+		onMutate: () => {
+			events.notify({ type: 'loading' })
+		},
+		onSuccess: result => {
+			events.notify({ type: 'success', message: result.message })
+		},
+		onError: error => {
+			const errorMessage = error instanceof Error ? error.message : String(error)
+			events.notify({ type: 'error', message: errorMessage })
+		}
+	})
 	const {
 		initialData,
 		deviceData,
@@ -96,7 +111,7 @@ export function useCreateDevice(defaultState?: DefaultDevice) {
 		baselineData: initialData,
 		hasChanges,
 		enabled: !isLoading && (mode === 'add' || Boolean(initialData?.id)),
-		isSubmitting,
+		isSubmitting: isSubmitting || saveMutation.isPending,
 		onRestore: handleRestoreDraft
 	})
 
@@ -203,7 +218,7 @@ export function useCreateDevice(defaultState?: DefaultDevice) {
 				return
 			}
 			try {
-				await deviceCreator.create(formData as never)
+				await saveMutation.mutateAsync(formData)
 				clearDraft()
 				queryClient.invalidateQueries({ queryKey: ['devices'] })
 				queryClient.invalidateQueries({ queryKey: ['device'] })
@@ -221,7 +236,7 @@ export function useCreateDevice(defaultState?: DefaultDevice) {
 				setIsSubmitting(false)
 			}
 		},
-		[clearDraft, formData, errors, hasChanges, refreshInitialData]
+		[clearDraft, formData, errors, hasChanges, refreshInitialData, saveMutation]
 	)
 
 	return {
@@ -237,7 +252,7 @@ export function useCreateDevice(defaultState?: DefaultDevice) {
 		isLoading,
 		isNotFound,
 		isForbidden,
-		isSubmitting,
+		isSubmitting: isSubmitting || saveMutation.isPending,
 		hasChanges,
 		hasDraft,
 		draftSavedAt,

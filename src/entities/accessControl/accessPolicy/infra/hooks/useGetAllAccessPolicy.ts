@@ -1,9 +1,9 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { AccessPolicyGetByCriteria } from '../../application/AccessPolicyGetByCriteria'
-import { AccessPolicyGetAllService } from '../service/accessPolicyGetAll.service'
+import { AccessPolicyHttpRepository } from '../service/AccessPolicyHttpRepository'
 import { type AccessPolicyFilters } from '../../application/createAccessPolicyQueryParams'
 
-const getAll = new AccessPolicyGetByCriteria(new AccessPolicyGetAllService())
+const getAll = new AccessPolicyGetByCriteria(new AccessPolicyHttpRepository())
 
 export const useGetAllAccessPolicies = (query: AccessPolicyFilters) => {
 	const { isLoading, refetch, isError, data, ...results } = useQuery({

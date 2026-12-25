@@ -5,40 +5,36 @@ export class LocationName extends StringValueObject {
 	static readonly NAME_MAX_LENGTH = 100
 	static readonly regex = /^[a-zA-ZÀ-ÿ0-9()\-.,\s]*$/
 
-	private static error = ''
-
 	constructor(value: string) {
 		super(value)
 		if (!LocationName.isValid(value)) {
-			throw new Error(LocationName.invalidMessage())
+			throw new Error(LocationName.invalidMessage(value))
 		}
 	}
 
 	public static isValid(value: string): boolean {
-		const errors: string[] = []
 		const validFormat = LocationName.regex.test(value)
-		if (!validFormat) {
-			errors.push(
-				'El nombree solo puede contener letras mayúsculas, minúsculas, números y los caracteres especiales ()-,.'
-			)
-		}
 		const validLength =
 			value.length >= LocationName.NAME_MIN_LENGTH &&
 			value.length <= LocationName.NAME_MAX_LENGTH
-		if (!validLength) {
+		return validFormat && validLength
+	}
+
+	public static invalidMessage(value: string): string {
+		const errors: string[] = []
+		if (!LocationName.regex.test(value)) {
+			errors.push(
+				'El nombre solo puede contener letras mayúsculas, minúsculas, números y los caracteres especiales ()-,.'
+			)
+		}
+		if (
+			value.length < LocationName.NAME_MIN_LENGTH ||
+			value.length > LocationName.NAME_MAX_LENGTH
+		) {
 			errors.push(
 				`${value} no es un nombre válido. Debe tener entre ${LocationName.NAME_MIN_LENGTH} y ${LocationName.NAME_MAX_LENGTH} caracteres`
 			)
 		}
-		if (validFormat && validLength) {
-			return true
-		} else {
-			LocationName.error = errors.join(' ')
-			return false
-		}
-	}
-
-	public static invalidMessage(): string {
-		return LocationName.error
+		return errors.join(' ')
 	}
 }

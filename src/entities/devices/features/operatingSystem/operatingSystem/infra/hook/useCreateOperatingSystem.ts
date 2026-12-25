@@ -1,30 +1,47 @@
-import { useCallback } from 'react'
+import { useCallback, useMemo } from 'react'
+import { useMutation } from '@tanstack/react-query'
 import { useAuthStore } from '@/features/auth/model/useAuthStore'
 import { useFormHandler } from '@/shared/lib/hooks/useFormHandler'
-import { useOperatingSystemInitialData } from './useOperatingSystemInitialData'
 import { OperatingSystemCreator } from '../../application/OperatingSystemCreator'
-import { OperatingSystemSaveService } from '../service/operatingSystemSave.service'
-import { initialOperatingSystemState, OperatingSystemFormReducer } from '../reducers/operatingSystemFormReducer'
 import type { OperatingSystemParams } from '../../domain/dto/OperatingSystem.dto'
-
-const repository = new OperatingSystemSaveService()
-const operatingSystemCreator = new OperatingSystemCreator(repository, useAuthStore.getState().events)
-
-/**
- * `useCreateOperatingSystem`
- * @function
- * @description Hook personalizado para gestionar la creación y actualización de versiones de sistemas operativos.
- * Utiliza un reducer para manejar el estado del formulario y se integra con los servicios de aplicación.
- * @param {OperatingSystemParams} [defaultState] - El estado inicial opcional para el formulario.
- * @returns {object} Un objeto con el estado del formulario, funciones de manejo y metadatos.
- */
+import {
+	initialOperatingSystemState,
+	OperatingSystemFormReducer
+} from '../reducers/operatingSystemFormReducer'
+import { OperatingSystemHttpRepository } from '../service/OperatingSystemHttpRepository'
+import { useOperatingSystemInitialData } from './useOperatingSystemInitialData'
 
 export function useCreateOperatingSystem(defaultState?: OperatingSystemParams) {
+	const events = useAuthStore(state => state.events)
+	const repository = useMemo(() => new OperatingSystemHttpRepository(), [])
+	const operatingSystemCreator = useMemo(
+		() => new OperatingSystemCreator(repository),
+		[repository]
+	)
+
 	const { initialData, mode, refreshInitialData, isError, isLoading, isNotFound, onRetry } =
 		useOperatingSystemInitialData(defaultState ?? initialOperatingSystemState.formData)
-	const OperatingSystemSaveFn = useCallback(async (data: OperatingSystemParams) => {
-		return await operatingSystemCreator.create(data)
-	}, [])
+
+	const saveMutation = useMutation({
+		mutationFn: (data: OperatingSystemParams) => operatingSystemCreator.create(data),
+		onMutate: () => {
+			events.notify({ type: 'loading' })
+		},
+		onSuccess: result => {
+			events.notify({ type: 'success', message: result.message })
+		},
+		onError: error => {
+			const errorMessage = error instanceof Error ? error.message : String(error)
+			events.notify({ type: 'error', message: errorMessage })
+		}
+	})
+
+	const operatingSystemSaveFn = useCallback(
+		async (data: OperatingSystemParams) => {
+			return await saveMutation.mutateAsync(data)
+		},
+		[saveMutation]
+	)
 
 	const {
 		discardChanges,
@@ -37,13 +54,15 @@ export function useCreateOperatingSystem(defaultState?: OperatingSystemParams) {
 		isSubmitting,
 		disabled,
 		required,
-		submitError
+		submitError,
+		isConflictError,
+		reloadAfterConflict
 	} = useFormHandler({
 		entityName: 'operatingSystems',
 		initialState: initialOperatingSystemState,
 		reducer: OperatingSystemFormReducer,
 		initialData,
-		saveFn: OperatingSystemSaveFn,
+		saveFn: operatingSystemSaveFn,
 		refreshInitialData
 	})
 
@@ -56,10 +75,12 @@ export function useCreateOperatingSystem(defaultState?: OperatingSystemParams) {
 		required,
 		isError,
 		isLoading,
-		isSubmitting,
+		isSubmitting: isSubmitting || saveMutation.isPending,
 		isNotFound,
 		hasChanges,
 		submitError,
+		isConflictError,
+		reloadAfterConflict,
 		onRetry,
 		discardChanges,
 		handleSubmit,

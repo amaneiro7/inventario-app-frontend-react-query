@@ -2,13 +2,13 @@ import { useCallback, useState } from 'react'
 import { useAuthStore } from '@/features/auth/model/useAuthStore'
 // Device
 import { DeviceDownload } from '@/entities/devices/devices/application/DeviceDownload'
-import { DeviceDownloadService } from '@/entities/devices/devices/infra/service/deviceDownload.service'
+import { DeviceHttpRepository } from '@/entities/devices/devices/infra/service/DeviceHttpRepository'
 // Modelos
 import { ModelDownload } from '@/entities/model/models/application/ModelDownload'
 import { ModelDownloadService } from '@/entities/model/models/infra/service/modelDownload.service'
 // Usuario
 import { EmployeeDownload } from '@/entities/employee/employee/application/EmployeeDownload'
-import { EmployeeDownloadService } from '@/entities/employee/employee/infra/service/employeeDownload.service'
+import { EmployeeHttpRepository } from '@/entities/employee/employee/infra/service/EmployeeHttpRepository'
 // Evaluation Hardware
 import { EvaluationHardwareDownload } from '@/entities/devices/deviceEvaluation/application/EvaluationHardwareDownload'
 import { EvaluationHardwareDownloadService } from '@/entities/devices/deviceEvaluation/infra/service/evaluationHardwareDownload.service'
@@ -28,7 +28,7 @@ export function useDownloadExcelService() {
 						source
 					})
 				} else if (source === 'employee') {
-					await new EmployeeDownload(new EmployeeDownloadService(), events).run({
+					await new EmployeeDownload(new EmployeeHttpRepository(), events).run({
 						...query,
 						source
 					})
@@ -41,7 +41,7 @@ export function useDownloadExcelService() {
 						source
 					})
 				} else {
-					await new DeviceDownload(new DeviceDownloadService(), events).run({
+					await new DeviceDownload(new DeviceHttpRepository(), events).run({
 						...query,
 						source
 					})

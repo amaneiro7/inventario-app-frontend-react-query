@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
-import { DeviceGetAllService } from '@/entities/devices/devices/infra/service/deviceGetAll.service'
+import { DeviceHttpRepository } from '@/entities/devices/devices/infra/service/DeviceHttpRepository'
 import { DeviceGetByCriteria } from '../../application/inputSearch/DeviceGetByCriteria'
 import { type DeviceBaseFilters } from '../../application/createDeviceQueryParams'
 
-const repository = new DeviceGetAllService()
+const repository = new DeviceHttpRepository()
 const getAll = new DeviceGetByCriteria(repository)
 /**
  * `useGetAllDevicesInputSearch`

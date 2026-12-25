@@ -1,4 +1,4 @@
-import { EmployeeGetAllRepository } from '../domain/repository/EmployeeGetAllRepository'
+import { type EmployeeRepository } from '../domain/repository/EmployeeRepository'
 import { EmployeeGetAll } from './EmployeeGetAll'
 import { createEmployeeParams, type EmployeeFilters } from './createEmployeeQueryParams'
 
@@ -16,7 +16,7 @@ export class EmployeeGetByCriteria {
 	 * Constructs an EmployeeGetByCriteria instance.
 	 * @param repository - The repository responsible for fetching employee data.
 	 */
-	constructor(private readonly repository: EmployeeGetAllRepository) {
+	constructor(private readonly repository: EmployeeRepository) {
 		this.getAll = new EmployeeGetAll(this.repository)
 	}
 

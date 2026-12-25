@@ -1,4 +1,4 @@
-import { DeviceGetAllRepository } from '../../domain/repository/DeviceGetAllRepository'
+import { type DeviceRepository } from '../../domain/repository/DeviceRepository'
 import { DeviceGetAll } from '../DeviceGetAll'
 import { MainCategoryOptions } from '@/entities/mainCategory/domain/entity/MainCategoryOptions'
 import {
@@ -39,7 +39,7 @@ export class DevicePrinterFilter {
 	 * Crea una instancia de `DevicePrinterFilter`.
 	 * @param {DeviceGetAllRepository} repository - El repositorio para obtener todos los dispositivos.
 	 */
-	constructor(private readonly repository: DeviceGetAllRepository) {
+	constructor(private readonly repository: DeviceRepository) {
 		this.getAll = new DeviceGetAll(this.repository)
 	}
 

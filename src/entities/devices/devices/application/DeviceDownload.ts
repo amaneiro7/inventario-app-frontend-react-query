@@ -3,7 +3,7 @@ import {
 	type DeviceBaseFilters
 } from '@/entities/devices/devices/application/createDeviceQueryParams'
 import { type Source } from '@/types/type'
-import { type DeviceDownloadRepository } from '../domain/repository/DeviceDownloadRepository'
+import { type DeviceRepository } from '../domain/repository/DeviceRepository'
 import { type EventManager } from '@/entities/shared/domain/Observer/EventManager'
 
 /**
@@ -16,7 +16,7 @@ export class DeviceDownload {
 	 * @param {EventManager} events - The event manager to notify about process status (loading, success, error).
 	 */
 	constructor(
-		private readonly repository: DeviceDownloadRepository,
+		private readonly repository: DeviceRepository,
 		private readonly events: EventManager
 	) {}
 

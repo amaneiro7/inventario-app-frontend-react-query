@@ -1,5 +1,5 @@
 import { LocationGetAll } from './LocationGetAll'
-import { LocationGetAllRepository } from '../domain/repository/LocationGetAllRepository'
+import { type LocationRepository } from '../domain/repository/LocationRepository'
 import { createLocationParams, type LocationFilters } from './CreateLocationQueryParams'
 
 export class LocationGetByCriteria {
@@ -7,7 +7,7 @@ export class LocationGetByCriteria {
 	static readonly defaultPageSize = 25
 	static readonly defaultOrderBy = 'typeOfSiteId'
 	private readonly getAll: LocationGetAll
-	constructor(private readonly repository: LocationGetAllRepository) {
+	constructor(private readonly repository: LocationRepository) {
 		this.getAll = new LocationGetAll(this.repository)
 	}
 

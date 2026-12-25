@@ -1,12 +1,12 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { DeviceComputerFilter } from '@/entities/devices/devices/application/computerFilter/DeviceComputerFilter'
-import { DeviceGetAllService } from '@/entities/devices/devices/infra/service/deviceGetAll.service'
+import { DeviceHttpRepository } from '@/entities/devices/devices/infra/service/DeviceHttpRepository'
 import { REFETCH_INTERVAL_IN_MS } from '@/entities/devices/devices/domain/entity/refetchIntervalInMs'
 import { type DeviceBaseFilters } from '@/entities/devices/devices/application/createDeviceQueryParams'
 import { type Response } from '@/entities/shared/domain/methods/Response'
 import { type DeviceDto } from '@/entities/devices/devices/domain/dto/Device.dto'
 
-const repository = new DeviceGetAllService()
+const repository = new DeviceHttpRepository()
 const getAll = new DeviceComputerFilter(repository)
 
 /**

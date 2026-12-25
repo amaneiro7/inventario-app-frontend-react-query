@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { LocationGetService } from '../service/locationGet.service'
+import { LocationHttpRepository } from '../service/LocationHttpRepository'
 import { LocationGetter } from '../../application/LocationGetter'
 import { useFormRoutingContext } from '@/shared/lib/hooks/useFormRoutingContext'
 import { mapLocationFromState } from '../../lib/mapLocationFromState'
@@ -9,7 +9,7 @@ import { type AxiosError } from 'axios'
 import { type FormMode } from '@/shared/lib/hooks/useGetFormMode'
 import { type DefaultLocation } from '../reducers/locationFormReducer'
 
-const repository = new LocationGetService()
+const repository = new LocationHttpRepository()
 const get = new LocationGetter(repository)
 
 export function useLocationInitialData(defaultState: DefaultLocation): {

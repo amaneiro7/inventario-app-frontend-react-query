@@ -1,6 +1,6 @@
 import { AccessPolicyGetAll } from './AccessPolicyGetAll'
 import { type AccessPolicyFilters, createAccessPolicyParams } from './createAccessPolicyQueryParams'
-import { type AccessPolicyGetAllRepository } from '../domain/repository/AccessPolicyGetAllRepository'
+import { type AccessPolicyRepository } from '../domain/repository/AccessPolicyRepository'
 
 /**
  * `AccessPolicyGetByCriteria`
@@ -31,9 +31,9 @@ export class AccessPolicyGetByCriteria {
 
 	/**
 	 * Crea una instancia de `AccessPolicyGetByCriteria`.
-	 * @param {AccessPolicyGetAllRepository} repository - El repositorio para obtener todas las marcas.
+	 * @param {AccessPolicyRepository} repository - El repositorio consolidado de políticas de acceso.
 	 */
-	constructor(private readonly repository: AccessPolicyGetAllRepository) {
+	constructor(private readonly repository: AccessPolicyRepository) {
 		this.getAll = new AccessPolicyGetAll(this.repository)
 	}
 

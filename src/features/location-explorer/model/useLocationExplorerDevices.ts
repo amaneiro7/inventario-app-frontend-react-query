@@ -6,16 +6,16 @@ import {
 } from '@/entities/devices/devices/application/createDeviceQueryParams'
 import { defaultQueries } from '@/entities/devices/devices/application/defaultQueries'
 import { DeviceGetAll } from '@/entities/devices/devices/application/DeviceGetAll'
-import { DeviceGetAllService } from '@/entities/devices/devices/infra/service/deviceGetAll.service'
+import { DeviceHttpRepository } from '@/entities/devices/devices/infra/service/DeviceHttpRepository'
 import { OrderTypes } from '@/entities/shared/domain/criteria/OrderType'
 import { LocationGetByCriteria } from '@/entities/locations/locations/application/LocationGetByCriteria'
-import { LocationGetAllService } from '@/entities/locations/locations/infra/service/locationGetAll.service'
+import { LocationHttpRepository } from '@/entities/locations/locations/infra/service/LocationHttpRepository'
 import { type LocationTreeNode } from './buildLocationTree'
 
-const locationRepository = new LocationGetAllService()
+const locationRepository = new LocationHttpRepository()
 const locationSearch = new LocationGetByCriteria(locationRepository)
 
-const deviceRepository = new DeviceGetAllService()
+const deviceRepository = new DeviceHttpRepository()
 const deviceGetAll = new DeviceGetAll(deviceRepository)
 
 export type ExplorerCategoryScope = keyof typeof defaultQueries | 'all'

@@ -1,12 +1,10 @@
 import type { EmployeeSignatureDto } from '../domain/dto/EmployeeSignature.dto'
-import type { EmployeeGetSignatureInfoRepository } from '../domain/repository/EmployeeGetSignatureInfoRepository'
+import type { EmployeeRepository } from '../domain/repository/EmployeeRepository'
 
 export class EmployeeGetSignatureInfo {
-	constructor(
-		private readonly employeeGetSignatureInfoRepository: EmployeeGetSignatureInfoRepository
-	) {}
+	constructor(private readonly employeeRepository: EmployeeRepository) {}
 
 	async execute({ identifier }: { identifier: string }): Promise<EmployeeSignatureDto> {
-		return await this.employeeGetSignatureInfoRepository.get({ identifier })
+		return await this.employeeRepository.get({ identifier })
 	}
 }

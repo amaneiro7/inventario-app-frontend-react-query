@@ -1,5 +1,5 @@
 import { type Source } from '@/types/type'
-import { type EmployeeDownloadRepository } from '../domain/repository/EmployeeDownloadRepository'
+import { type EmployeeRepository } from '../domain/repository/EmployeeRepository'
 import { type EventManager } from '@/entities/shared/domain/Observer/EventManager'
 import { createEmployeeParams, type EmployeeFilters } from './createEmployeeQueryParams'
 
@@ -13,7 +13,7 @@ export class EmployeeDownload {
 	 * @param {EventManager} events - The event manager to notify about process status (loading, success, error).
 	 */
 	constructor(
-		private readonly repository: EmployeeDownloadRepository,
+		private readonly repository: EmployeeRepository,
 		private readonly events: EventManager
 	) {}
 

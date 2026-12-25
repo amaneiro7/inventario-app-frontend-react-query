@@ -1,9 +1,9 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { EmployeeGetAllService } from '@/entities/employee/employee/infra/service/employeeGetAll.service'
+import { EmployeeHttpRepository } from '@/entities/employee/employee/infra/service/EmployeeHttpRepository'
 import { EmployeeGetByCriteria } from '@/entities/employee/employee/application/EmployeeGetByCriteria'
 import { type EmployeeFilters } from '../../application/createEmployeeQueryParams'
 
-const repository = new EmployeeGetAllService()
+const repository = new EmployeeHttpRepository()
 const getAll = new EmployeeGetByCriteria(repository)
 
 /**

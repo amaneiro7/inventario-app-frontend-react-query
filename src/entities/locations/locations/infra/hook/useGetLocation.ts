@@ -4,9 +4,9 @@ import { type Primitives } from '@/entities/shared/domain/value-objects/Primitiv
 import { LocationGetter } from '../../application/LocationGetter'
 import { type LocationDto } from '../../domain/dto/Location.dto'
 import { type LocationId } from '../../domain/value-object/LocationId'
-import { LocationGetService } from '../service/locationGet.service'
+import { LocationHttpRepository } from '../service/LocationHttpRepository'
 
-const repository = new LocationGetService()
+const repository = new LocationHttpRepository()
 const get = new LocationGetter(repository)
 
 /**

@@ -7,9 +7,9 @@ import { NotFoundError } from '@/entities/shared/domain/errors/NotFoundError'
 import { useFormRoutingContext } from '@/shared/lib/hooks/useFormRoutingContext'
 import { type FormMode } from '@/shared/lib/hooks/useGetFormMode'
 import { type DefaultOperatingSystem } from '../reducers/operatingSystemFormReducer'
-import { OperatingSystemGetService } from '../service/operatingSystemGet.service'
+import { OperatingSystemHttpRepository } from '../service/OperatingSystemHttpRepository'
 
-const repository = new OperatingSystemGetService()
+const repository = new OperatingSystemHttpRepository()
 const get = new OperatingSystemGetter(repository)
 
 /**

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useState } from 'react'
+import { useMutation } from '@tanstack/react-query'
 import { queryClient } from '@/shared/lib/queryClient'
 import { useAuthStore } from '@/features/auth/model/useAuthStore'
 import { useEmployeeInitialData } from './useEmployeeInitialData'
@@ -8,15 +9,12 @@ import {
 	initialEmployeeState,
 	employeeFormReducer
 } from '../reducers/employeeFormReducer'
-import { EmployeeSaveService } from '../service/employeeSave.service'
+import { EmployeeHttpRepository } from '../service/EmployeeHttpRepository'
 import { EmployeeCreator } from '../../application/EmployeeCreator'
 import { isDeepEqual } from '@/shared/lib/utils/isDeepEqual'
 import { useFormDraft } from '@/shared/lib/hooks/useFormDraft'
 import { useGetAllowedDomainsAppSettings } from '@/entities/appSettings/infra/hook/useGeAllowedDomainsAppSettings'
 import { ConflictError } from '@/entities/shared/domain/errors/ConflictError'
-
-const repository = new EmployeeSaveService()
-const employeeCreator = new EmployeeCreator(repository, useAuthStore.getState().events)
 
 /**
  * A React hook for managing employee creation and update forms.
@@ -25,10 +23,27 @@ const employeeCreator = new EmployeeCreator(repository, useAuthStore.getState().
  * @returns An object containing form data, mode, errors, required fields, disabled fields, and various handlers.
  */
 export function useCreateEmployee(defaultState?: DefaultEmployee) {
+	const events = useAuthStore(state => state.events)
+	const repository = useMemo(() => new EmployeeHttpRepository(), [])
+	const employeeCreator = useMemo(() => new EmployeeCreator(repository), [repository])
 	const [isSubmitting, setIsSubmitting] = useState(false)
 	const [submitError, setSubmitError] = useState<string | null>(null)
 	const [isConflictError, setIsConflictError] = useState(false)
 	const { data: allowedDomains, isError: isDomainsError } = useGetAllowedDomainsAppSettings()
+
+	const saveMutation = useMutation({
+		mutationFn: (data: DefaultEmployee) => employeeCreator.create(data as never),
+		onMutate: () => {
+			events.notify({ type: 'loading' })
+		},
+		onSuccess: result => {
+			events.notify({ type: 'success', message: result.message })
+		},
+		onError: error => {
+			const errorMessage = error instanceof Error ? error.message : String(error)
+			events.notify({ type: 'error', message: errorMessage })
+		}
+	})
 
 	const {
 		initialData,
@@ -92,7 +107,7 @@ export function useCreateEmployee(defaultState?: DefaultEmployee) {
 		baselineData: initialData,
 		hasChanges,
 		enabled: !isLoading && (mode === 'add' || Boolean(initialData?.id)),
-		isSubmitting,
+		isSubmitting: isSubmitting || saveMutation.isPending,
 		onRestore: handleRestoreDraft
 	})
 
@@ -230,7 +245,7 @@ export function useCreateEmployee(defaultState?: DefaultEmployee) {
 				return
 			}
 			try {
-				await employeeCreator.create(formData as never)
+				await saveMutation.mutateAsync(formData)
 				clearDraft()
 				await queryClient.invalidateQueries({ queryKey: ['employees'] })
 				refreshInitialData()
@@ -245,7 +260,7 @@ export function useCreateEmployee(defaultState?: DefaultEmployee) {
 				setIsSubmitting(false)
 			}
 		},
-		[clearDraft, errors, formData, hasChanges, refreshInitialData]
+		[clearDraft, errors, formData, hasChanges, refreshInitialData, saveMutation]
 	)
 
 	return {
@@ -264,7 +279,7 @@ export function useCreateEmployee(defaultState?: DefaultEmployee) {
 		draftSavedAt,
 		restoreDraft,
 		discardDraft,
-		isSubmitting,
+		isSubmitting: isSubmitting || saveMutation.isPending,
 		submitError,
 		isConflictError,
 		reloadAfterConflict,
