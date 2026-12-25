@@ -1,9 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { DeviceCombobox } from '@/entities/devices/devices/infra/ui/DeviceComboBox'
 import { type SoftwareProfileDto } from '@/entities/software/domain/softwareProfile.types'
 import {
-	useApplySoftwareProfileMutation,
 	useDeleteSoftwareProfileMutation,
 	useSoftwareProfilesList
 } from '@/entities/software/infra/useSoftwareQueries'
@@ -11,7 +9,6 @@ import { useDebounce } from '@/shared/lib/hooks/useDebounce'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/Alert'
 import { Badge } from '@/shared/ui/Badge'
 import Button, { IconButton } from '@/shared/ui/Button'
-import { Checkbox } from '@/shared/ui/Checkbox'
 import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
 import { Icon } from '@/shared/ui/icon/Icon'
 import { CompactInput } from '@/shared/ui/Input/CompactField'
@@ -29,7 +26,7 @@ import { TablePageWrapper } from '@/shared/ui/Table/TablePageWrapper'
 import { TableRow } from '@/shared/ui/Table/TableRow'
 import { TableScrollContainer } from '@/shared/ui/Table/TableScrollContainer'
 import Typography from '@/shared/ui/Typography'
-import { SoftwareModalFrame } from './SoftwareModalFrame'
+import { ApplySoftwareProfileModal } from './ApplySoftwareProfileModal'
 import { SoftwareSelectField } from './SoftwareSelectField'
 
 interface SoftwareProfilesPanelProps {
@@ -55,12 +52,8 @@ export function SoftwareProfilesPanel({
 
 	const [pendingDelete, setPendingDelete] = useState<SoftwareProfileDto | null>(null)
 	const [applyTarget, setApplyTarget] = useState<SoftwareProfileDto | null>(null)
-	const [applyDeviceId, setApplyDeviceId] = useState('')
-	const [applyOnlyRequired, setApplyOnlyRequired] = useState(false)
-	const [applyError, setApplyError] = useState<string | null>(null)
 
 	const deleteDialogRef = useRef<ModalRef>(null)
-	const applyDialogRef = useRef<ModalRef>(null)
 
 	const queryParams = useMemo(
 		() => ({
@@ -81,7 +74,6 @@ export function SoftwareProfilesPanel({
 	const isStaleData = Boolean(isRefreshing && isPlaceholderData)
 
 	const deleteMutation = useDeleteSoftwareProfileMutation()
-	const applyMutation = useApplySoftwareProfileMutation()
 
 	const handleConfirmDelete = async () => {
 		if (!pendingDelete) return
@@ -93,43 +85,7 @@ export function SoftwareProfilesPanel({
 		}
 	}
 
-	const openApplyModal = (profile: SoftwareProfileDto) => {
-		setApplyTarget(profile)
-		setApplyDeviceId('')
-		setApplyOnlyRequired(false)
-		setApplyError(null)
-	}
-
-	const closeApplyModal = () => {
-		setApplyTarget(null)
-		setApplyDeviceId('')
-		setApplyOnlyRequired(false)
-		setApplyError(null)
-	}
-
-	const handleApplySubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-		event.preventDefault()
-		if (!applyTarget) return
-		if (!applyDeviceId) {
-			setApplyError('Selecciona un equipo destino para aplicar el perfil.')
-			return
-		}
-		setApplyError(null)
-		try {
-			await applyMutation.mutateAsync({
-				deviceId: applyDeviceId,
-				payload: {
-					profileIds: [applyTarget.id],
-					onlyRequired: applyOnlyRequired
-				}
-			})
-			closeApplyModal()
-		} catch (err) {
-			setApplyError(
-				err instanceof Error ? err.message : 'No se pudo aplicar el perfil al equipo.'
-			)
-		}
-	}
+	const openApplyModal = (profile: SoftwareProfileDto) => setApplyTarget(profile)
 
 	const rows = data?.data ?? []
 	const total = data?.info?.total ?? 0
@@ -459,40 +415,11 @@ export function SoftwareProfilesPanel({
 			</Dialog>
 
 			{applyTarget && (
-				<SoftwareModalFrame
-					dialogRef={applyDialogRef}
-					open={Boolean(applyTarget)}
-					onOpenChange={open => {
-						if (!open) closeApplyModal()
-					}}
-					size="md"
-					title="Aplicar perfil estándar a equipo"
-					subtitle={`Perfil: ${applyTarget.name} (${applyTarget.items.length} ${applyTarget.items.length === 1 ? 'programa' : 'programas'})`}
-					formError={applyError}
-					isSubmitting={applyMutation.isPending}
-					submitText="Aplicar al equipo"
-					onSubmit={handleApplySubmit}
-					onClose={closeApplyModal}
-				>
-					<DeviceCombobox
-						name="applyDeviceId"
-						label="Equipo destino *"
-						value={applyDeviceId}
-						handleChange={(_name, val) => setApplyDeviceId(String(val ?? ''))}
-					/>
-
-					<Checkbox
-						text="Aplicar solo programas obligatorios"
-						name="applyOnlyRequired"
-						value={applyOnlyRequired}
-						onChange={event => setApplyOnlyRequired(event.target.checked)}
-					/>
-
-					<p className="text-muted-foreground text-xs">
-						Solo se crearán las asignaciones que el equipo no tenga registradas
-						actualmente, respetando la licencia por defecto definida en el perfil.
-					</p>
-				</SoftwareModalFrame>
+				<ApplySoftwareProfileModal
+					key={applyTarget.id}
+					profile={applyTarget}
+					onClose={() => setApplyTarget(null)}
+				/>
 			)}
 		</div>
 	)

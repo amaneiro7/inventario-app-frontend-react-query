@@ -1,24 +1,16 @@
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { DeviceCombobox } from '@/entities/devices/devices/infra/ui/DeviceComboBox'
-import { EmployeeCombobox } from '@/entities/employee/employee/infra/ui/EmployeeComboBox'
 import {
-	buildAssignPayload,
 	formatIsoDate,
-	resolveAvailableSeatsLabel,
 	SOFTWARE_ASSIGNMENT_BADGE_VARIANT,
 	SOFTWARE_ASSIGNMENT_STATUS_LABELS,
 	SOFTWARE_ASSIGNMENT_STATUSES,
-	type SoftwareAssignmentDto,
-	type SoftwareAssignmentFormValues,
-	validateAssignmentForm
+	type SoftwareAssignmentDto
 } from '@/entities/software/domain/software.types'
 import {
-	useAssignSoftwareMutation,
 	useSoftwareAssignmentsList,
 	useSoftwareLicensesList,
-	useSoftwareList,
-	useUnassignSoftwareMutation
+	useSoftwareList
 } from '@/entities/software/infra/useSoftwareQueries'
 import { buildDetailPath } from '@/features/entity-detail/model/detailFormatters'
 import { useDebounce } from '@/shared/lib/hooks/useDebounce'
@@ -27,8 +19,7 @@ import { Badge } from '@/shared/ui/Badge'
 import Button from '@/shared/ui/Button'
 import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
 import { Icon } from '@/shared/ui/icon/Icon'
-import { CompactInput, CompactTextarea } from '@/shared/ui/Input/CompactField'
-import { type ModalRef } from '@/shared/ui/Modal/Modal'
+import { CompactInput } from '@/shared/ui/Input/CompactField'
 import { PaginationBar } from '@/shared/ui/Pagination/PaginationBar'
 import { Table } from '@/shared/ui/Table/Table'
 import { TableBody } from '@/shared/ui/Table/TableBody'
@@ -41,32 +32,19 @@ import { TablePageWrapper } from '@/shared/ui/Table/TablePageWrapper'
 import { TableRow } from '@/shared/ui/Table/TableRow'
 import { TableScrollContainer } from '@/shared/ui/Table/TableScrollContainer'
 import Typography from '@/shared/ui/Typography'
-import { SoftwareModalFrame } from './SoftwareModalFrame'
+import { SoftwareAssignModal } from './SoftwareAssignModal'
 import { SoftwareSelectField } from './SoftwareSelectField'
+import { SoftwareUnassignModal } from './SoftwareUnassignModal'
 
 interface SoftwareAssignmentsPanelProps {
 	canAssign: boolean
 	canUnassign: boolean
 }
 
-const INITIAL_ASSIGN_FORM: SoftwareAssignmentFormValues = {
-	softwareId: '',
-	softwareLicenseId: '',
-	deviceId: '',
-	employeeId: '',
-	installedVersion: '',
-	notes: ''
-}
-
 const ASSIGNMENT_STATUS_OPTIONS = SOFTWARE_ASSIGNMENT_STATUSES.map(value => ({
 	value,
 	label: SOFTWARE_ASSIGNMENT_STATUS_LABELS[value]
 }))
-
-const UNASSIGN_STATUS_OPTIONS = [
-	{ value: 'UNINSTALLED', label: 'Desinstalado' },
-	{ value: 'REVOKED', label: 'Revocado' }
-]
 
 function resolveEmployeeLabel(assignment: SoftwareAssignmentDto): string | null {
 	if (!assignment.employee) return assignment.employeeId ?? null
@@ -89,16 +67,7 @@ export function SoftwareAssignmentsPanel({
 	const [pageSize, setPageSize] = useState(10)
 
 	const [isAssignOpen, setIsAssignOpen] = useState(false)
-	const [assignForm, setAssignForm] = useState<SoftwareAssignmentFormValues>(INITIAL_ASSIGN_FORM)
-	const [assignError, setAssignError] = useState<string | null>(null)
-
 	const [unassignTarget, setUnassignTarget] = useState<SoftwareAssignmentDto | null>(null)
-	const [unassignStatus, setUnassignStatus] = useState<'UNINSTALLED' | 'REVOKED'>('UNINSTALLED')
-	const [unassignNotes, setUnassignNotes] = useState('')
-	const [unassignError, setUnassignError] = useState<string | null>(null)
-
-	const assignDialogRef = useRef<ModalRef>(null)
-	const unassignDialogRef = useRef<ModalRef>(null)
 
 	const query = useMemo(
 		() => ({
@@ -117,8 +86,6 @@ export function SoftwareAssignmentsPanel({
 	const isStaleData = Boolean(isRefreshing && isPlaceholderData)
 	const { data: catalogData } = useSoftwareList({ pageSize: 100 })
 	const { data: licensesData } = useSoftwareLicensesList({ pageSize: 100, status: 'ACTIVE' })
-	const assignMutation = useAssignSoftwareMutation()
-	const unassignMutation = useUnassignSoftwareMutation()
 
 	const softwareOptions = useMemo(
 		() =>
@@ -139,88 +106,12 @@ export function SoftwareAssignmentsPanel({
 		return map
 	}, [catalogData])
 
-	const filteredLicenseOptions = useMemo(
-		() =>
-			(licensesData?.data ?? [])
-				.filter(lic => !assignForm.softwareId || lic.softwareId === assignForm.softwareId)
-				.map(lic => ({
-					value: lic.id,
-					label: `${lic.contractCode || 'Sin contrato'} (${resolveAvailableSeatsLabel(lic)})`
-				})),
-		[licensesData, assignForm.softwareId]
-	)
-
 	const rows = data?.data ?? []
 	const total = data?.info?.total ?? 0
 	const totalPages = data?.info?.totalPage ?? 0
 
-	const openAssignModal = () => {
-		setAssignForm({
-			...INITIAL_ASSIGN_FORM,
-			softwareId: softwareOptions[0]?.value ?? ''
-		})
-		setAssignError(null)
-		setIsAssignOpen(true)
-		assignDialogRef.current?.handleOpen()
-	}
-
-	const closeAssignModal = () => {
-		setIsAssignOpen(false)
-		setAssignError(null)
-		assignDialogRef.current?.handleClose()
-	}
-
-	const openUnassignModal = (item: SoftwareAssignmentDto) => {
-		setUnassignTarget(item)
-		setUnassignStatus('UNINSTALLED')
-		setUnassignNotes('')
-		setUnassignError(null)
-		unassignDialogRef.current?.handleOpen()
-	}
-
-	const closeUnassignModal = () => {
-		setUnassignTarget(null)
-		setUnassignError(null)
-		unassignDialogRef.current?.handleClose()
-	}
-
-	const handleAssignSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-		event.preventDefault()
-		const validationError = validateAssignmentForm(assignForm)
-		if (validationError) {
-			setAssignError(validationError)
-			return
-		}
-		setAssignError(null)
-		try {
-			await assignMutation.mutateAsync(buildAssignPayload(assignForm))
-			closeAssignModal()
-		} catch (error) {
-			setAssignError(
-				error instanceof Error ? error.message : 'No se pudo asignar el software.'
-			)
-		}
-	}
-
-	const handleUnassignSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-		event.preventDefault()
-		if (!unassignTarget) return
-		setUnassignError(null)
-		try {
-			await unassignMutation.mutateAsync({
-				id: unassignTarget.id,
-				payload: {
-					status: unassignStatus,
-					notes: unassignNotes.trim() || undefined
-				}
-			})
-			closeUnassignModal()
-		} catch (error) {
-			setUnassignError(
-				error instanceof Error ? error.message : 'No se pudo finalizar la asignación.'
-			)
-		}
-	}
+	const openAssignModal = () => setIsAssignOpen(true)
+	const openUnassignModal = (item: SoftwareAssignmentDto) => setUnassignTarget(item)
 
 	const hasActiveFilters = Boolean(search || softwareIdFilter || statusFilter)
 
@@ -466,120 +357,22 @@ export function SoftwareAssignmentsPanel({
 				}}
 			/>
 
-			<SoftwareModalFrame
-				dialogRef={assignDialogRef}
-				open={isAssignOpen}
-				onOpenChange={setIsAssignOpen}
-				title="Asignar Software"
-				subtitle="Vincula una aplicación (y su licencia opcional) a un equipo o empleado."
-				formError={assignError}
-				isSubmitting={assignMutation.isPending}
-				submitText="Confirmar asignación"
-				onSubmit={handleAssignSubmit}
-				onClose={closeAssignModal}
-			>
-				<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-					<SoftwareSelectField
-						inModal
-						label="Software *"
-						value={assignForm.softwareId}
-						options={softwareOptions}
-						placeholder="Selecciona un software..."
-						onValueChange={val =>
-							setAssignForm(prev => ({
-								...prev,
-								softwareId: val,
-								softwareLicenseId: ''
-							}))
-						}
-					/>
-					<SoftwareSelectField
-						inModal
-						label="Licencia activa (opcional)"
-						value={assignForm.softwareLicenseId}
-						options={filteredLicenseOptions}
-						allLabel="Sin licencia específica"
-						onValueChange={val =>
-							setAssignForm(prev => ({ ...prev, softwareLicenseId: val }))
-						}
-					/>
-				</div>
-
-				{isAssignOpen && (
-					<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-						<DeviceCombobox
-							name="deviceId"
-							value={assignForm.deviceId}
-							handleChange={(_name, value) =>
-								setAssignForm(prev => ({ ...prev, deviceId: String(value ?? '') }))
-							}
-						/>
-						<EmployeeCombobox
-							name="employeeId"
-							label="Empleado (opcional)"
-							value={assignForm.employeeId}
-							handleChange={(_name, value) =>
-								setAssignForm(prev => ({
-									...prev,
-									employeeId: String(value ?? '')
-								}))
-							}
-						/>
-					</div>
-				)}
-
-				<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-					<CompactInput
-						label="Versión instalada (opcional)"
-						value={assignForm.installedVersion}
-						onChange={val =>
-							setAssignForm(prev => ({ ...prev, installedVersion: val }))
-						}
-						placeholder="Ej. 24.8.2"
-					/>
-				</div>
-
-				<CompactTextarea
-					label="Notas (opcional)"
-					value={assignForm.notes}
-					onChange={val => setAssignForm(prev => ({ ...prev, notes: val }))}
-					placeholder="Ticket relacionado, detalles de instalación o autorización..."
+			{isAssignOpen && (
+				<SoftwareAssignModal
+					open={isAssignOpen}
+					softwareOptions={softwareOptions}
+					licenses={licensesData?.data ?? []}
+					onClose={() => setIsAssignOpen(false)}
 				/>
-			</SoftwareModalFrame>
+			)}
 
-			<SoftwareModalFrame
-				dialogRef={unassignDialogRef}
-				open={Boolean(unassignTarget)}
-				onOpenChange={open => {
-					if (!open) setUnassignTarget(null)
-				}}
-				size="md"
-				title="Desasignar / Revocar Software"
-				subtitle={
-					unassignTarget
-						? `Software: ${unassignTarget.software?.name ?? unassignTarget.softwareId}`
-						: undefined
-				}
-				formError={unassignError}
-				isSubmitting={unassignMutation.isPending}
-				submitText="Confirmar baja"
-				onSubmit={handleUnassignSubmit}
-				onClose={closeUnassignModal}
-			>
-				<SoftwareSelectField
-					inModal
-					label="Motivo de finalización"
-					value={unassignStatus}
-					options={UNASSIGN_STATUS_OPTIONS}
-					onValueChange={val => setUnassignStatus(val as 'UNINSTALLED' | 'REVOKED')}
+			{unassignTarget && (
+				<SoftwareUnassignModal
+					key={unassignTarget.id}
+					target={unassignTarget}
+					onClose={() => setUnassignTarget(null)}
 				/>
-				<CompactTextarea
-					label="Notas de cierre (opcional)"
-					value={unassignNotes}
-					onChange={setUnassignNotes}
-					placeholder="Motivo de desinstalación o revocación de licencia..."
-				/>
-			</SoftwareModalFrame>
+			)}
 		</div>
 	)
 }

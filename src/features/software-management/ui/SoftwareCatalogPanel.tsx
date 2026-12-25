@@ -1,7 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { useGetAllOperatingSystemFamily } from '@/entities/devices/features/operatingSystem/operatingSystemFamily/infra/hook/useGetAllOperatingSystem'
 import {
-	buildSoftwarePayload,
 	SOFTWARE_APPROVAL_BADGE_VARIANT,
 	SOFTWARE_APPROVAL_LABELS,
 	SOFTWARE_APPROVAL_STATUSES,
@@ -9,26 +8,19 @@ import {
 	SOFTWARE_LICENSE_MODELS,
 	SOFTWARE_TYPE_LABELS,
 	SOFTWARE_TYPES,
-	type SoftwareApprovalStatus,
-	type SoftwareDto,
-	type SoftwareFormValues,
-	type SoftwareLicenseModel,
-	type SoftwareType,
-	validateSoftwareForm
+	type SoftwareDto
 } from '@/entities/software/domain/software.types'
 import {
 	useDeleteSoftwareMutation,
-	useSaveSoftwareMutation,
 	useSoftwareList
 } from '@/entities/software/infra/useSoftwareQueries'
 import { useDebounce } from '@/shared/lib/hooks/useDebounce'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/Alert'
 import { Badge } from '@/shared/ui/Badge'
 import Button, { IconButton } from '@/shared/ui/Button'
-import { Checkbox } from '@/shared/ui/Checkbox'
 import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
 import { Icon } from '@/shared/ui/icon/Icon'
-import { CompactInput, CompactTextarea } from '@/shared/ui/Input/CompactField'
+import { CompactInput } from '@/shared/ui/Input/CompactField'
 import { ConfirmationModal } from '@/shared/ui/Modal/ConfirmationModal'
 import { Dialog, type ModalRef } from '@/shared/ui/Modal/Modal'
 import { PaginationBar } from '@/shared/ui/Pagination/PaginationBar'
@@ -43,25 +35,13 @@ import { TablePageWrapper } from '@/shared/ui/Table/TablePageWrapper'
 import { TableRow } from '@/shared/ui/Table/TableRow'
 import { TableScrollContainer } from '@/shared/ui/Table/TableScrollContainer'
 import Typography from '@/shared/ui/Typography'
-import { SoftwareModalFrame } from './SoftwareModalFrame'
+import { SoftwareCatalogFormModal } from './SoftwareCatalogFormModal'
 import { SoftwareSelectField } from './SoftwareSelectField'
 
 interface SoftwareCatalogPanelProps {
 	canCreate: boolean
 	canUpdate: boolean
 	canDelete: boolean
-}
-
-const INITIAL_SOFTWARE_FORM: SoftwareFormValues = {
-	name: '',
-	publisher: '',
-	softwareType: 'UTILITY',
-	licenseModel: 'FREEWARE',
-	approvalStatus: 'APPROVED',
-	officialUrl: '',
-	description: '',
-	isActive: true,
-	compatibleOsFamilies: []
 }
 
 const TYPE_OPTIONS = SOFTWARE_TYPES.map(value => ({
@@ -95,23 +75,6 @@ function resolveOsFamilyLabel(
 	return entry.name ?? osFamilyNameById.get(entry.id) ?? entry.id
 }
 
-function toFormValues(item: SoftwareDto): SoftwareFormValues {
-	return {
-		id: item.id,
-		name: item.name,
-		publisher: item.publisher,
-		softwareType: item.softwareType,
-		licenseModel: item.licenseModel,
-		approvalStatus: item.approvalStatus ?? 'APPROVED',
-		officialUrl: item.officialUrl ?? '',
-		description: item.description ?? '',
-		isActive: item.isActive ?? true,
-		compatibleOsFamilies: (item.compatibleOsFamilies ?? []).map(entry =>
-			resolveOsFamilyId(entry as CompatibleOsFamilyEntry)
-		)
-	}
-}
-
 export function SoftwareCatalogPanel({
 	canCreate,
 	canUpdate,
@@ -126,11 +89,9 @@ export function SoftwareCatalogPanel({
 	const [pageSize, setPageSize] = useState(10)
 
 	const [isFormOpen, setIsFormOpen] = useState(false)
-	const [formValues, setFormValues] = useState<SoftwareFormValues>(INITIAL_SOFTWARE_FORM)
-	const [formError, setFormError] = useState<string | null>(null)
+	const [editingItem, setEditingItem] = useState<SoftwareDto | null>(null)
 	const [deleteTarget, setDeleteTarget] = useState<SoftwareDto | null>(null)
 
-	const formDialogRef = useRef<ModalRef>(null)
 	const deleteDialogRef = useRef<ModalRef>(null)
 
 	const query = useMemo(
@@ -150,7 +111,6 @@ export function SoftwareCatalogPanel({
 	const isRefreshing = Boolean(isFetching && !isLoading)
 	const isStaleData = Boolean(isRefreshing && isPlaceholderData)
 	const { data: osFamiliesData } = useGetAllOperatingSystemFamily({ pageSize: 50 })
-	const saveMutation = useSaveSoftwareMutation()
 	const deleteMutation = useDeleteSoftwareMutation()
 
 	const osFamilyNameById = useMemo(() => {
@@ -168,23 +128,18 @@ export function SoftwareCatalogPanel({
 	const showActionsColumn = canUpdate || canDelete
 
 	const openCreateModal = () => {
-		setFormValues(INITIAL_SOFTWARE_FORM)
-		setFormError(null)
+		setEditingItem(null)
 		setIsFormOpen(true)
-		formDialogRef.current?.handleOpen()
 	}
 
 	const openEditModal = (item: SoftwareDto) => {
-		setFormValues(toFormValues(item))
-		setFormError(null)
+		setEditingItem(item)
 		setIsFormOpen(true)
-		formDialogRef.current?.handleOpen()
 	}
 
 	const closeFormModal = () => {
 		setIsFormOpen(false)
-		setFormError(null)
-		formDialogRef.current?.handleClose()
+		setEditingItem(null)
 	}
 
 	const openDeleteModal = (item: SoftwareDto) => {
@@ -195,37 +150,6 @@ export function SoftwareCatalogPanel({
 	const closeDeleteModal = () => {
 		setDeleteTarget(null)
 		deleteDialogRef.current?.handleClose()
-	}
-
-	const toggleOsFamily = (familyId: string) => {
-		setFormValues(prev => {
-			const exists = prev.compatibleOsFamilies.includes(familyId)
-			return {
-				...prev,
-				compatibleOsFamilies: exists
-					? prev.compatibleOsFamilies.filter(id => id !== familyId)
-					: [...prev.compatibleOsFamilies, familyId]
-			}
-		})
-	}
-
-	const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-		event.preventDefault()
-		const validationError = validateSoftwareForm(formValues)
-		if (validationError) {
-			setFormError(validationError)
-			return
-		}
-		setFormError(null)
-		try {
-			await saveMutation.mutateAsync({
-				id: formValues.id,
-				payload: buildSoftwarePayload(formValues)
-			})
-			closeFormModal()
-		} catch (error) {
-			setFormError(error instanceof Error ? error.message : 'No se pudo guardar el software.')
-		}
 	}
 
 	const handleConfirmDelete = async () => {
@@ -501,112 +425,15 @@ export function SoftwareCatalogPanel({
 				}}
 			/>
 
-			<SoftwareModalFrame
-				dialogRef={formDialogRef}
-				open={isFormOpen}
-				onOpenChange={setIsFormOpen}
-				title={formValues.id ? 'Editar Software' : 'Registrar Nuevo Software'}
-				subtitle="Define los metadatos del software en el catálogo corporativo."
-				formError={formError}
-				isSubmitting={saveMutation.isPending}
-				submitText={formValues.id ? 'Guardar cambios' : 'Crear software'}
-				onSubmit={handleSubmit}
-				onClose={closeFormModal}
-			>
-				<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-					<CompactInput
-						label="Nombre del software *"
-						value={formValues.name}
-						onChange={val => setFormValues(prev => ({ ...prev, name: val }))}
-						required
-						placeholder="Ej. Microsoft Office LTSC 2024"
-					/>
-					<CompactInput
-						label="Fabricante / Editor *"
-						value={formValues.publisher}
-						onChange={val => setFormValues(prev => ({ ...prev, publisher: val }))}
-						required
-						placeholder="Ej. Microsoft"
-					/>
-					<SoftwareSelectField
-						inModal
-						label="Tipo de software *"
-						value={formValues.softwareType}
-						options={TYPE_OPTIONS}
-						onValueChange={val =>
-							setFormValues(prev => ({ ...prev, softwareType: val as SoftwareType }))
-						}
-					/>
-					<SoftwareSelectField
-						inModal
-						label="Modelo de licenciamiento *"
-						value={formValues.licenseModel}
-						options={LICENSE_MODEL_OPTIONS}
-						onValueChange={val =>
-							setFormValues(prev => ({
-								...prev,
-								licenseModel: val as SoftwareLicenseModel
-							}))
-						}
-					/>
-					<SoftwareSelectField
-						inModal
-						label="Estado de aprobación"
-						value={formValues.approvalStatus}
-						options={APPROVAL_OPTIONS}
-						onValueChange={val =>
-							setFormValues(prev => ({
-								...prev,
-								approvalStatus: val as SoftwareApprovalStatus
-							}))
-						}
-					/>
-					<CompactInput
-						label="URL oficial (opcional)"
-						type="url"
-						value={formValues.officialUrl}
-						onChange={val => setFormValues(prev => ({ ...prev, officialUrl: val }))}
-						placeholder="https://..."
-					/>
-				</div>
-
-				{osFamilies.length > 0 && (
-					<fieldset className="border-border space-y-2 rounded-lg border p-3">
-						<legend className="px-1 text-xs font-medium">
-							Familias de S.O. compatibles
-						</legend>
-						<div className="flex flex-wrap gap-3">
-							{osFamilies.map(fam => (
-								<Checkbox
-									key={fam.id}
-									id={`sw-os-family-${fam.id}`}
-									name={`compatibleOs-${fam.id}`}
-									text={fam.name}
-									value={formValues.compatibleOsFamilies.includes(fam.id)}
-									onChange={() => toggleOsFamily(fam.id)}
-								/>
-							))}
-						</div>
-					</fieldset>
-				)}
-
-				<CompactTextarea
-					label="Descripción (opcional)"
-					value={formValues.description}
-					onChange={val => setFormValues(prev => ({ ...prev, description: val }))}
-					placeholder="Notas técnicas, requisitos mínimos o alcance de uso..."
+			{isFormOpen && (
+				<SoftwareCatalogFormModal
+					key={editingItem?.id ?? 'new'}
+					open={isFormOpen}
+					editingItem={editingItem}
+					osFamilies={osFamilies}
+					onClose={closeFormModal}
 				/>
-
-				<Checkbox
-					id="sw-is-active"
-					name="isActive"
-					text="Software activo en el catálogo"
-					value={formValues.isActive}
-					onChange={e =>
-						setFormValues(prev => ({ ...prev, isActive: e.target.checked }))
-					}
-				/>
-			</SoftwareModalFrame>
+			)}
 
 			<Dialog
 				ref={deleteDialogRef}
