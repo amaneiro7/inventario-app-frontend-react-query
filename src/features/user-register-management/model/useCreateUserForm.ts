@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useReducer, useRef } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuthStore } from '@/features/auth/model/useAuthStore'
 import { queryClient } from '@/shared/lib/queryClient'
 import { type ModalRef } from '@/shared/ui/Modal/Modal'
@@ -17,6 +17,9 @@ export function useCreateUserForm() {
 	const events = useAuthStore(state => state.events)
 	const createDialogRef = useRef<ModalRef>(null)
 	const navigate = useNavigate()
+	const [searchParams] = useSearchParams()
+	const preselectedEmployeeId = searchParams.get('employeeId') ?? ''
+	const isPromoting = searchParams.get('promote') === 'true'
 	const formId = 'create-user-form'
 
 	const repository = useMemo(() => new UserHttpRepository(), [])
@@ -36,7 +39,13 @@ export function useCreateUserForm() {
 		}
 	})
 
-	const [{ formData }, dispatch] = useReducer(userFormReducer, initialUserState)
+	const [{ formData }, dispatch] = useReducer(userFormReducer, initialUserState, base => ({
+		...base,
+		formData: {
+			...base.formData,
+			...(preselectedEmployeeId ? { employeeId: preselectedEmployeeId } : {})
+		}
+	}))
 
 	const resetForm = useCallback(() => {
 		dispatch({
@@ -68,6 +77,8 @@ export function useCreateUserForm() {
 					roleId: formData.roleId
 				})
 				void queryClient.invalidateQueries({ queryKey: ['users'] })
+				void queryClient.invalidateQueries({ queryKey: ['employees'] })
+				void queryClient.invalidateQueries({ queryKey: ['employee'] })
 				resetForm()
 				if (newUser.data?.id) {
 					navigate(`/user-management/profile/${newUser.data.id}`)
@@ -83,6 +94,7 @@ export function useCreateUserForm() {
 
 	return {
 		formData,
+		isPromoting,
 		isSaving: saveMutation.isPending,
 		createDialogRef,
 		formId,

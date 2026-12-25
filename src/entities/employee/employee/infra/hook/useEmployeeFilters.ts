@@ -13,6 +13,7 @@ export function useEmployeeFilter() {
 		filterKeys: [
 			'userName',
 			'type',
+			'userType',
 			'name',
 			'lastName',
 			'email',

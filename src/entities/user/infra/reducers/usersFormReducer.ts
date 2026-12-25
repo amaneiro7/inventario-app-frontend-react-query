@@ -1,5 +1,6 @@
 import { type LoginUserDto } from '../../domain/dto/LoginUser.dto'
 import { UserStatusEnum } from '../../domain/value-objects/UserStatus'
+import { type UserTypeEnum } from '../../domain/value-objects/UserType'
 
 export interface DefaultUsers {
 	id?: string
@@ -8,6 +9,7 @@ export interface DefaultUsers {
 	lastName: string
 	email: string
 	status: LoginUserDto['status']
+	userType?: UserTypeEnum
 	roleId: string
 	role?: LoginUserDto['role']
 	employeeId?: LoginUserDto['employeeId']

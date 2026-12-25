@@ -39,6 +39,7 @@ export const DetailsEmployeeModal = ({ employee, onClose }: DetailsEmployeeModal
 					isStillWorking={employee.isStillWorking}
 					userName={employee.userName}
 					type={employee.type}
+					user={employee.user}
 				/>
 			</DetailModalHeader>
 			{/* --- Tarjeta de Información Personal y de Contacto --- */}

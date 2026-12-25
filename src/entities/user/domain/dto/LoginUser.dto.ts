@@ -4,6 +4,7 @@ import { type RoleId } from '@/entities/role/domain/value-object/RoleId'
 import { type RoleDto } from '@/entities/role/domain/dto/Role.dto'
 import { type EmployeeId } from '@/entities/employee/employee/domain/value-object/EmployeeId'
 import { type UserStatus } from '../value-objects/UserStatus'
+import { type UserTypeEnum } from '../value-objects/UserType'
 import { type EmployeeDto } from '@/entities/employee/employee/domain/dto/Employee.dto'
 import { type PasswordChangeAt } from '../value-objects/PasswordChangeAt'
 import { type LastLoginAt } from '../value-objects/LastLoginAt'
@@ -18,6 +19,7 @@ export interface User {
 	userName: Primitives<EmployeeDto['userName']>
 	employeeId: Primitives<EmployeeId>
 	roleId: Primitives<RoleId> // Temporal
+	userType?: UserTypeEnum
 	status: Primitives<UserStatus>
 	passwordChangeAt: Primitives<PasswordChangeAt>
 	passwordExpired?: Primitives<PasswordExpired>
@@ -45,6 +47,7 @@ export type UserPrimitives = Omit<
  */
 export type UserParams = UserPrimitives & {
 	id?: Primitives<UserId> | undefined
+	userType?: UserTypeEnum
 }
 
 /**

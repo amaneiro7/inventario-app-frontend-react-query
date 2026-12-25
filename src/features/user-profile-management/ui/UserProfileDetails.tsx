@@ -3,7 +3,12 @@ import Typography from '@/shared/ui/Typography'
 import { UserCardProfile } from './UserCardProfile'
 import { LoadingSkeleton } from './LoadingSkeleton'
 import { UserStatusEnum } from '@/entities/user/domain/value-objects/UserStatus'
+import {
+	USER_TYPE_BADGE_VARIANT,
+	USER_TYPE_LABELS
+} from '@/entities/user/domain/value-objects/UserType'
 import { type DefaultUsers } from '@/entities/user/infra/reducers/usersFormReducer'
+import { Badge } from '@/shared/ui/Badge'
 import { InputFallback } from '@/shared/ui/Loading/InputFallback'
 import { formatDateTime } from '@/shared/lib/utils/formatDate'
 import { Switch } from '@/shared/ui/Switch'
@@ -102,20 +107,41 @@ export const UserProfileDetails = memo(
 							variant="span"
 							option="small"
 							weight="semibold"
-							className={`inline-flex items-center rounded-md px-2.5 py-0.5 ${currentStatus.className}`}
+							className={`inline-flex w-fit items-center rounded-md px-2.5 py-0.5 ${currentStatus.className}`}
 						>
 							{currentStatus.label}
 						</Typography>
 					)}
 				</UserCardProfile>
 
-				{/* Asignar Permisos */}
 				<UserCardProfile>
-					<Typography weight="medium" color="gray-600" variant="h6" className="mb-5">
+					<Typography weight="medium" color="gray-600" variant="h6">
+						Tipo de Cuenta
+					</Typography>
+					{isLoading ? (
+						<LoadingSkeleton />
+					) : formData?.userType ? (
+						<Badge
+							variant={USER_TYPE_BADGE_VARIANT[formData.userType] ?? 'neutral'}
+							size="md"
+							className="w-fit"
+						>
+							{USER_TYPE_LABELS[formData.userType] ?? formData.userType}
+						</Badge>
+					) : (
+						<Badge variant="neutral" size="md" className="w-fit">
+							No especificado
+						</Badge>
+					)}
+				</UserCardProfile>
+
+				{/* Asignar Permisos */}
+				<UserCardProfile className="sm:items-start">
+					<Typography weight="medium" color="gray-600" variant="h6" className="sm:pt-2">
 						Rol
 					</Typography>
-					<div className="flex flex-1 items-center gap-2">
-						<div className="flex-1">
+					<div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-start">
+						<div className="min-w-0 flex-1">
 							<Suspense fallback={<InputFallback />}>
 								<RoleCombobox
 									value={formData.roleId ?? ''}
@@ -131,7 +157,7 @@ export const UserProfileDetails = memo(
 							</Suspense>
 						</div>
 						{formData.status !== UserStatusEnum.SUSPENDED && (
-							<div className="mb-5 flex max-w-min items-center gap-2">
+							<div className="flex shrink-0 items-center gap-2 whitespace-nowrap sm:pt-2">
 								<Switch checked={isEditing} onCheckedChange={handleEditToggle} />
 								<Typography
 									variant="span"

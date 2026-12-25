@@ -81,6 +81,7 @@ export default function ListEmployee() {
 										email={query.email}
 										cedula={query.cedula}
 										employeeCode={query.employeeCode}
+										userType={query.userType}
 										regionId={query.regionId}
 										stateId={query.stateId}
 										cityId={query.cityId}

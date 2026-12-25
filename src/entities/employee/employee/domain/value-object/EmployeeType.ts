@@ -6,8 +6,7 @@ import { InvalidArgumentError } from '@/entities/shared/domain/value-objects/Inv
  */
 export enum EmployeeTypes {
 	GENERIC = 'generic', // Cuentas compartidas (ej. Recepción)
-	SERVICE = 'service', // Empleado con acceso a la app
-	REGULAR = 'regular', // Empleado fijo/permanente sin acceso
+	REGULAR = 'regular', // Empleado fijo/permanente
 	CONTRACTOR = 'contractor', // Contratado (por proyecto/tiempo determinado)
 	APPRENTICE = 'apprentice' // Aprendiz / Pasante / SENA
 }

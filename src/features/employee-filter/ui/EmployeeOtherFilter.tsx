@@ -2,7 +2,9 @@ import { lazy, memo, Suspense, useCallback, useState } from 'react'
 import { useDebounce } from '@/shared/lib/hooks/useDebounce'
 import { useEffectAfterMount } from '@/shared/lib/hooks/useEffectAfterMount'
 import { Input } from '@/shared/ui/Input/Input'
+import { FloatingSelect } from '@/shared/ui/Input/FloatingSelect'
 import { InputFallback } from '@/shared/ui/Loading/InputFallback'
+import { USER_TYPE_LABELS, UserTypeEnum } from '@/entities/user/domain/value-objects/UserType'
 
 const RegionCombobox = lazy(() =>
 	import('@/entities/locations/region/infra/ui/RegionComboBox').then(m => ({
@@ -26,6 +28,7 @@ interface EmployeeOtherFilterProps {
 	email?: string
 	cedula?: string
 	employeeCode?: string
+	userType?: string
 	regionId?: string
 	stateId?: string
 	cityId?: string
@@ -41,6 +44,7 @@ export const EmployeeOtherFilter = memo(
 		cityId,
 		email,
 		lastName,
+		userType,
 		regionId,
 		stateId
 	}: EmployeeOtherFilterProps) => {
@@ -123,6 +127,21 @@ export const EmployeeOtherFilter = memo(
 
 		return (
 			<>
+				<FloatingSelect
+					id="employee-userType-filter"
+					label="Tipo de cuenta"
+					value={userType ?? ''}
+					onChange={event => handleChange('userType', event.target.value)}
+				>
+					<option value="">Todos</option>
+					<option value={UserTypeEnum.STAFF}>{USER_TYPE_LABELS[UserTypeEnum.STAFF]}</option>
+					<option value={UserTypeEnum.PORTAL}>
+						{USER_TYPE_LABELS[UserTypeEnum.PORTAL]}
+					</option>
+					<option value={UserTypeEnum.SYSTEM}>
+						{USER_TYPE_LABELS[UserTypeEnum.SYSTEM]}
+					</option>
+				</FloatingSelect>
 				<Input
 					id="employeeCode-search"
 					value={localEmployeeCode}

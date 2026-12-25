@@ -16,6 +16,7 @@ const EmployeeCombobox = lazy(() =>
 
 interface UserRegisterFormProps {
 	formData: DefaultUsers
+	isPromoting?: boolean
 	handleSubmit: (event: React.FormEvent<Element>) => Promise<void>
 	handleChange: (
 		name: 'name' | 'employeeId' | 'roleId' | 'reset' | 'lastName' | 'email' | 'init',
@@ -30,6 +31,7 @@ export const UserRegisterForm = memo(
 	({
 		formData,
 		formId,
+		isPromoting = false,
 		handleChange,
 		handleSubmit,
 		isSaving,
@@ -65,6 +67,7 @@ export const UserRegisterForm = memo(
 							handleChange={(_name, value) => handleChange('roleId', value)}
 							name="roleId"
 							label="Roles"
+							excludePortalRole
 							readonly={!formData.employeeId}
 							required
 						/>
@@ -74,7 +77,15 @@ export const UserRegisterForm = memo(
 				{/* Botón de Acción */}
 				<div className="flex justify-end pt-4">
 					<Button
-						text={isSaving ? 'Creando...' : 'Crear Usuario'}
+						text={
+							isSaving
+								? isPromoting
+									? 'Promoviendo...'
+									: 'Creando...'
+								: isPromoting
+									? 'Promover a Staff'
+									: 'Crear Usuario'
+						}
 						size="content"
 						buttonSize="medium"
 						color="green"

@@ -5,6 +5,7 @@ import { OrderType } from '@/entities/shared/domain/criteria/OrderType'
 import { type SearchByCriteriaQuery } from '@/entities/shared/domain/criteria/SearchByCriteriaQuery'
 import { type Primitives } from '@/entities/shared/domain/value-objects/Primitives'
 import { type LoginUserDto } from '../domain/dto/LoginUser.dto'
+import { type UserTypeEnum } from '../domain/value-objects/UserType'
 
 /**
  * Defines the structure for filtering and pagination parameters when searching for users.
@@ -16,6 +17,7 @@ export interface UserFilters {
 	lastName?: LoginUserDto['employee']['lastName']
 	email?: LoginUserDto['employee']['email']
 	roleId?: LoginUserDto['roleId']
+	userType?: UserTypeEnum | string
 	pageNumber?: number
 	pageSize?: number
 	orderBy?: Primitives<OrderBy>

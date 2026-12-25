@@ -3,6 +3,14 @@ import { useGetEmployee } from '@/entities/employee/employee/infra/hook/useGetEm
 import { EmployeeDeviceSummaryCard } from '@/entities/employee/employee/infra/ui/EmployeeDeviceSummaryCard'
 import { employeeTypeTranslations } from '@/entities/employee/employee/infra/ui/employeeTypeTranslations'
 import { hierarchyLevelTranslations } from '@/entities/employee/unidad/infra/ui/hierarchyLevelTranslations'
+import { UserStatusEnum } from '@/entities/user/domain/value-objects/UserStatus'
+import {
+	USER_STATUS_BADGE_VARIANT,
+	USER_STATUS_LABELS,
+	USER_TYPE_BADGE_VARIANT,
+	USER_TYPE_LABELS,
+	UserTypeEnum
+} from '@/entities/user/domain/value-objects/UserType'
 import { usePermissionCheck } from '@/features/auth/hook/usePermissionCheck'
 import {
 	buildDetailPath,
@@ -29,6 +37,51 @@ export default function EmployeeDetail() {
 	const canEdit = hasPermission(PERMISSIONS.EMPLOYEES.READ)
 	const canViewDevices = hasPermission(PERMISSIONS.DEVICES.READ)
 	const canViewLocation = hasPermission(PERMISSIONS.LOCATIONS.READ)
+	const canCreateUser = hasPermission(PERMISSIONS.USERS.CREATE)
+	const canReadUser = hasPermission(PERMISSIONS.USERS.READ)
+
+	const employeeUser = employee?.user ?? null
+	const accountAction = (() => {
+		if (!employee) return undefined
+		if (!employeeUser && canCreateUser) {
+			return (
+				<LinkAsButton
+					to={`/user-management/register?employeeId=${encodeURIComponent(employee.id)}`}
+					text="Crear usuario"
+					color="blanco"
+					buttonSize="medium"
+					icon={<Icon name="userPlus" aria-hidden="true" className="h-4 w-4" />}
+				/>
+			)
+		}
+		if (employeeUser?.userType === UserTypeEnum.PORTAL && canCreateUser) {
+			return (
+				<LinkAsButton
+					to={`/user-management/register?employeeId=${encodeURIComponent(employee.id)}&promote=true`}
+					text="Promover a Staff"
+					color="blue"
+					buttonSize="medium"
+					icon={<Icon name="userPlus" aria-hidden="true" className="h-4 w-4" />}
+				/>
+			)
+		}
+		if (
+			(employeeUser?.userType === UserTypeEnum.STAFF ||
+				employeeUser?.userType === UserTypeEnum.SYSTEM) &&
+			canReadUser
+		) {
+			return (
+				<LinkAsButton
+					to={`/user-management/profile/${encodeURIComponent(employeeUser.id)}`}
+					text="Ver cuenta"
+					color="blanco"
+					buttonSize="medium"
+					icon={<Icon name="shield" aria-hidden="true" className="h-4 w-4" />}
+				/>
+			)
+		}
+		return undefined
+	})()
 
 	const cedula =
 		employee?.cedula && employee.nationality
@@ -63,6 +116,22 @@ export default function EmployeeDetail() {
 						<Badge variant="info-soft" size="md">
 							{employeeTypeTranslations[employee.type] ?? employee.type}
 						</Badge>
+						{employeeUser && (
+							<Badge
+								variant={USER_TYPE_BADGE_VARIANT[employeeUser.userType] ?? 'neutral'}
+								size="md"
+							>
+								{USER_TYPE_LABELS[employeeUser.userType] ?? employeeUser.userType}
+							</Badge>
+						)}
+						{employeeUser && employeeUser.status !== UserStatusEnum.ACTIVE && (
+							<Badge
+								variant={USER_STATUS_BADGE_VARIANT[employeeUser.status] ?? 'neutral'}
+								size="md"
+							>
+								{USER_STATUS_LABELS[employeeUser.status] ?? employeeUser.status}
+							</Badge>
+						)}
 						{employee.employeeCode && (
 							<Badge variant="outline" size="md" className="font-mono">
 								Código: {employee.employeeCode}
@@ -83,6 +152,7 @@ export default function EmployeeDetail() {
 			editPath={employee ? `/form/employee/edit/${employee.id}` : undefined}
 			editState={employee ? { employee } : undefined}
 			canEdit={canEdit}
+			extraActions={accountAction}
 			notFoundTitle="Empleado no encontrado"
 			notFoundMessage="El empleado solicitado no existe o no está disponible."
 		>
@@ -99,6 +169,14 @@ export default function EmployeeDetail() {
 							<DetailItem label="Email" value={employee.email} />
 							<DetailItem label="Teléfonos" value={phones} />
 							<DetailItem label="Extensiones" value={extensions} />
+							<DetailItem
+								label="Acceso al sistema"
+								value={
+									employeeUser
+										? `${USER_TYPE_LABELS[employeeUser.userType] ?? employeeUser.userType} (${USER_STATUS_LABELS[employeeUser.status] ?? employeeUser.status})`
+										: 'Sin cuenta'
+								}
+							/>
 						</div>
 					</CardDetail>
 

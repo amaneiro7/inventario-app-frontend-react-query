@@ -12,6 +12,7 @@ export interface EmployeeFilters {
 	id?: string
 	userName?: string
 	type?: string
+	userType?: string
 	name?: string
 	lastName?: string
 	email?: string

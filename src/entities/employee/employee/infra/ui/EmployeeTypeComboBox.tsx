@@ -36,9 +36,7 @@ export function EmployeeTypeCombobox({
 	const isInputDisabled = useMemo(() => {
 		if (readonly) return true
 		if (mode === 'form' && formMode === 'edit') {
-			return [EmployeeTypes.SERVICE, EmployeeTypes.GENERIC, EmployeeTypes.REGULAR].includes(
-				value as EmployeeTypes
-			)
+			return [EmployeeTypes.GENERIC, EmployeeTypes.REGULAR].includes(value as EmployeeTypes)
 		}
 		return false
 	}, [readonly, mode, formMode, value])
@@ -48,15 +46,11 @@ export function EmployeeTypeCombobox({
 		let availableTypes = Object.values(EmployeeTypes)
 
 		// Si el modo es 'form', filtramos para dejar solo las opciones permitidas.
-		if (mode === 'form') {
-			if (formMode === 'add') {
-				availableTypes = availableTypes.filter(types => types !== EmployeeTypes.SERVICE)
-			} else if (formMode === 'edit') {
-				if (value === EmployeeTypes.CONTRACTOR || value === EmployeeTypes.APPRENTICE) {
-					availableTypes = availableTypes.filter(
-						types => types === value || types === EmployeeTypes.REGULAR
-					)
-				}
+		if (mode === 'form' && formMode === 'edit') {
+			if (value === EmployeeTypes.CONTRACTOR || value === EmployeeTypes.APPRENTICE) {
+				availableTypes = availableTypes.filter(
+					types => types === value || types === EmployeeTypes.REGULAR
+				)
 			}
 		}
 

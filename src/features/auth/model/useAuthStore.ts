@@ -10,6 +10,7 @@ import { PasswordExpiredError } from '@/entities/user/domain/errors/PasswordExpi
 import { queryClient } from '@/shared/lib/queryClient'
 import type { LoginParams } from '@/entities/user/domain/dto/LoginAuth.dto'
 import type { LoginUserDto } from '@/entities/user/domain/dto/LoginUser.dto'
+import type { UserTypeEnum } from '@/entities/user/domain/value-objects/UserType'
 import type { EventManager } from '@/entities/shared/domain/Observer/EventManager'
 
 interface AuthState {
@@ -17,6 +18,7 @@ interface AuthState {
 	token: string | null
 	tempToken: string | null
 	allowedCategoryIds: string[] | null
+	userType: UserTypeEnum | null
 	events: EventManager
 	loading: boolean
 	isRefreshing: boolean
@@ -30,6 +32,7 @@ interface AuthState {
 	setUser: (user: LoginUserDto | null) => void
 	setToken: (token: string | null) => void
 	setAllowedCategoryIds: (allowedCategoryIds: string[] | null) => void
+	setUserType: (userType: UserTypeEnum | null) => void
 	setTempToken: (tempToken?: string | null) => void
 	login: (params: LoginParams) => Promise<void>
 	logout: () => Promise<void>
@@ -53,6 +56,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 	token: getToken() ?? null,
 	tempToken: null,
 	allowedCategoryIds: null,
+	userType: getUser()?.userType ?? null,
 	loading: false,
 	events: events,
 	isRefreshing: false,
@@ -67,6 +71,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 	setUser: user => set({ user }),
 	setToken: token => set({ token }),
 	setAllowedCategoryIds: allowedCategoryIds => set({ allowedCategoryIds }),
+	setUserType: userType => set({ userType }),
 	setTempToken: tempToken => set({ tempToken }),
 	deleteTempToken: () => set({ tempToken: null }),
 
@@ -77,7 +82,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 			if (response) {
 				set({
 					user: response?.user,
-					token: response?.accessToken
+					token: response?.accessToken,
+					userType: response?.user?.userType ?? get().userType ?? null
 				})
 				saveToken(response?.accessToken)
 				saveUser(response?.user)
@@ -102,7 +108,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 				user: null,
 				token: null,
 				tempToken: null,
-				allowedCategoryIds: null
+				allowedCategoryIds: null,
+				userType: null
 			})
 			removeToken()
 			removeUser()
@@ -118,6 +125,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 					set({
 						user: response.user,
 						token: response.accessToken,
+						userType: response.user?.userType ?? get().userType ?? null,
 						isRefreshing: false,
 						refreshTokenPromise: null
 					})

@@ -222,10 +222,9 @@ export const employeeFormReducer = (state: State, action: Action): State => {
 			const isRegular = type === EmployeeTypes.REGULAR
 			const isApprentice = type === EmployeeTypes.APPRENTICE
 			const isContractor = type === EmployeeTypes.CONTRACTOR
-			const isService = type === EmployeeTypes.SERVICE
 
 			const hasNoHierarchy = isGeneric || isApprentice
-			const hasEmployeeCode = isRegular || isService
+			const hasEmployeeCode = isRegular
 
 			// Helper para parsear segmentos de teléfono/extensión
 			const parseSegments = (list: string[]) =>

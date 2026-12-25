@@ -45,9 +45,8 @@ export class EmployeeCode extends AcceptedNullValueObject<number> {
 	}): boolean {
 		EmployeeCode.error = '' // Clear the error message
 		const isRegular = type === EmployeeTypes.REGULAR
-		const isService = type === EmployeeTypes.SERVICE
 
-		if (isRegular || isService) {
+		if (isRegular) {
 			// If it's a regular, employee code is mandatory and must be a number
 			if (!value) {
 				EmployeeCode.error = 'El código del empleado es obligatorio.'

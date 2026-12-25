@@ -17,6 +17,7 @@ const mapUserDtoToState = (user: LoginUserDto): DefaultUsers => ({
 	lastName: user?.employee?.lastName ?? '',
 	name: user?.employee?.name ?? '',
 	roleId: user.roleId,
+	userType: user.userType,
 	status: user.status,
 	role: user.role,
 	employeeId: user.employeeId,

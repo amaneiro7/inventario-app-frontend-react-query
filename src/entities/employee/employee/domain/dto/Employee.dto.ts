@@ -19,6 +19,15 @@ import type { HistoryDto } from '@/entities/history/domain/dto/History.dto'
 import type { EmployeeUnidad } from '../value-object/EmployeeUnidad'
 import type { UnidadDto } from '@/entities/employee/unidad/domain/dto/Unidad.dto'
 import type { DeviceDto } from '@/entities/devices/devices/domain/dto/Device.dto'
+import type { UserStatusEnum } from '@/entities/user/domain/value-objects/UserStatus'
+import type { UserTypeEnum } from '@/entities/user/domain/value-objects/UserType'
+
+export interface EmployeeUserSummaryDto {
+	id: string
+	userType: UserTypeEnum
+	status: UserStatusEnum
+	roleId: string
+}
 
 export interface Employee {
 	id: Primitives<EmployeeId>
@@ -51,5 +60,6 @@ export type EmployeeDto = Employee & {
 	cargo: Cargo | null
 	devices: DeviceDto[]
 	history: HistoryDto[] | null
+	user?: EmployeeUserSummaryDto | null
 	updatedAt: string
 }

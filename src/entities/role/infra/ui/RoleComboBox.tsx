@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { Combobox } from '@/shared/ui/Input/Combobox'
+import { RoleOptions } from '@/entities/role/domain/entity/RoleOptions'
 import { useGetAllRoles } from '@/entities/role/infra/hook/useGetAllRole'
 
 interface RoleComboboxProps {
@@ -12,6 +13,7 @@ interface RoleComboboxProps {
 	readonly?: boolean
 	isLoading?: boolean
 	label?: string
+	excludePortalRole?: boolean
 	handleChange: (name: string, value: string | number) => void
 }
 
@@ -25,11 +27,15 @@ export function RoleCombobox({
 	isLoading = false,
 	label = 'Roles',
 	placeholder,
+	excludePortalRole = false,
 	handleChange
 }: RoleComboboxProps) {
 	const { data: roles, isLoading: loading } = useGetAllRoles({})
 
-	const options = useMemo(() => roles?.data ?? [], [roles])
+	const options = useMemo(() => {
+		const list = roles?.data ?? []
+		return excludePortalRole ? list.filter(role => role.id !== RoleOptions.PORTAL) : list
+	}, [roles, excludePortalRole])
 
 	return (
 		<>

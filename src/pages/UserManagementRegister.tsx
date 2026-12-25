@@ -19,6 +19,7 @@ const ConfirmationModal = lazy(() =>
 export default function UserManagementRegister() {
 	const {
 		formData,
+		isPromoting,
 		isSaving,
 		formId,
 		createDialogRef,
@@ -30,10 +31,11 @@ export default function UserManagementRegister() {
 	return (
 		<div>
 			<DetailsBoxWrapper position="center">
-				<Card className="w-xl">
+				<Card className="w-full max-w-2xl">
 					<UserRegisterHeader />
 					<UserRegisterForm
 						formData={formData}
+						isPromoting={isPromoting}
 						handleSubmit={handleSubmit}
 						handleChange={handleChange}
 						formId={formId}
@@ -48,9 +50,13 @@ export default function UserManagementRegister() {
 				<Suspense fallback={null}>
 					<Dialog ref={createDialogRef}>
 						<ConfirmationModal
-							title="Confirmar Creación"
+							title={isPromoting ? 'Confirmar Promoción a Staff' : 'Confirmar Creación'}
 							formId={formId}
-							description="¿Estás seguro de que deseas crear este nuevo usuario con el empleado y rol seleccionados?"
+							description={
+								isPromoting
+									? '¿Estás seguro de que deseas promover esta cuenta Portal a Staff con el rol seleccionado?'
+									: '¿Estás seguro de que deseas crear este nuevo usuario con el empleado y rol seleccionados?'
+							}
 							onCancel={closeCreateConfirmation}
 						/>
 					</Dialog>
