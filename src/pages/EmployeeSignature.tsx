@@ -64,7 +64,7 @@ const EmployeeSignatureContent = () => {
 			<SignatureInstructions />
 
 			{/* 3. Bloque de búsqueda con feedback de error */}
-			<div className="flex justify-between pb-4">
+			<div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 				<EmployeeSignatureSearch
 					handleChange={handleChange}
 					value={value}
@@ -76,7 +76,7 @@ const EmployeeSignatureContent = () => {
 			</div>
 
 			{/* 4. Widget generador */}
-			<div className="border-border bg-card rounded-xl border p-6 shadow-sm">
+			<div className="border-border bg-card min-w-0 rounded-xl border p-3 shadow-sm sm:p-5 lg:p-6">
 				<ErrorBoundary
 					fallbackMessage="Error al cargar el generador de firmas."
 				>

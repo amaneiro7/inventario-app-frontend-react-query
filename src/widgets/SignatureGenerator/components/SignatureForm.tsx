@@ -32,16 +32,28 @@ export const SignatureForm = memo(
 	}: SignatureFormProps) => {
 		const isAgencySite = data.typeOfSite === TypeOfSiteOptions.AGENCY
 		return (
-			<DetailsBoxWrapper>
-				<Typography color="azul" variant="h3" as="h2" className="dark:text-azul-300">
-					Datos de la Firma
-				</Typography>
-				<div className="space-y-4">
-					{/* Información personal */}
-					<Typography color="azul" variant="h5" as="h3" className="dark:text-azul-300">
+			<DetailsBoxWrapper className="min-w-0 gap-5">
+				<div className="space-y-1">
+					<Typography color="azul" variant="h3" as="h2" className="dark:text-azul-300">
+						Datos de la Firma
+					</Typography>
+					<p className="text-muted-foreground text-xs">
+						Completa o edita tus datos antes de descargar la imagen.
+					</p>
+				</div>
+
+				{/* Información personal */}
+				<div className="space-y-3.5">
+					<Typography
+						color="azul"
+						variant="h5"
+						as="h3"
+						className="dark:text-azul-300 border-border/60 border-b pb-1.5"
+					>
 						Información personal
 					</Typography>
-					<div className="flex flex-row gap-4">
+
+					<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 						<Input
 							id="signature-name"
 							label="Nombre"
@@ -67,6 +79,15 @@ export const SignatureForm = memo(
 							error={!!errors.lastName}
 							errorMessage={errors.lastName}
 						/>
+					</div>
+
+					<div className="border-border/60 bg-muted/35 flex items-center justify-between gap-3 rounded-lg border px-3 py-2">
+						<div className="min-w-0">
+							<p className="text-foreground text-xs font-medium">Nombre en negrita</p>
+							<p className="text-muted-foreground text-[11px]">
+								Resalta tu nombre junto al apellido
+							</p>
+						</div>
 						<Switch
 							aria-label="Nombre en Negrita"
 							title="Nombre en Negrita"
@@ -74,6 +95,7 @@ export const SignatureForm = memo(
 							onCheckedChange={checked => onChange('isNameBold', checked)}
 						/>
 					</div>
+
 					<Input
 						id="signature-cargo"
 						label="Cargo"
@@ -129,51 +151,74 @@ export const SignatureForm = memo(
 						/>
 					)}
 				</div>
-				<div className="space-y-4">
-					{/* Información de contacto */}
-					<Typography color="azul" variant="h5" as="h3" className="dark:text-azul-300">
+
+				{/* Información de contacto */}
+				<div className="space-y-3.5">
+					<Typography
+						color="azul"
+						variant="h5"
+						as="h3"
+						className="dark:text-azul-300 border-border/60 border-b pb-1.5"
+					>
 						Información de contacto
 					</Typography>
-					<div className="flex flex-row gap-4">
-						<Input
-							id="signature-numbers"
-							label="Teléfono"
-							name="numbers"
-							required
-							transform
-							value={data.numbers}
-							placeholder={placeHolder.numbers}
-							onChange={e => onChange('numbers', e.target.value)}
-							error={!!errors.numbers}
-							errorMessage={errors.numbers}
-						/>
-						<Switch
-							aria-label="Incluir o excluir el número en la firma"
-							checked={data.hasPhoneNumber}
-							title="Incluir o excluir el número en la firma"
-							onCheckedChange={checked => onChange('hasPhoneNumber', checked)}
-						/>
+
+					<div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+						<div className="min-w-0 flex-1">
+							<Input
+								id="signature-numbers"
+								label="Teléfono"
+								name="numbers"
+								required
+								transform
+								value={data.numbers}
+								placeholder={placeHolder.numbers}
+								onChange={e => onChange('numbers', e.target.value)}
+								error={!!errors.numbers}
+								errorMessage={errors.numbers}
+							/>
+						</div>
+						<div className="border-border/60 bg-muted/35 flex shrink-0 items-center justify-between gap-2 rounded-lg border px-3 py-2 sm:justify-center">
+							<span className="text-muted-foreground text-xs font-medium">
+								{data.hasPhoneNumber ? 'Mostrar' : 'Oculto'}
+							</span>
+							<Switch
+								aria-label="Incluir o excluir el número en la firma"
+								checked={data.hasPhoneNumber}
+								title="Incluir o excluir el número en la firma"
+								onCheckedChange={checked => onChange('hasPhoneNumber', checked)}
+							/>
+						</div>
 					</div>
-					<div className="flex flex-row gap-4">
-						<Input
-							id="signature-email"
-							label="Correo electrónico"
-							name="email"
-							required
-							transform
-							value={data.email}
-							placeholder={placeHolder.email}
-							onChange={e => onChange('email', e.target.value)}
-							error={!!errors.email}
-							errorMessage={errors.email}
-						/>
-						<Switch
-							aria-label="Incluir o excluir el correo en la firma"
-							checked={data.hasEmail}
-							title="Incluir o excluir el correo en la firma"
-							onCheckedChange={checked => onChange('hasEmail', checked)}
-						/>
+
+					<div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+						<div className="min-w-0 flex-1">
+							<Input
+								id="signature-email"
+								label="Correo electrónico"
+								name="email"
+								required
+								transform
+								value={data.email}
+								placeholder={placeHolder.email}
+								onChange={e => onChange('email', e.target.value)}
+								error={!!errors.email}
+								errorMessage={errors.email}
+							/>
+						</div>
+						<div className="border-border/60 bg-muted/35 flex shrink-0 items-center justify-between gap-2 rounded-lg border px-3 py-2 sm:justify-center">
+							<span className="text-muted-foreground text-xs font-medium">
+								{data.hasEmail ? 'Mostrar' : 'Oculto'}
+							</span>
+							<Switch
+								aria-label="Incluir o excluir el correo en la firma"
+								checked={data.hasEmail}
+								title="Incluir o excluir el correo en la firma"
+								onCheckedChange={checked => onChange('hasEmail', checked)}
+							/>
+						</div>
 					</div>
+
 					<Input
 						id="signature-address"
 						label="Dirección"
@@ -187,6 +232,7 @@ export const SignatureForm = memo(
 						errorMessage={errors.address}
 					/>
 				</div>
+
 				{/* Contenedor para el mensaje de error con altura fija para evitar layout shift */}
 				<div className="flex min-h-1.5 justify-center" aria-live="polite">
 					{!isFormValid && showErrors && (

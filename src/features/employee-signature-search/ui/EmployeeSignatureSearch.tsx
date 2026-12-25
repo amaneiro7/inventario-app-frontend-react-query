@@ -20,7 +20,7 @@ export const EmployeeSignatureSearch = memo(
 		return (
 			<form
 				onSubmit={onSubmit}
-				className="relative flex w-full items-start pt-1 md:max-w-sm lg:max-w-md"
+				className="relative flex w-full min-w-0 items-start gap-2 pt-1 sm:max-w-md"
 			>
 				<Typography className="mt-2 shrink-0 pr-2" variant="p" color="gris">
 					Buscar:
