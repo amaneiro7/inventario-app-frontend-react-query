@@ -54,7 +54,7 @@ export default function ManagementProfile() {
 	return (
 		<div>
 			<DetailsBoxWrapper position="center">
-				<Card className="w-xl">
+				<Card className="w-full max-w-2xl">
 					<UserProfileHeader>
 						<UserProfileActions
 							confirmAndExecuteAction={confirmAndExecuteAction}
@@ -67,7 +67,7 @@ export default function ManagementProfile() {
 						id={formId}
 						method="post"
 						onSubmit={handleSubmit}
-						className="space-y-4 p-6 pt-0"
+						className="space-y-1 p-4 pt-0 sm:p-6 sm:pt-0"
 					>
 						<UserProfileDetails
 							formData={formData}

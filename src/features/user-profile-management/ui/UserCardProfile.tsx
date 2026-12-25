@@ -9,7 +9,13 @@ export const UserCardProfile = memo(
 	}: React.PropsWithChildren<
 		React.DetailedHTMLProps<React.HTMLAttributes<HTMLDivElement>, HTMLDivElement>
 	>) => (
-		<div className={cn('grid grid-cols-[1fr_2fr] items-center gap-4', className)} {...props}>
+		<div
+			className={cn(
+				'border-border/60 grid grid-cols-1 items-center gap-1.5 border-b py-2.5 last:border-b-0 sm:grid-cols-[190px_minmax(0,1fr)] sm:gap-4',
+				className
+			)}
+			{...props}
+		>
 			{children}
 		</div>
 	)

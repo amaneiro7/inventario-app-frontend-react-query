@@ -12,12 +12,12 @@ interface Props {
 
 export const SearchSection = memo(({ isEdit, searchInput, url, text = 'Agregar nuevo' }: Props) => {
 	return (
-		<div className="flex w-full flex-col items-center justify-start gap-3 md:flex-row md:justify-between">
+		<div className="flex w-full flex-col items-stretch justify-start gap-3 md:flex-row md:items-center md:justify-between">
 			<Suspense fallback={<InputFallback />}>{searchInput}</Suspense>
 			{isEdit && (
 				<LinkAsButton
 					color="orange"
-					className="justify-self-end"
+					className="shrink-0 justify-self-end whitespace-nowrap"
 					text={text}
 					to={url}
 					hoverTranslate

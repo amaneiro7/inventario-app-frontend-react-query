@@ -31,7 +31,7 @@ export const typography: Record<
 	},
 
 	h6: {
-		classes: 'text-[0.5rem] lg:text-sx xl:text-sm 2xl:text-base font-semibold'
+		classes: 'text-xs md:text-sm font-semibold'
 	},
 
 	p: {
