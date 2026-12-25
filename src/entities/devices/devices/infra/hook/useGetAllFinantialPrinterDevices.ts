@@ -9,6 +9,8 @@ const getAll = new DeviceFinantialPrinterFilter(repository)
 export const useGetAllFinantialPrinterDevices = (query: DeviceBaseFilters) => {
 	const {
 		isLoading,
+		isFetching,
+		isPlaceholderData,
 		refetch,
 		isError,
 		data: devices
@@ -23,6 +25,8 @@ export const useGetAllFinantialPrinterDevices = (query: DeviceBaseFilters) => {
 
 	return {
 		isLoading,
+		isFetching,
+		isPlaceholderData,
 		refetch,
 		isError,
 		devices

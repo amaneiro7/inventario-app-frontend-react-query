@@ -1,4 +1,5 @@
 import React, { memo } from 'react'
+import { Loader2 } from 'lucide-react'
 import Typography from '@/shared/ui/Typography'
 import { useTabNav } from '../../lib/hooks/useTabNav'
 import { cn } from '@/shared/lib/utils'
@@ -11,6 +12,7 @@ interface TabsNavProps<T>
 	pageNumber?: number
 	defaultPageSize?: number
 	isLoading?: boolean
+	isFetching?: boolean
 	total?: number
 	className?: string
 	tabsClassName?: string
@@ -22,6 +24,7 @@ export const TabsNav = memo(function <T extends typeof TabNav>({
 	pageNumber,
 	total,
 	isLoading,
+	isFetching,
 	defaultPageSize,
 	className,
 	tabsClassName,
@@ -44,6 +47,15 @@ export const TabsNav = memo(function <T extends typeof TabNav>({
 						className="animate-pulse-medium h-3 w-36 rounded-xl bg-gray-300 sm:mr-2 sm:w-48 dark:bg-slate-700"
 						aria-label="Cargando resultados..."
 					/>
+				)}
+				{isFetching && !isLoading && (
+					<output
+						aria-live="polite"
+						className="bg-azul/10 text-azul dark:bg-azul-400/15 dark:text-azul-300 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium"
+					>
+						<Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+						Actualizando...
+					</output>
 				)}
 				{total !== undefined && (
 					<Typography

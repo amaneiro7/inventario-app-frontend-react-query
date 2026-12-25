@@ -14,7 +14,7 @@ const getAll = new HistoryGetByCriteria(repository)
  * @returns An object containing the loading state, refetch function, error state, and the fetched data.
  */
 export const useGetAllHistorys = (query: HistoryFilters) => {
-	const { isLoading, refetch, isError, data } = useQuery({
+	const { isLoading, isFetching, isPlaceholderData, refetch, isError, data } = useQuery({
 		queryKey: ['histories', query],
 		queryFn: () => getAll.search(query),
 		staleTime: 5 * 1000,
@@ -23,6 +23,8 @@ export const useGetAllHistorys = (query: HistoryFilters) => {
 
 	return {
 		isLoading,
+		isFetching,
+		isPlaceholderData,
 		refetch,
 		isError,
 		data

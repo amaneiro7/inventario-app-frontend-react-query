@@ -22,6 +22,8 @@ const getAll = new DevicePrinterFilter(repository)
 export const useGetAllPrinterDevices = (query: DeviceBaseFilters) => {
 	const {
 		isLoading,
+		isFetching,
+		isPlaceholderData,
 		refetch,
 		isError,
 		data: devices
@@ -36,6 +38,8 @@ export const useGetAllPrinterDevices = (query: DeviceBaseFilters) => {
 
 	return {
 		isLoading,
+		isFetching,
+		isPlaceholderData,
 		refetch,
 		isError,
 		devices

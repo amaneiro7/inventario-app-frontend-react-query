@@ -28,6 +28,7 @@ import { TableBody } from '@/shared/ui/Table/TableBody'
 import { TableHead } from '@/shared/ui/Table/TableHead'
 import { TablePageWrapper } from '@/shared/ui/Table/TablePageWrapper'
 import { TableRow } from '@/shared/ui/Table/TableRow'
+import { TableScrollContainer } from '@/shared/ui/Table/TableScrollContainer'
 import { TabsNav } from '@/shared/ui/Tabs/TabsNav'
 import { TypeOfSiteTabNav } from '@/features/type-of-site-tab-nav/ui/TypeOfSiteTabNav'
 import { PaginationBar } from '@/shared/ui/Pagination/PaginationBar'
@@ -50,7 +51,10 @@ export const TablePrinterWrapper = memo(
 		handlePageSize,
 		handlePageClick
 	}: TablePrinterWrapperProps) => {
-		const { devices, isError, isLoading } = useGetAllPrinterDevices(query)
+		const { devices, isError, isLoading, isFetching, isPlaceholderData } =
+			useGetAllPrinterDevices(query)
+		const isRefreshing = Boolean(isFetching && !isLoading)
+		const isStaleData = Boolean(isRefreshing && isPlaceholderData)
 		const { dialogRef, handleCloseModal, handleViewDetails, selectedDevice } =
 			useTableGenericDeviceBody<DeviceDto>()
 		const { hasCustomWidths, resetAllWidths, getResizeProps } = useTableColumnResize({
@@ -78,6 +82,7 @@ export const TablePrinterWrapper = memo(
 				<TablePageWrapper>
 					<TabsNav
 						isLoading={isLoading}
+						isFetching={isRefreshing}
 						total={devices?.info?.total}
 						pageSize={query.pageSize}
 						pageNumber={query.pageNumber}
@@ -91,8 +96,12 @@ export const TablePrinterWrapper = memo(
 					>
 						<TypeOfSiteTabNav handleChange={handleChange} value={query.typeOfSiteId} />
 					</TabsNav>
-					<div className="w-full overflow-x-auto rounded-e-lg rounded-b-lg">
-						<Table resizable>
+					<TableScrollContainer
+						isFetching={isRefreshing}
+						isStaleData={isStaleData}
+						className="rounded-e-lg rounded-b-lg"
+					>
+						<Table resizable isFetching={isStaleData}>
 							<TableHeader>
 								<TableRow>
 									<TableSelectionHead
@@ -230,7 +239,7 @@ export const TablePrinterWrapper = memo(
 								}
 							</TableBody>
 						</Table>
-					</div>
+					</TableScrollContainer>
 				</TablePageWrapper>
 				{devices && !isLoading && !isError && (
 					<PaginationBar

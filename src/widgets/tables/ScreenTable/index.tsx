@@ -26,7 +26,8 @@ export const TableScreenWrapper = memo(
 		handlePageSize,
 		handlePageClick
 	}: TableScreenWrapperProps) => {
-		const { devices, isError, isLoading } = useGetAllScreenDevices(query)
+		const { devices, isError, isLoading, isFetching, isPlaceholderData } =
+			useGetAllScreenDevices(query)
 		const { dialogRef, handleCloseModal, handleViewDetails, selectedDevice } =
 			useTableGenericDeviceBody<DeviceDto>()
 		const {
@@ -53,6 +54,8 @@ export const TableScreenWrapper = memo(
 				defaultPageSize={DeviceScreenFilter.defaultPageSize}
 				isError={isError}
 				isLoading={isLoading}
+				isFetching={isFetching}
+				isPlaceholderData={isPlaceholderData}
 				typeOfSiteId={query?.typeOfSiteId}
 				page={devices?.info?.page}
 				pageNumber={query?.pageNumber}

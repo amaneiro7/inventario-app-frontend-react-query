@@ -64,6 +64,7 @@ import { TableHead } from '@/shared/ui/Table/TableHead'
 import { TableHeader } from '@/shared/ui/Table/TableHeader'
 import { TablePageWrapper } from '@/shared/ui/Table/TablePageWrapper'
 import { TableRow } from '@/shared/ui/Table/TableRow'
+import { TableScrollContainer } from '@/shared/ui/Table/TableScrollContainer'
 import { TabsNav } from '@/shared/ui/Tabs/TabsNav'
 import { PaginationBar } from '@/shared/ui/Pagination/PaginationBar'
 import { TableShipment } from '@/entities/shipment/infra/ui/TableShipment'
@@ -77,7 +78,10 @@ interface TableShipmentWrapperProps {
 
 export const TableShipmentWrapper = memo(
 	({ query, handleSort, handlePageSize, handlePageClick }: TableShipmentWrapperProps) => {
-		const { data: shipments, isError, isLoading } = useGetAllShipments(query)
+		const { data: shipments, isError, isLoading, isFetching, isPlaceholderData } =
+			useGetAllShipments(query)
+		const isRefreshing = Boolean(isFetching && !isLoading)
+		const isStaleData = Boolean(isRefreshing && isPlaceholderData)
 		const { hasCustomWidths, resetAllWidths, getResizeProps } = useTableColumnResize({
 			storageKey: 'shipment-table-column-widths-v1',
 			defaultWidths: SHIPMENT_TABLE_DEFAULT_WIDTHS
@@ -114,6 +118,7 @@ export const TableShipmentWrapper = memo(
 				<TablePageWrapper>
 					<TabsNav
 						isLoading={isLoading}
+						isFetching={isRefreshing}
 						total={shipments?.info?.total}
 						pageSize={query.pageSize}
 						pageNumber={query.pageNumber}
@@ -139,8 +144,12 @@ export const TableShipmentWrapper = memo(
 						}
 					/>
 
-					<div className="w-full overflow-x-auto rounded-lg">
-						<Table resizable>
+					<TableScrollContainer
+						isFetching={isRefreshing}
+						isStaleData={isStaleData}
+						className="rounded-lg"
+					>
+						<Table resizable isFetching={isStaleData}>
 							<TableHeader>
 								<TableRow>
 									{isColumnVisible('shipmentCode') && (
@@ -283,7 +292,7 @@ export const TableShipmentWrapper = memo(
 								</>
 							</TableBody>
 						</Table>
-					</div>
+					</TableScrollContainer>
 				</TablePageWrapper>
 				{shipments && !isLoading && !isError && (
 					<PaginationBar

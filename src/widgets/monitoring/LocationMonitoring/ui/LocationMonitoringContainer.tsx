@@ -8,6 +8,7 @@ import { TableHeader } from '@/shared/ui/Table/TableHeader'
 import { TablePageWrapper } from '@/shared/ui/Table/TablePageWrapper'
 import { TableResetWidthsButton } from '@/shared/ui/Table/TableResetWidthsButton'
 import { TableRow } from '@/shared/ui/Table/TableRow'
+import { TableScrollContainer } from '@/shared/ui/Table/TableScrollContainer'
 import { TabsNav } from '@/shared/ui/Tabs/TabsNav'
 import { TypeOfSiteTabNav } from '@/features/type-of-site-tab-nav/ui/TypeOfSiteTabNav'
 import { PaginationBar } from '@/shared/ui/Pagination/PaginationBar'
@@ -36,6 +37,8 @@ interface LocationMonitoringContainerProps {
 	locationMonitorings: Response<LocationMonitoring> | undefined
 	isError: boolean
 	isLoading: boolean
+	isFetching?: boolean
+	isPlaceholderData?: boolean
 }
 
 const TableLocationMonitoring = lazy(() =>
@@ -50,6 +53,8 @@ export const LocationMonitoringContainer = memo(
 		locationMonitorings,
 		isError,
 		isLoading,
+		isFetching,
+		isPlaceholderData,
 		handleSort,
 		handleChange,
 		handlePageSize,
@@ -59,6 +64,9 @@ export const LocationMonitoringContainer = memo(
 			storageKey: 'location-monitoring-table-column-widths-v1',
 			defaultWidths: LOCATION_MONITORING_TABLE_DEFAULT_WIDTHS
 		})
+
+		const isRefreshing = Boolean(isFetching && !isLoading)
+		const isStaleData = Boolean(isRefreshing && isPlaceholderData)
 
 		const SkeletonFallback = useMemo(() => {
 			return Array.from({
@@ -70,6 +78,7 @@ export const LocationMonitoringContainer = memo(
 				<TablePageWrapper>
 					<TabsNav
 						isLoading={isLoading}
+						isFetching={isRefreshing}
 						total={locationMonitorings?.info?.total}
 						pageSize={query.pageSize}
 						pageNumber={query.pageNumber}
@@ -87,8 +96,12 @@ export const LocationMonitoringContainer = memo(
 							omit={['ALMACEN']}
 						/>
 					</TabsNav>
-					<div className="w-full overflow-x-auto rounded-e-lg rounded-b-lg">
-						<Table resizable>
+					<TableScrollContainer
+						isFetching={isRefreshing}
+						isStaleData={isStaleData}
+						className="rounded-e-lg rounded-b-lg"
+					>
+						<Table resizable isFetching={isStaleData}>
 							<TableHeader>
 								<TableRow>
 									<TableHead
@@ -196,7 +209,7 @@ export const LocationMonitoringContainer = memo(
 								</>
 							</TableBody>
 						</Table>
-					</div>
+					</TableScrollContainer>
 				</TablePageWrapper>
 				{locationMonitorings && !isLoading && !isError && (
 					<PaginationBar

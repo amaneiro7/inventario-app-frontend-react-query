@@ -36,6 +36,7 @@ import { TableHead } from '@/shared/ui/Table/TableHead'
 import { TableHeader } from '@/shared/ui/Table/TableHeader'
 import { TablePageWrapper } from '@/shared/ui/Table/TablePageWrapper'
 import { TableRow } from '@/shared/ui/Table/TableRow'
+import { TableScrollContainer } from '@/shared/ui/Table/TableScrollContainer'
 import Typography from '@/shared/ui/Typography'
 import { SoftwareModalFrame } from './SoftwareModalFrame'
 import { SoftwareSelectField } from './SoftwareSelectField'
@@ -115,7 +116,10 @@ export function SoftwareLicensesPanel({
 		[pageNumber, pageSize, debouncedSearch, softwareIdFilter, statusFilter]
 	)
 
-	const { data, isLoading, isError, refetch } = useSoftwareLicensesList(query)
+	const { data, isLoading, isFetching, isPlaceholderData, isError, refetch } =
+		useSoftwareLicensesList(query)
+	const isRefreshing = Boolean(isFetching && !isLoading)
+	const isStaleData = Boolean(isRefreshing && isPlaceholderData)
 	const { data: catalogData } = useSoftwareList({ pageSize: 100 })
 	const saveMutation = useSaveLicenseMutation()
 	const deleteMutation = useDeleteLicenseMutation()
@@ -313,8 +317,12 @@ export function SoftwareLicensesPanel({
 			)}
 
 			<TablePageWrapper>
-				<div className="border-border/70 bg-card w-full overflow-x-auto rounded-xl border shadow-xs">
-					<Table className="w-full">
+				<TableScrollContainer
+					isFetching={isRefreshing}
+					isStaleData={isStaleData}
+					className="border-border/70 bg-card rounded-xl border shadow-xs"
+				>
+					<Table className="w-full" isFetching={isStaleData}>
 						<TableHeader>
 							<TableRow>
 								<TableHead size="large">Software</TableHead>
@@ -441,7 +449,7 @@ export function SoftwareLicensesPanel({
 							)}
 						</TableBody>
 					</Table>
-				</div>
+				</TableScrollContainer>
 			</TablePageWrapper>
 			<PaginationBar
 				total={total}

@@ -24,6 +24,7 @@ import { TabsNav } from '@/shared/ui/Tabs/TabsNav'
 import { TypeOfSiteTabNav } from '@/features/type-of-site-tab-nav/ui/TypeOfSiteTabNav'
 import { PaginationBar } from '@/shared/ui/Pagination/PaginationBar'
 import { TableHeader } from '@/shared/ui/Table/TableHeader'
+import { TableScrollContainer } from '@/shared/ui/Table/TableScrollContainer'
 import { TableSelectionHead } from '@/shared/ui/Table/TableSelectionCheckbox'
 import { DeviceBulkActionsBar } from '@/features/device-bulk-actions/ui/DeviceBulkActionsBar'
 import { type DeviceDto } from '@/entities/devices/devices/domain/dto/Device.dto'
@@ -47,6 +48,8 @@ interface TableLayoutProps<T> {
 	defaultPageSize?: number
 	typeOfSiteId?: string
 	isLoading?: boolean
+	isFetching?: boolean
+	isPlaceholderData?: boolean
 	isError?: boolean
 	pageSizeOptions: number[]
 	totalPage?: number
@@ -70,6 +73,8 @@ export function TableLayout<T>({
 	total,
 	typeOfSiteId,
 	isLoading,
+	isFetching,
+	isPlaceholderData,
 	isError,
 	dataIsLoaded,
 	pageSizeOptions,
@@ -88,6 +93,9 @@ export function TableLayout<T>({
 		defaultWidths: GENERIC_DEVICE_TABLE_DEFAULT_WIDTHS
 	})
 
+	const isRefreshing = Boolean(isFetching && !isLoading)
+	const isStaleData = Boolean(isRefreshing && isPlaceholderData)
+
 	const SkeletonFallback = useMemo(() => {
 		return Array.from({ length: pageSize ?? defaultPageSize }).map((_, index) => (
 			<GenericTableDeviceSkeleton key={`loader-${index}`} />
@@ -98,6 +106,7 @@ export function TableLayout<T>({
 			<TablePageWrapper>
 				<TabsNav
 					isLoading={isLoading}
+					isFetching={isRefreshing}
 					total={total}
 					pageSize={pageSize}
 					pageNumber={pageNumber}
@@ -111,8 +120,12 @@ export function TableLayout<T>({
 				>
 					<TypeOfSiteTabNav handleChange={handleChange} value={typeOfSiteId} />
 				</TabsNav>
-				<div className="w-full overflow-x-auto rounded-e-lg rounded-b-lg">
-					<Table resizable>
+				<TableScrollContainer
+					isFetching={isRefreshing}
+					isStaleData={isStaleData}
+					className="rounded-e-lg rounded-b-lg"
+				>
+					<Table resizable isFetching={isStaleData}>
 						<TableHeader>
 							<TableRow>
 								{selection && (
@@ -227,7 +240,7 @@ export function TableLayout<T>({
 							</>
 						</TableBody>
 					</Table>
-				</div>
+				</TableScrollContainer>
 			</TablePageWrapper>
 			{dataIsLoaded && !isLoading && !isError && (
 				<PaginationBar

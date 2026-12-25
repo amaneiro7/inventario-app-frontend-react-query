@@ -21,6 +21,7 @@ import { TableHead } from '@/shared/ui/Table/TableHead'
 import { TableHeader } from '@/shared/ui/Table/TableHeader'
 import { TablePageWrapper } from '@/shared/ui/Table/TablePageWrapper'
 import { TableRow } from '@/shared/ui/Table/TableRow'
+import { TableScrollContainer } from '@/shared/ui/Table/TableScrollContainer'
 import { TabsNav } from '@/shared/ui/Tabs/TabsNav'
 import { PaginationBar } from '@/shared/ui/Pagination/PaginationBar'
 import { TableModels } from '@/entities/model/models/infra/ui/TableModels'
@@ -37,11 +38,15 @@ export const TableModelWrapper = memo(
 		const {
 			data: models,
 			isError,
-			isLoading
+			isLoading,
+			isFetching,
+			isPlaceholderData
 		} = useGetAllModel({
 			query,
 			refetchInterval: REFETCH_INTERVAL_IN_MS
 		})
+		const isRefreshing = Boolean(isFetching && !isLoading)
+		const isStaleData = Boolean(isRefreshing && isPlaceholderData)
 		const { hasCustomWidths, resetAllWidths, getResizeProps } = useTableColumnResize({
 			storageKey: 'model-table-column-widths-v1',
 			defaultWidths: MODEL_TABLE_DEFAULT_WIDTHS
@@ -56,6 +61,7 @@ export const TableModelWrapper = memo(
 				<TablePageWrapper>
 					<TabsNav
 						isLoading={isLoading}
+						isFetching={isRefreshing}
 						total={models?.info?.total}
 						pageSize={query.pageSize}
 						pageNumber={query.pageNumber}
@@ -67,8 +73,12 @@ export const TableModelWrapper = memo(
 							/>
 						}
 					/>
-					<div className="w-full overflow-x-auto rounded-lg">
-						<Table resizable>
+					<TableScrollContainer
+						isFetching={isRefreshing}
+						isStaleData={isStaleData}
+						className="rounded-lg"
+					>
+						<Table resizable isFetching={isStaleData}>
 							<TableHeader>
 								<TableRow>
 									<TableHead
@@ -141,7 +151,7 @@ export const TableModelWrapper = memo(
 								</>
 							</TableBody>
 						</Table>
-					</div>
+					</TableScrollContainer>
 				</TablePageWrapper>
 				{models && !isLoading && !isError && (
 					<PaginationBar

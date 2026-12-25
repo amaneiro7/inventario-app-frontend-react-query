@@ -38,6 +38,7 @@ import { TableHead } from '@/shared/ui/Table/TableHead'
 import { TableHeader } from '@/shared/ui/Table/TableHeader'
 import { TablePageWrapper } from '@/shared/ui/Table/TablePageWrapper'
 import { TableRow } from '@/shared/ui/Table/TableRow'
+import { TableScrollContainer } from '@/shared/ui/Table/TableScrollContainer'
 import Typography from '@/shared/ui/Typography'
 
 interface KnownErrorsPanelProps {
@@ -92,7 +93,10 @@ export function KnownErrorsPanel({
 		[pageNumber, pageSize, debouncedSearch, severity, status]
 	)
 
-	const { data, isLoading, isError, refetch } = useKnownErrorsList(query)
+	const { data, isLoading, isFetching, isPlaceholderData, isError, refetch } =
+		useKnownErrorsList(query)
+	const isRefreshing = Boolean(isFetching && !isLoading)
+	const isStaleData = Boolean(isRefreshing && isPlaceholderData)
 	const incrementMutation = useIncrementKnownErrorOccurrenceMutation()
 	const verifyMutation = useVerifyKnownErrorMutation()
 	const deleteMutation = useDeleteKnownErrorMutation()
@@ -263,8 +267,12 @@ export function KnownErrorsPanel({
 			)}
 
 			<TablePageWrapper>
-				<div className="border-border/70 bg-card w-full overflow-x-auto rounded-xl border shadow-xs">
-					<Table className="w-full">
+				<TableScrollContainer
+					isFetching={isRefreshing}
+					isStaleData={isStaleData}
+					className="border-border/70 bg-card rounded-xl border shadow-xs"
+				>
+					<Table className="w-full" isFetching={isStaleData}>
 						<TableHeader>
 							<TableRow>
 								<TableHead size="medium">Código</TableHead>
@@ -433,7 +441,7 @@ export function KnownErrorsPanel({
 							)}
 						</TableBody>
 					</Table>
-				</div>
+				</TableScrollContainer>
 			</TablePageWrapper>
 			<PaginationBar
 				total={total}

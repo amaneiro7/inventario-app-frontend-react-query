@@ -29,6 +29,7 @@ export const useGetAllComputerDevices = ({
 }): {
 	isLoading: boolean
 	isFetching: boolean
+	isPlaceholderData: boolean
 	isError: boolean
 	refetch: () => void
 	devices: Response<DeviceDto> | undefined
@@ -36,6 +37,7 @@ export const useGetAllComputerDevices = ({
 	const {
 		isLoading,
 		isFetching,
+		isPlaceholderData,
 		refetch,
 		isError,
 		data: devices
@@ -51,6 +53,7 @@ export const useGetAllComputerDevices = ({
 	return {
 		isLoading,
 		isFetching,
+		isPlaceholderData,
 		refetch,
 		isError,
 		devices

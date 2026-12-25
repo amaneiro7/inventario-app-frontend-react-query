@@ -6,7 +6,7 @@ import { type LocationFilters } from '../../application/CreateLocationQueryParam
 const repository = new LocationHttpRepository()
 const getAll = new LocationGetByCriteria(repository)
 export const useGetAllLocations = (query: LocationFilters) => {
-	const { isLoading, isFetching, refetch, isError, data } = useQuery({
+	const { isLoading, isFetching, isPlaceholderData, refetch, isError, data } = useQuery({
 		queryKey: ['locations', query],
 		queryFn: () => getAll.search(query),
 		staleTime: 5 * 1000,
@@ -16,6 +16,7 @@ export const useGetAllLocations = (query: LocationFilters) => {
 	return {
 		isLoading,
 		isFetching,
+		isPlaceholderData,
 		refetch,
 		isError,
 		data

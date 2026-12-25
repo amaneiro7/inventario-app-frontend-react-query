@@ -20,6 +20,7 @@ import { TableHeader } from '@/shared/ui/Table/TableHeader'
 import { TablePageWrapper } from '@/shared/ui/Table/TablePageWrapper'
 import { TableResetWidthsButton } from '@/shared/ui/Table/TableResetWidthsButton'
 import { TableRow } from '@/shared/ui/Table/TableRow'
+import { TableScrollContainer } from '@/shared/ui/Table/TableScrollContainer'
 import {
 	buildEditCatalogPath,
 	buildEditCatalogState,
@@ -52,6 +53,7 @@ interface CatalogTableViewProps<T> {
 	getRowId: (row: T) => string
 	getRowName: (row: T) => string
 	isLoading: boolean
+	isFetching?: boolean
 	isError: boolean
 	onRetry: () => void
 	searchValue: string
@@ -95,6 +97,7 @@ function CatalogTableViewInner<T>({
 	getRowId,
 	getRowName,
 	isLoading,
+	isFetching,
 	isError,
 	onRetry,
 	searchValue,
@@ -129,6 +132,8 @@ function CatalogTableViewInner<T>({
 		storageKey: `catalog-table-widths:${tab.id}`,
 		defaultWidths
 	})
+
+	const isRefreshing = Boolean(isFetching && !isLoading)
 
 	return (
 		<div className="flex w-full flex-col gap-4">
@@ -214,7 +219,11 @@ function CatalogTableViewInner<T>({
 			)}
 
 			<TablePageWrapper>
-				<div className="border-border/70 bg-card w-full overflow-x-auto rounded-xl border shadow-xs">
+				<TableScrollContainer
+					isFetching={isRefreshing}
+					isStaleData={false}
+					className="border-border/70 bg-card rounded-xl border shadow-xs"
+				>
 					<Table resizable className="w-full">
 						<TableHeader>
 							<TableRow>
@@ -317,7 +326,7 @@ function CatalogTableViewInner<T>({
 							)}
 						</TableBody>
 					</Table>
-				</div>
+				</TableScrollContainer>
 			</TablePageWrapper>
 
 			<PaginationBar

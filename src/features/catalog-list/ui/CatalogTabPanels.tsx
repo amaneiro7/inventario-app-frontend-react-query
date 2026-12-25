@@ -30,6 +30,7 @@ interface PanelProps {
 interface CatalogQueryResult<T> {
 	data?: Response<T>
 	isLoading: boolean
+	isFetching?: boolean
 	isError: boolean
 	refetch: () => Promise<unknown> | unknown
 }
@@ -95,6 +96,7 @@ function CatalogPanelFrame<T extends { id: string; name: string }>({
 			getRowId={row => row.id}
 			getRowName={row => row.name}
 			isLoading={queryResult.isLoading}
+			isFetching={queryResult.isFetching}
 			isError={queryResult.isError}
 			onRetry={() => {
 				void queryResult.refetch()

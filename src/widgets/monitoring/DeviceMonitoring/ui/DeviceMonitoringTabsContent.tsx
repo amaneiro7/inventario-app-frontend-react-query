@@ -35,7 +35,7 @@ export const DeviceMonitoringTabsContent = memo(
 		handleSort,
 		query
 	}: DeviceMonitoringTabsContentProps) => {
-		const { deviceMonitorings, isError, isLoading, isFetching } =
+		const { deviceMonitorings, isError, isLoading, isFetching, isPlaceholderData } =
 			useGetAllDeviceMonitorings(query)
 		return (
 			<>
@@ -54,6 +54,8 @@ export const DeviceMonitoringTabsContent = memo(
 								deviceMonitorings={deviceMonitorings}
 								isError={isError}
 								isLoading={isLoading}
+								isFetching={isFetching}
+								isPlaceholderData={isPlaceholderData}
 							/>
 						</Suspense>
 					</ErrorBoundary>

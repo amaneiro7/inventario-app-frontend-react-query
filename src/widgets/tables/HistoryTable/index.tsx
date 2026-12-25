@@ -53,6 +53,7 @@ import { TableHead } from '@/shared/ui/Table/TableHead'
 import { TableHeader } from '@/shared/ui/Table/TableHeader'
 import { TablePageWrapper } from '@/shared/ui/Table/TablePageWrapper'
 import { TableRow } from '@/shared/ui/Table/TableRow'
+import { TableScrollContainer } from '@/shared/ui/Table/TableScrollContainer'
 import { TabsNav } from '@/shared/ui/Tabs/TabsNav'
 import { PaginationBar } from '@/shared/ui/Pagination/PaginationBar'
 
@@ -67,7 +68,10 @@ import { TableHistory } from '@/entities/history/infra/ui/TableHistory'
 
 export const TableHistoryWrapper = memo(
 	({ query, handleSort, handlePageSize, handlePageClick }: TableHistoryWrapperProps) => {
-		const { data: histories, isError, isLoading } = useGetAllHistorys(query)
+		const { data: histories, isError, isLoading, isFetching, isPlaceholderData } =
+			useGetAllHistorys(query)
+		const isRefreshing = Boolean(isFetching && !isLoading)
+		const isStaleData = Boolean(isRefreshing && isPlaceholderData)
 		const { hasCustomWidths, resetAllWidths, getResizeProps } = useTableColumnResize({
 			storageKey: 'history-table-column-widths-v1',
 			defaultWidths: HISTORY_TABLE_DEFAULT_WIDTHS
@@ -102,6 +106,7 @@ export const TableHistoryWrapper = memo(
 				<TablePageWrapper>
 					<TabsNav
 						isLoading={isLoading}
+						isFetching={isRefreshing}
 						total={histories?.info?.total}
 						pageSize={query.pageSize}
 						pageNumber={query.pageNumber}
@@ -127,8 +132,12 @@ export const TableHistoryWrapper = memo(
 						}
 					/>
 
-					<div className="w-full overflow-x-auto rounded-lg">
-						<Table resizable>
+					<TableScrollContainer
+						isFetching={isRefreshing}
+						isStaleData={isStaleData}
+						className="rounded-lg"
+					>
+						<Table resizable isFetching={isStaleData}>
 							<TableHeader>
 								<TableRow>
 									{isColumnVisible('userId') && (
@@ -217,7 +226,7 @@ export const TableHistoryWrapper = memo(
 								</>
 							</TableBody>
 						</Table>
-					</div>
+					</TableScrollContainer>
 				</TablePageWrapper>
 				{histories && !isLoading && !isError && (
 					<PaginationBar

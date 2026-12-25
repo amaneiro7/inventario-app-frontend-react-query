@@ -27,6 +27,7 @@ import { TableHead } from '@/shared/ui/Table/TableHead'
 import { TableHeader } from '@/shared/ui/Table/TableHeader'
 import { TablePageWrapper } from '@/shared/ui/Table/TablePageWrapper'
 import { TableRow } from '@/shared/ui/Table/TableRow'
+import { TableScrollContainer } from '@/shared/ui/Table/TableScrollContainer'
 import Typography from '@/shared/ui/Typography'
 import { SoftwareModalFrame } from './SoftwareModalFrame'
 import { SoftwareSelectField } from './SoftwareSelectField'
@@ -74,7 +75,10 @@ export function SoftwareProfilesPanel({
 		[pageNumber, pageSize, debouncedSearch, scopeFilter, statusFilter]
 	)
 
-	const { data, isLoading, isError, refetch } = useSoftwareProfilesList(queryParams)
+	const { data, isLoading, isFetching, isPlaceholderData, isError, refetch } =
+		useSoftwareProfilesList(queryParams)
+	const isRefreshing = Boolean(isFetching && !isLoading)
+	const isStaleData = Boolean(isRefreshing && isPlaceholderData)
 
 	const deleteMutation = useDeleteSoftwareProfileMutation()
 	const applyMutation = useApplySoftwareProfileMutation()
@@ -222,8 +226,12 @@ export function SoftwareProfilesPanel({
 			)}
 
 			<TablePageWrapper>
-				<div className="border-border/70 bg-card w-full overflow-x-auto rounded-xl border shadow-xs">
-					<Table className="w-full">
+				<TableScrollContainer
+					isFetching={isRefreshing}
+					isStaleData={isStaleData}
+					className="border-border/70 bg-card rounded-xl border shadow-xs"
+				>
+					<Table className="w-full" isFetching={isStaleData}>
 						<TableHeader>
 							<TableRow>
 								<TableHead size="xLarge">Perfil / Alcance</TableHead>
@@ -414,7 +422,7 @@ export function SoftwareProfilesPanel({
 							)}
 						</TableBody>
 					</Table>
-				</div>
+				</TableScrollContainer>
 			</TablePageWrapper>
 
 			<PaginationBar

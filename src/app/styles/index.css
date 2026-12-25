@@ -498,6 +498,7 @@ body[data-scroll-locked] {
 	.fade-in,
 	.hover-scale,
 	.filterAsideTransition,
+	.table-progress-bar,
 	.tableCellDesc,
 	.tableCellDesc td,
 	.tableCellDesc td .tableCellDescContainer {
@@ -515,6 +516,19 @@ body[data-scroll-locked] {
 		opacity: 1;
 		transform: translateY(0);
 	}
+}
+
+@keyframes tableProgressSlide {
+	0% {
+		transform: translateX(-100%);
+	}
+	100% {
+		transform: translateX(350%);
+	}
+}
+
+.table-progress-bar {
+	animation: tableProgressSlide 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 table[data-resizable='true'] tbody td:not([data-table-overlay='true']) {

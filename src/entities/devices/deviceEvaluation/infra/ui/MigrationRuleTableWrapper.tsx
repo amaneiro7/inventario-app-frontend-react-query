@@ -20,6 +20,7 @@ import { TableHead } from '@/shared/ui/Table/TableHead'
 import { TableHeader } from '@/shared/ui/Table/TableHeader'
 import { TablePageWrapper } from '@/shared/ui/Table/TablePageWrapper'
 import { TableRow } from '@/shared/ui/Table/TableRow'
+import { TableScrollContainer } from '@/shared/ui/Table/TableScrollContainer'
 import { TabsNav } from '@/shared/ui/Tabs/TabsNav'
 import { PaginationBar } from '@/shared/ui/Pagination/PaginationBar'
 import { MigrationRuleTable } from './MigrationRuleTable'
@@ -33,7 +34,10 @@ interface MigrationRuleWrapperProps {
 
 export const MigrationRuleTableWrapper = memo(
 	({ handlePageClick, handlePageSize, handleSort, query }: MigrationRuleWrapperProps) => {
-		const { data: migrationRules, isError, isLoading } = useGetAllMigrationRules(query)
+		const { data: migrationRules, isError, isLoading, isFetching, isPlaceholderData } =
+			useGetAllMigrationRules(query)
+		const isRefreshing = Boolean(isFetching && !isLoading)
+		const isStaleData = Boolean(isRefreshing && isPlaceholderData)
 		const { hasCustomWidths, resetAllWidths, getResizeProps } = useTableColumnResize({
 			storageKey: 'migration-rule-table-column-widths-v1',
 			defaultWidths: MIGRATION_RULE_TABLE_DEFAULT_WIDTHS
@@ -49,6 +53,7 @@ export const MigrationRuleTableWrapper = memo(
 				<TablePageWrapper>
 					<TabsNav
 						isLoading={isLoading}
+						isFetching={isRefreshing}
 						total={migrationRules?.info?.total}
 						pageSize={query.pageSize}
 						pageNumber={query.pageNumber}
@@ -61,8 +66,12 @@ export const MigrationRuleTableWrapper = memo(
 						}
 					/>
 
-					<div className="w-full overflow-x-auto rounded-lg">
-						<Table resizable>
+					<TableScrollContainer
+						isFetching={isRefreshing}
+						isStaleData={isStaleData}
+						className="rounded-lg"
+					>
+						<Table resizable isFetching={isStaleData}>
 							<TableHeader>
 								<TableRow>
 									<TableHead
@@ -123,7 +132,7 @@ export const MigrationRuleTableWrapper = memo(
 								</>
 							</TableBody>
 						</Table>
-					</div>
+					</TableScrollContainer>
 				</TablePageWrapper>
 				{migrationRules && !isLoading && !isError && (
 					<PaginationBar

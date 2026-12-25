@@ -40,6 +40,7 @@ import { TableHead } from '@/shared/ui/Table/TableHead'
 import { TableHeader } from '@/shared/ui/Table/TableHeader'
 import { TablePageWrapper } from '@/shared/ui/Table/TablePageWrapper'
 import { TableRow } from '@/shared/ui/Table/TableRow'
+import { TableScrollContainer } from '@/shared/ui/Table/TableScrollContainer'
 import Typography from '@/shared/ui/Typography'
 
 interface ManualsPanelProps {
@@ -99,7 +100,10 @@ export function ManualsPanel({
 		[pageNumber, pageSize, debouncedSearch, manualType, format, status]
 	)
 
-	const { data, isLoading, isError, refetch } = useManualsList(query)
+	const { data, isLoading, isFetching, isPlaceholderData, isError, refetch } =
+		useManualsList(query)
+	const isRefreshing = Boolean(isFetching && !isLoading)
+	const isStaleData = Boolean(isRefreshing && isPlaceholderData)
 	const publishMutation = usePublishManualMutation()
 	const deleteMutation = useDeleteManualMutation()
 	const downloadMutation = useDownloadManualPdfMutation()
@@ -299,8 +303,12 @@ export function ManualsPanel({
 			)}
 
 			<TablePageWrapper>
-				<div className="border-border/70 bg-card w-full overflow-x-auto rounded-xl border shadow-xs">
-					<Table className="w-full">
+				<TableScrollContainer
+					isFetching={isRefreshing}
+					isStaleData={isStaleData}
+					className="border-border/70 bg-card rounded-xl border shadow-xs"
+				>
+					<Table className="w-full" isFetching={isStaleData}>
 						<TableHeader>
 							<TableRow>
 								<TableHead size="xxLarge">Título / Versión</TableHead>
@@ -472,7 +480,7 @@ export function ManualsPanel({
 							)}
 						</TableBody>
 					</Table>
-				</div>
+				</TableScrollContainer>
 			</TablePageWrapper>
 			<PaginationBar
 				total={total}

@@ -43,6 +43,7 @@ import { TableHead } from '@/shared/ui/Table/TableHead'
 import { TableHeader } from '@/shared/ui/Table/TableHeader'
 import { TablePageWrapper } from '@/shared/ui/Table/TablePageWrapper'
 import { TableRow } from '@/shared/ui/Table/TableRow'
+import { TableScrollContainer } from '@/shared/ui/Table/TableScrollContainer'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/Tabs'
 import { TodoBatchesPanel } from './TodoBatchesPanel'
 import { type PreselectedBulkDevice, TodoBulkModal } from './TodoBulkModal'
@@ -106,6 +107,8 @@ export function TodoWorkspace() {
 	)
 
 	const todosQuery = useTodosList(queryParams, canReadList)
+	const isTodosRefreshing = Boolean(todosQuery.isFetching && !todosQuery.isLoading)
+	const isTodosStaleData = Boolean(isTodosRefreshing && todosQuery.isPlaceholderData)
 	const pendingSummary = useTodosList({ pageSize: 1, status: 'pendiente' }, canReadList)
 	const teamQueueSummary = useTodosList({ pageSize: 1, visibility: 'equipo' }, canReadList)
 	const batchesSummary = useTodoBatchesList({ pageSize: 1 }, canReadList || canCreateBulk)
@@ -364,8 +367,12 @@ export function TodoWorkspace() {
 					)}
 
 					<TablePageWrapper>
-						<div className="border-border/70 bg-card w-full overflow-x-auto rounded-xl border shadow-xs">
-							<Table className="w-full">
+						<TableScrollContainer
+							isFetching={isTodosRefreshing}
+							isStaleData={isTodosStaleData}
+							className="border-border/70 bg-card rounded-xl border shadow-xs"
+						>
+							<Table className="w-full" isFetching={isTodosStaleData}>
 								<TableHeader>
 									<TableRow>
 										<TableHead size="xLarge">Tarea</TableHead>
@@ -581,7 +588,7 @@ export function TodoWorkspace() {
 									)}
 								</TableBody>
 							</Table>
-						</div>
+						</TableScrollContainer>
 					</TablePageWrapper>
 
 					<PaginationBar

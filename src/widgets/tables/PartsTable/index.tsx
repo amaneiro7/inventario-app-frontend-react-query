@@ -25,7 +25,8 @@ export const TablePartsWrapper = memo(
 		handlePageSize,
 		handlePageClick
 	}: TablePartsWrapperProps) => {
-		const { devices, isError, isLoading } = useGetAllPartsDevices(query)
+		const { devices, isError, isLoading, isFetching, isPlaceholderData } =
+			useGetAllPartsDevices(query)
 		const { dialogRef, handleCloseModal, handleViewDetails, selectedDevice } =
 			useTableGenericDeviceBody<DeviceDto>()
 		const {
@@ -52,6 +53,8 @@ export const TablePartsWrapper = memo(
 				defaultPageSize={DevicePartsFilter.defaultPageSize}
 				isError={isError}
 				isLoading={isLoading}
+				isFetching={isFetching}
+				isPlaceholderData={isPlaceholderData}
 				typeOfSiteId={query?.typeOfSiteId}
 				page={devices?.info?.page}
 				pageNumber={query?.pageNumber}

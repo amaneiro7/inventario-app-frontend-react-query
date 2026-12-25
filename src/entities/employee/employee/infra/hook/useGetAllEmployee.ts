@@ -17,7 +17,7 @@ export const useGetAllEmployees = (
 	query: EmployeeFilters,
 	options?: { enabled?: boolean }
 ) => {
-	const { isLoading, isFetching, refetch, isError, data } = useQuery({
+	const { isLoading, isFetching, isPlaceholderData, refetch, isError, data } = useQuery({
 		queryKey: ['employees', query],
 		queryFn: () => getAll.search(query),
 		staleTime: 5 * 1000,
@@ -28,6 +28,7 @@ export const useGetAllEmployees = (
 	return {
 		isLoading,
 		isFetching,
+		isPlaceholderData,
 		refetch,
 		isError,
 		data

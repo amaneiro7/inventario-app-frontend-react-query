@@ -25,7 +25,10 @@ interface LocationDataWrapperProps {
 
 export const LocationDataWrapper = memo(
 	({ query, handlePageClick, handlePageSize }: LocationDataWrapperProps) => {
-		const { data: locations, isError, isLoading } = useGetAllLocations(query)
+		const { data: locations, isError, isLoading, isFetching, isPlaceholderData } =
+			useGetAllLocations(query)
+		const isRefreshing = Boolean(isFetching && !isLoading)
+		const isStaleData = Boolean(isRefreshing && isPlaceholderData)
 		const showSkeletons = isLoading && !locations?.data
 		const displayLocations = locations?.data ?? []
 		const skeletonCount = query.pageSize ?? 10 // Show skeletons equal to page size or a default
@@ -62,12 +65,29 @@ export const LocationDataWrapper = memo(
 
 				<TabsNav
 					isLoading={isLoading}
+					isFetching={isRefreshing}
 					total={locations?.info?.total}
 					pageSize={query.pageSize}
 					pageNumber={query.pageNumber}
 					defaultPageSize={LocationGetByCriteria.defaultPageSize}
 				/>
-				<section className="grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] gap-8">
+				<div className="relative w-full">
+					{isRefreshing && (
+						<output
+							aria-live="polite"
+							className="bg-azul/15 dark:bg-azul-400/20 pointer-events-none absolute inset-x-0 top-0 z-30 block h-[3px] overflow-hidden rounded-t"
+						>
+							<div className="table-progress-bar bg-azul dark:bg-azul-400 h-full w-1/3 rounded-full" />
+							<span className="sr-only">Buscando resultados...</span>
+						</output>
+					)}
+					<section
+						aria-busy={isStaleData ? 'true' : undefined}
+						className={cn(
+							'grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] gap-8 transition-opacity duration-150',
+							isStaleData && 'cursor-progress opacity-60'
+						)}
+					>
 					{showSkeletons ? (
 						// Render skeletons while loading
 						Array.from({ length: skeletonCount }).map((_, index) => (
@@ -178,7 +198,8 @@ export const LocationDataWrapper = memo(
 							)
 						})
 					)}
-				</section>
+					</section>
+				</div>
 			</>
 		)
 	}

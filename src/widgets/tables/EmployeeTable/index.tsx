@@ -58,6 +58,7 @@ import { TableHead } from '@/shared/ui/Table/TableHead'
 import { TableHeader } from '@/shared/ui/Table/TableHeader'
 import { TablePageWrapper } from '@/shared/ui/Table/TablePageWrapper'
 import { TableRow } from '@/shared/ui/Table/TableRow'
+import { TableScrollContainer } from '@/shared/ui/Table/TableScrollContainer'
 import { TabsNav } from '@/shared/ui/Tabs/TabsNav'
 import { PaginationBar } from '@/shared/ui/Pagination/PaginationBar'
 import { TableEmployees } from '@/entities/employee/employee/infra/ui/TableEmployees'
@@ -75,7 +76,10 @@ export const TableEmployeeWrapper = memo(function ({
 	handlePageClick,
 	handleSort
 }: TableEmployeeWrapperProps) {
-	const { data: employees, isLoading, isError } = useGetAllEmployees(query)
+	const { data: employees, isLoading, isFetching, isPlaceholderData, isError } =
+		useGetAllEmployees(query)
+	const isRefreshing = Boolean(isFetching && !isLoading)
+	const isStaleData = Boolean(isRefreshing && isPlaceholderData)
 	const { hasCustomWidths, resetAllWidths, getResizeProps } = useTableColumnResize({
 		storageKey: 'employee-table-column-widths-v1',
 		defaultWidths: EMPLOYEE_TABLE_DEFAULT_WIDTHS
@@ -112,6 +116,7 @@ export const TableEmployeeWrapper = memo(function ({
 			<TablePageWrapper>
 				<TabsNav
 					isLoading={isLoading}
+					isFetching={isRefreshing}
 					total={employees?.info?.total}
 					pageSize={query.pageSize}
 					pageNumber={query.pageNumber}
@@ -136,8 +141,12 @@ export const TableEmployeeWrapper = memo(function ({
 						</>
 					}
 				/>
-				<div className="w-full overflow-x-auto rounded-lg">
-					<Table resizable>
+				<TableScrollContainer
+					isFetching={isRefreshing}
+					isStaleData={isStaleData}
+					className="rounded-lg"
+				>
+					<Table resizable isFetching={isStaleData}>
 						<TableHeader>
 							<TableRow>
 								{isColumnVisible('employeeCode') && (
@@ -268,7 +277,7 @@ export const TableEmployeeWrapper = memo(function ({
 							</>
 						</TableBody>
 					</Table>
-				</div>
+				</TableScrollContainer>
 			</TablePageWrapper>
 			{employees && !isLoading && !isError && (
 				<PaginationBar

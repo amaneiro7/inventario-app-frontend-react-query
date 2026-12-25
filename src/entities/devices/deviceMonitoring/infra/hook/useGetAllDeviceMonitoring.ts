@@ -25,6 +25,7 @@ export const useGetAllDeviceMonitorings = (query: DeviceMonitoringFilters) => {
 	const {
 		isLoading,
 		isFetching,
+		isPlaceholderData,
 		refetch,
 		isError,
 		error,
@@ -44,6 +45,7 @@ export const useGetAllDeviceMonitorings = (query: DeviceMonitoringFilters) => {
 		refetch,
 		error,
 		isFetching,
+		isPlaceholderData,
 		isError,
 		deviceMonitorings
 	}

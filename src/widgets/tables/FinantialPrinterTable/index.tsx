@@ -25,7 +25,8 @@ export const TableFinantialWrapper = memo(
 		handlePageSize,
 		handlePageClick
 	}: TableFinantialWrapperProps) => {
-		const { devices, isError, isLoading } = useGetAllFinantialPrinterDevices(query)
+		const { devices, isError, isLoading, isFetching, isPlaceholderData } =
+			useGetAllFinantialPrinterDevices(query)
 		const { dialogRef, handleCloseModal, handleViewDetails, selectedDevice } =
 			useTableGenericDeviceBody<DeviceDto>()
 		const {
@@ -52,6 +53,8 @@ export const TableFinantialWrapper = memo(
 				defaultPageSize={DeviceFinantialPrinterFilter.defaultPageSize}
 				isError={isError}
 				isLoading={isLoading}
+				isFetching={isFetching}
+				isPlaceholderData={isPlaceholderData}
 				typeOfSiteId={query?.typeOfSiteId}
 				page={devices?.info?.page}
 				pageNumber={query?.pageNumber}

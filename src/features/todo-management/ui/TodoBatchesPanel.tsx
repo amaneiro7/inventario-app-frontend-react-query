@@ -25,6 +25,7 @@ import { TableHead } from '@/shared/ui/Table/TableHead'
 import { TableHeader } from '@/shared/ui/Table/TableHeader'
 import { TablePageWrapper } from '@/shared/ui/Table/TablePageWrapper'
 import { TableRow } from '@/shared/ui/Table/TableRow'
+import { TableScrollContainer } from '@/shared/ui/Table/TableScrollContainer'
 import Typography from '@/shared/ui/Typography'
 
 interface TodoBatchesPanelProps {
@@ -43,6 +44,8 @@ export function TodoBatchesPanel({
 	const detailTitleId = useId()
 
 	const batchesQuery = useTodoBatchesList({ pageNumber, pageSize })
+	const isBatchesRefreshing = Boolean(batchesQuery.isFetching && !batchesQuery.isLoading)
+	const isBatchesStaleData = Boolean(isBatchesRefreshing && batchesQuery.isPlaceholderData)
 	const batchDetailQuery = useTodoBatchDetail(
 		selectedBatchId ?? undefined,
 		Boolean(selectedBatchId)
@@ -99,8 +102,12 @@ export function TodoBatchesPanel({
 			)}
 
 			<TablePageWrapper>
-				<div className="border-border/70 bg-card w-full overflow-x-auto rounded-xl border shadow-xs">
-					<Table className="w-full">
+				<TableScrollContainer
+					isFetching={isBatchesRefreshing}
+					isStaleData={isBatchesStaleData}
+					className="border-border/70 bg-card rounded-xl border shadow-xs"
+				>
+					<Table className="w-full" isFetching={isBatchesStaleData}>
 						<TableHeader>
 							<TableRow>
 								<TableHead size="xLarge">Lote / Descripción</TableHead>
@@ -191,7 +198,7 @@ export function TodoBatchesPanel({
 							)}
 						</TableBody>
 					</Table>
-				</div>
+				</TableScrollContainer>
 			</TablePageWrapper>
 
 			<PaginationBar

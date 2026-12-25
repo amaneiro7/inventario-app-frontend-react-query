@@ -19,6 +19,7 @@ import { TableHead } from '@/shared/ui/Table/TableHead'
 import { TableHeader } from '@/shared/ui/Table/TableHeader'
 import { TablePageWrapper } from '@/shared/ui/Table/TablePageWrapper'
 import { TableRow } from '@/shared/ui/Table/TableRow'
+import { TableScrollContainer } from '@/shared/ui/Table/TableScrollContainer'
 import { TabsNav } from '@/shared/ui/Tabs/TabsNav'
 import { PaginationBar } from '@/shared/ui/Pagination/PaginationBar'
 
@@ -31,7 +32,10 @@ interface TablePermissionWrapperProps {
 
 export const PermissionTableWrapper = memo(
 	({ handlePageClick, handlePageSize, handleSort, query }: TablePermissionWrapperProps) => {
-		const { data: permissions, isError, isLoading } = useGetAllPermissions(query)
+		const { data: permissions, isError, isLoading, isFetching, isPlaceholderData } =
+			useGetAllPermissions(query)
+		const isRefreshing = Boolean(isFetching && !isLoading)
+		const isStaleData = Boolean(isRefreshing && isPlaceholderData)
 		const { hasCustomWidths, resetAllWidths, getResizeProps } = useTableColumnResize({
 			storageKey: 'permission-table-column-widths-v1',
 			defaultWidths: PERMISSION_TABLE_DEFAULT_WIDTHS
@@ -47,6 +51,7 @@ export const PermissionTableWrapper = memo(
 				<TablePageWrapper>
 					<TabsNav
 						isLoading={isLoading}
+						isFetching={isRefreshing}
 						total={permissions?.info?.total}
 						pageSize={query.pageSize}
 						pageNumber={query.pageNumber}
@@ -59,8 +64,12 @@ export const PermissionTableWrapper = memo(
 						}
 					/>
 
-					<div className="w-full overflow-x-auto rounded-lg">
-						<Table resizable>
+					<TableScrollContainer
+						isFetching={isRefreshing}
+						isStaleData={isStaleData}
+						className="rounded-lg"
+					>
+						<Table resizable isFetching={isStaleData}>
 							<TableHeader>
 								<TableRow>
 									<TableHead
@@ -104,7 +113,7 @@ export const PermissionTableWrapper = memo(
 								</>
 							</TableBody>
 						</Table>
-					</div>
+					</TableScrollContainer>
 				</TablePageWrapper>
 				{permissions && !isLoading && !isError && (
 					<PaginationBar

@@ -19,7 +19,7 @@ import { type ShipmentFilters } from '../../application/createShipmentQueryParam
 export const useGetAllShipments = (query: ShipmentFilters) => {
 	const repository = useMemo(() => new ShipmentHttpRepository(), [])
 	const getAll = useMemo(() => new ShipmentGetByCriteria(repository), [repository])
-	const { isLoading, refetch, isError, data } = useQuery({
+	const { isLoading, isFetching, isPlaceholderData, refetch, isError, data } = useQuery({
 		queryKey: ['shipments', query],
 		queryFn: () => getAll.search(query),
 		placeholderData: keepPreviousData
@@ -27,6 +27,8 @@ export const useGetAllShipments = (query: ShipmentFilters) => {
 
 	return {
 		isLoading,
+		isFetching,
+		isPlaceholderData,
 		refetch,
 		isError,
 		data

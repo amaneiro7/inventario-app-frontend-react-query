@@ -36,7 +36,7 @@ export const LocationMonitoringTabsContent = memo(
 		handleSort,
 		query
 	}: LocationMonitoringTabsContentProps) => {
-		const { locationMonitorings, isError, isLoading, isFetching } =
+		const { locationMonitorings, isError, isLoading, isFetching, isPlaceholderData } =
 			useGetAllLocationMonitorings(query)
 		return (
 			<>
@@ -55,6 +55,8 @@ export const LocationMonitoringTabsContent = memo(
 								locationMonitorings={locationMonitorings}
 								isError={isError}
 								isLoading={isLoading}
+								isFetching={isFetching}
+								isPlaceholderData={isPlaceholderData}
 							/>
 						</Suspense>
 					</ErrorBoundary>

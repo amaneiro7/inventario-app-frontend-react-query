@@ -17,7 +17,7 @@ export const UserServiceSearch = memo(() => {
 		}
 	}, [debouncedSearch])
 
-	const { data: users, isLoading } = useGetAllUser(query)
+	const { data: users, isLoading, isFetching } = useGetAllUser(query)
 
 	const options = useMemo(() => users?.data ?? [], [users])
 	return (
@@ -28,7 +28,7 @@ export const UserServiceSearch = memo(() => {
 			url={`/user-management/profile/${value}`}
 			name="userSearch"
 			onChangeValue={setValue}
-			loading={isLoading}
+			loading={isLoading || isFetching}
 			options={options}
 			value={value}
 			displayAccessor="userName"

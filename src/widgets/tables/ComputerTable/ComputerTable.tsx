@@ -47,6 +47,7 @@ import { TableHead } from '@/shared/ui/Table/TableHead'
 import { TableHeader } from '@/shared/ui/Table/TableHeader'
 import { TablePageWrapper } from '@/shared/ui/Table/TablePageWrapper'
 import { TableRow } from '@/shared/ui/Table/TableRow'
+import { TableScrollContainer } from '@/shared/ui/Table/TableScrollContainer'
 import { TabsNav } from '@/shared/ui/Tabs/TabsNav'
 import { PaginationBar } from '@/shared/ui/Pagination/PaginationBar'
 
@@ -64,7 +65,10 @@ interface TableWrapperProps {
 
 export const TableWrapper = memo(
 	({ query, handleSort, handleChange, handlePageSize, handlePageClick }: TableWrapperProps) => {
-		const { devices, isError, isLoading } = useGetAllComputerDevices({ query })
+		const { devices, isError, isLoading, isFetching, isPlaceholderData } =
+			useGetAllComputerDevices({ query })
+		const isRefreshing = Boolean(isFetching && !isLoading)
+		const isStaleData = Boolean(isRefreshing && isPlaceholderData)
 		const { dialogRef, handleCloseModal, handleViewDetails, selectedDevice } =
 			useTableGenericDeviceBody<DeviceDto>()
 
@@ -111,6 +115,7 @@ export const TableWrapper = memo(
 				<TablePageWrapper>
 					<TabsNav
 						isLoading={isLoading}
+						isFetching={isRefreshing}
 						total={devices?.info?.total}
 						pageSize={query.pageSize}
 						pageNumber={query.pageNumber}
@@ -137,8 +142,12 @@ export const TableWrapper = memo(
 					>
 						<TypeOfSiteTabNav handleChange={handleChange} value={query.typeOfSiteId} />
 					</TabsNav>
-					<div className="w-full overflow-x-auto rounded-e-lg rounded-b-lg">
-						<Table resizable>
+					<TableScrollContainer
+						isFetching={isRefreshing}
+						isStaleData={isStaleData}
+						className="rounded-e-lg rounded-b-lg"
+					>
+						<Table resizable isFetching={isStaleData}>
 							<TableHeader>
 								<TableRow>
 									<TableHead
@@ -340,7 +349,7 @@ export const TableWrapper = memo(
 								</>
 							</TableBody>
 						</Table>
-					</div>
+					</TableScrollContainer>
 				</TablePageWrapper>
 				{devices && !isLoading && !isError && (
 					<PaginationBar

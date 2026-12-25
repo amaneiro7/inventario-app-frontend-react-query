@@ -22,6 +22,7 @@ import { TableHead } from '@/shared/ui/Table/TableHead'
 import { TableHeader } from '@/shared/ui/Table/TableHeader'
 import { TablePageWrapper } from '@/shared/ui/Table/TablePageWrapper'
 import { TableRow } from '@/shared/ui/Table/TableRow'
+import { TableScrollContainer } from '@/shared/ui/Table/TableScrollContainer'
 import { TabsNav } from '@/shared/ui/Tabs/TabsNav'
 import { PaginationBar } from '@/shared/ui/Pagination/PaginationBar'
 import { AccessPolicyTable } from './AccessPolicyTable'
@@ -34,7 +35,10 @@ interface TableAccessPolicyWrapperProps {
 
 export const AccessPolicyTableWrapper = memo(
 	({ handlePageClick, handlePageSize, handleSort, query }: TableAccessPolicyWrapperProps) => {
-		const { data: accessPolicies, isError, isLoading } = useGetAllAccessPolicies(query)
+		const { data: accessPolicies, isError, isLoading, isFetching, isPlaceholderData } =
+			useGetAllAccessPolicies(query)
+		const isRefreshing = Boolean(isFetching && !isLoading)
+		const isStaleData = Boolean(isRefreshing && isPlaceholderData)
 		const { hasCustomWidths, resetAllWidths, getResizeProps } = useTableColumnResize({
 			storageKey: 'access-policy-table-column-widths-v1',
 			defaultWidths: ACCESS_POLICY_TABLE_DEFAULT_WIDTHS
@@ -50,6 +54,7 @@ export const AccessPolicyTableWrapper = memo(
 				<TablePageWrapper>
 					<TabsNav
 						isLoading={isLoading}
+						isFetching={isRefreshing}
 						total={accessPolicies?.info?.total}
 						pageSize={query.pageSize}
 						pageNumber={query.pageNumber}
@@ -62,8 +67,12 @@ export const AccessPolicyTableWrapper = memo(
 						}
 					/>
 
-					<div className="w-full overflow-x-auto rounded-lg">
-						<Table resizable>
+					<TableScrollContainer
+						isFetching={isRefreshing}
+						isStaleData={isStaleData}
+						className="rounded-lg"
+					>
+						<Table resizable isFetching={isStaleData}>
 							<TableHeader>
 								<TableRow>
 									<TableHead
@@ -152,7 +161,7 @@ export const AccessPolicyTableWrapper = memo(
 								</>
 							</TableBody>
 						</Table>
-					</div>
+					</TableScrollContainer>
 				</TablePageWrapper>
 				{accessPolicies && !isLoading && !isError && (
 					<PaginationBar

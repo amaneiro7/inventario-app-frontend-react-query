@@ -10,6 +10,7 @@ export const useGetAllLocationMonitorings = (query: LocationMonitoringFilters) =
 	const {
 		isLoading,
 		isFetching,
+		isPlaceholderData,
 		refetch,
 		isError,
 		data: locationMonitorings
@@ -27,6 +28,7 @@ export const useGetAllLocationMonitorings = (query: LocationMonitoringFilters) =
 		isLoading,
 		refetch,
 		isFetching,
+		isPlaceholderData,
 		isError,
 		locationMonitorings
 	}
