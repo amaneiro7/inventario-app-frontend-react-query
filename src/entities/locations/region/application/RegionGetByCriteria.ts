@@ -1,10 +1,10 @@
-import { RegionGetAllRepository } from '../domain/repository/RegionGetAllRepository'
+import { type RegionRepository } from '../domain/repository/RegionRepository'
 import { RegionGetAll } from './RegionGetAll'
 import { createRegionParams, type RegionFilters } from './createRegionQueryParams'
 
 export class RegionGetByCriteria {
 	private readonly getAll: RegionGetAll
-	constructor(private readonly repository: RegionGetAllRepository) {
+	constructor(private readonly repository: RegionRepository) {
 		this.getAll = new RegionGetAll(this.repository)
 	}
 

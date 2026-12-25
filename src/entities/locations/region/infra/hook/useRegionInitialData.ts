@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { RegionGetService } from '../service/regionGet.service'
+import { RegionHttpRepository } from '../service/RegionHttpRepository'
 import { RegionGetter } from '../../application/RegionGetter'
 import { mapRegionToState } from '../../lib/mapRegionToState'
 import { useFormRoutingContext } from '@/shared/lib/hooks/useFormRoutingContext'
@@ -9,7 +9,7 @@ import { type AxiosError } from 'axios'
 import { type FormMode } from '@/shared/lib/hooks/useGetFormMode'
 import { type DefaultRegion } from '../reducers/regionFormReducer'
 
-const repository = new RegionGetService()
+const repository = new RegionHttpRepository()
 const get = new RegionGetter(repository)
 
 export function useRegionInitialData(defaultState: DefaultRegion): {

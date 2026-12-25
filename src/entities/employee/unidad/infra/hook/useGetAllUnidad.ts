@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
-import { UnidadGetAllService } from '../service/unidadGetAll.service'
+import { UnidadHttpRepository } from '../service/UnidadHttpRepository'
 import { UnidadGetByCriteria } from '../../application/UnidadGetByCriteria'
 import { type UnidadFilters } from '../../application/createUnidadQueryParams'
-const repository = new UnidadGetAllService()
+const repository = new UnidadHttpRepository()
 const getAll = new UnidadGetByCriteria(repository)
 
 /**

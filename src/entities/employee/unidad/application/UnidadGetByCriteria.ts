@@ -1,6 +1,6 @@
 import { UnidadGetAll } from './UnidadGetAll'
 import { createUnidadParams } from './createUnidadQueryParams'
-import type { UnidadGetAllRepository } from '../domain/repository/UnidadGetAllRepository'
+import type { UnidadRepository } from '../domain/repository/UnidadRepository'
 import type { UnidadFilters } from './createUnidadQueryParams'
 
 /**
@@ -17,7 +17,7 @@ export class UnidadGetByCriteria {
 	 * Constructs a UnidadGetByCriteria instance.
 	 * @param repository - The repository responsible for fetching Unidad data.
 	 */
-	constructor(private readonly repository: UnidadGetAllRepository) {
+	constructor(private readonly repository: UnidadRepository) {
 		this.getAll = new UnidadGetAll(this.repository)
 	}
 

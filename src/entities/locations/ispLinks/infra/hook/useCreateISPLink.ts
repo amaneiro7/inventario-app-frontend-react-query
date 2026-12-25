@@ -1,42 +1,45 @@
-import { useCallback } from 'react'
+import { useCallback, useMemo } from 'react'
+import { useMutation } from '@tanstack/react-query'
 import { useAuthStore } from '@/features/auth/model/useAuthStore'
+import { useFormHandler } from '@/shared/lib/hooks/useFormHandler'
+import { ISPLinkCreator } from '../../application/ISPLinkCreator'
+import { type ISPLinkParams } from '../../domain/dto/ISPLink.dto'
 import {
 	type DefaultISPLink,
 	initialISPLinkState,
 	ISPLinkFormReducer
 } from '../reducers/ispLinkFormReducer'
-import { type ISPLinkParams } from '../../domain/dto/ISPLink.dto'
-import { ISPLinkSaveService } from '../service/ispLinkSave.service'
-import { ISPLinkCreator } from '../../application/ISPLinkCreator'
+import { ISPLinkHttpRepository } from '../service/ISPLinkHttpRepository'
 import { useISPLinkInitialData } from './useISPLinkInitialData'
-import { useFormHandler } from '@/shared/lib/hooks/useFormHandler'
-
-const repository = new ISPLinkSaveService()
-const ispLinkCreator = new ISPLinkCreator(repository, useAuthStore.getState().events)
-
-/**
- * `useCreateISPLink`
- * @function
- * @description Hook personalizado para gestionar la creación de ciudades.
- * @param {DefaultISPLink} [defaultState] - El estado inicial opcional para el formulario de la ciudad.
- * @returns {object} Un objeto con el estado del formulario, funciones de manejo y metadatos.
- * @property {string} key - Una clave única para el formulario (útil para `React.key`).
- * @property {DefaultISPLink} formData - Los datos actuales del formulario.
- * @property {'edit' | 'add'} mode - El modo actual del formulario (edición o adición).
- * @property {ISPLinkErrors} errors - Los errores de validación del formulario.
- * @property {() => void} discardChanges - Función para resetear el formulario a su estado inicial.
- * @property {(event: React.FormEvent) => Promise<void>} handleSubmit - Función para manejar el envío del formulario.
- * @property {(name: Action['type'], value: string) => void} handleChange - Función para manejar los cambios en los campos del formulario.
- *
- */
 
 export function useCreateISPLink(defaultState?: DefaultISPLink) {
+	const events = useAuthStore(state => state.events)
+	const repository = useMemo(() => new ISPLinkHttpRepository(), [])
+	const ispLinkCreator = useMemo(() => new ISPLinkCreator(repository), [repository])
+
 	const { initialData, mode, refreshInitialData, isError, isLoading, isNotFound, onRetry } =
 		useISPLinkInitialData(defaultState ?? initialISPLinkState.formData)
 
-	const ISPLinkSaveFn = useCallback(async (data: ISPLinkParams) => {
-		return await ispLinkCreator.create(data)
-	}, [])
+	const saveMutation = useMutation({
+		mutationFn: (data: ISPLinkParams) => ispLinkCreator.create(data),
+		onMutate: () => {
+			events.notify({ type: 'loading' })
+		},
+		onSuccess: result => {
+			events.notify({ type: 'success', message: result.message })
+		},
+		onError: error => {
+			const errorMessage = error instanceof Error ? error.message : String(error)
+			events.notify({ type: 'error', message: errorMessage })
+		}
+	})
+
+	const ISPLinkSaveFn = useCallback(
+		async (data: ISPLinkParams) => {
+			return await saveMutation.mutateAsync(data)
+		},
+		[saveMutation]
+	)
 
 	const {
 		discardChanges,
@@ -65,7 +68,7 @@ export function useCreateISPLink(defaultState?: DefaultISPLink) {
 		errors,
 		isError,
 		isLoading,
-		isSubmitting,
+		isSubmitting: isSubmitting || saveMutation.isPending,
 		isNotFound,
 		required,
 		hasChanges,

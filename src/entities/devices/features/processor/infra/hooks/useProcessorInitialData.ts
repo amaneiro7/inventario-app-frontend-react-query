@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ProcessorGetService } from '../service/processorGet.service'
+import { ProcessorHttpRepository } from '../service/ProcessorHttpRepository'
 import { ProcessorGetter } from '../../application/ProcessorGetter'
 import { useFormRoutingContext } from '@/shared/lib/hooks/useFormRoutingContext'
 import { adaptProcessorData } from '../../lib/adaptProcessorData'
@@ -10,7 +10,7 @@ import { type FormMode } from '@/shared/lib/hooks/useGetFormMode'
 import { type DefaultProcessor } from '../reducers/processorFormReducer'
 
 // Instancias de los servicios y el getter fuera del componente para evitar recreaciones innecesarias.
-const repository = new ProcessorGetService()
+const repository = new ProcessorHttpRepository()
 const get = new ProcessorGetter(repository)
 
 /**

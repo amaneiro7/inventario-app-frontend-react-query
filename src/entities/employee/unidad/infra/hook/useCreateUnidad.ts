@@ -1,32 +1,45 @@
-import { useCallback } from 'react'
+import { useCallback, useMemo } from 'react'
+import { useMutation } from '@tanstack/react-query'
 import { useAuthStore } from '@/features/auth/model/useAuthStore'
+import { useFormHandler } from '@/shared/lib/hooks/useFormHandler'
+import { UnidadCreator } from '../../application/UnidadCreator'
+import { type UnidadDto, type UnidadParams } from '../../domain/dto/Unidad.dto'
 import {
 	type DefaultUnidad,
 	initialUnidadState,
 	unidadFormReducer
 } from '../reducers/unidadFormReducer'
-import { type UnidadDto, type UnidadParams } from '../../domain/dto/Unidad.dto'
-import { UnidadSaveService } from '../service/unidadSave.service'
-import { UnidadCreator } from '../../application/UnidadCreator'
+import { UnidadHttpRepository } from '../service/UnidadHttpRepository'
 import { useUnidadInitialData } from './useUnidadInitialData'
 
-import { useFormHandler } from '@/shared/lib/hooks/useFormHandler'
-
-const repository = new UnidadSaveService()
-const unidadCreator = new UnidadCreator(repository, useAuthStore.getState().events)
-
-/**
- * A React hook for managing Unidad creation and update forms.
- * It handles form state, validation errors, and interactions with the UnidadCreator service.
- * @param defaultState - Optional initial state for the form, typically used for editing existing Unidads.
- * @returns An object containing form data, mode, errors, required fields, and various handlers.
- */
 export function useCreateUnidad(defaultState?: DefaultUnidad) {
+	const events = useAuthStore(state => state.events)
+	const repository = useMemo(() => new UnidadHttpRepository(), [])
+	const unidadCreator = useMemo(() => new UnidadCreator(repository), [repository])
+
 	const { initialData, mode, refreshInitialData, isError, isLoading, isNotFound, onRetry } =
 		useUnidadInitialData(defaultState ?? initialUnidadState.formData)
-	const directviaSaveFn = useCallback(async (data: UnidadParams) => {
-		return await unidadCreator.create(data)
-	}, [])
+
+	const saveMutation = useMutation({
+		mutationFn: (data: UnidadParams) => unidadCreator.create(data),
+		onMutate: () => {
+			events.notify({ type: 'loading' })
+		},
+		onSuccess: result => {
+			events.notify({ type: 'success', message: result.message })
+		},
+		onError: error => {
+			const errorMessage = error instanceof Error ? error.message : String(error)
+			events.notify({ type: 'error', message: errorMessage })
+		}
+	})
+
+	const unidadSaveFn = useCallback(
+		async (data: UnidadParams) => {
+			return await saveMutation.mutateAsync(data)
+		},
+		[saveMutation]
+	)
 
 	const {
 		discardChanges,
@@ -46,7 +59,7 @@ export function useCreateUnidad(defaultState?: DefaultUnidad) {
 		initialState: initialUnidadState,
 		reducer: unidadFormReducer,
 		initialData,
-		saveFn: directviaSaveFn,
+		saveFn: unidadSaveFn,
 		refreshInitialData
 	})
 
@@ -75,7 +88,7 @@ export function useCreateUnidad(defaultState?: DefaultUnidad) {
 		errors,
 		isError,
 		isLoading,
-		isSubmitting,
+		isSubmitting: isSubmitting || saveMutation.isPending,
 		isNotFound,
 		hasChanges,
 		required,

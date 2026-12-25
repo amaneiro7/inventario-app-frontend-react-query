@@ -1,4 +1,4 @@
-import { type ProcessorGetAllRepository } from '../domain/repository/ProcessorGetAllRepository'
+import { type ProcessorRepository } from '../domain/repository/ProcessorRepository'
 import { ProcessorGetAll } from './ProcessorGetAll'
 import { createProcessorParams, type ProcessorFilters } from './createProcessorQueryParams'
 
@@ -12,9 +12,9 @@ export class ProcessorGetByCriteria {
 
 	/**
 	 * Crea una instancia de `ProcessorGetByCriteria`.
-	 * @param {ProcessorGetAllRepository} repository - El repositorio para obtener todos los procesadores.
+	 * @param {ProcessorRepository} repository - El repositorio consolidado de procesadores.
 	 */
-	constructor(private readonly repository: ProcessorGetAllRepository) {
+	constructor(private readonly repository: ProcessorRepository) {
 		this.getAll = new ProcessorGetAll(this.repository)
 	}
 

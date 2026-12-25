@@ -1,10 +1,10 @@
-import { ISPLinkGetAllRepository } from '../domain/repository/ISPLinkGetAllRepository'
+import { type ISPLinkRepository } from '../domain/repository/ISPLinkRepository'
 import { ISPLinkGetAll } from './ISPLinkGetAll'
 import { createISPLinkParams, type ISPLinkFilters } from './createISPLinkQueryParams'
 
 export class ISPLinkGetByCriteria {
 	private readonly getAll: ISPLinkGetAll
-	constructor(private readonly repository: ISPLinkGetAllRepository) {
+	constructor(private readonly repository: ISPLinkRepository) {
 		this.getAll = new ISPLinkGetAll(this.repository)
 	}
 

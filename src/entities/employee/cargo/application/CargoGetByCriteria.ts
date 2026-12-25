@@ -1,5 +1,5 @@
 import { CargoGetAll } from './CargoGetAll'
-import { type CargoGetAllRepository } from '../domain/repository/CargoGetAllRepository'
+import { type CargoRepository } from '../domain/repository/CargoRepository'
 import { createCargoParams, type CargoFilters } from './createCargoQueryParams'
 
 /**
@@ -16,7 +16,7 @@ export class CargoGetByCriteria {
 	 * Constructs a CargoGetByCriteria instance.
 	 * @param repository - The repository responsible for fetching cargo data.
 	 */
-	constructor(private readonly repository: CargoGetAllRepository) {
+	constructor(private readonly repository: CargoRepository) {
 		this.getAll = new CargoGetAll(this.repository)
 	}
 

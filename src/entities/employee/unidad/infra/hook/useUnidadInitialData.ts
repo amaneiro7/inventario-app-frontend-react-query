@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { UnidadGetService } from '../service/unidadGet.service'
+import { UnidadHttpRepository } from '../service/UnidadHttpRepository'
 import { UnidadGetter } from '../../application/UnidadGetter'
 import { useFormRoutingContext } from '@/shared/lib/hooks/useFormRoutingContext'
 import { mapUnidadToState } from '../../lib/mapUnidadToState'
@@ -9,7 +9,7 @@ import { type AxiosError } from 'axios'
 import { type FormMode } from '@/shared/lib/hooks/useGetFormMode'
 import { type DefaultUnidad } from '../reducers/unidadFormReducer'
 
-const repository = new UnidadGetService()
+const repository = new UnidadHttpRepository()
 const get = new UnidadGetter(repository)
 
 /**

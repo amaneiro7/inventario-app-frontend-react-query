@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
-import { ISPLinkGetService } from '../service/ispLinkGet.service'
+import { ISPLinkHttpRepository } from '../service/ISPLinkHttpRepository'
 import { ISPLinkGetter } from '../../application/ISPLinkGetter'
 import { type Primitives } from '@/entities/shared/domain/value-objects/Primitives'
 import { type ISPLinkId } from '../../domain/value-object/ISPLinkId'
 
-const repository = new ISPLinkGetService()
+const repository = new ISPLinkHttpRepository()
 const get = new ISPLinkGetter(repository)
 
 export function useGetISPLink({ id }: { id: Primitives<ISPLinkId> }) {

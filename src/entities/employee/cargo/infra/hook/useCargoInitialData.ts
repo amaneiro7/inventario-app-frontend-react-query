@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { CargoGetService } from '../service/cargoGet.service'
+import { CargoHttpRepository } from '../service/CargoHttpRepository'
 import { CargoGetter } from '../../application/CargoGetter'
 import { useFormRoutingContext } from '@/shared/lib/hooks/useFormRoutingContext'
 import { mapCargoToState } from '../../lib/mapCargoToState'
@@ -9,7 +9,7 @@ import { type AxiosError } from 'axios'
 import { type FormMode } from '@/shared/lib/hooks/useGetFormMode'
 import { type DefaultCargo } from '../reducers/cargoFormReducer'
 
-const repository = new CargoGetService()
+const repository = new CargoHttpRepository()
 const get = new CargoGetter(repository)
 
 /**

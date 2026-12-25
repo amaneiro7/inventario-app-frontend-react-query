@@ -1,38 +1,41 @@
-import { useCallback } from 'react'
+import { useCallback, useMemo } from 'react'
+import { useMutation } from '@tanstack/react-query'
 import { useAuthStore } from '@/features/auth/model/useAuthStore'
-import { type DefaultCity, initialCityState, cityFormReducer } from '../reducers/cityFormReducer'
-import { type CityParams } from '../../domain/dto/City.dto'
-import { CitySaveService } from '../service/citySave.service'
-import { CityCreator } from '../../application/CityCreator'
-import { useCityInitialData } from './useCityInitialData'
 import { useFormHandler } from '@/shared/lib/hooks/useFormHandler'
-
-const repository = new CitySaveService()
-const cityCreator = new CityCreator(repository, useAuthStore.getState().events)
-
-/**
- * `useCreateCity`
- * @function
- * @description Hook personalizado para gestionar la creación de ciudades.
- * @param {DefaultCity} [defaultState] - El estado inicial opcional para el formulario de la ciudad.
- * @returns {object} Un objeto con el estado del formulario, funciones de manejo y metadatos.
- * @property {string} key - Una clave única para el formulario (útil para `React.key`).
- * @property {DefaultCity} formData - Los datos actuales del formulario.
- * @property {'edit' | 'add'} mode - El modo actual del formulario (edición o adición).
- * @property {CityErrors} errors - Los errores de validación del formulario.
- * @property {() => void} discardChanges - Función para resetear el formulario a su estado inicial.
- * @property {(event: React.FormEvent) => Promise<void>} handleSubmit - Función para manejar el envío del formulario.
- * @property {(name: Action['type'], value: string) => void} handleChange - Función para manejar los cambios en los campos del formulario.
- *
- */
+import { CityCreator } from '../../application/CityCreator'
+import { type CityParams } from '../../domain/dto/City.dto'
+import { cityFormReducer, type DefaultCity, initialCityState } from '../reducers/cityFormReducer'
+import { CityHttpRepository } from '../service/CityHttpRepository'
+import { useCityInitialData } from './useCityInitialData'
 
 export function useCreateCity(defaultState?: DefaultCity) {
+	const events = useAuthStore(state => state.events)
+	const repository = useMemo(() => new CityHttpRepository(), [])
+	const cityCreator = useMemo(() => new CityCreator(repository), [repository])
+
 	const { initialData, mode, refreshInitialData, isError, isLoading, isNotFound, onRetry } =
 		useCityInitialData(defaultState ?? initialCityState.formData)
 
-	const citySaveFn = useCallback(async (data: CityParams) => {
-		return await cityCreator.create(data)
-	}, [])
+	const saveMutation = useMutation({
+		mutationFn: (data: CityParams) => cityCreator.create(data),
+		onMutate: () => {
+			events.notify({ type: 'loading' })
+		},
+		onSuccess: result => {
+			events.notify({ type: 'success', message: result.message })
+		},
+		onError: error => {
+			const errorMessage = error instanceof Error ? error.message : String(error)
+			events.notify({ type: 'error', message: errorMessage })
+		}
+	})
+
+	const citySaveFn = useCallback(
+		async (data: CityParams) => {
+			return await saveMutation.mutateAsync(data)
+		},
+		[saveMutation]
+	)
 
 	const {
 		discardChanges,
@@ -61,7 +64,7 @@ export function useCreateCity(defaultState?: DefaultCity) {
 		errors,
 		isError,
 		isLoading,
-		isSubmitting,
+		isSubmitting: isSubmitting || saveMutation.isPending,
 		isNotFound,
 		required,
 		hasChanges,

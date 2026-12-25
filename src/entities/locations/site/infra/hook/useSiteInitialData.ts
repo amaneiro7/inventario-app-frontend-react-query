@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { SiteGetService } from '../service/siteGet.service'
+import { SiteHttpRepository } from '../service/SiteHttpRepository'
 import { SiteGetter } from '../../application/SiteGetter'
 import { useFormRoutingContext } from '@/shared/lib/hooks/useFormRoutingContext'
 import { mapSiteToState } from '../../lib/mapSiteToState'
@@ -9,7 +9,7 @@ import { type AxiosError } from 'axios'
 import { type FormMode } from '@/shared/lib/hooks/useGetFormMode'
 import { type DefaultSite } from '../reducers/siteFormReducer'
 
-const repository = new SiteGetService()
+const repository = new SiteHttpRepository()
 const get = new SiteGetter(repository)
 
 export function useSiteInitialData(defaultState: DefaultSite): {

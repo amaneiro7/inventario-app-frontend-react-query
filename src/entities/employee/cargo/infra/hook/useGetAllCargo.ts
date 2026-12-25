@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
-import { CargoGetAllService } from '../service/cargoGetAll.service'
+import { CargoHttpRepository } from '../service/CargoHttpRepository'
 import { CargoGetByCriteria } from '../../application/CargoGetByCriteria'
 import { type CargoFilters } from '../../application/createCargoQueryParams'
 
-const repository = new CargoGetAllService()
+const repository = new CargoHttpRepository()
 const getAll = new CargoGetByCriteria(repository)
 
 /**

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ISPLinkGetService } from '../service/ispLinkGet.service'
+import { ISPLinkHttpRepository } from '../service/ISPLinkHttpRepository'
 import { ISPLinkGetter } from '../../application/ISPLinkGetter'
 import { useFormRoutingContext } from '@/shared/lib/hooks/useFormRoutingContext'
 import { mapISPLinkToState } from '../../lib/mapISPLinkToState'
@@ -9,7 +9,7 @@ import { type AxiosError } from 'axios'
 import { type FormMode } from '@/shared/lib/hooks/useGetFormMode'
 import { type DefaultISPLink } from '../reducers/ispLinkFormReducer'
 
-const repository = new ISPLinkGetService()
+const repository = new ISPLinkHttpRepository()
 const get = new ISPLinkGetter(repository)
 
 /**

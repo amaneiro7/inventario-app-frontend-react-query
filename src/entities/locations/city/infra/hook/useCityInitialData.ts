@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { CityGetService } from '../service/cityGet.service'
+import { CityHttpRepository } from '../service/CityHttpRepository'
 import { CityGetter } from '../../application/CityGetter'
 import { useFormRoutingContext } from '@/shared/lib/hooks/useFormRoutingContext'
 import { mapCityToState } from '../../lib/mapCityToState'
@@ -9,7 +9,7 @@ import { type AxiosError } from 'axios'
 import { type FormMode } from '@/shared/lib/hooks/useGetFormMode'
 import { type DefaultCity } from '../reducers/cityFormReducer'
 
-const repository = new CityGetService()
+const repository = new CityHttpRepository()
 const get = new CityGetter(repository)
 
 /**

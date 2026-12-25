@@ -1,9 +1,9 @@
 import { ISPLinkGetByCriteria } from '../../application/ISPLinkGetByCriteria'
 import { useQuery } from '@tanstack/react-query'
-import { ISPLinkGetAllService } from '../service/ispLinkGetAll.service'
+import { ISPLinkHttpRepository } from '../service/ISPLinkHttpRepository'
 import { type ISPLinkFilters } from '../../application/createISPLinkQueryParams'
 
-const repository = new ISPLinkGetAllService()
+const repository = new ISPLinkHttpRepository()
 const getAll = new ISPLinkGetByCriteria(repository)
 
 export const useGetAllISPLink = (query: ISPLinkFilters) => {

@@ -1,22 +1,41 @@
-import { useCallback } from 'react'
+import { useCallback, useMemo } from 'react'
+import { useMutation } from '@tanstack/react-query'
 import { useAuthStore } from '@/features/auth/model/useAuthStore'
-import { type DefaultSite, initialSiteState, siteFormReducer } from '../reducers/siteFormReducer'
-import { type SiteParams } from '../../domain/dto/Site.dto'
-import { SiteSaveService } from '../service/siteSave.service'
-import { SiteCreator } from '../../application/SiteCreator'
-import { useSiteInitialData } from './useSiteInitialData'
 import { useFormHandler } from '@/shared/lib/hooks/useFormHandler'
-
-const repository = new SiteSaveService()
-const siteCreator = new SiteCreator(repository, useAuthStore.getState().events)
+import { SiteCreator } from '../../application/SiteCreator'
+import { type SiteParams } from '../../domain/dto/Site.dto'
+import { type DefaultSite, initialSiteState, siteFormReducer } from '../reducers/siteFormReducer'
+import { SiteHttpRepository } from '../service/SiteHttpRepository'
+import { useSiteInitialData } from './useSiteInitialData'
 
 export function useCreateSite(defaultState?: DefaultSite) {
+	const events = useAuthStore(state => state.events)
+	const repository = useMemo(() => new SiteHttpRepository(), [])
+	const siteCreator = useMemo(() => new SiteCreator(repository), [repository])
+
 	const { initialData, mode, refreshInitialData, isError, isLoading, isNotFound, onRetry } =
 		useSiteInitialData(defaultState ?? initialSiteState.formData)
 
-	const citySaveFn = useCallback(async (data: SiteParams) => {
-		return await siteCreator.create(data)
-	}, [])
+	const saveMutation = useMutation({
+		mutationFn: (data: SiteParams) => siteCreator.create(data),
+		onMutate: () => {
+			events.notify({ type: 'loading' })
+		},
+		onSuccess: result => {
+			events.notify({ type: 'success', message: result.message })
+		},
+		onError: error => {
+			const errorMessage = error instanceof Error ? error.message : String(error)
+			events.notify({ type: 'error', message: errorMessage })
+		}
+	})
+
+	const siteSaveFn = useCallback(
+		async (data: SiteParams) => {
+			return await saveMutation.mutateAsync(data)
+		},
+		[saveMutation]
+	)
 
 	const {
 		discardChanges,
@@ -35,7 +54,7 @@ export function useCreateSite(defaultState?: DefaultSite) {
 		initialState: initialSiteState,
 		reducer: siteFormReducer,
 		initialData,
-		saveFn: citySaveFn,
+		saveFn: siteSaveFn,
 		refreshInitialData
 	})
 
@@ -48,7 +67,7 @@ export function useCreateSite(defaultState?: DefaultSite) {
 		required,
 		isError,
 		isLoading,
-		isSubmitting,
+		isSubmitting: isSubmitting || saveMutation.isPending,
 		isNotFound,
 		hasChanges,
 		submitError,

@@ -1,11 +1,11 @@
 import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { SiteGetAllService } from '../service/siteGetAll.service'
+import { SiteHttpRepository } from '../service/SiteHttpRepository'
 import { SiteGetByCriteria } from '../../application/SiteGetByCriteria'
 import { type SiteFilters } from '../../application/createSiteQueryParams'
 
 export const useGetAllSites = (query: SiteFilters) => {
-	const repository = useMemo(() => new SiteGetAllService(), [])
+	const repository = useMemo(() => new SiteHttpRepository(), [])
 	const getAll = useMemo(() => new SiteGetByCriteria(repository), [repository])
 
 	const { isLoading, isFetching, refetch, isError, data } = useQuery({
