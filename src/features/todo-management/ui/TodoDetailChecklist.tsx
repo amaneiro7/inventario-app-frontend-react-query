@@ -113,6 +113,7 @@ export function TodoDetailChecklist({ todoId, items, canUpdate }: TodoDetailChec
 						color="blanco"
 						size="content"
 						buttonSize="medium"
+						className='mb-4.5'
 						disabled={!newChecklistLabel.trim() || addChecklistMutation.isPending}
 						text="Agregar"
 					/>

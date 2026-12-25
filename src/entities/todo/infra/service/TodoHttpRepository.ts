@@ -1,20 +1,20 @@
 import { Criteria } from '@/entities/shared/domain/criteria/Criteria'
-import { type FiltersPrimitives } from '@/entities/shared/domain/criteria/Filter'
 import { Operator } from '@/entities/shared/domain/criteria/FilterOperators'
-import { type Response } from '@/entities/shared/domain/methods/Response'
 import { normalizeListResponse } from '@/entities/software/domain/software.types'
 import { fetching } from '@/shared/api/api'
 import { TODOS_URL } from '../../domain/entity/baseUrl'
-import { type TodoRepository } from '../../domain/repository/TodoRepository'
-import {
-	type BulkTodoJsonPayload,
-	type CreateTodoPayload,
-	type TodoBatchDto,
-	type TodoChecklistItemDto,
-	type TodoCommentDto,
-	type TodoDto,
-	type TodoQueryParams,
-	type UpdateTodoPayload
+import type { FiltersPrimitives } from '@/entities/shared/domain/criteria/Filter'
+import type { Response } from '@/entities/shared/domain/methods/Response'
+import type { TodoRepository } from '../../domain/repository/TodoRepository'
+import type {
+	BulkTodoJsonPayload,
+	CreateTodoPayload,
+	TodoBatchDto,
+	TodoChecklistItemDto,
+	TodoCommentDto,
+	TodoDto,
+	TodoQueryParams,
+	UpdateTodoPayload
 } from '../../domain/todo.types'
 
 export class TodoHttpRepository implements TodoRepository {
@@ -206,9 +206,7 @@ export class TodoHttpRepository implements TodoRepository {
 		})
 	}
 
-	async createBulkExcel(
-		formData: FormData
-	): Promise<{ message: string; data?: TodoBatchDto }> {
+	async createBulkExcel(formData: FormData): Promise<{ message: string; data?: TodoBatchDto }> {
 		return await fetching({
 			method: 'POST',
 			url: `${TODOS_URL}/bulk`,
