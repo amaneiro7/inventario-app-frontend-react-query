@@ -160,6 +160,7 @@ export function resolveHistoryEntitySummary(history: HistoryDto): HistoryEntityS
 		history.id
 
 	let editUrl: string | undefined
+	let detailUrl: string | undefined
 	if (targetExists && targetId) {
 		if (entityType === 'SHIPMENT')
 			editUrl = `/form/shipment/edit/${encodeURIComponent(targetId)}`
@@ -169,6 +170,8 @@ export function resolveHistoryEntitySummary(history: HistoryDto): HistoryEntityS
 			editUrl = `/form/permission-groups/edit/${encodeURIComponent(targetId)}`
 		else if (entityType === 'OPERATING_SYSTEM')
 			editUrl = `/form/operating-system/edit/${encodeURIComponent(targetId)}`
+		else if (entityType === 'TODO') detailUrl = '/todos'
+		else if (entityType === 'SOFTWARE_PROFILE') detailUrl = '/software?tab=profiles'
 	}
 
 	return {
@@ -178,6 +181,7 @@ export function resolveHistoryEntitySummary(history: HistoryDto): HistoryEntityS
 		subLabel,
 		categoryOrSubLabel: typeLabel,
 		targetExists,
-		editUrl
+		editUrl,
+		detailUrl
 	}
 }

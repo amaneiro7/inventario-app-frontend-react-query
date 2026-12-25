@@ -118,4 +118,36 @@ describe('historyEntityHelpers', () => {
 		expect(summary.targetLabel).toBe('Windows 11 Pro 24H2')
 		expect(summary.editUrl).toBe('/form/operating-system/edit/38')
 	})
+
+	it('resuelve eventos de TODO y SOFTWARE_PROFILE con enlaces contextuales', () => {
+		const todoSummary = resolveHistoryEntitySummary(
+			makeHistory({
+				entityType: 'TODO',
+				entityId: 'todo-9',
+				targetEntity: {
+					id: 'todo-9',
+					entityType: 'TODO',
+					label: 'Actualizar antivirus en cajas',
+					exists: true
+				}
+			})
+		)
+		expect(todoSummary.typeLabel).toBe('Tarea (To-Do)')
+		expect(todoSummary.detailUrl).toBe('/todos')
+
+		const profileSummary = resolveHistoryEntitySummary(
+			makeHistory({
+				entityType: 'SOFTWARE_PROFILE',
+				entityId: 'prof-2',
+				targetEntity: {
+					id: 'prof-2',
+					entityType: 'SOFTWARE_PROFILE',
+					label: 'Perfil Estándar Cajero',
+					exists: true
+				}
+			})
+		)
+		expect(profileSummary.typeLabel).toBe('Perfil de Software')
+		expect(profileSummary.detailUrl).toBe('/software?tab=profiles')
+	})
 })
