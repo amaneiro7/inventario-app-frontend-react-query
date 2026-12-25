@@ -15,6 +15,8 @@
 		"test:unit": "vitest run --project unit",
 		"test:dom": "vitest run --project dom",
 		"test:watch": "vitest",
+		"test:e2e": "playwright test",
+		"test:e2e:ui": "playwright test --ui",
 		"release": "release-it",
 		"release:qa": "release-it --preRelease=rc",
 		"release:dry": "release-it --dry-run"
@@ -56,6 +58,7 @@
 	"devDependencies": {
 		"@babel/core": "8.1.9",
 		"@eslint/js": "10.0.1",
+		"@playwright/test": "^1.66.1",
 		"@release-it/conventional-changelog": "12.0.2",
 		"@rolldown/plugin-babel": "0.3.2",
 		"@tailwindcss/postcss": "4.3.5",
