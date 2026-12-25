@@ -1,15 +1,36 @@
+import { useCallback, useMemo } from 'react'
+import { useMutation } from '@tanstack/react-query'
 import { useAuthStore } from '@/features/auth/model/useAuthStore'
-import { PermissionRemover } from '../../application/PermissionRemover'
-import { PermissionDeleteService } from '../service/permissionDelete.service'
 import { queryClient } from '@/shared/lib/queryClient'
+import { PermissionRemover } from '../../application/PermissionRemover'
+import { PermissionHttpRepository } from '../service/PermissionHttpRepository'
 
-const repository = new PermissionDeleteService()
-const permissionRemover = new PermissionRemover(repository, useAuthStore.getState().events)
 export const useDeletePermission = () => {
-	const handleRemove = async (id: string) => {
-		await permissionRemover.execute({ id })
-		queryClient.invalidateQueries({ queryKey: ['permissions'] })
-	}
+	const events = useAuthStore(state => state.events)
+	const repository = useMemo(() => new PermissionHttpRepository(), [])
+	const permissionRemover = useMemo(() => new PermissionRemover(repository), [repository])
 
-	return { handleRemove }
+	const deleteMutation = useMutation({
+		mutationFn: (id: string) => permissionRemover.execute({ id }),
+		onMutate: () => {
+			events.notify({ type: 'loading' })
+		},
+		onSuccess: () => {
+			void queryClient.invalidateQueries({ queryKey: ['permissions'] })
+			events.notify({ type: 'success', message: 'Eliminación exitosa.' })
+		},
+		onError: error => {
+			const errorMessage = error instanceof Error ? error.message : String(error)
+			events.notify({ type: 'error', message: errorMessage })
+		}
+	})
+
+	const handleRemove = useCallback(
+		async (id: string) => {
+			await deleteMutation.mutateAsync(id)
+		},
+		[deleteMutation]
+	)
+
+	return { handleRemove, isPending: deleteMutation.isPending }
 }

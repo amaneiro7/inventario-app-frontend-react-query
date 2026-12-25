@@ -1,11 +1,11 @@
 import { type Source } from '@/types/type'
-import { type ModelDownloadRepository } from '../domain/repository/ModelDownloadRepository'
+import { type ModelRepository } from '../domain/repository/ModelRepository'
 import { type EventManager } from '@/entities/shared/domain/Observer/EventManager'
 import { createModelParams, type ModelFilters } from './CreateModelsQueryParams'
 
 export class ModelDownload {
 	constructor(
-		private readonly repository: ModelDownloadRepository,
+		private readonly repository: ModelRepository,
 		private readonly events: EventManager
 	) {}
 

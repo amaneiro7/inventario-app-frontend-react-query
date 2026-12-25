@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
-import { AppSettingsGetAllService } from '../service/appSettingsGetAll.service'
+import { AppSettingsHttpRepository } from '../service/AppSettingsHttpRepository'
 import { AppSettingsGetAll } from '../../application/AppSettingsGetAll'
 
-const repository = new AppSettingsGetAllService()
+const repository = new AppSettingsHttpRepository()
 const getAll = new AppSettingsGetAll(repository)
 
 /**

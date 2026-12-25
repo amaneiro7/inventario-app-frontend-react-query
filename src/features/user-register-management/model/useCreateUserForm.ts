@@ -1,29 +1,40 @@
-import { useCallback, useMemo, useReducer, useRef, useState } from 'react'
+import { useCallback, useMemo, useReducer, useRef } from 'react'
+import { useMutation } from '@tanstack/react-query'
+import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '@/features/auth/model/useAuthStore'
 import { queryClient } from '@/shared/lib/queryClient'
-import { UserSaveService } from '../../../entities/user/infra/service/userSave.service'
+import { type ModalRef } from '@/shared/ui/Modal/Modal'
 import { UserCreator } from '../../../entities/user/application/UserCreator'
-import { useNavigate } from 'react-router-dom'
+import { type UserParams } from '../../../entities/user/domain/dto/LoginUser.dto'
 import {
 	type Action,
 	initialUserState,
 	userFormReducer
 } from '../../../entities/user/infra/reducers/usersFormReducer'
-import { type ModalRef } from '@/shared/ui/Modal/Modal'
+import { UserHttpRepository } from '../../../entities/user/infra/service/UserHttpRepository'
 
 export function useCreateUserForm() {
 	const events = useAuthStore(state => state.events)
 	const createDialogRef = useRef<ModalRef>(null)
 	const navigate = useNavigate()
-	const [isSaving, setIsSaving] = useState(false)
 	const formId = 'create-user-form'
 
-	const create = useMemo(
-		() => async (formData: never) => {
-			return await new UserCreator(new UserSaveService(), events).create(formData)
+	const repository = useMemo(() => new UserHttpRepository(), [])
+	const userCreator = useMemo(() => new UserCreator(repository), [repository])
+
+	const saveMutation = useMutation({
+		mutationFn: (data: UserParams) => userCreator.create(data),
+		onMutate: () => {
+			events.notify({ type: 'loading' })
 		},
-		[events]
-	)
+		onSuccess: result => {
+			events.notify({ type: 'success', message: result.message })
+		},
+		onError: error => {
+			const errorMessage = error instanceof Error ? error.message : String(error)
+			events.notify({ type: 'error', message: errorMessage })
+		}
+	})
 
 	const [{ formData }, dispatch] = useReducer(userFormReducer, initialUserState)
 
@@ -50,27 +61,29 @@ export function useCreateUserForm() {
 		async (event: React.FormEvent) => {
 			event.preventDefault()
 			event.stopPropagation()
-			setIsSaving(true)
 
-			await create(formData as never)
-				.then(newUser => {
-					queryClient.invalidateQueries({ queryKey: ['users'] })
-					resetForm()
-					if (newUser.data?.id) {
-						navigate(`/user-management/profile/${newUser.data?.id}`)
-					}
+			try {
+				const newUser = await saveMutation.mutateAsync({
+					employeeId: formData.employeeId ?? '',
+					roleId: formData.roleId
 				})
-				.finally(() => {
-					setIsSaving(false)
-					closeCreateConfirmation()
-				})
+				void queryClient.invalidateQueries({ queryKey: ['users'] })
+				resetForm()
+				if (newUser.data?.id) {
+					navigate(`/user-management/profile/${newUser.data.id}`)
+				}
+			} catch {
+				// El error ya es notificado por onError de la mutación.
+			} finally {
+				closeCreateConfirmation()
+			}
 		},
-		[formData, create, resetForm, navigate, closeCreateConfirmation]
+		[formData, saveMutation, resetForm, navigate, closeCreateConfirmation]
 	)
 
 	return {
 		formData,
-		isSaving,
+		isSaving: saveMutation.isPending,
 		createDialogRef,
 		formId,
 		openCreateConfirmation,

@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useFormRoutingContext } from '@/shared/lib/hooks/useFormRoutingContext'
 import { NotFoundError } from '@/entities/shared/domain/errors/NotFoundError'
-import { MigrationRuleGetService } from '../service/migrationRuleGet.service'
+import { MigrationRuleHttpRepository } from '../service/MigrationRuleHttpRepository'
 import { MigrationRuleGetter } from '../../application/MigrationRuleGetter'
 import { mapMigrationRuleToState } from '../lib/mapMigrationRuleToState'
 import type { AxiosError } from 'axios'
@@ -10,7 +10,7 @@ import type { FormMode } from '@/shared/lib/hooks/useGetFormMode'
 import type { DefaultMigrationRule } from '../reducers/migrationRuleFormReducer'
 
 // Instancias de los servicios y el getter fuera del componente para evitar recreaciones innecesarias.
-const repository = new MigrationRuleGetService()
+const repository = new MigrationRuleHttpRepository()
 const get = new MigrationRuleGetter(repository)
 
 /**

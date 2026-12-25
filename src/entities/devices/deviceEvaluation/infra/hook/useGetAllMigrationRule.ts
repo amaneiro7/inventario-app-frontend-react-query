@@ -1,9 +1,9 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { MigrationRuleGetByCriteria } from '../../application/MigrationRuleGetByCriteria'
-import { MigrationRuleGetAllService } from '../service/migrationRuleGetAll.service'
+import { MigrationRuleHttpRepository } from '../service/MigrationRuleHttpRepository'
 import type { MigrationRuleFilters } from '../../application/createMigrationRuleQueryParams'
 
-const getAll = new MigrationRuleGetByCriteria(new MigrationRuleGetAllService())
+const getAll = new MigrationRuleGetByCriteria(new MigrationRuleHttpRepository())
 
 export const useGetAllMigrationRules = (query: MigrationRuleFilters) => {
 	const { isLoading, refetch, isError, data, ...results } = useQuery({

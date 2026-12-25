@@ -1,30 +1,41 @@
 import { useCallback, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { useMutation } from '@tanstack/react-query'
 import { useAuthStore } from '@/features/auth/model/useAuthStore'
 import { queryClient } from '@/shared/lib/queryClient'
-import { useUserInitialState } from '../../../entities/user/infra/hooks/useUsersInitialState'
+import { type ModalRef } from '@/shared/ui/Modal/Modal'
 import { UserCreator } from '../../../entities/user/application/UserCreator'
-import { UserSaveService } from '../../../entities/user/infra/service/userSave.service'
+import { type UserParams } from '../../../entities/user/domain/dto/LoginUser.dto'
+import { useUserInitialState } from '../../../entities/user/infra/hooks/useUsersInitialState'
 import {
 	type Action,
 	type DefaultUsers,
 	initialUserState,
 	userFormReducer
 } from '../../../entities/user/infra/reducers/usersFormReducer'
-import { type ModalRef } from '@/shared/ui/Modal/Modal'
+import { UserHttpRepository } from '../../../entities/user/infra/service/UserHttpRepository'
 
 export function useUserProfile(defaultState?: DefaultUsers) {
 	const events = useAuthStore(state => state.events)
 	const saveDialogRef = useRef<ModalRef>(null)
-	const [isSaving, setIsSaving] = useState(false)
 	const [isEditing, setIsEditing] = useState(false)
 	const formId = 'user-profile-form'
 
-	const create = useMemo(
-		() => async (formData: never) => {
-			return await new UserCreator(new UserSaveService(), events).create(formData)
+	const repository = useMemo(() => new UserHttpRepository(), [])
+	const userCreator = useMemo(() => new UserCreator(repository), [repository])
+
+	const saveMutation = useMutation({
+		mutationFn: (data: UserParams) => userCreator.create(data),
+		onMutate: () => {
+			events.notify({ type: 'loading' })
 		},
-		[events]
-	)
+		onSuccess: result => {
+			events.notify({ type: 'success', message: result.message })
+		},
+		onError: error => {
+			const errorMessage = error instanceof Error ? error.message : String(error)
+			events.notify({ type: 'error', message: errorMessage })
+		}
+	})
 
 	const { initialState, mode, resetState, isError, isLoading, isNotFound, onRetry } =
 		useUserInitialState(defaultState ?? initialUserState.formData)
@@ -77,18 +88,21 @@ export function useUserProfile(defaultState?: DefaultUsers) {
 			event.stopPropagation()
 			if (!hasChanges || !formData.id) return
 
-			setIsSaving(true)
-			await create(formData as never)
-				.then(() => {
-					queryClient.invalidateQueries({ queryKey: ['users', formData.id] })
-					setIsEditing(false)
+			try {
+				await saveMutation.mutateAsync({
+					id: formData.id,
+					employeeId: formData.employeeId ?? '',
+					roleId: formData.roleId
 				})
-				.finally(() => {
-					setIsSaving(false)
-					closeSaveConfirmation()
-				})
+				void queryClient.invalidateQueries({ queryKey: ['users', formData.id] })
+				setIsEditing(false)
+			} catch {
+				// El error ya es notificado por onError de la mutación.
+			} finally {
+				closeSaveConfirmation()
+			}
 		},
-		[formData, hasChanges, create, closeSaveConfirmation]
+		[formData, hasChanges, saveMutation, closeSaveConfirmation]
 	)
 
 	return {
@@ -97,7 +111,7 @@ export function useUserProfile(defaultState?: DefaultUsers) {
 		isError,
 		isLoading,
 		isNotFound,
-		isSaving,
+		isSaving: saveMutation.isPending,
 		isEditing,
 		hasChanges,
 		saveDialogRef,

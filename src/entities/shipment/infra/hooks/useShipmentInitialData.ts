@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ShipmentGetter } from '@/entities/shipment/application/ShipmentGetter'
-import { ShipmentGetService } from '@/entities/shipment/infra/service/shipmentGet.service'
+import { ShipmentHttpRepository } from '@/entities/shipment/infra/service/ShipmentHttpRepository'
 import { mapShipmentToState } from '../../lib/mapShipmentToState'
 import { useFormRoutingContext } from '@/shared/lib/hooks/useFormRoutingContext'
 import { NotFoundError } from '@/entities/shared/domain/errors/NotFoundError'
@@ -11,7 +11,7 @@ import { type DefaultShipment } from '@/entities/shipment/infra/reducers/shipmen
 import { type ShipmentDto } from '../../domain/dto/Shipment.dto'
 
 // Instancias de los servicios y el getter fuera del componente para evitar recreaciones innecesarias.
-const repository = new ShipmentGetService()
+const repository = new ShipmentHttpRepository()
 const get = new ShipmentGetter(repository)
 
 /**

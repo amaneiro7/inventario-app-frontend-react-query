@@ -1,5 +1,5 @@
 import { type AppSettingsDto } from '../domain/dto/AppSettings.dto'
-import { type AppSettingsGetAllowedDomainsRepository } from '../domain/repository/AppSettingsGetAllowedDomainsRepository'
+import { type AppSettingsRepository } from '../domain/repository/AppSettingsRepository'
 
 /**
  * Service class for retrieving a single Directiva entity by its ID.
@@ -7,9 +7,9 @@ import { type AppSettingsGetAllowedDomainsRepository } from '../domain/repositor
  * of type DirectivaDto using a DirectivaId primitive as the identifier.
  */
 export class AppSettingsGetAllowedDomains {
-	constructor(private readonly repository: AppSettingsGetAllowedDomainsRepository) {}
+	constructor(private readonly repository: AppSettingsRepository) {}
 
 	async execute(): Promise<AppSettingsDto> {
-		return await this.repository.getByKey()
+		return await this.repository.getAllowedDomains()
 	}
 }

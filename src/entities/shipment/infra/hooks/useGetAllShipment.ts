@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { ShipmentGetAllService } from '../service/shipmentGetAll.service'
+import { ShipmentHttpRepository } from '../service/ShipmentHttpRepository'
 import { ShipmentGetByCriteria } from '../../application/ShipmentGetByCriteria'
 import { type ShipmentFilters } from '../../application/createShipmentQueryParams'
 
@@ -17,7 +17,7 @@ import { type ShipmentFilters } from '../../application/createShipmentQueryParam
  * @property {import('@/entities/shared/domain/methods/Response').Response<import('../domain/dto/Shipment.dto').ShipmentDto> | undefined} data - Los datos de las marcas obtenidos de la consulta.
  */
 export const useGetAllShipments = (query: ShipmentFilters) => {
-	const repository = useMemo(() => new ShipmentGetAllService(), [])
+	const repository = useMemo(() => new ShipmentHttpRepository(), [])
 	const getAll = useMemo(() => new ShipmentGetByCriteria(repository), [repository])
 	const { isLoading, refetch, isError, data } = useQuery({
 		queryKey: ['shipments', query],

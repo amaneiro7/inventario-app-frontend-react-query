@@ -1,12 +1,11 @@
 import { type Primitives } from '@/entities/shared/domain/value-objects/Primitives'
-import { type PermissionId } from '../domain/value-object/PermissionId'
-import { DeleteBaseService } from '@/entities/shared/domain/methods/remover.abstract'
+import { type PermissionRepository } from '../domain/repository/PermissionRepository'
+import { PermissionId } from '../domain/value-object/PermissionId'
 
-/**
- * `PermissionRemover`
- * @class
- * @extends {DeleteBaseService<Primitives<PermissionId>, void>}
- * @description Servicio de aplicación para eliminar una entidad `Permission` por su ID.
- * Extiende de `DeleteBaseService` para reutilizar la lógica común de eliminación por ID.
- */
-export class PermissionRemover extends DeleteBaseService<Primitives<PermissionId>, void> {}
+export class PermissionRemover {
+	constructor(private readonly repository: PermissionRepository) {}
+
+	async execute({ id }: { id: Primitives<PermissionId> }): Promise<void> {
+		return await this.repository.deleteById({ id: new PermissionId(id).value })
+	}
+}

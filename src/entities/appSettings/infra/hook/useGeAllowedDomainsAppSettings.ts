@@ -1,9 +1,9 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { AppSettingsGetAllowedDomainsService } from '../service/appSettingsGetAllowedDomains.service'
+import { AppSettingsHttpRepository } from '../service/AppSettingsHttpRepository'
 import { AppSettingsGetAllowedDomains } from '../../application/AppSettingsGetAllowedDomains'
 import { cleanStringToArray } from '@/shared/lib/utils/cleanStringToArray'
 
-const repository = new AppSettingsGetAllowedDomainsService()
+const repository = new AppSettingsHttpRepository()
 const getAllowedDomains = new AppSettingsGetAllowedDomains(repository)
 
 /**

@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { PermissionGetter } from '../../application/PermissionGetter'
-import { PermissionGetService } from '../service/permissionGet.service'
+import { PermissionHttpRepository } from '../service/PermissionHttpRepository'
 import { useFormRoutingContext } from '@/shared/lib/hooks/useFormRoutingContext'
 import { mapPermissionToState } from '../../lib/mapPermissionToState'
 import { NotFoundError } from '@/entities/shared/domain/errors/NotFoundError'
@@ -10,7 +10,7 @@ import { type FormMode } from '@/shared/lib/hooks/useGetFormMode'
 import { type DefaultPermission } from '../reducers/permissionFormReducer'
 
 // Instancias de los servicios y el getter fuera del componente para evitar recreaciones innecesarias.
-const repository = new PermissionGetService()
+const repository = new PermissionHttpRepository()
 const get = new PermissionGetter(repository)
 
 /**

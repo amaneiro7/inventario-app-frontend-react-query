@@ -1,26 +1,45 @@
-import { useCallback } from 'react'
+import { useCallback, useMemo } from 'react'
+import { useMutation } from '@tanstack/react-query'
 import { useAuthStore } from '@/features/auth/model/useAuthStore'
+import { useFormHandler } from '@/shared/lib/hooks/useFormHandler'
+import { type Params, ModelCreator } from '../../application/ModelCreator'
+import { type ModelParams } from '../../domain/dto/Model.dto'
 import {
 	type DefaultModel,
 	initialModelState,
 	modelFormReducer
 } from '../reducers/modelFormReducer'
-import { ModelSaveService } from '../service/modelSave.service'
+import { ModelHttpRepository } from '../service/ModelHttpRepository'
 import { useModelInitialData } from './useModelsInitialData'
-import { useFormHandler } from '@/shared/lib/hooks/useFormHandler'
-import { type Params, ModelCreator } from '../../application/ModelCreator'
-import { type ModelParams } from '../../domain/dto/Model.dto'
-
-const repository = new ModelSaveService()
-const modelCreator = new ModelCreator(repository, useAuthStore.getState().events)
 
 export function useCreateModel(defaultState?: DefaultModel) {
+	const events = useAuthStore(state => state.events)
+	const repository = useMemo(() => new ModelHttpRepository(), [])
+	const modelCreator = useMemo(() => new ModelCreator(repository), [repository])
+
 	const { initialData, mode, refreshInitialData, isError, isLoading, isNotFound, onRetry } =
 		useModelInitialData(defaultState ?? initialModelState.formData)
 
-	const modelSaveFn = useCallback(async (data: ModelParams) => {
-		return await modelCreator.create(data as Params)
-	}, [])
+	const saveMutation = useMutation({
+		mutationFn: (data: ModelParams) => modelCreator.create(data as Params),
+		onMutate: () => {
+			events.notify({ type: 'loading' })
+		},
+		onSuccess: result => {
+			events.notify({ type: 'success', message: result.message })
+		},
+		onError: error => {
+			const errorMessage = error instanceof Error ? error.message : String(error)
+			events.notify({ type: 'error', message: errorMessage })
+		}
+	})
+
+	const modelSaveFn = useCallback(
+		async (data: ModelParams) => {
+			return await saveMutation.mutateAsync(data)
+		},
+		[saveMutation]
+	)
 
 	const {
 		discardChanges,
@@ -52,7 +71,7 @@ export function useCreateModel(defaultState?: DefaultModel) {
 		required,
 		isError,
 		isLoading,
-		isSubmitting,
+		isSubmitting: isSubmitting || saveMutation.isPending,
 		isNotFound,
 		hasChanges,
 		submitError,

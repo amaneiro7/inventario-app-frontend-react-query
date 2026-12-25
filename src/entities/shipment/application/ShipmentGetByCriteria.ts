@@ -1,6 +1,6 @@
 import { ShipmentGetAll } from './ShipmentGetAll'
 import { type ShipmentFilters, createShipmentParams } from './createShipmentQueryParams'
-import { type ShipmentGetAllRepository } from '../domain/repository/ShipmentGetAllRepository'
+import { type ShipmentRepository } from '../domain/repository/ShipmentRepository'
 import { OrderTypes } from '@/entities/shared/domain/criteria/OrderType'
 
 /**
@@ -33,9 +33,9 @@ export class ShipmentGetByCriteria {
 
 	/**
 	 * Crea una instancia de `ShipmentGetByCriteria`.
-	 * @param {ShipmentGetAllRepository} repository - El repositorio para obtener todas las marcas.
+	 * @param {ShipmentRepository} repository - El repositorio para obtener todos los envíos.
 	 */
-	constructor(private readonly repository: ShipmentGetAllRepository) {
+	constructor(private readonly repository: ShipmentRepository) {
 		this.getAll = new ShipmentGetAll(this.repository)
 	}
 

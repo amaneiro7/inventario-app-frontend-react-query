@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ShipmentGetService } from '../service/shipmentGet.service'
+import { ShipmentHttpRepository } from '../service/ShipmentHttpRepository'
 import { ShipmentGetter } from '../../application/ShipmentGetter'
 import { type Primitives } from '@/entities/shared/domain/value-objects/Primitives'
 import { type ShipmentId } from '../../domain/value-object/ShipmentId'
@@ -18,7 +18,7 @@ import { type ShipmentId } from '../../domain/value-object/ShipmentId'
  * @property {boolean} isError - Indica si la consulta ha resultado en un error.
  */
 export function useGetShipment({ id }: { id: Primitives<ShipmentId> }) {
-	const repository = useMemo(() => new ShipmentGetService(), [])
+	const repository = useMemo(() => new ShipmentHttpRepository(), [])
 	const get = useMemo(() => new ShipmentGetter(repository), [repository])
 	const { data, isLoading, isError } = useQuery({
 		queryKey: ['shipment', id],

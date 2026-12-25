@@ -1,18 +1,19 @@
 import { useCallback, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { useMutation } from '@tanstack/react-query'
 import { useAuthStore } from '@/features/auth/model/useAuthStore'
 import { queryClient } from '@/shared/lib/queryClient'
-import { useGetAllAppSettings } from './useGetAllAppSettings'
-import { initialAppSettingsState, appSettingsFormReducer } from '../reducers/AppSettingsFormReducer'
-import { AppSettingsSaveService } from '../service/appSettingsSave.service'
-import { AppSettingsUpdater } from '../../application/AppSettingsUpdater'
-import { type SettingsTypeEnum } from '../../domain/value-object/AppSettingsType'
 import { type ModalRef } from '@/shared/ui/Modal/Modal'
+import { AppSettingsUpdater } from '../../application/AppSettingsUpdater'
+import { type AppSettingsDto } from '../../domain/dto/AppSettings.dto'
+import { type SettingsTypeEnum } from '../../domain/value-object/AppSettingsType'
+import { appSettingsFormReducer, initialAppSettingsState } from '../reducers/AppSettingsFormReducer'
+import { AppSettingsHttpRepository } from '../service/AppSettingsHttpRepository'
+import { useGetAllAppSettings } from './useGetAllAppSettings'
 
 const formId = 'app-settings-form'
 
 export function useUpdateAppSettings() {
 	const events = useAuthStore(state => state.events)
-	const [isSubmitting, setIsSubmitting] = useState(false)
 	const [submitError, setSubmitError] = useState<string | null>(null)
 	const saveDialogRef = useRef<ModalRef>(null)
 
@@ -23,9 +24,24 @@ export function useUpdateAppSettings() {
 		saveDialogRef.current?.handleClose()
 	}, [])
 
-	const updateSettings = useMemo(() => {
-		return new AppSettingsUpdater(new AppSettingsSaveService(), events)
-	}, [events])
+	const repository = useMemo(() => new AppSettingsHttpRepository(), [])
+	const updateSettings = useMemo(() => new AppSettingsUpdater(repository), [repository])
+
+	const updateMutation = useMutation({
+		mutationFn: (changedSettings: AppSettingsDto[]) =>
+			updateSettings.updateMultiple(changedSettings),
+		onMutate: () => {
+			events.notify({ type: 'loading' })
+		},
+		onSuccess: result => {
+			void queryClient.invalidateQueries({ queryKey: ['appSettings'] })
+			events.notify({ type: 'success', message: result.message })
+		},
+		onError: error => {
+			const errorMessage = error instanceof Error ? error.message : String(error)
+			events.notify({ type: 'error', message: errorMessage })
+		}
+	})
 
 	const { data: initialSettings, isLoading } = useGetAllAppSettings()
 	const [{ errors, settings }, dispatch] = useReducer(
@@ -70,12 +86,10 @@ export function useUpdateAppSettings() {
 		async (event: React.FormEvent) => {
 			event.preventDefault()
 			event.stopPropagation()
-			setIsSubmitting(true)
 			setSubmitError(null)
 
 			const hasErrors = Object.values(errors).some(error => error !== '')
 			if (hasErrors) {
-				setIsSubmitting(false)
 				setSubmitError(
 					'El formulario contiene errores. Por favor, revísalos antes de guardar.'
 				)
@@ -94,23 +108,20 @@ export function useUpdateAppSettings() {
 			})
 
 			if (changedSettings.length === 0) {
-				setIsSubmitting(false)
 				return
 			}
 
 			try {
-				await updateSettings.updateMultiple(changedSettings)
-				queryClient.invalidateQueries({ queryKey: ['appSettings'] })
+				await updateMutation.mutateAsync(changedSettings)
 			} catch (error) {
 				const message =
 					error instanceof Error ? error.message : 'Ha ocurrido un error inesperado.'
 				setSubmitError(message)
 			} finally {
-				setIsSubmitting(false)
 				handleClose()
 			}
 		},
-		[settings, errors, updateSettings, initialSettings, handleClose]
+		[settings, errors, updateMutation, initialSettings, handleClose]
 	)
 
 	const getGroupSettings = (group: string) => settings.filter(s => s.group === group)
@@ -119,7 +130,7 @@ export function useUpdateAppSettings() {
 		settings,
 		errors,
 		isLoading,
-		isSubmitting,
+		isSubmitting: updateMutation.isPending,
 		hasChanges,
 		formId,
 		saveDialogRef,

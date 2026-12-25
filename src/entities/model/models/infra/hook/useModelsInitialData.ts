@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ModelGetter } from '../../application/ModelGetter'
-import { ModelGetService } from '../service/modelGet.service'
+import { ModelHttpRepository } from '../service/ModelHttpRepository'
 import { useFormRoutingContext } from '@/shared/lib/hooks/useFormRoutingContext'
 import { mapModelsToState } from '../../lib/mapModelsToState'
 import { NotFoundError } from '@/entities/shared/domain/errors/NotFoundError'
@@ -10,7 +10,7 @@ import { type DefaultModel } from '../reducers/modelFormReducer'
 import { type FormMode } from '@/shared/lib/hooks/useGetFormMode'
 
 // Instancias de los servicios y el getter fuera del componente para evitar recreaciones innecesarias.
-const repository = new ModelGetService()
+const repository = new ModelHttpRepository()
 const get = new ModelGetter(repository)
 
 /**

@@ -1,35 +1,22 @@
-import { useCallback } from 'react'
+import { useCallback, useMemo } from 'react'
+import { useMutation } from '@tanstack/react-query'
 import { ShipmentCreator } from '@/entities/shipment/application/ShipmentCreator'
-import { ShipmentSaveService } from '@/entities/shipment/infra/service/shipmentSave.service'
+import { type ShipmentParams } from '@/entities/shipment/domain/dto/Shipment.dto'
 import {
 	type DefaultShipment,
 	initialShipmentState,
 	shipmentFormReducer
 } from '@/entities/shipment/infra/reducers/shipmentFormReducers'
-import { useShipmentInitialData } from './useShipmentInitialData'
+import { ShipmentHttpRepository } from '@/entities/shipment/infra/service/ShipmentHttpRepository'
 import { useAuthStore } from '@/features/auth/model/useAuthStore'
 import { useFormHandler } from '@/shared/lib/hooks/useFormHandler'
-import { type ShipmentParams } from '@/entities/shipment/domain/dto/Shipment.dto'
+import { useShipmentInitialData } from './useShipmentInitialData'
 
-const repository = new ShipmentSaveService()
-const shipmentCreator = new ShipmentCreator(repository, useAuthStore.getState().events)
-
-/**
- * `useCreateShipment`
- * @function
- * @description Hook personalizado para gestionar la creación y actualización de marcas.
- * Utiliza un reducer para manejar el estado del formulario y se integra con los servicios de aplicación.
- * @param {ShipmentParams} [defaultState] - El estado inicial opcional para el formulario de la marca.
- * @returns {object} Un objeto con el estado del formulario, funciones de manejo y metadatos.
- * @property {string} key - Una clave única para el formulario (útil para `React.key`).
- * @property {DefaultShipment} formData - Los datos actuales del formulario.
- * @property {'edit' | 'add'} mode - El modo actual del formulario (edición o adición).
- * @property {ShipmentErrors} errors - Los errores de validación del formulario.
- * @property {() => void} resetForm - Función para resetear el formulario a su estado inicial.
- * @property {(event: React.FormEvent) => Promise<void>} handleSubmit - Función para manejar el envío del formulario.
- * @property {(name: Action['type'], value: string) => void} handleChange - Función para manejar los cambios en los campos del formulario.
- */
 export function useCreateShipment(defaultState?: DefaultShipment) {
+	const events = useAuthStore(state => state.events)
+	const repository = useMemo(() => new ShipmentHttpRepository(), [])
+	const shipmentCreator = useMemo(() => new ShipmentCreator(repository), [repository])
+
 	const {
 		initialData,
 		shipmentData,
@@ -41,9 +28,26 @@ export function useCreateShipment(defaultState?: DefaultShipment) {
 		onRetry
 	} = useShipmentInitialData(defaultState ?? initialShipmentState.formData)
 
-	const shipmentSaveFn = useCallback(async (data: ShipmentParams) => {
-		return await shipmentCreator.create(data)
-	}, [])
+	const saveMutation = useMutation({
+		mutationFn: (data: ShipmentParams) => shipmentCreator.create(data),
+		onMutate: () => {
+			events.notify({ type: 'loading' })
+		},
+		onSuccess: result => {
+			events.notify({ type: 'success', message: result.message })
+		},
+		onError: error => {
+			const errorMessage = error instanceof Error ? error.message : String(error)
+			events.notify({ type: 'error', message: errorMessage })
+		}
+	})
+
+	const shipmentSaveFn = useCallback(
+		async (data: ShipmentParams) => {
+			return await saveMutation.mutateAsync(data)
+		},
+		[saveMutation]
+	)
 
 	const {
 		discardChanges,
@@ -76,7 +80,7 @@ export function useCreateShipment(defaultState?: DefaultShipment) {
 		required,
 		isError,
 		isLoading,
-		isSubmitting,
+		isSubmitting: isSubmitting || saveMutation.isPending,
 		isNotFound,
 		hasChanges,
 		submitError,

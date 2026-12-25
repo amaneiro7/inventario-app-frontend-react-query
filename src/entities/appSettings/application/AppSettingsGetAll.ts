@@ -1,5 +1,5 @@
 import { type AppSettingsDto } from '../domain/dto/AppSettings.dto'
-import { type AppSettingsGetAllRepository } from '../domain/repository/AppSettingsGetAllRepository'
+import { type AppSettingsRepository } from '../domain/repository/AppSettingsRepository'
 
 /**
  * Service class for retrieving all Directiva entities.
@@ -7,7 +7,7 @@ import { type AppSettingsGetAllRepository } from '../domain/repository/AppSettin
  * of type DirectivaDto.
  */
 export class AppSettingsGetAll {
-	constructor(private readonly repository: AppSettingsGetAllRepository) {}
+	constructor(private readonly repository: AppSettingsRepository) {}
 
 	async execute(): Promise<AppSettingsDto[]> {
 		return await this.repository.getAll()

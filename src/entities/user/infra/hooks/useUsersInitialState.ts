@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { UserGetService } from '../service/userGet.service'
+import { UserHttpRepository } from '../service/UserHttpRepository'
 import { UserGetter } from '../../application/UserGetter'
 import { type AxiosError } from 'axios'
 import { type DefaultUsers } from '../reducers/usersFormReducer'
 import { type LoginUserDto } from '../../domain/dto/LoginUser.dto'
 
-const repository = new UserGetService()
+const repository = new UserHttpRepository()
 const get = new UserGetter(repository)
 
 const mapUserDtoToState = (user: LoginUserDto): DefaultUsers => ({

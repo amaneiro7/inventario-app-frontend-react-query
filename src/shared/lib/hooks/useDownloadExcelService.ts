@@ -5,7 +5,7 @@ import { DeviceDownload } from '@/entities/devices/devices/application/DeviceDow
 import { DeviceHttpRepository } from '@/entities/devices/devices/infra/service/DeviceHttpRepository'
 // Modelos
 import { ModelDownload } from '@/entities/model/models/application/ModelDownload'
-import { ModelDownloadService } from '@/entities/model/models/infra/service/modelDownload.service'
+import { ModelHttpRepository } from '@/entities/model/models/infra/service/ModelHttpRepository'
 // Usuario
 import { EmployeeDownload } from '@/entities/employee/employee/application/EmployeeDownload'
 import { EmployeeHttpRepository } from '@/entities/employee/employee/infra/service/EmployeeHttpRepository'
@@ -23,7 +23,7 @@ export function useDownloadExcelService() {
 			setIsDownloading(true)
 			try {
 				if (source === 'model') {
-					await new ModelDownload(new ModelDownloadService(), events).run({
+					await new ModelDownload(new ModelHttpRepository(), events).run({
 						...query,
 						source
 					})

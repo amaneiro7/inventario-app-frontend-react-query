@@ -1,4 +1,4 @@
-import { UserGetAllRepository } from '../domain/repository/UserGetAllRepository'
+import { type UserRepository } from '../domain/repository/UserRepository'
 import { UserGetAll } from './UserGetAll'
 import { createUserParams, type UserFilters } from './createUserQueryParams'
 
@@ -13,7 +13,7 @@ export class UserGetByCriteria {
 	 * Constructs a UserGetByCriteria instance.
 	 * @param repository - The repository responsible for fetching user data.
 	 */
-	constructor(private readonly repository: UserGetAllRepository) {
+	constructor(private readonly repository: UserRepository) {
 		this.getAll = new UserGetAll(this.repository)
 	}
 

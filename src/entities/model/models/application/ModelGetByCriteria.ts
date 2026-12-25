@@ -1,5 +1,5 @@
 import { ModelGetAll } from './ModelGetAll'
-import { type ModelGetAllRepository } from '../domain/repository/ModelGetAllRepository'
+import { type ModelRepository } from '../domain/repository/ModelRepository'
 import { type ModelFilters, createModelParams } from './CreateModelsQueryParams'
 
 export class ModelGetByCriteria {
@@ -7,7 +7,7 @@ export class ModelGetByCriteria {
 	static readonly defaultPageSize = 25
 	static readonly defaultOrderBy = 'categoryId'
 	private readonly getAll: ModelGetAll
-	constructor(private readonly repository: ModelGetAllRepository) {
+	constructor(private readonly repository: ModelRepository) {
 		this.getAll = new ModelGetAll(this.repository)
 	}
 

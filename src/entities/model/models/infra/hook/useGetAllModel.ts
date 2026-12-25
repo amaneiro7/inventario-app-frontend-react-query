@@ -1,10 +1,10 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { ModelGetAllService } from '@/entities/model/models/infra/service/modelGetAll.service'
+import { ModelHttpRepository } from '@/entities/model/models/infra/service/ModelHttpRepository'
 import { ModelGetByCriteria } from '@/entities/model/models/application/ModelGetByCriteria'
 import { type ModelFilters } from '@/entities/model/models/application/CreateModelsQueryParams'
 
 // --- Dependencias (sin cambios) ---
-const repository = new ModelGetAllService()
+const repository = new ModelHttpRepository()
 const getAll = new ModelGetByCriteria(repository)
 
 // --- 1. Definimos una interfaz para las props del hook ---

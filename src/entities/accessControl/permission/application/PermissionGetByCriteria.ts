@@ -1,6 +1,6 @@
 import { PermissionGetAll } from './PermissionGetAll'
 import { type PermissionFilters, createPermissionParams } from './createPermissionQueryParams'
-import { type PermissionGetAllRepository } from '../domain/repository/PermissionGetAllRepository'
+import { type PermissionRepository } from '../domain/repository/PermissionRepository'
 
 /**
  * `PermissionGetByCriteria`
@@ -31,9 +31,9 @@ export class PermissionGetByCriteria {
 
 	/**
 	 * Crea una instancia de `PermissionGetByCriteria`.
-	 * @param {PermissionGetAllRepository} repository - El repositorio para obtener todas las marcas.
+	 * @param {PermissionRepository} repository - El repositorio consolidado de permisos.
 	 */
-	constructor(private readonly repository: PermissionGetAllRepository) {
+	constructor(private readonly repository: PermissionRepository) {
 		this.getAll = new PermissionGetAll(this.repository)
 	}
 

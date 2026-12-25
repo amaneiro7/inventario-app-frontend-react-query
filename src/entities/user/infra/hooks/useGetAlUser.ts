@@ -1,9 +1,9 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { UserGetByCriteria } from '../../application/UserGetByCriteria'
-import { UserGetAllService } from '../service/UserGetAll.service'
+import { UserHttpRepository } from '../service/UserHttpRepository'
 import { type UserFilters } from '../../application/createUserQueryParams'
 
-const repository = new UserGetAllService()
+const repository = new UserHttpRepository()
 const getAll = new UserGetByCriteria(repository)
 
 export const useGetAllUser = (query: UserFilters) => {
