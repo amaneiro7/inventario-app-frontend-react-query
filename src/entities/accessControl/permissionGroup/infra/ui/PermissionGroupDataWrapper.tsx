@@ -1,12 +1,24 @@
-import { memo } from 'react'
+import { memo, useState } from 'react'
+import { ShieldCheck } from 'lucide-react'
 import { useGetAllPermissionGroups } from '../hooks/useGetAllPermissionGroup'
 import { type PermissionGroupFilters } from '../../application/createPermissionGroupQueryParams'
 import { PermissionGroupGetByCriteria } from '../../application/PermissionGroupGetByCriteria'
 import { PermissionGroupCard } from './PermissionGroupCard'
-
+import { PermissionGroupTableView } from './PermissionGroupTableView'
+import { type PermissionGroupViewMode, PermissionGroupViewToolbar } from './PermissionGroupViewToolbar'
 import { cn } from '@/shared/lib/utils'
 import { PaginationBar } from '@/shared/ui/Pagination/PaginationBar'
 import { TabsNav } from '@/shared/ui/Tabs/TabsNav'
+
+const VIEW_MODE_STORAGE_KEY = 'inventory-permission-group-view-mode'
+
+function readInitialViewMode(): PermissionGroupViewMode {
+	try {
+		return window.localStorage.getItem(VIEW_MODE_STORAGE_KEY) === 'table' ? 'table' : 'cards'
+	} catch {
+		return 'cards'
+	}
+}
 
 interface PermissionGroupDataWrapperProps {
 	query: PermissionGroupFilters
@@ -16,8 +28,24 @@ interface PermissionGroupDataWrapperProps {
 	handleChange: (name: string, value: string | number) => void
 }
 
+function PermissionGroupCardSkeleton() {
+	return (
+		<div className="border-border bg-card flex h-full min-h-52 flex-col gap-3 rounded-lg border border-t-2 p-6 shadow-lg">
+			<div className="bg-muted h-5 w-2/3 animate-pulse rounded" />
+			<div className="bg-muted h-3 w-full animate-pulse rounded" />
+			<div className="bg-muted h-3 w-5/6 animate-pulse rounded" />
+			<div className="mt-auto flex gap-1">
+				<div className="bg-muted h-4 w-16 animate-pulse rounded" />
+				<div className="bg-muted h-4 w-20 animate-pulse rounded" />
+				<div className="bg-muted h-4 w-12 animate-pulse rounded" />
+			</div>
+		</div>
+	)
+}
+
 export const PermissionGroupDataWrapper = memo(
-	({ handlePageClick, handlePageSize, query }: PermissionGroupDataWrapperProps) => {
+	({ handlePageClick, handlePageSize, handleSort, query }: PermissionGroupDataWrapperProps) => {
+		const [viewMode, setViewMode] = useState<PermissionGroupViewMode>(readInitialViewMode)
 		const {
 			data: permissionGroups,
 			isError,
@@ -27,35 +55,48 @@ export const PermissionGroupDataWrapper = memo(
 		} = useGetAllPermissionGroups(query)
 		const isRefreshing = Boolean(isFetching && !isLoading)
 		const isStaleData = Boolean(isRefreshing && isPlaceholderData)
+		const showSkeletons = isLoading && !permissionGroups?.data
+		const groups = permissionGroups?.data ?? []
+		const skeletonCount = Math.min(
+			query.pageSize ?? PermissionGroupGetByCriteria.defaultPageSize,
+			12
+		)
+
+		const handleViewModeChange = (nextMode: PermissionGroupViewMode) => {
+			setViewMode(nextMode)
+			try {
+				window.localStorage.setItem(VIEW_MODE_STORAGE_KEY, nextMode)
+			} catch {
+				// Ignorar si localStorage no está disponible
+			}
+		}
+
 		if (isError) {
 			return (
 				<div
-					className="text-rojo-600 p-8 text-center font-medium"
+					className="text-rojo-600 p-8 text-center font-medium text-pretty"
 					role="alert"
 					aria-live="assertive"
 				>
-					<p>¡Ups! No se pudo cargar la información de las ubicaciones.</p>
+					<p>¡Ups! No se pudo cargar la información de los grupos de permisos.</p>
 					<p>Por favor, verifica tu conexión o intenta de nuevo más tarde.</p>
 				</div>
 			)
 		}
+
 		return (
 			<>
-				{/* Pagination Bar - show only when data is loaded and not empty */}
-
-				{permissionGroups && !isLoading && !isError && permissionGroups.info?.total > 0 && (
+				{permissionGroups && !isLoading && permissionGroups.info?.total > 0 && (
 					<PaginationBar
 						registerOptions={PermissionGroupGetByCriteria.pageSizeOptions}
-						totalPages={permissionGroups?.info?.totalPage}
-						total={permissionGroups?.info?.total}
-						currentPage={permissionGroups?.info?.page}
+						totalPages={permissionGroups.info.totalPage}
+						total={permissionGroups.info.total}
+						currentPage={permissionGroups.info.page}
 						pageSize={query.pageSize}
 						handlePageClick={handlePageClick}
 						handlePageSize={handlePageSize}
 					/>
 				)}
-
-				{/* Tabs Navigation - assuming it's related to filtering/view options */}
 
 				<TabsNav
 					isLoading={isLoading}
@@ -64,10 +105,19 @@ export const PermissionGroupDataWrapper = memo(
 					pageSize={query.pageSize}
 					pageNumber={query.pageNumber}
 					defaultPageSize={PermissionGroupGetByCriteria.defaultPageSize}
+					actions={
+						<PermissionGroupViewToolbar
+							viewMode={viewMode}
+							orderBy={query.orderBy ?? PermissionGroupGetByCriteria.defaultOrderBy}
+							orderType={query.orderType}
+							onViewModeChange={handleViewModeChange}
+							onSort={handleSort}
+						/>
+					}
 				/>
 
 				<div className="relative w-full">
-					{isRefreshing && (
+					{isRefreshing && viewMode === 'cards' && (
 						<output
 							aria-live="polite"
 							className="bg-azul/15 dark:bg-azul-400/20 pointer-events-none absolute inset-x-0 top-0 z-30 block h-[3px] overflow-hidden rounded-t"
@@ -76,17 +126,48 @@ export const PermissionGroupDataWrapper = memo(
 							<span className="sr-only">Buscando resultados...</span>
 						</output>
 					)}
-					<section
-						aria-busy={isStaleData ? 'true' : undefined}
-						className={cn(
-							'grid grid-cols-[repeat(auto-fit,minmax(350px,1fr))] gap-8 transition-opacity duration-150',
-							isStaleData && 'cursor-progress opacity-60'
-						)}
-					>
-						{permissionGroups?.data.map(group => (
-							<PermissionGroupCard key={group.id} permissionGroup={group} />
-						))}
-					</section>
+
+					{viewMode === 'table' ? (
+						<PermissionGroupTableView
+							permissionGroups={groups}
+							showSkeletons={showSkeletons}
+							skeletonCount={skeletonCount}
+							isRefreshing={isRefreshing}
+							isStaleData={isStaleData}
+							orderBy={query.orderBy}
+							orderType={query.orderType}
+							handleSort={handleSort}
+						/>
+					) : (
+						<section
+							aria-busy={isStaleData ? 'true' : undefined}
+							className={cn(
+								'grid auto-rows-fr grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-6 transition-opacity duration-150',
+								isStaleData && 'cursor-progress opacity-60'
+							)}
+						>
+							{showSkeletons ? (
+								Array.from({ length: skeletonCount }).map((_, index) => (
+									<PermissionGroupCardSkeleton key={`pg-skeleton-${index}`} />
+								))
+							) : groups.length === 0 ? (
+								<output className="text-muted-foreground col-span-full block py-8 text-center">
+									<ShieldCheck
+										className="text-muted-foreground/70 mx-auto mb-4 h-12 w-12"
+										aria-hidden="true"
+									/>
+									<p className="mb-2 text-lg font-semibold">
+										No se encontraron grupos de permisos.
+									</p>
+									<p>Intenta ajustar tus filtros o crea un nuevo grupo.</p>
+								</output>
+							) : (
+								groups.map(group => (
+									<PermissionGroupCard key={group.id} permissionGroup={group} />
+								))
+							)}
+						</section>
+					)}
 				</div>
 			</>
 		)

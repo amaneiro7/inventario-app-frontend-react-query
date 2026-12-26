@@ -26,10 +26,10 @@ export const PermissionGroupCard = memo(({ permissionGroup }: PermissionGroupCar
 	return (
 		<Card
 			key={permissionGroup.id}
-			className="border-border border-t-azul dark:border-t-azul-400 bg-card text-card-foreground w-fit max-w-lg rounded-lg border border-t-2 shadow-lg"
+			className="border-border border-t-azul dark:border-t-azul-400 bg-card text-card-foreground flex h-full w-full min-w-0 flex-col rounded-lg border border-t-2 shadow-lg"
 		>
 			<CardHeader className="flex flex-row items-start justify-between space-y-0 pb-2">
-				<CardTitle className="text-azul dark:text-azul-300 mb-2 text-left text-lg font-bold">
+				<CardTitle className="text-azul dark:text-azul-300 mb-2 line-clamp-2 min-w-0 text-left text-lg font-bold break-words">
 					{permissionGroup.name}
 				</CardTitle>
 				<ActionMenu
@@ -37,13 +37,16 @@ export const PermissionGroupCard = memo(({ permissionGroup }: PermissionGroupCar
 					handleEdit={handleEdit}
 				/>
 			</CardHeader>
-			<CardContent>
-				<div className="text-muted-foreground mb-4 line-clamp-3 min-h-10 text-xs overflow-ellipsis">
-					{permissionGroup.description}
+			<CardContent className="flex flex-1 flex-col">
+				<div
+					title={permissionGroup.description}
+					className="text-muted-foreground mb-4 line-clamp-3 min-h-[3.75rem] text-xs"
+				>
+					{permissionGroup.description || 'Sin descripción'}
 				</div>
-				<div className="flex flex-col gap-2">
+				<div className="mt-auto flex flex-col gap-2">
 					<div className="text-muted-foreground text-xs font-medium tracking-wider uppercase">
-						Permisos
+						Permisos ({permissionGroup.permissions.length})
 					</div>
 					<div className="flex flex-wrap gap-1">
 						{displayedPermissions.map(perm => {
