@@ -3,6 +3,45 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 
 
+## [2.4.0](https://github.com/amaneiro7/inventario-app-frontend-react-query/compare/v2.4.0-rc.0...v2.4.0) (2026-12-26)
+
+### Nuevas funcionalidades
+
+* **auth:** agregar login LDAP con feature flag y vista Portal ([5ddb7ab](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/5ddb7ab4034bbe2a615c4fb557a631c976550218))
+* **locations:** agregar vista tabla/tarjetas, ordenamiento, Google Maps y coordenadas en Site ([e389945](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/e38994557607dcf22df7b7e86941f4b078a3df5f))
+* **navigation:** agregar barra de progreso de ruta, eliminar cascadas lazy y reforzar prefetch ([9ff4839](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/9ff4839fb1893938febd825a2f750ab422cc06c5))
+* **table:** agregar indicador visual de busqueda y actualizacion en tablas y listados ([3581010](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/35810108924b1b22f537e207720087bfb59d9c70))
+* **users:** integrar userType en empleados, usuarios y sesion ([d9abcef](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/d9abcefff8278f0912f24cd3de37f798e0f80bbc))
+
+### Correcciones
+
+* **dashboard:** eliminar encabezados duplicados, completar metadata y ajustar ancho de tablas en DashboardShipments ([ef2620e](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/ef2620e17b9ccd0a048118a36485e7fcfac08610))
+* **input:** ocultar placeholder cuando el label flotante esta en reposo ([913f6cb](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/913f6cbca2810cb0ccee533f3102b93579f360a2))
+* **signature:** hacer responsive el generador y autoescalar la vista previa sin alterar la exportacion ([d081271](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/d081271b5e210054ca1083fbe54c92070efb23d6))
+* **ui:** corregir tipografia h6 y responsive en perfil de usuario ([922fc82](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/922fc82c8768f26795c5fd87cc866185c95213ca))
+
+### Refactorización
+
+* **catalogs:** consolidar repositorios DDD, purificar casos de uso y agregar tests en catalogos ([d753bea](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/d753bea4c738aae6bccaddb8e2a3817f471265a1))
+* **entities:** completar migracion DDD estricto en control de acceso, modelos, envios, usuarios y configuracion ([f6111d2](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/f6111d229dec5738773b58e2b89af879df18639a))
+* **entities:** consolidar repositorios DDD, purificar casos de uso y migrar mutaciones en entidades criticas ([2735e71](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/2735e718a24fb74f3df8ab66daf72170a1500abf))
+* **knowledge-base:** extraer modales de vista previa, publicacion y verificacion ([a15d764](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/a15d7644ea7d888dd3e93293b3fad979c79bf59a))
+* **software:** extraer modales de formulario y acciones de los paneles ([3139774](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/3139774c172359056bf5213f151fd863b6c7a36d))
+* **support-formats:** extraer logica de pestanas a hooks dedicados y unificar valores por defecto del analista ([0b1300b](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/0b1300b94bcd98ea85b1efdf250f6212d2959447))
+* **support-formats:** fragmentar UI de pestanas en subcomponentes reutilizables ([de4d6ee](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/de4d6ee50a5c45333ade169214a86dee2566f91a))
+* **todo:** extraer hook de alcance compartido y fragmentar vistas y modales ([dc9abf9](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/dc9abf93bae5cf3ee3d53589d8526ddb2f58cbfd))
+* **ui:** extraer tablas y campos base en KnowledgeBase, Software y TodoBulkModal ([1846c99](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/1846c998eb4700507730383d6b7abe8019ba1fcd))
+* **ui:** fragmentar CommandPalette, Organigrama y Explorador de Ubicaciones ([88fc3d3](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/88fc3d3634217bc529306acd16dd4f889a0bd847))
+* **ui:** fragmentar TicketManagementWorkspace y GlobalUptimeDashboard ([518af9c](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/518af9cc7a71e1a93fd5bdf1530c85d0f9c4984a))
+
+### Mantenimiento
+
+* **e2e:** ignorar carpetas de artefactos de Playwright en gitignore ([09a36e3](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/09a36e3de2c7ac094c2f28f3f9bc47e7de9bf5dc))
+
+### Pruebas
+
+* **e2e:** estabilizar mocks, validaciones de dominio y timeouts en suite Playwright ([f93f8ef](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/f93f8efc4f4142f86165e27de2846602d483a64c))
+
 ## [2.4.0-rc.0](https://github.com/amaneiro7/inventario-app-frontend-react-query/compare/v2.3.0...v2.4.0-rc.0) (2026-12-25)
 
 ### Nuevas funcionalidades
