@@ -204,6 +204,13 @@ const ITEMS = {
 		permission: PERMISSIONS.DEVICES.READ_LIST,
 		icon: 'clipboardCheck' as IconName
 	},
+	DEVICE_IMPORT: {
+		title: 'Importación Masiva',
+		path: '/imports/devices',
+		desc: 'Sincronización masiva de equipos desde Excel con resolución de alias.',
+		anyOfPermissions: [PERMISSIONS.IMPORTS.PREVIEW, PERMISSIONS.IMPORTS.READ_ALIASES],
+		icon: 'fileSpreadsheet' as IconName
+	},
 	SOFTWARE_HUB: {
 		title: 'Software y Licencias',
 		path: '/software',
@@ -459,6 +466,7 @@ export const navigationByCategory: Navigation[] = [
 			ITEMS.LIST_MIGRATION,
 			ITEMS.LOCATION_EXPLORER,
 			ITEMS.INVENTORY_AUDIT,
+			ITEMS.DEVICE_IMPORT,
 			ITEMS.SOFTWARE_HUB,
 			ITEMS.ADD_DEVICE,
 			ITEMS.ADD_MODEL,
@@ -551,6 +559,7 @@ export const navigationByType: Navigation[] = [
 			ITEMS.LIST_MIGRATION,
 			ITEMS.LIST_CATALOGS,
 			ITEMS.INVENTORY_AUDIT,
+			ITEMS.DEVICE_IMPORT,
 			ITEMS.SOFTWARE_HUB,
 			ITEMS.LIST_HISTORY,
 			ITEMS.LIST_ACCESS
@@ -626,6 +635,7 @@ export const glpiNavigationGroups: GlpiNavigationGroup[] = [
 			ITEMS.LIST_MIGRATION,
 			ITEMS.LOCATION_EXPLORER,
 			ITEMS.INVENTORY_AUDIT,
+			ITEMS.DEVICE_IMPORT,
 			ITEMS.SOFTWARE_HUB,
 			ITEMS.ADD_DEVICE,
 			ITEMS.ADD_OPERATING_SYSTEM

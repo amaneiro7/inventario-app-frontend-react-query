@@ -310,6 +310,12 @@ export const PERMISSIONS = {
 		UPDATE: 'known-errors:update',
 		VERIFY: 'known-errors:verify',
 		DELETE: 'known-errors:delete'
+	},
+	IMPORTS: {
+		PREVIEW: 'imports:preview',
+		APPLY: 'imports:apply',
+		READ_ALIASES: 'imports:read-aliases',
+		MANAGE_ALIASES: 'imports:manage-aliases'
 	}
 
 	// ... y así sucesivamente para todos los demás permisos.
