@@ -54,6 +54,7 @@ export const Textarea = memo(
 				transform={transform}
 				errorMessage={errorMessage}
 				required={required}
+				disabled={disabled}
 				leftIcon={leftIcon}
 				rightIcon={rightIcon}
 				selectInput={selectInput}

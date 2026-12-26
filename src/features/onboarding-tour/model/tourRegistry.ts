@@ -855,10 +855,13 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
 		description: 'Paso a paso para completar el formulario correctamente.',
 		steps: [
 			{
+				element: '[data-tour="ticket-form-header"]',
 				popover: {
 					title: 'Formulario de nueva solicitud',
 					description:
-						'Te guiamos en cada paso para enviar tu ticket con toda la información necesaria desde el primer contacto.'
+						'Te guiamos en cada paso para enviar tu ticket con toda la información necesaria desde el primer contacto.',
+					side: 'bottom',
+					align: 'center'
 				}
 			},
 			{

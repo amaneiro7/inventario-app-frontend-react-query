@@ -1,3 +1,4 @@
+import type { DriveStep } from 'driver.js'
 import {
 	filterAvailableTourSteps,
 	markWelcomeTourSeen,
@@ -24,11 +25,25 @@ export async function startOnboardingTour(
 		return false
 	}
 
+	const activeDialog =
+		typeof document !== 'undefined'
+			? (steps
+					.map(step => (step.element ? document.querySelector(step.element) : null))
+					.find(el => el?.closest('dialog[open]'))
+					?.closest('dialog[open]') ?? null)
+			: null
+
+	const normalizedSteps: DriveStep[] = activeDialog
+		? steps.map(step => (step.element ? step : { ...step, element: activeDialog }))
+		: steps
+
 	const [{ driver }] = await Promise.all([
 		import('driver.js'),
 		import('driver.js/dist/driver.css'),
 		import('../ui/onboardingTour.css')
 	])
+
+	let handleDialogCancel: ((event: Event) => void) | null = null
 
 	const driverInstance = driver({
 		showProgress: true,
@@ -39,13 +54,24 @@ export async function startOnboardingTour(
 		prevBtnText: 'Anterior',
 		doneBtnText: 'Finalizar',
 		progressText: '{{current}} de {{total}}',
-		steps,
+		steps: normalizedSteps,
 		onDestroyed: () => {
+			if (activeDialog && handleDialogCancel) {
+				activeDialog.removeEventListener('cancel', handleDialogCancel, true)
+			}
 			if (tourId === 'welcome') {
 				markWelcomeTourSeen(options?.userId)
 			}
 		}
 	})
+
+	if (activeDialog) {
+		handleDialogCancel = (event: Event) => {
+			event.preventDefault()
+			driverInstance.destroy()
+		}
+		activeDialog.addEventListener('cancel', handleDialogCancel, true)
+	}
 
 	driverInstance.drive()
 	return true

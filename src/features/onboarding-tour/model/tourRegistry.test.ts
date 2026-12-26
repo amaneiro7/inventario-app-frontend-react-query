@@ -84,4 +84,13 @@ describe('tourRegistry', () => {
 		expect(hasSeenWelcomeTour('user-1')).toBe(true)
 		expect(hasSeenWelcomeTour('user-2')).toBe(false)
 	})
+
+	it('define un selector element en todos los pasos del tour del modal ticket-create-form', () => {
+		const steps = TOUR_DEFINITIONS['ticket-create-form'].steps
+		expect(steps.length).toBeGreaterThan(0)
+		for (const step of steps) {
+			expect(typeof step.element).toBe('string')
+			expect(step.element?.trim().length).toBeGreaterThan(0)
+		}
+	})
 })
