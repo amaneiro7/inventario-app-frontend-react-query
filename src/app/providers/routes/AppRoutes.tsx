@@ -35,6 +35,7 @@ const LocationExplorer = lazy(() => import('@/pages/LocationExplorer'))
 const OrganizationChart = lazy(() => import('@/pages/OrganizationChart'))
 const Todos = lazy(() => import('@/pages/Todos'))
 const Tickets = lazy(() => import('@/pages/Tickets'))
+const LegacyTickets = lazy(() => import('@/pages/LegacyTickets'))
 const SoftwareManagement = lazy(() => import('@/pages/SoftwareManagement'))
 const KnowledgeBase = lazy(() => import('@/pages/KnowledgeBase'))
 /**
@@ -61,6 +62,21 @@ export function AppRoutes(): JSX.Element {
 					<Route index element={suspended(Home)} />
 					<Route path="profile" element={suspended(Profile)} />
 					<Route path="support-formats" element={suspended(SupportFormats)} />
+					<Route
+						element={
+							<ProtectedByPermissionRoute
+								anyOfPermissions={[
+									PERMISSIONS.TICKETS.READ_OWN,
+									PERMISSIONS.TICKETS.READ,
+									PERMISSIONS.TICKETS.READ_LIST,
+									PERMISSIONS.TICKETS.READ_DASHBOARD,
+									PERMISSIONS.TICKET_CATALOG.READ_LIST
+								]}
+							/>
+						}
+					>
+						<Route path="tickets" element={suspended(Tickets)} />
+					</Route>
 					{FEATURE_FLAGS.tickets && (
 						<Route
 							element={
@@ -69,7 +85,7 @@ export function AppRoutes(): JSX.Element {
 								/>
 							}
 						>
-							<Route path="tickets" element={suspended(Tickets)} />
+							<Route path="legacy-tickets" element={suspended(LegacyTickets)} />
 						</Route>
 					)}
 					<Route

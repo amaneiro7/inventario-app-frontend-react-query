@@ -56,6 +56,9 @@ describe('tourRegistry', () => {
 		expect(resolveContextualTourId('/audit')).toBe('audit')
 		expect(resolveContextualTourId('/employee/emp-1')).toBe('employee-detail')
 		expect(resolveContextualTourId('/location/loc-1')).toBe('location-detail')
+		expect(resolveContextualTourId('/tickets')).toBe('tickets-console')
+		expect(resolveContextualTourId('/tickets?tab=dashboard')).toBe('tickets-console')
+		expect(resolveContextualTourId('/portal')).toBe('portal-tickets')
 		expect(resolveContextualTourId('/')).toBe('welcome')
 	})
 

@@ -316,6 +316,29 @@ export const PERMISSIONS = {
 		APPLY: 'imports:apply',
 		READ_ALIASES: 'imports:read-aliases',
 		MANAGE_ALIASES: 'imports:manage-aliases'
+	},
+	TICKET_CATALOG: {
+		READ_PORTAL: 'ticket-catalog:read-portal',
+		READ_LIST: 'ticket-catalog:read-list',
+		MANAGE: 'ticket-catalog:manage'
+	},
+	TICKETS: {
+		READ_OWN: 'tickets:read-own',
+		READ_LIST: 'tickets:read-list',
+		READ: 'tickets:read',
+		CREATE: 'tickets:create',
+		CREATE_ON_BEHALF: 'tickets:create-on-behalf',
+		CLAIM: 'tickets:claim',
+		ASSIGN: 'tickets:assign',
+		UPDATE: 'tickets:update',
+		REDIRECT: 'tickets:redirect',
+		RESOLVE: 'tickets:resolve',
+		CLOSE: 'tickets:close',
+		CANCEL: 'tickets:cancel',
+		APPROVE: 'tickets:approve',
+		COMMENT_INTERNAL: 'tickets:comment-internal',
+		MANAGE_CROSS_UNIT: 'tickets:manage-cross-unit',
+		READ_DASHBOARD: 'tickets:read-dashboard'
 	}
 
 	// ... y así sucesivamente para todos los demás permisos.

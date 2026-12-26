@@ -407,11 +407,24 @@ const ITEMS = {
 		icon: 'scrollText' as IconName
 	},
 	TICKETS: {
-		title: 'Gestor de Tickets',
+		title: 'Mesa de Ayuda y Tickets',
 		path: '/tickets',
-		desc: 'Consulta, filtrado y exportación de tickets SharePoint.',
-		permission: PERMISSIONS.ADMIN.CLEAR_CACHE,
+		desc: 'Gestión de solicitudes, colas por unidad, aprobaciones y SLA.',
+		anyOfPermissions: [
+			PERMISSIONS.TICKETS.READ_OWN,
+			PERMISSIONS.TICKETS.READ,
+			PERMISSIONS.TICKETS.READ_LIST,
+			PERMISSIONS.TICKETS.READ_DASHBOARD,
+			PERMISSIONS.TICKET_CATALOG.READ_LIST
+		],
 		icon: 'chipboardList' as IconName
+	},
+	LEGACY_TICKETS: {
+		title: 'Tickets SharePoint (Legacy)',
+		path: '/legacy-tickets',
+		desc: 'Consulta, filtrado y exportación de snapshots legacy de SharePoint.',
+		permission: PERMISSIONS.ADMIN.CLEAR_CACHE,
+		icon: 'fileSpreadsheet' as IconName
 	},
 	PAYMENT_SCHEDULES: {
 		title: 'Calendarios de Pagos',
@@ -483,7 +496,8 @@ export const navigationByCategory: Navigation[] = [
 		navs: [
 			ITEMS.LIST_SHIPMENT,
 			ITEMS.ADD_SHIPMENT,
-			...(FEATURE_FLAGS.tickets ? [ITEMS.TICKETS] : []),
+			ITEMS.TICKETS,
+			...(FEATURE_FLAGS.tickets ? [ITEMS.LEGACY_TICKETS] : []),
 			ITEMS.TODOS,
 			ITEMS.KNOWLEDGE_BASE,
 			ITEMS.ADD_MANUAL,
@@ -553,7 +567,8 @@ export const navigationByType: Navigation[] = [
 			ITEMS.LIST_LOCATION,
 			ITEMS.LOCATION_EXPLORER,
 			ITEMS.LIST_SHIPMENT,
-			...(FEATURE_FLAGS.tickets ? [ITEMS.TICKETS] : []),
+			ITEMS.TICKETS,
+			...(FEATURE_FLAGS.tickets ? [ITEMS.LEGACY_TICKETS] : []),
 			ITEMS.TODOS,
 			ITEMS.KNOWLEDGE_BASE,
 			ITEMS.LIST_MIGRATION,
@@ -648,7 +663,8 @@ export const glpiNavigationGroups: GlpiNavigationGroup[] = [
 		navs: [
 			ITEMS.LIST_SHIPMENT,
 			ITEMS.ADD_SHIPMENT,
-			...(FEATURE_FLAGS.tickets ? [ITEMS.TICKETS] : []),
+			ITEMS.TICKETS,
+			...(FEATURE_FLAGS.tickets ? [ITEMS.LEGACY_TICKETS] : []),
 			ITEMS.TODOS,
 			ITEMS.KNOWLEDGE_BASE,
 			ITEMS.ADD_MANUAL,

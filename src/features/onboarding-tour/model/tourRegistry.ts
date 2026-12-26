@@ -17,6 +17,9 @@ export type TourId =
 	| 'audit'
 	| 'employee-detail'
 	| 'location-detail'
+	| 'tickets-console'
+	| 'portal-tickets'
+	| 'ticket-create-form'
 
 export interface TourStepDef {
 	element?: string
@@ -727,6 +730,198 @@ export const TOUR_DEFINITIONS: Record<TourId, TourDefinition> = {
 				}
 			}
 		]
+	},
+	'tickets-console': {
+		id: 'tickets-console',
+		title: 'Mesa de Ayuda y Tickets',
+		description: 'Gestiona colas, SLA, aprobaciones, métricas y catálogo de servicios.',
+		steps: [
+			{
+				popover: {
+					title: 'Consola Multi-área de Tickets',
+					description:
+						'Desde aquí atiendes solicitudes de todas tus unidades, monitoreas tiempos SLA y administras el catálogo de servicios.'
+				}
+			},
+			{
+				element: '[data-tour="tickets-sections"]',
+				popover: {
+					title: 'Secciones principales',
+					description:
+						'Alterna entre la Consola de Tickets, el Dashboard SLA/CSAT/FCR y la Administración del Catálogo y Enrutamiento.',
+					side: 'bottom',
+					align: 'start'
+				}
+			},
+			{
+				element: '[data-tour="tickets-views"]',
+				popover: {
+					title: 'Bandejas y colas',
+					description:
+						'Filtra rápidamente por Cola de unidad, Asignados a mí, Aprobaciones pendientes, Todos o Mis solicitudes.',
+					side: 'bottom',
+					align: 'start'
+				}
+			},
+			{
+				element: '[data-tour="tickets-new-btn"]',
+				popover: {
+					title: 'Crear nuevo ticket',
+					description:
+						'Registra una solicitud en tu nombre o, si tienes permiso, en nombre de otro empleado.',
+					side: 'bottom',
+					align: 'end'
+				}
+			},
+			{
+				element: '[data-tour="tickets-filters"]',
+				popover: {
+					title: 'Filtros avanzados',
+					description:
+						'Combina búsqueda por código o solicitante con estado, prioridad, SLA, área, categoría, unidad y agente.',
+					side: 'bottom',
+					align: 'start'
+				}
+			},
+			{
+				element: '[data-tour="tickets-table"]',
+				popover: {
+					title: 'Detalle y acciones',
+					description:
+						'Haz clic en cualquier ticket para tomarlo, asignarlo, pausar/reanudar SLA, resolverlo, redirigirlo o anular y clonar.',
+					side: 'top',
+					align: 'center'
+				}
+			}
+		]
+	},
+	'portal-tickets': {
+		id: 'portal-tickets',
+		title: 'Portal de Autoservicio',
+		description: 'Crea solicitudes de soporte, sigue su estado y califica la atención.',
+		steps: [
+			{
+				popover: {
+					title: 'Bienvenido al Portal de Empleados',
+					description:
+						'Aquí puedes crear tus solicitudes de soporte, responder a los técnicos, confirmar el cierre y calificar la atención.'
+				}
+			},
+			{
+				element: '[data-tour="portal-tools"]',
+				popover: {
+					title: 'Herramientas corporativas',
+					description:
+						'Accede rápidamente a tu Firma Corporativa y al Calendario de Pagos.',
+					side: 'bottom',
+					align: 'end'
+				}
+			},
+			{
+				element: '[data-tour="portal-new-ticket"]',
+				popover: {
+					title: 'Nueva solicitud',
+					description:
+						'Pulsa aquí para elegir el tipo de solicitud en el catálogo de servicios y ver guías de autoservicio.',
+					side: 'bottom',
+					align: 'end'
+				}
+			},
+			{
+				element: '[data-tour="portal-filters"]',
+				popover: {
+					title: 'Seguimiento rápido',
+					description:
+						'Filtra por estado o busca por código TK-... para encontrar una solicitud en segundos.',
+					side: 'bottom',
+					align: 'start'
+				}
+			},
+			{
+				element: '[data-tour="portal-tickets-list"]',
+				popover: {
+					title: 'Tus solicitudes',
+					description:
+						'Haz clic en una solicitud para ver respuestas, adjuntar capturas, confirmar cierre o completar la encuesta CSAT.',
+					side: 'top',
+					align: 'center'
+				}
+			}
+		]
+	},
+	'ticket-create-form': {
+		id: 'ticket-create-form',
+		title: 'Cómo crear una solicitud',
+		description: 'Paso a paso para completar el formulario correctamente.',
+		steps: [
+			{
+				popover: {
+					title: 'Formulario de nueva solicitud',
+					description:
+						'Te guiamos en cada paso para enviar tu ticket con toda la información necesaria desde el primer contacto.'
+				}
+			},
+			{
+				element: '[data-tour="ticket-form-catalog"]',
+				popover: {
+					title: '1. Elige el servicio adecuado',
+					description:
+						'Usa el buscador o las áreas para seleccionar la plantilla que mejor describa tu necesidad.',
+					side: 'bottom',
+					align: 'center'
+				}
+			},
+			{
+				element: '[data-tour="ticket-form-suggestions"]',
+				popover: {
+					title: '2. Revisa guías sugeridas',
+					description:
+						'Si la plantilla tiene manuales o errores conocidos, revísalos antes de enviar: podrías resolverlo de inmediato.',
+					side: 'bottom',
+					align: 'start'
+				}
+			},
+			{
+				element: '[data-tour="ticket-form-core"]',
+				popover: {
+					title: '3. Describe tu caso y contacto',
+					description:
+						'Tu teléfono o extensión se precarga desde tu ficha si está disponible y puedes editarlo cuando quieras.',
+					side: 'top',
+					align: 'start'
+				}
+			},
+			{
+				element: '[data-tour="ticket-form-assets"]',
+				popover: {
+					title: '4. Ubicación y equipo afectado',
+					description:
+						'Confirma o cambia la sede y selecciona el equipo involucrado cuando la plantilla lo requiera.',
+					side: 'top',
+					align: 'start'
+				}
+			},
+			{
+				element: '[data-tour="ticket-form-dynamic"]',
+				popover: {
+					title: '5. Datos adicionales de la plantilla',
+					description:
+						'Completa los campos específicos solicitados por el área responsable antes de enviar.',
+					side: 'top',
+					align: 'start'
+				}
+			},
+			{
+				element: '[data-tour="ticket-form-submit"]',
+				popover: {
+					title: '6. Envía tu solicitud',
+					description:
+						'Al guardar se generará tu código de seguimiento TK-... y se asignará automáticamente al equipo correspondiente.',
+					side: 'top',
+					align: 'end'
+				}
+			}
+		]
 	}
 }
 
@@ -790,6 +985,12 @@ export function resolveContextualTourId(pathname: string): TourId {
 	}
 	if (normalized.startsWith('/location/')) {
 		return 'location-detail'
+	}
+	if (normalized === '/tickets' || normalized.startsWith('/tickets/')) {
+		return 'tickets-console'
+	}
+	if (normalized === '/portal' || normalized.startsWith('/portal/')) {
+		return 'portal-tickets'
 	}
 	if (
 		DEVICE_LIST_PATHS.some(
