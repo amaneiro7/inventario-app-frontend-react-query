@@ -1,3 +1,5 @@
+import { FEATURE_FLAGS } from '@/shared/config/featureFlags'
+
 const prefetchedPaths = new Set<string>()
 
 type ChunkLoader = () => Promise<unknown>
@@ -7,7 +9,10 @@ const EXACT_ROUTE_LOADERS: Record<string, ChunkLoader[]> = {
 	'/profile': [() => import('@/pages/Profile')],
 	'/settings': [() => import('@/pages/Settings')],
 	'/support-formats': [() => import('@/pages/SupportFormats')],
-	'/tickets': [() => import('@/pages/Tickets')],
+	'/tickets': [
+		() =>
+			FEATURE_FLAGS.ticketsModule ? import('@/pages/Tickets') : import('@/pages/LegacyTickets')
+	],
 	'/audit': [() => import('@/pages/InventoryAudit')],
 	'/explorer/locations': [() => import('@/pages/LocationExplorer')],
 	'/organization': [() => import('@/pages/OrganizationChart')],

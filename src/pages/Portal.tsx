@@ -4,6 +4,7 @@ import { Building2, CalendarDays, FileSignature, HelpCircle, UserRound } from 'l
 import { AuthContext } from '@/app/providers/AuthContext'
 import { useUserPermissions } from '@/features/auth/hook/useUserPermissions'
 import { startOnboardingTour } from '@/features/onboarding-tour/lib/startOnboardingTour'
+import { FEATURE_FLAGS } from '@/shared/config/featureFlags'
 import { PortalTicketsSection } from '@/features/tickets/ui/PortalTicketsSection'
 import { UserTypeEnum } from '@/entities/user/domain/value-objects/UserType'
 import { formatDateTime } from '@/shared/lib/utils/formatDate'
@@ -90,6 +91,7 @@ const Portal = (): JSX.Element => {
 						</div>
 
 						<div className="flex items-center gap-2">
+							{FEATURE_FLAGS.ticketsModule && (
 							<button
 								type="button"
 								onClick={() =>
@@ -103,6 +105,7 @@ const Portal = (): JSX.Element => {
 								<HelpCircle className="text-naranja h-4 w-4" aria-hidden />
 								Guía rápida
 							</button>
+							)}
 							<Button
 								aria-label="Cerrar sesión del portal"
 								buttonSize="small"
@@ -155,7 +158,16 @@ const Portal = (): JSX.Element => {
 						</div>
 					</div>
 
-					<PortalTicketsSection />
+					{FEATURE_FLAGS.ticketsModule ? (
+						<PortalTicketsSection />
+					) : (
+						<Card>
+							<CardContent className="text-muted-foreground p-6 text-center text-sm">
+								Próximamente podrás registrar y dar seguimiento a tus solicitudes de
+								soporte desde este portal.
+							</CardContent>
+						</Card>
+					)}
 
 					<Card>
 						<CardContent className="flex flex-wrap items-center justify-between gap-4 p-4 text-xs sm:px-6">

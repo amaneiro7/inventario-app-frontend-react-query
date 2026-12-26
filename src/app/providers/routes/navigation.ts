@@ -454,6 +454,26 @@ const ITEMS = {
 	}
 }
 
+/**
+ * Entradas de tickets según feature flags:
+ * - `ticketsModule` activo: consola nueva en `/tickets` (+ legacy en `/legacy-tickets` si `tickets`).
+ * - `ticketsModule` inactivo: solo el legacy SharePoint en su ruta original `/tickets` (comportamiento de producción).
+ */
+function getTicketNavItems() {
+	if (FEATURE_FLAGS.ticketsModule) {
+		return FEATURE_FLAGS.tickets ? [ITEMS.TICKETS, ITEMS.LEGACY_TICKETS] : [ITEMS.TICKETS]
+	}
+	if (!FEATURE_FLAGS.tickets) return []
+	return [
+		{
+			...ITEMS.LEGACY_TICKETS,
+			title: 'Gestor de Tickets',
+			path: '/tickets',
+			desc: 'Consulta, filtrado y exportación de tickets SharePoint.'
+		}
+	]
+}
+
 /** Vista actual por Categoría Operativa */
 export const navigationByCategory: Navigation[] = [
 	{
@@ -496,8 +516,7 @@ export const navigationByCategory: Navigation[] = [
 		navs: [
 			ITEMS.LIST_SHIPMENT,
 			ITEMS.ADD_SHIPMENT,
-			ITEMS.TICKETS,
-			...(FEATURE_FLAGS.tickets ? [ITEMS.LEGACY_TICKETS] : []),
+			...getTicketNavItems(),
 			ITEMS.TODOS,
 			ITEMS.KNOWLEDGE_BASE,
 			ITEMS.ADD_MANUAL,
@@ -567,8 +586,7 @@ export const navigationByType: Navigation[] = [
 			ITEMS.LIST_LOCATION,
 			ITEMS.LOCATION_EXPLORER,
 			ITEMS.LIST_SHIPMENT,
-			ITEMS.TICKETS,
-			...(FEATURE_FLAGS.tickets ? [ITEMS.LEGACY_TICKETS] : []),
+			...getTicketNavItems(),
 			ITEMS.TODOS,
 			ITEMS.KNOWLEDGE_BASE,
 			ITEMS.LIST_MIGRATION,
@@ -663,8 +681,7 @@ export const glpiNavigationGroups: GlpiNavigationGroup[] = [
 		navs: [
 			ITEMS.LIST_SHIPMENT,
 			ITEMS.ADD_SHIPMENT,
-			ITEMS.TICKETS,
-			...(FEATURE_FLAGS.tickets ? [ITEMS.LEGACY_TICKETS] : []),
+			...getTicketNavItems(),
 			ITEMS.TODOS,
 			ITEMS.KNOWLEDGE_BASE,
 			ITEMS.ADD_MANUAL,

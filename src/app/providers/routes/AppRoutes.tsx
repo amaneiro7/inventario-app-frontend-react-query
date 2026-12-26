@@ -62,21 +62,23 @@ export function AppRoutes(): JSX.Element {
 					<Route index element={suspended(Home)} />
 					<Route path="profile" element={suspended(Profile)} />
 					<Route path="support-formats" element={suspended(SupportFormats)} />
-					<Route
-						element={
-							<ProtectedByPermissionRoute
-								anyOfPermissions={[
-									PERMISSIONS.TICKETS.READ_OWN,
-									PERMISSIONS.TICKETS.READ,
-									PERMISSIONS.TICKETS.READ_LIST,
-									PERMISSIONS.TICKETS.READ_DASHBOARD,
-									PERMISSIONS.TICKET_CATALOG.READ_LIST
-								]}
-							/>
-						}
-					>
-						<Route path="tickets" element={suspended(Tickets)} />
-					</Route>
+					{FEATURE_FLAGS.ticketsModule && (
+						<Route
+							element={
+								<ProtectedByPermissionRoute
+									anyOfPermissions={[
+										PERMISSIONS.TICKETS.READ_OWN,
+										PERMISSIONS.TICKETS.READ,
+										PERMISSIONS.TICKETS.READ_LIST,
+										PERMISSIONS.TICKETS.READ_DASHBOARD,
+										PERMISSIONS.TICKET_CATALOG.READ_LIST
+									]}
+								/>
+							}
+						>
+							<Route path="tickets" element={suspended(Tickets)} />
+						</Route>
+					)}
 					{FEATURE_FLAGS.tickets && (
 						<Route
 							element={
@@ -85,7 +87,11 @@ export function AppRoutes(): JSX.Element {
 								/>
 							}
 						>
-							<Route path="legacy-tickets" element={suspended(LegacyTickets)} />
+							{/* Con el módulo nuevo desactivado, el legacy conserva su ruta original /tickets */}
+							<Route
+								path={FEATURE_FLAGS.ticketsModule ? 'legacy-tickets' : 'tickets'}
+								element={suspended(LegacyTickets)}
+							/>
 						</Route>
 					)}
 					<Route
