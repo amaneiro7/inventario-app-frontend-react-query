@@ -3,6 +3,12 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 
 
+## [2.5.0](https://github.com/amaneiro7/inventario-app-frontend-react-query/compare/v2.4.0...v2.5.0) (2026-12-26)
+
+### Nuevas funcionalidades
+
+* **imports:** implementar modulo de importacion masiva de equipos y alias ([d9a1d1c](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/d9a1d1c95f5778bb45c7fe91004ffb7699b37b77))
+
 ## [2.4.0](https://github.com/amaneiro7/inventario-app-frontend-react-query/compare/v2.4.0-rc.0...v2.4.0) (2026-12-26)
 
 ### Nuevas funcionalidades
