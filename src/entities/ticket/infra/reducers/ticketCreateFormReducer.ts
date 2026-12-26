@@ -1,4 +1,5 @@
 import { TicketPriorityEnum } from '../../domain/ticket.enums'
+import type { TicketContextEmployeeDto } from '../../domain/ticket.types'
 import type { TicketTemplateDto } from '../../domain/ticketCatalog.types'
 import { TicketDescription } from '../../domain/value-object/TicketDescription'
 import { TicketTitle } from '../../domain/value-object/TicketTitle'
@@ -11,10 +12,17 @@ export interface TicketCreateEmployeeDefaults {
 }
 
 export interface TicketCreateEmployeeSource {
-	phone?: string[] | null
-	extension?: string[] | null
+	phone?: string[] | string | null
+	extension?: string[] | string | null
+	contactPhone?: string | null
 	locationId?: string | null
 	devices?: Array<{ id: string }> | null
+}
+
+function normalizeContactList(value?: string[] | string | null): string[] {
+	if (!value) return []
+	const list = Array.isArray(value) ? value : [value]
+	return list.map(item => String(item).trim()).filter(Boolean)
 }
 
 export function extractEmployeeTicketDefaults(
@@ -22,15 +30,15 @@ export function extractEmployeeTicketDefaults(
 ): TicketCreateEmployeeDefaults {
 	if (!employee) return {}
 
-	const extensions = (employee.extension ?? [])
-		.map(ext => String(ext).trim())
-		.filter(Boolean)
-		.map(ext => `Ext. ${ext}`)
-	const phones = (employee.phone ?? []).map(num => String(num).trim()).filter(Boolean)
+	const extensions = normalizeContactList(employee.extension).map(ext =>
+		/^ext\.?\s*/i.test(ext) ? ext : `Ext. ${ext}`
+	)
+	const phones = normalizeContactList(employee.phone)
 	const contactParts = [...extensions, ...phones]
+	const fallbackContact = employee.contactPhone?.trim() || ''
 
 	return {
-		contactPhone: contactParts.length > 0 ? contactParts.slice(0, 2).join(' / ') : '',
+		contactPhone: contactParts.length > 0 ? contactParts.slice(0, 2).join(' / ') : fallbackContact,
 		locationId: employee.locationId ?? '',
 		deviceId: employee.devices?.length === 1 ? employee.devices[0].id : ''
 	}
@@ -56,6 +64,7 @@ export interface TicketCreateFormState {
 	selectedTemplate: TicketTemplateDto | null
 	selectedAreaName: string
 	selectedCategoryName: string
+	selectedAffectedEmployee: TicketContextEmployeeDto | null
 	formData: TicketCreateFormData
 	dirty: {
 		contactPhone: boolean
@@ -63,6 +72,7 @@ export interface TicketCreateFormState {
 		deviceId: boolean
 	}
 	errors: Record<string, string>
+	submitError: string | null
 }
 
 export function createInitialTicketFormState(
@@ -74,6 +84,7 @@ export function createInitialTicketFormState(
 		selectedTemplate: null,
 		selectedAreaName: '',
 		selectedCategoryName: '',
+		selectedAffectedEmployee: null,
 		formData: {
 			title: '',
 			description: '',
@@ -90,7 +101,8 @@ export function createInitialTicketFormState(
 			locationId: false,
 			deviceId: false
 		},
-		errors: {}
+		errors: {},
+		submitError: null
 	}
 }
 
@@ -120,6 +132,8 @@ export type TicketCreateFormAction =
 			payload: { name: string; value: unknown }
 	  }
 	| { type: 'setErrors'; payload: Record<string, string> }
+	| { type: 'setSubmitError'; payload: string | null }
+	| { type: 'selectAffectedEmployee'; payload: TicketContextEmployeeDto | null }
 	| { type: 'clearAffectedEmployee' }
 
 export function ticketCreateFormReducer(
@@ -160,7 +174,8 @@ export function ticketCreateFormReducer(
 					priority: template.defaultPriority ?? TicketPriorityEnum.MEDIUM,
 					customFields: buildInitialCustomFields(template.formSchema)
 				},
-				errors: {}
+				errors: {},
+				submitError: null
 			}
 		}
 
@@ -170,7 +185,8 @@ export function ticketCreateFormReducer(
 				selectedTemplate: null,
 				selectedAreaName: '',
 				selectedCategoryName: '',
-				errors: {}
+				errors: {},
+				submitError: null
 			}
 
 		case 'setField': {
@@ -220,13 +236,36 @@ export function ticketCreateFormReducer(
 							}
 						: nextFormData,
 				dirty: nextDirty,
-				errors: nextErrors
+				errors: nextErrors,
+				submitError: null
+			}
+		}
+
+		case 'selectAffectedEmployee': {
+			const emp = action.payload
+			return {
+				...state,
+				selectedAffectedEmployee: emp,
+				formData: {
+					...state.formData,
+					affectedEmployeeId: emp?.id ?? '',
+					contactPhone: '',
+					locationId: '',
+					deviceId: ''
+				},
+				dirty: {
+					contactPhone: false,
+					locationId: false,
+					deviceId: false
+				},
+				submitError: null
 			}
 		}
 
 		case 'clearAffectedEmployee':
 			return {
 				...state,
+				selectedAffectedEmployee: null,
 				formData: {
 					...state.formData,
 					affectedEmployeeId: '',
@@ -238,7 +277,8 @@ export function ticketCreateFormReducer(
 					contactPhone: false,
 					locationId: false,
 					deviceId: false
-				}
+				},
+				submitError: null
 			}
 
 		case 'setCustomField': {
@@ -255,7 +295,8 @@ export function ticketCreateFormReducer(
 						[action.payload.name]: action.payload.value
 					}
 				},
-				errors: nextErrors
+				errors: nextErrors,
+				submitError: null
 			}
 		}
 
@@ -263,6 +304,12 @@ export function ticketCreateFormReducer(
 			return {
 				...state,
 				errors: action.payload
+			}
+
+		case 'setSubmitError':
+			return {
+				...state,
+				submitError: action.payload
 			}
 
 		default:

@@ -1,4 +1,4 @@
-import { memo, useRef, useState } from 'react'
+import { lazy, memo, Suspense, useRef, useState } from 'react'
 import { Edit3, FolderTree, Plus, Route as RouteIcon, Trash2, X } from 'lucide-react'
 import { usePermissionCheck } from '@/features/auth/hook/usePermissionCheck'
 import {
@@ -25,12 +25,19 @@ import { Badge } from '@/shared/ui/Badge'
 import Button from '@/shared/ui/Button'
 import { Card, CardContent } from '@/shared/ui/Card'
 import { CircleSpinningIcon } from '@/shared/ui/icon/CircleSpinning'
+import { InputFallback } from '@/shared/ui/Loading/InputFallback'
 import { Loading } from '@/shared/ui/Loading'
 import { ConfirmationModal } from '@/shared/ui/Modal/ConfirmationModal'
 import { Dialog, type ModalRef } from '@/shared/ui/Modal/Modal'
 import { cn } from '@/shared/lib/utils'
 import { TicketRoutingRulesPanel } from './TicketRoutingRulesPanel'
 import { TicketTemplateFormModal } from './TicketTemplateFormModal'
+
+const UnidadCombobox = lazy(() =>
+	import('@/entities/employee/unidad/infra/ui/UnidadComboBox').then(m => ({
+		default: m.UnidadCombobox
+	}))
+)
 
 type CatalogSubTab = 'tree' | 'routing'
 
@@ -176,10 +183,13 @@ const CategoryFormBody = memo(
 		areas: TicketAreaDto[]
 		onClose: () => void
 	}) => {
+		const { hasPermission } = usePermissionCheck()
+		const canReadUnidades = hasPermission(PERMISSIONS.UNIDADES.READ_LIST)
 		const saveMutation = useSaveTicketCategory()
 		const [areaId, setAreaId] = useState(category?.areaId ?? defaultAreaId)
 		const [name, setName] = useState(category?.name ?? '')
 		const [description, setDescription] = useState(category?.description ?? '')
+		const [defaultUnidadId, setDefaultUnidadId] = useState(category?.defaultUnidadId ?? '')
 		const [isActive, setIsActive] = useState(category?.isActive !== false)
 		const [sortOrder, setSortOrder] = useState(category?.sortOrder?.toString() ?? '0')
 
@@ -192,6 +202,7 @@ const CategoryFormBody = memo(
 						areaId,
 						name: name.trim(),
 						description: description.trim() || null,
+						defaultUnidadId: defaultUnidadId || null,
 						isActive,
 						sortOrder: sortOrder ? Number(sortOrder) : 0,
 						...(category?.version !== undefined ? { version: category.version } : {})
@@ -257,6 +268,19 @@ const CategoryFormBody = memo(
 							className="border-border bg-background w-full rounded-lg border px-2.5 py-1.5"
 						/>
 					</div>
+					{canReadUnidades && (
+						<Suspense fallback={<InputFallback />}>
+							<UnidadCombobox
+								method="search"
+								name="defaultUnidadId"
+								label="Unidad resolutora por defecto (opcional)"
+								value={defaultUnidadId}
+								handleChange={(_n, val) =>
+									setDefaultUnidadId(String(val ?? ''))
+								}
+							/>
+						</Suspense>
+					)}
 					<div className="flex flex-wrap items-center justify-between gap-3">
 						<label className="flex cursor-pointer items-center gap-2 font-medium">
 							<input
@@ -556,6 +580,14 @@ export const TicketCatalogAdminSection = memo(() => {
 															<h4 className="text-sm font-semibold">
 																{cat.name}
 															</h4>
+															{cat.defaultUnidad?.name && (
+																<Badge
+																	variant="info-soft"
+																	size="sm"
+																>
+																	Unidad: {cat.defaultUnidad.name}
+																</Badge>
+															)}
 															{cat.isActive === false && (
 																<Badge variant="neutral" size="sm">
 																	Inactiva
@@ -684,6 +716,14 @@ export const TicketCatalogAdminSection = memo(() => {
 																					size="sm"
 																				>
 																					Aprobación
+																				</Badge>
+																			)}
+																			{tpl.allowSelfUnitCreation && (
+																				<Badge
+																					variant="neutral"
+																					size="sm"
+																				>
+																					Propia unidad
 																				</Badge>
 																			)}
 																			{tpl.isActive ===

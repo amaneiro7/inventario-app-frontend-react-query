@@ -10,6 +10,7 @@ import type {
 	CancelAndCloneTicketResultDto,
 	CancelTicketPayload,
 	CreateTicketPayload,
+	LookupTicketDevicesParams,
 	PauseTicketPayload,
 	RedirectTicketPayload,
 	ReopenTicketPayload,
@@ -19,11 +20,15 @@ import type {
 	TicketAttachmentDto,
 	TicketChecklistItemDto,
 	TicketCommentDto,
+	TicketContextDeviceDto,
+	TicketContextEmployeeDto,
+	TicketContextLocationDto,
 	TicketDashboardDto,
 	TicketDashboardParams,
 	TicketDetailDto,
 	TicketDto,
 	TicketListResponse,
+	TicketMyAssetsContextDto,
 	TicketQueryParams,
 	ToggleTicketChecklistPayload,
 	UpdateTicketPayload,
@@ -361,5 +366,60 @@ export class TicketHttpRepository implements TicketRepository {
 			url: `${TICKETS_URL}/${encodeURIComponent(ticketId)}/checklist/${encodeURIComponent(itemId)}`,
 			data: payload
 		})
+	}
+
+	async getMyAssetsContext(): Promise<TicketMyAssetsContextDto> {
+		const raw = await fetching<TicketMyAssetsContextDto | { data: TicketMyAssetsContextDto }>({
+			method: 'GET',
+			url: `${TICKETS_URL}/context/my-assets`
+		})
+		const data = extractData(raw)
+		return {
+			employee: data?.employee ?? null,
+			myDevices: Array.isArray(data?.myDevices) ? data.myDevices : [],
+			locationDevices: Array.isArray(data?.locationDevices) ? data.locationDevices : []
+		}
+	}
+
+	async lookupDevices(params: LookupTicketDevicesParams = {}): Promise<TicketContextDeviceDto[]> {
+		const qs = buildQueryString({
+			search: params.search?.trim() || undefined,
+			employeeId: params.employeeId,
+			locationId: params.locationId
+		})
+		const raw = await fetching<TicketContextDeviceDto[] | { data?: TicketContextDeviceDto[] }>({
+			method: 'GET',
+			url: `${TICKETS_URL}/context/lookup-devices${qs}`
+		})
+		if (Array.isArray(raw)) return raw
+		return Array.isArray(raw?.data) ? raw.data : []
+	}
+
+	async lookupEmployees(search?: string): Promise<TicketContextEmployeeDto[]> {
+		const qs = buildQueryString({
+			search: search?.trim() || undefined
+		})
+		const raw = await fetching<
+			TicketContextEmployeeDto[] | { data?: TicketContextEmployeeDto[] }
+		>({
+			method: 'GET',
+			url: `${TICKETS_URL}/context/lookup-employees${qs}`
+		})
+		if (Array.isArray(raw)) return raw
+		return Array.isArray(raw?.data) ? raw.data : []
+	}
+
+	async lookupLocations(search?: string): Promise<TicketContextLocationDto[]> {
+		const qs = buildQueryString({
+			search: search?.trim() || undefined
+		})
+		const raw = await fetching<
+			TicketContextLocationDto[] | { data?: TicketContextLocationDto[] }
+		>({
+			method: 'GET',
+			url: `${TICKETS_URL}/context/lookup-locations${qs}`
+		})
+		if (Array.isArray(raw)) return raw
+		return Array.isArray(raw?.data) ? raw.data : []
 	}
 }

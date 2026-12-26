@@ -6,6 +6,7 @@ import type {
 	CancelAndCloneTicketResultDto,
 	CancelTicketPayload,
 	CreateTicketPayload,
+	LookupTicketDevicesParams,
 	PauseTicketPayload,
 	RedirectTicketPayload,
 	ReopenTicketPayload,
@@ -15,11 +16,15 @@ import type {
 	TicketAttachmentDto,
 	TicketChecklistItemDto,
 	TicketCommentDto,
+	TicketContextDeviceDto,
+	TicketContextEmployeeDto,
+	TicketContextLocationDto,
 	TicketDashboardDto,
 	TicketDashboardParams,
 	TicketDetailDto,
 	TicketDto,
 	TicketListResponse,
+	TicketMyAssetsContextDto,
 	TicketQueryParams,
 	ToggleTicketChecklistPayload,
 	UpdateTicketPayload,
@@ -109,4 +114,9 @@ export abstract class TicketRepository {
 		itemId: string,
 		payload: ToggleTicketChecklistPayload
 	): Promise<{ message: string; data: TicketChecklistItemDto }>
+
+	abstract getMyAssetsContext(): Promise<TicketMyAssetsContextDto>
+	abstract lookupDevices(params?: LookupTicketDevicesParams): Promise<TicketContextDeviceDto[]>
+	abstract lookupEmployees(search?: string): Promise<TicketContextEmployeeDto[]>
+	abstract lookupLocations(search?: string): Promise<TicketContextLocationDto[]>
 }

@@ -367,3 +367,50 @@ export interface AddTicketCommentPayload {
 export interface ToggleTicketChecklistPayload {
 	isCompleted: boolean
 }
+
+export interface TicketContextDeviceDto {
+	id: string
+	serial?: string | null
+	activo?: string | null
+	computerName?: string | null
+	brandName?: string | null
+	modelName?: string | null
+	categoryName?: string | null
+	locationId?: string | null
+	locationName?: string | null
+	employeeId?: string | null
+}
+
+export interface TicketContextEmployeeDto {
+	id: string
+	userName?: string | null
+	name?: string | null
+	lastName?: string | null
+	email?: string | null
+	employeeCode?: string | null
+	locationId?: string | null
+	locationName?: string | null
+	phone?: string[] | string | null
+	extension?: string[] | string | null
+	contactPhone?: string | null
+}
+
+export interface TicketContextLocationDto {
+	id: string
+	name: string
+	siteName?: string | null
+	cityName?: string | null
+	stateName?: string | null
+}
+
+export interface TicketMyAssetsContextDto {
+	employee: TicketContextEmployeeDto | null
+	myDevices: TicketContextDeviceDto[]
+	locationDevices: TicketContextDeviceDto[]
+}
+
+export interface LookupTicketDevicesParams {
+	search?: string
+	employeeId?: string
+	locationId?: string
+}

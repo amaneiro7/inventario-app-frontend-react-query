@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import { TicketPriorityEnum } from '../domain/ticket.enums'
+import type { TicketCatalogRepository } from '../domain/repository/TicketCatalogRepository'
 import type { TicketRepository } from '../domain/repository/TicketRepository'
+import { TicketRoutingRuleManager } from './TicketCatalogUseCases'
 import { TicketAttachmentUploader, TicketCommentAdder } from './TicketCollaborationUseCases'
 import { TicketCreator } from './TicketUseCases'
 import {
@@ -34,7 +36,11 @@ function createMockTicketRepository(): TicketRepository {
 		addComment: vi.fn(),
 		uploadAttachment: vi.fn(),
 		downloadAttachment: vi.fn(),
-		toggleChecklistItem: vi.fn()
+		toggleChecklistItem: vi.fn(),
+		getMyAssetsContext: vi.fn(),
+		lookupDevices: vi.fn(),
+		lookupEmployees: vi.fn(),
+		lookupLocations: vi.fn()
 	}
 }
 
@@ -112,5 +118,25 @@ describe('Ticket use cases', () => {
 		await expect(
 			new TicketAttachmentUploader(repo).execute('t-1', badFile)
 		).rejects.toThrow(/JPG, PNG, WebP o PDF/i)
+	})
+
+	it('validates that routing rules include at least areaId, categoryId or templateId', async () => {
+		const catalogRepo = {
+			createRoutingRule: vi.fn().mockResolvedValue({ message: 'ok', data: { id: 'r-1' } })
+		} as unknown as TicketCatalogRepository
+
+		const manager = new TicketRoutingRuleManager(catalogRepo)
+
+		await expect(
+			manager.create({ targetUnidadId: 'u-1' })
+		).rejects.toThrow(/área, categoría o plantilla/i)
+
+		await manager.create({ categoryId: 'cat-1', targetUnidadId: 'u-1' })
+		expect(catalogRepo.createRoutingRule).toHaveBeenCalledWith({
+			areaId: null,
+			categoryId: 'cat-1',
+			templateId: null,
+			targetUnidadId: 'u-1'
+		})
 	})
 })

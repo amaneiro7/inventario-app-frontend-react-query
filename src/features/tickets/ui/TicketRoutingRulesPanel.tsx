@@ -17,6 +17,7 @@ import { Badge } from '@/shared/ui/Badge'
 import Button from '@/shared/ui/Button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/Card'
 import { CircleSpinningIcon } from '@/shared/ui/icon/CircleSpinning'
+import { FloatingSelect } from '@/shared/ui/Input/FloatingSelect'
 import { InputFallback } from '@/shared/ui/Loading/InputFallback'
 import { ConfirmationModal } from '@/shared/ui/Modal/ConfirmationModal'
 import { Dialog, type ModalRef } from '@/shared/ui/Modal/Modal'
@@ -56,6 +57,8 @@ interface RoutingRuleFormBodyProps {
 const RoutingRuleFormBody = memo(({ rule, areas, onClose }: RoutingRuleFormBodyProps) => {
 	const saveMutation = useSaveTicketRoutingRule()
 
+	const [areaId, setAreaId] = useState(rule?.areaId ?? '')
+	const [categoryId, setCategoryId] = useState(rule?.categoryId ?? '')
 	const [templateId, setTemplateId] = useState(rule?.templateId ?? '')
 	const [regionId, setRegionId] = useState(rule?.regionId ?? '')
 	const [stateId, setStateId] = useState(rule?.stateId ?? '')
@@ -66,11 +69,19 @@ const RoutingRuleFormBody = memo(({ rule, areas, onClose }: RoutingRuleFormBodyP
 	const [isActive, setIsActive] = useState(rule?.isActive !== false)
 	const [error, setError] = useState<string | null>(null)
 
+	const availableCategories = areaId
+		? (areas.find(a => a.id === areaId)?.categories ?? [])
+		: areas.flatMap(a => a.categories ?? [])
+
+	const availableTemplates = categoryId
+		? (availableCategories.find(c => c.id === categoryId)?.templates ?? [])
+		: availableCategories.flatMap(c => c.templates ?? [])
+
 	const handleSubmit = async (event: React.FormEvent) => {
 		event.preventDefault()
 		setError(null)
-		if (!templateId) {
-			setError('Debes seleccionar una plantilla.')
+		if (!areaId && !categoryId && !templateId) {
+			setError('Debes seleccionar al menos un área, categoría o plantilla.')
 			return
 		}
 		if (!targetUnidadId) {
@@ -81,7 +92,9 @@ const RoutingRuleFormBody = memo(({ rule, areas, onClose }: RoutingRuleFormBodyP
 			await saveMutation.mutateAsync({
 				id: rule?.id,
 				payload: {
-					templateId,
+					areaId: areaId || null,
+					categoryId: categoryId || null,
+					templateId: templateId || null,
 					regionId: regionId || null,
 					stateId: stateId || null,
 					cityId: cityId || null,
@@ -116,29 +129,63 @@ const RoutingRuleFormBody = memo(({ rule, areas, onClose }: RoutingRuleFormBodyP
 
 			<form onSubmit={handleSubmit} className="space-y-4 overflow-y-auto p-6 text-xs">
 				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-					<div className="space-y-1 sm:col-span-2">
-						<label htmlFor="rule-template" className="block font-semibold">
-							Plantilla *
-						</label>
-						<select
-							id="rule-template"
-							value={templateId}
-							onChange={event => setTemplateId(event.target.value)}
-							className="border-border bg-background h-9 w-full rounded-lg border px-2.5 text-xs"
-						>
-							<option value="">Seleccionar plantilla...</option>
-							{areas.map(area =>
-								(area.categories ?? []).map(cat => (
-									<optgroup key={cat.id} label={`${area.name} — ${cat.name}`}>
-										{(cat.templates ?? []).map(tpl => (
-											<option key={tpl.id} value={tpl.id}>
-												{tpl.name}
-											</option>
-										))}
-									</optgroup>
-								))
-							)}
-						</select>
+					<div className="border-border bg-muted/20 space-y-3 rounded-lg border p-3 sm:col-span-2">
+						<p className="text-muted-foreground text-[11px] font-medium">
+							Indica al menos un alcance: área, categoría o plantilla específica.
+						</p>
+						<div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+							<FloatingSelect
+								id="rule-area"
+								name="areaId"
+								label="Área (opcional)"
+								value={areaId}
+								onChange={event => {
+									setAreaId(event.target.value)
+									setCategoryId('')
+									setTemplateId('')
+								}}
+							>
+								<option value="">Todas / Ninguna</option>
+								{areas.map(area => (
+									<option key={area.id} value={area.id}>
+										{area.name}
+									</option>
+								))}
+							</FloatingSelect>
+
+							<FloatingSelect
+								id="rule-category"
+								name="categoryId"
+								label="Categoría (opcional)"
+								value={categoryId}
+								onChange={event => {
+									setCategoryId(event.target.value)
+									setTemplateId('')
+								}}
+							>
+								<option value="">Todas / Ninguna</option>
+								{availableCategories.map(cat => (
+									<option key={cat.id} value={cat.id}>
+										{cat.name}
+									</option>
+								))}
+							</FloatingSelect>
+
+							<FloatingSelect
+								id="rule-template"
+								name="templateId"
+								label="Plantilla (opcional)"
+								value={templateId}
+								onChange={event => setTemplateId(event.target.value)}
+							>
+								<option value="">Todas / Ninguna</option>
+								{availableTemplates.map(tpl => (
+									<option key={tpl.id} value={tpl.id}>
+										{tpl.name}
+									</option>
+								))}
+							</FloatingSelect>
+						</div>
 					</div>
 
 					<Suspense fallback={<InputFallback />}>
@@ -290,6 +337,19 @@ export const TicketRoutingRulesPanel = memo(
 			}
 		}
 
+		const describeTarget = (rule: TicketRoutingRuleDto): string => {
+			if (rule.template?.name || rule.templateId) {
+				return `Plantilla: ${rule.template?.name ?? rule.templateId}`
+			}
+			if (rule.category?.name || rule.categoryId) {
+				return `Categoría: ${rule.category?.name ?? rule.categoryId}`
+			}
+			if (rule.area?.name || rule.areaId) {
+				return `Área: ${rule.area?.name ?? rule.areaId}`
+			}
+			return 'Sin alcance'
+		}
+
 		const describeScope = (rule: TicketRoutingRuleDto): string => {
 			const parts = [
 				rule.location?.name ? `Ubicación: ${rule.location.name}` : null,
@@ -437,7 +497,9 @@ export const TicketRoutingRulesPanel = memo(
 							<table className="w-full min-w-[700px] text-left text-xs">
 								<thead className="bg-muted/60 text-muted-foreground uppercase">
 									<tr>
-										<th className="px-3 py-2.5 font-semibold">Plantilla</th>
+										<th className="px-3 py-2.5 font-semibold">
+											Área / Categoría / Plantilla
+										</th>
 										<th className="px-3 py-2.5 font-semibold">Alcance</th>
 										<th className="px-3 py-2.5 font-semibold">
 											Unidad destino
@@ -465,7 +527,7 @@ export const TicketRoutingRulesPanel = memo(
 										routingRules.map(rule => (
 											<tr key={rule.id}>
 												<td className="px-3 py-2.5 font-medium">
-													{rule.template?.name ?? rule.templateId}
+													{describeTarget(rule)}
 												</td>
 												<td className="px-3 py-2.5">
 													{describeScope(rule)}

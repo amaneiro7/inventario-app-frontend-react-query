@@ -93,4 +93,37 @@ describe('TicketHttpRepository & TicketCatalogHttpRepository', () => {
 			data: { templateId: 'tpl-1', locationId: 'loc-1' }
 		})
 	})
+
+	it('calls secure ticket context endpoints (my-assets and lookups)', async () => {
+		mockedFetching.mockResolvedValueOnce({
+			data: { employee: { id: 'e-1' }, myDevices: [{ id: 'd-1' }], locationDevices: [] }
+		})
+		const assets = await ticketRepo.getMyAssetsContext()
+		expect(assets.myDevices).toHaveLength(1)
+		expect(mockedFetching).toHaveBeenLastCalledWith({
+			method: 'GET',
+			url: 'tickets/context/my-assets'
+		})
+
+		mockedFetching.mockResolvedValueOnce({ data: [{ id: 'd-2' }] })
+		await ticketRepo.lookupDevices({ search: ' SN123 ', locationId: 'loc-1' })
+		expect(mockedFetching).toHaveBeenLastCalledWith({
+			method: 'GET',
+			url: 'tickets/context/lookup-devices?search=SN123&locationId=loc-1'
+		})
+
+		mockedFetching.mockResolvedValueOnce({ data: [{ id: 'e-2' }] })
+		await ticketRepo.lookupEmployees('  juan ')
+		expect(mockedFetching).toHaveBeenLastCalledWith({
+			method: 'GET',
+			url: 'tickets/context/lookup-employees?search=juan'
+		})
+
+		mockedFetching.mockResolvedValueOnce({ data: [{ id: 'loc-2', name: 'Torre' }] })
+		await ticketRepo.lookupLocations('torre')
+		expect(mockedFetching).toHaveBeenLastCalledWith({
+			method: 'GET',
+			url: 'tickets/context/lookup-locations?search=torre'
+		})
+	})
 })

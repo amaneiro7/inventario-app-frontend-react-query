@@ -168,6 +168,7 @@ const TemplateFormBody = memo(
 								? state.approverUserId || null
 								: null,
 						allowFirstContactResolution: state.allowFcr,
+						allowSelfUnitCreation: state.allowSelfUnitCreation,
 						requiresDevice: state.requiresDevice,
 						requiresLocation: state.requiresLocation,
 						slaResponseMinutes: state.slaResponseMinutes
@@ -387,6 +388,20 @@ const TemplateFormBody = memo(
 							/>
 							Permitir resolución 1er contacto (FCR)
 						</label>
+						<div className="flex items-center gap-2">
+							<label className="flex cursor-pointer items-center gap-2 font-medium">
+								<input
+									type="checkbox"
+									checked={state.allowSelfUnitCreation}
+									onChange={e =>
+										setField('allowSelfUnitCreation', e.target.checked)
+									}
+									className="accent-azul h-4 w-4 rounded"
+								/>
+								Permitir creación hacia la propia unidad
+							</label>
+							<HelpTooltip text="Permite a usuarios con permiso tickets:create-for-own-unit crear tickets enrutados a su propia unidad." />
+						</div>
 						<label className="flex cursor-pointer items-center gap-2 font-medium">
 							<input
 								type="checkbox"

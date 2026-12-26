@@ -328,6 +328,7 @@ export const PERMISSIONS = {
 		READ: 'tickets:read',
 		CREATE: 'tickets:create',
 		CREATE_ON_BEHALF: 'tickets:create-on-behalf',
+		CREATE_FOR_OWN_UNIT: 'tickets:create-for-own-unit',
 		CLAIM: 'tickets:claim',
 		ASSIGN: 'tickets:assign',
 		UPDATE: 'tickets:update',

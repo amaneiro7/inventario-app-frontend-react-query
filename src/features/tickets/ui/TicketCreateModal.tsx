@@ -1,4 +1,4 @@
-import { lazy, memo, Suspense, use, useMemo, useReducer } from 'react'
+import { memo, use, useMemo, useReducer, useState } from 'react'
 import {
 	AlertTriangle,
 	ArrowLeft,
@@ -11,14 +11,19 @@ import {
 	X
 } from 'lucide-react'
 import { AuthContext } from '@/app/providers/AuthContext'
+import { useGetEmployee } from '@/entities/employee/employee/infra/hook/useGetEmployee'
 import { usePermissionCheck } from '@/features/auth/hook/usePermissionCheck'
 import { startOnboardingTour } from '@/features/onboarding-tour/lib/startOnboardingTour'
-import { useGetEmployee } from '@/entities/employee/employee/infra/hook/useGetEmployee'
 import {
 	TICKET_PRIORITY_LABELS,
 	TicketPriorityEnum
 } from '@/entities/ticket/domain/ticket.enums'
-import type { TicketDto } from '@/entities/ticket/domain/ticket.types'
+import type {
+	TicketContextDeviceDto,
+	TicketContextEmployeeDto,
+	TicketContextLocationDto,
+	TicketDto
+} from '@/entities/ticket/domain/ticket.types'
 import type {
 	TicketAreaDto,
 	TicketTemplateDto
@@ -31,16 +36,23 @@ import {
 	ticketCreateFormReducer
 } from '@/entities/ticket/infra/reducers/ticketCreateFormReducer'
 import { useTicketPortalCatalog } from '@/entities/ticket/infra/useTicketCatalogQueries'
-import { useCreateTicket } from '@/entities/ticket/infra/useTicketQueries'
+import {
+	useCreateTicket,
+	useLookupTicketDevices,
+	useLookupTicketEmployees,
+	useLookupTicketLocations,
+	useTicketMyAssetsContext
+} from '@/entities/ticket/infra/useTicketQueries'
 import { PERMISSIONS } from '@/shared/config/permissions'
+import { useDebounce } from '@/shared/lib/hooks/useDebounce'
 import { Badge } from '@/shared/ui/Badge'
 import Button from '@/shared/ui/Button'
 import { HelpTooltip } from '@/shared/ui/HelpTooltip'
 import { CircleSpinningIcon } from '@/shared/ui/icon/CircleSpinning'
+import { Combobox } from '@/shared/ui/Input/Combobox'
 import { FloatingSelect } from '@/shared/ui/Input/FloatingSelect'
 import { Input } from '@/shared/ui/Input/Input'
 import { Textarea } from '@/shared/ui/Input/Textarea'
-import { InputFallback } from '@/shared/ui/Loading/InputFallback'
 import { Dialog, type ModalRef } from '@/shared/ui/Modal/Modal'
 import { cn } from '@/shared/lib/utils'
 import {
@@ -49,21 +61,39 @@ import {
 } from './TicketDynamicFormFields'
 import { TicketKnowledgeSuggestions } from './TicketKnowledgeSuggestions'
 
-const LocationCombobox = lazy(() =>
-	import('@/entities/locations/locations/infra/ui/LocationComboBox').then(m => ({
-		default: m.LocationCombobox
-	}))
-)
-const DeviceCombobox = lazy(() =>
-	import('@/entities/devices/devices/infra/ui/DeviceComboBox').then(m => ({
-		default: m.DeviceCombobox
-	}))
-)
-const EmployeeCombobox = lazy(() =>
-	import('@/entities/employee/employee/infra/ui/EmployeeComboBox').then(m => ({
-		default: m.EmployeeCombobox
-	}))
-)
+function formatContextDeviceLabel(device: TicketContextDeviceDto): string {
+	return (
+		[
+			device.computerName,
+			device.serial,
+			device.activo ? `Activo: ${device.activo}` : null,
+			device.modelName
+		]
+			.filter(Boolean)
+			.join(' · ') || device.id
+	)
+}
+
+function formatContextEmployeeLabel(employee: TicketContextEmployeeDto): string {
+	const fullName = `${employee.name ?? ''} ${employee.lastName ?? ''}`.trim()
+	const identifier = employee.userName || employee.employeeCode || employee.email || ''
+	return [fullName, identifier ? `(${identifier})` : null].filter(Boolean).join(' ') || employee.id
+}
+
+function hasContactEntries(value?: string[] | string | null): boolean {
+	if (!value) return false
+	if (Array.isArray(value)) {
+		return value.some(item => String(item).trim().length > 0)
+	}
+	return String(value).trim().length > 0
+}
+
+function formatContextLocationLabel(location: TicketContextLocationDto): string {
+	const extra = [location.siteName, location.cityName, location.stateName]
+		.filter(Boolean)
+		.join(', ')
+	return extra ? `${location.name} (${extra})` : location.name
+}
 
 interface TicketCreateModalProps {
 	dialogRef: React.RefObject<ModalRef | null>
@@ -79,12 +109,13 @@ export const TicketCreateModal = memo(
 		} = use(AuthContext)
 		const { hasPermission } = usePermissionCheck()
 		const canCreateOnBehalf = hasPermission(PERMISSIONS.TICKETS.CREATE_ON_BEHALF)
-		const canReadLocations = hasPermission(PERMISSIONS.LOCATIONS.READ_LIST)
-		const canReadDevices = hasPermission(PERMISSIONS.DEVICES.READ_LIST)
-		const canReadEmployees = hasPermission(PERMISSIONS.EMPLOYEES.READ_LIST)
+		const canReadList = hasPermission(PERMISSIONS.TICKETS.READ_LIST)
 		const canReadEmployeeDetail = hasPermission(PERMISSIONS.EMPLOYEES.READ)
+		const canLookupEmployees =
+			mode === 'console' && (canCreateOnBehalf || canReadList)
 
 		const { data: catalogData, isLoading: isCatalogLoading } = useTicketPortalCatalog(true)
+		const { data: myAssets } = useTicketMyAssetsContext(true)
 		const createMutation = useCreateTicket()
 
 		const [state, dispatch] = useReducer(
@@ -93,61 +124,194 @@ export const TicketCreateModal = memo(
 			createInitialTicketFormState
 		)
 
+		const [locationSearch, setLocationSearch] = useState('')
+		const [debouncedLocationSearch] = useDebounce(locationSearch, 250)
+		const [employeeSearch, setEmployeeSearch] = useState('')
+		const [debouncedEmployeeSearch] = useDebounce(employeeSearch, 250)
+		const [deviceSearch, setDeviceSearch] = useState('')
+		const [debouncedDeviceSearch] = useDebounce(deviceSearch, 250)
+
 		const {
 			selectedAreaId,
 			catalogSearch,
 			selectedTemplate,
 			selectedAreaName,
 			selectedCategoryName,
+			selectedAffectedEmployee,
 			formData,
 			dirty,
-			errors: formErrors
+			errors: formErrors,
+			submitError
 		} = state
 
-		const targetEmployeeId =
-			mode === 'console' && formData.affectedEmployeeId
-				? formData.affectedEmployeeId
-				: (user?.employeeId ?? '')
+		const hasThirdPartyEmployee = Boolean(formData.affectedEmployeeId)
+		const selfBaseEmployee = useMemo<TicketContextEmployeeDto | null>(() => {
+			const ctxEmp = myAssets?.employee
+			const authEmp = user?.employee
+			const id = ctxEmp?.id ?? authEmp?.id ?? user?.employeeId ?? ''
+			if (!id && !ctxEmp && !authEmp) return null
+			return {
+				id,
+				userName: ctxEmp?.userName ?? authEmp?.userName ?? null,
+				name: ctxEmp?.name ?? authEmp?.name ?? null,
+				lastName: ctxEmp?.lastName ?? authEmp?.lastName ?? null,
+				email: ctxEmp?.email ?? authEmp?.email ?? null,
+				employeeCode:
+					ctxEmp?.employeeCode ??
+					(authEmp?.employeeCode != null ? String(authEmp.employeeCode) : null),
+				locationId: ctxEmp?.locationId ?? authEmp?.locationId ?? null,
+				locationName: ctxEmp?.locationName ?? null,
+				extension: hasContactEntries(ctxEmp?.extension)
+					? ctxEmp?.extension
+					: (authEmp?.extension ?? null),
+				phone: hasContactEntries(ctxEmp?.phone)
+					? ctxEmp?.phone
+					: (authEmp?.phone ?? null),
+				contactPhone: ctxEmp?.contactPhone ?? null
+			}
+		}, [myAssets?.employee, user?.employee, user?.employeeId])
 
-		const { data: employeeDetail } = useGetEmployee({
-			id: canReadEmployeeDetail ? targetEmployeeId : ''
-		})
+		const baseEmployee = hasThirdPartyEmployee ? selectedAffectedEmployee : selfBaseEmployee
+		const baseContactPhone = extractEmployeeTicketDefaults(baseEmployee).contactPhone ?? ''
+		const fallbackEmployeeId =
+			canReadEmployeeDetail && !baseContactPhone ? (baseEmployee?.id ?? '') : ''
 
-		const effectiveEmployee =
-			employeeDetail ?? (targetEmployeeId === user?.employeeId ? user?.employee : null)
+		const { data: fallbackEmployeeDetail } = useGetEmployee({ id: fallbackEmployeeId })
 
-		const employeeDefaults = useMemo(
-			() => extractEmployeeTicketDefaults(effectiveEmployee),
-			[effectiveEmployee]
+		const effectiveEmployee = useMemo<TicketContextEmployeeDto | null>(() => {
+			if (!baseEmployee && !fallbackEmployeeDetail) return null
+			return {
+				id: baseEmployee?.id ?? fallbackEmployeeDetail?.id ?? '',
+				userName: baseEmployee?.userName ?? fallbackEmployeeDetail?.userName ?? null,
+				name: baseEmployee?.name ?? fallbackEmployeeDetail?.name ?? null,
+				lastName: baseEmployee?.lastName ?? fallbackEmployeeDetail?.lastName ?? null,
+				email: baseEmployee?.email ?? fallbackEmployeeDetail?.email ?? null,
+				employeeCode:
+					baseEmployee?.employeeCode ??
+					(fallbackEmployeeDetail?.employeeCode != null
+						? String(fallbackEmployeeDetail.employeeCode)
+						: null),
+				locationId: baseEmployee?.locationId ?? fallbackEmployeeDetail?.locationId ?? null,
+				locationName:
+					baseEmployee?.locationName ?? fallbackEmployeeDetail?.location?.name ?? null,
+				extension: hasContactEntries(baseEmployee?.extension)
+					? baseEmployee?.extension
+					: (fallbackEmployeeDetail?.extension ?? null),
+				phone: hasContactEntries(baseEmployee?.phone)
+					? baseEmployee?.phone
+					: (fallbackEmployeeDetail?.phone ?? null),
+				contactPhone: baseEmployee?.contactPhone ?? null
+			}
+		}, [baseEmployee, fallbackEmployeeDetail])
+
+		const {
+			data: locationResults = [],
+			isLoading: isLocationsLoading,
+			isFetching: isLocationsFetching
+		} = useLookupTicketLocations(debouncedLocationSearch, Boolean(selectedTemplate))
+
+		const {
+			data: employeeResults = [],
+			isLoading: isEmployeesLoading,
+			isFetching: isEmployeesFetching
+		} = useLookupTicketEmployees(
+			debouncedEmployeeSearch,
+			Boolean(selectedTemplate) && canLookupEmployees && canCreateOnBehalf
 		)
 
-		const assignedDevices = useMemo(() => {
-			if (
-				effectiveEmployee &&
-				'devices' in effectiveEmployee &&
-				Array.isArray(effectiveEmployee.devices)
-			) {
-				return effectiveEmployee.devices
-			}
-			return []
-		}, [effectiveEmployee])
+		const { data: affectedEmployeeDevices = [], isFetching: isAffectedDevicesFetching } =
+			useLookupTicketDevices(
+				{ employeeId: formData.affectedEmployeeId },
+				Boolean(selectedTemplate) && hasThirdPartyEmployee
+			)
+
+		const trimmedDeviceSearch = debouncedDeviceSearch.trim()
+		const canRunDeviceSearch = Boolean(selectedTemplate) && trimmedDeviceSearch.length >= 3
 
 		const resolvedContactPhone = dirty.contactPhone
 			? formData.contactPhone
-			: formData.contactPhone || employeeDefaults.contactPhone || ''
+			: formData.contactPhone ||
+				extractEmployeeTicketDefaults(effectiveEmployee).contactPhone ||
+				''
 
 		const resolvedLocationId = dirty.locationId
 			? formData.locationId
-			: formData.locationId || employeeDefaults.locationId || ''
+			: formData.locationId || effectiveEmployee?.locationId || ''
+
+		const {
+			data: searchedDevices = [],
+			isFetching: isDeviceSearchFetching
+		} = useLookupTicketDevices(
+			{
+				search: trimmedDeviceSearch,
+				locationId: !hasThirdPartyEmployee && resolvedLocationId ? resolvedLocationId : undefined
+			},
+			canRunDeviceSearch
+		)
+
+		const primaryDeviceList = useMemo(
+			() => (hasThirdPartyEmployee ? affectedEmployeeDevices : (myAssets?.myDevices ?? [])),
+			[hasThirdPartyEmployee, affectedEmployeeDevices, myAssets?.myDevices]
+		)
+
+		const locationDeviceList = useMemo(() => {
+			if (hasThirdPartyEmployee) return []
+			const ownIds = new Set((myAssets?.myDevices ?? []).map(d => d.id))
+			return (myAssets?.locationDevices ?? []).filter(d => !ownIds.has(d.id))
+		}, [hasThirdPartyEmployee, myAssets?.myDevices, myAssets?.locationDevices])
+
+		const extraSearchedDevices = useMemo(() => {
+			if (!canRunDeviceSearch) return []
+			const seen = new Set([
+				...primaryDeviceList.map(d => d.id),
+				...locationDeviceList.map(d => d.id)
+			])
+			return searchedDevices.filter(d => !seen.has(d.id))
+		}, [canRunDeviceSearch, primaryDeviceList, locationDeviceList, searchedDevices])
+
+		const allAvailableDevicesCount =
+			primaryDeviceList.length + locationDeviceList.length + extraSearchedDevices.length
+
+		const singleOwnDeviceId = primaryDeviceList.length === 1 ? primaryDeviceList[0].id : ''
 
 		const resolvedDeviceId = dirty.deviceId
 			? formData.deviceId
-			: formData.deviceId ||
-				(selectedTemplate?.requiresDevice ? employeeDefaults.deviceId || '' : '')
+			: formData.deviceId || (selectedTemplate?.requiresDevice ? singleOwnDeviceId : '')
 
-		const prefilledLocationLabel =
-			employeeDetail?.location?.name ??
-			(resolvedLocationId ? 'Ubicación registrada en tu perfil' : '')
+		const locationOptions = useMemo(() => {
+			const map = new Map<string, { id: string; name: string }>()
+			const prefilledId = effectiveEmployee?.locationId
+			if (prefilledId) {
+				map.set(prefilledId, {
+					id: prefilledId,
+					name: effectiveEmployee?.locationName || 'Ubicación registrada'
+				})
+			}
+			for (const loc of locationResults) {
+				map.set(loc.id, {
+					id: loc.id,
+					name: formatContextLocationLabel(loc)
+				})
+			}
+			return Array.from(map.values())
+		}, [effectiveEmployee?.locationId, effectiveEmployee?.locationName, locationResults])
+
+		const employeeOptions = useMemo(() => {
+			const map = new Map<string, { id: string; name: string }>()
+			if (selectedAffectedEmployee) {
+				map.set(selectedAffectedEmployee.id, {
+					id: selectedAffectedEmployee.id,
+					name: formatContextEmployeeLabel(selectedAffectedEmployee)
+				})
+			}
+			for (const emp of employeeResults) {
+				map.set(emp.id, {
+					id: emp.id,
+					name: formatContextEmployeeLabel(emp)
+				})
+			}
+			return Array.from(map.values())
+		}, [selectedAffectedEmployee, employeeResults])
 
 		const areas: TicketAreaDto[] = useMemo(() => catalogData?.areas ?? [], [catalogData])
 
@@ -180,6 +344,9 @@ export const TicketCreateModal = memo(
 
 		const handleClose = () => {
 			dispatch({ type: 'reset' })
+			setLocationSearch('')
+			setEmployeeSearch('')
+			setDeviceSearch('')
 			onClose()
 		}
 
@@ -188,14 +355,32 @@ export const TicketCreateModal = memo(
 			categoryName: string,
 			template: TicketTemplateDto
 		) => {
+			const defaults = extractEmployeeTicketDefaults(effectiveEmployee)
 			dispatch({
 				type: 'selectTemplate',
 				payload: {
 					areaName,
 					categoryName,
 					template,
-					defaults: employeeDefaults
+					defaults: {
+						...defaults,
+						deviceId: singleOwnDeviceId
+					}
 				}
+			})
+		}
+
+		const handleSelectAffectedEmployee = (_name: string, nextId: string) => {
+			if (!nextId) {
+				dispatch({ type: 'clearAffectedEmployee' })
+				return
+			}
+			const found =
+				employeeResults.find(emp => emp.id === nextId) ??
+				(selectedAffectedEmployee?.id === nextId ? selectedAffectedEmployee : null)
+			dispatch({
+				type: 'selectAffectedEmployee',
+				payload: found ?? { id: nextId }
 			})
 		}
 
@@ -211,14 +396,14 @@ export const TicketCreateModal = memo(
 			if (!TicketDescription.isValid(formData.description)) {
 				nextErrors.description = TicketDescription.invalidMessage()
 			}
-			if (selectedTemplate.requiresLocation && canReadLocations && !resolvedLocationId) {
+			if (selectedTemplate.requiresLocation && !resolvedLocationId) {
 				nextErrors.locationId = 'Debes seleccionar una ubicación.'
 			}
 			if (selectedTemplate.requiresDevice && !resolvedDeviceId) {
 				nextErrors.deviceId =
-					canReadDevices || assignedDevices.length > 0
+					allAvailableDevicesCount > 0
 						? 'Esta plantilla requiere indicar el equipo afectado.'
-						: 'Esta plantilla requiere un equipo asignado. Tu cuenta no muestra equipos disponibles para seleccionar; solicita apoyo a soporte TI para vincularlo.'
+						: 'Esta plantilla requiere un equipo afectado. Usa el buscador por serial, activo o hostname (mín. 3 caracteres) para localizarlo.'
 			}
 
 			const customErrors = validateTicketCustomFields(
@@ -231,6 +416,8 @@ export const TicketCreateModal = memo(
 				dispatch({ type: 'setErrors', payload: nextErrors })
 				return
 			}
+
+			dispatch({ type: 'setSubmitError', payload: null })
 
 			try {
 				const res = await createMutation.mutateAsync({
@@ -256,25 +443,26 @@ export const TicketCreateModal = memo(
 				if (created) {
 					onCreated?.(created)
 				}
-			} catch {
-				// Notificado por el hook
+			} catch (error) {
+				dispatch({
+					type: 'setSubmitError',
+					payload:
+						error instanceof Error
+							? error.message
+							: 'No se pudo crear la solicitud. Verifica los datos e intenta nuevamente.'
+				})
 			}
 		}
 
-		const showLocationSection =
-			Boolean(selectedTemplate?.requiresLocation) ||
-			mode === 'console' ||
-			Boolean(resolvedLocationId)
 		const showDeviceSection = Boolean(selectedTemplate?.requiresDevice) || mode === 'console'
-		const deviceMissingWithoutOptions =
-			Boolean(selectedTemplate?.requiresDevice) &&
-			!canReadDevices &&
-			assignedDevices.length === 0
 
 		return (
 			<Dialog ref={dialogRef} ariaLabel="Nueva solicitud de soporte" size="xl">
 				<div className="bg-card text-foreground flex max-h-[88vh] flex-col">
-					<div className="border-border flex items-center justify-between gap-3 border-b px-6 py-4">
+					<div
+						data-tour="ticket-form-header"
+						className="border-border flex items-center justify-between gap-3 border-b px-6 py-4"
+					>
 						<div>
 							<h2 className="text-lg font-semibold">
 								{selectedTemplate
@@ -523,14 +711,17 @@ export const TicketCreateModal = memo(
 									</button>
 								</div>
 
-								<div data-tour="ticket-form-suggestions">
-									<TicketKnowledgeSuggestions
-										suggestedManualIds={selectedTemplate.suggestedManualIds}
-										suggestedKnownErrorIds={
-											selectedTemplate.suggestedKnownErrorIds
-										}
-									/>
-								</div>
+								{((selectedTemplate.suggestedManualIds?.length ?? 0) > 0 ||
+									(selectedTemplate.suggestedKnownErrorIds?.length ?? 0) > 0) && (
+									<div data-tour="ticket-form-suggestions">
+										<TicketKnowledgeSuggestions
+											suggestedManualIds={selectedTemplate.suggestedManualIds}
+											suggestedKnownErrorIds={
+												selectedTemplate.suggestedKnownErrorIds
+											}
+										/>
+									</div>
+								)}
 
 								<div data-tour="ticket-form-core" className="space-y-4">
 									<div className="flex items-start gap-2">
@@ -644,170 +835,158 @@ export const TicketCreateModal = memo(
 											</FloatingSelect>
 										)}
 
-										{mode === 'console' &&
-											canCreateOnBehalf &&
-											canReadEmployees && (
-												<div className="space-y-1">
-													<Suspense fallback={<InputFallback />}>
-														<EmployeeCombobox
-															name="affectedEmployeeId"
-															label="Empleado afectado (en nombre de)"
-															value={formData.affectedEmployeeId}
-															handleChange={(_n, val) => {
-																const nextId = String(val ?? '')
-																if (!nextId) {
-																	dispatch({
-																		type: 'clearAffectedEmployee'
-																	})
-																} else {
-																	dispatch({
-																		type: 'setField',
-																		payload: {
-																			field: 'affectedEmployeeId',
-																			value: nextId
-																		}
-																	})
-																}
-															}}
-														/>
-													</Suspense>
-												</div>
-											)}
+										{mode === 'console' && canCreateOnBehalf && (
+											<Combobox
+												id="ticket-affected-employee"
+												name="affectedEmployeeId"
+												label="Empleado afectado (en nombre de)"
+												value={formData.affectedEmployeeId}
+												options={employeeOptions}
+												inputValue={employeeSearch}
+												loading={isEmployeesLoading || isEmployeesFetching}
+												displayAccessor="name"
+												onInputChange={setEmployeeSearch}
+												onChangeValue={handleSelectAffectedEmployee}
+											/>
+										)}
 									</div>
 								</div>
 
-								{(showLocationSection || showDeviceSection) && (
-									<div
-										data-tour="ticket-form-assets"
-										className="space-y-4 rounded-xl border border-dashed p-4"
-									>
-										<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-											{showLocationSection && (
-												<div>
-													{canReadLocations ? (
-														<Suspense fallback={<InputFallback />}>
-															<LocationCombobox
-																method="search"
-																name="locationId"
-																label="Ubicación / Sede"
-																value={resolvedLocationId}
-																error={formErrors.locationId}
-																required={
-																	selectedTemplate.requiresLocation
-																}
-																handleChange={(_n, val) =>
-																	dispatch({
-																		type: 'setField',
-																		payload: {
-																			field: 'locationId',
-																			value: String(val ?? '')
-																		}
-																	})
-																}
-															/>
-														</Suspense>
+								<div
+									data-tour="ticket-form-assets"
+									className="border-border space-y-4 rounded-xl border border-dashed p-4"
+								>
+									<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+										<Combobox
+											id="ticket-context-location"
+											name="locationId"
+											label="Ubicación / Sede"
+											value={resolvedLocationId}
+											options={locationOptions}
+											inputValue={locationSearch}
+											required={selectedTemplate.requiresLocation}
+											error={Boolean(formErrors.locationId)}
+											errorMessage={formErrors.locationId}
+											loading={isLocationsLoading || isLocationsFetching}
+											displayAccessor="name"
+											onInputChange={setLocationSearch}
+											onChangeValue={(_name, value) =>
+												dispatch({
+													type: 'setField',
+													payload: {
+														field: 'locationId',
+														value: value ?? ''
+													}
+												})
+											}
+										/>
+
+										{showDeviceSection && (
+											<Input
+												id="ticket-device-search"
+												name="deviceSearch"
+												type="search"
+												label="Buscar otro equipo"
+												placeholder="Serial, activo o hostname (mín. 3 chars)"
+												value={deviceSearch}
+												leftIcon={
+													isDeviceSearchFetching ? (
+														<CircleSpinningIcon width={14} />
 													) : (
-														<Input
-															id="ticket-prefilled-location"
-															name="prefilledLocation"
-															label="Ubicación / Sede asignada"
-															value={prefilledLocationLabel}
-															readOnly
-															transform
+														<Search
+															className="text-muted-foreground h-4 w-4"
+															aria-hidden="true"
 														/>
-													)}
-												</div>
-											)}
-
-											{showDeviceSection && (
-												<div>
-													{canReadDevices ? (
-														<Suspense fallback={<InputFallback />}>
-															<DeviceCombobox
-																name="deviceId"
-																label="Equipo afectado"
-																value={resolvedDeviceId}
-																error={formErrors.deviceId}
-																required={
-																	selectedTemplate.requiresDevice
-																}
-																handleChange={(_n, val) =>
-																	dispatch({
-																		type: 'setField',
-																		payload: {
-																			field: 'deviceId',
-																			value: String(val ?? '')
-																		}
-																	})
-																}
-															/>
-														</Suspense>
-													) : assignedDevices.length > 0 ? (
-														<div className="space-y-1">
-															<FloatingSelect
-																id="ticket-assigned-device"
-																name="deviceId"
-																label="Equipo afectado"
-																value={resolvedDeviceId}
-																required={
-																	selectedTemplate.requiresDevice
-																}
-																onChange={event =>
-																	dispatch({
-																		type: 'setField',
-																		payload: {
-																			field: 'deviceId',
-																			value: event.target
-																				.value
-																		}
-																	})
-																}
-															>
-																<option value="">
-																	Seleccionar equipo...
-																</option>
-																{assignedDevices.map(dev => (
-																	<option
-																		key={dev.id}
-																		value={dev.id}
-																	>
-																		{dev.computer?.computerName ||
-																			dev.serial ||
-																			dev.id}
-																	</option>
-																))}
-															</FloatingSelect>
-															{formErrors.deviceId && (
-																<p
-																	role="alert"
-																	className="text-destructive text-xs"
-																>
-																	{formErrors.deviceId}
-																</p>
-															)}
-														</div>
-													) : null}
-												</div>
-											)}
-										</div>
-
-										{deviceMissingWithoutOptions && (
-											<div
-												role="alert"
-												className="border-amber-500/40 bg-amber-500/10 flex items-start gap-2.5 rounded-lg border p-3 text-xs text-amber-900 dark:text-amber-200"
-											>
-												<AlertTriangle
-													className="mt-0.5 h-4 w-4 shrink-0"
-													aria-hidden="true"
-												/>
-												<p>
-													{formErrors.deviceId ||
-														'Esta plantilla requiere indicar el equipo afectado, pero no hay equipos disponibles para tu cuenta. Contacta a soporte TI o solicita que tu usuario incluya sus equipos asignados.'}
-												</p>
-											</div>
+													)
+												}
+												onChange={event =>
+													setDeviceSearch(event.target.value)
+												}
+											/>
 										)}
 									</div>
-								)}
+
+									{showDeviceSection && (
+										<div className="space-y-1.5">
+											<FloatingSelect
+												id="ticket-context-device"
+												name="deviceId"
+												label="Equipo afectado"
+												value={resolvedDeviceId}
+												required={selectedTemplate.requiresDevice}
+												disabled={isAffectedDevicesFetching}
+												onChange={event =>
+													dispatch({
+														type: 'setField',
+														payload: {
+															field: 'deviceId',
+															value: event.target.value
+														}
+													})
+												}
+											>
+												<option value="">
+													{isAffectedDevicesFetching
+														? 'Cargando equipos...'
+														: 'Seleccionar equipo...'}
+												</option>
+
+												{primaryDeviceList.length > 0 && (
+													<optgroup
+														label={
+															hasThirdPartyEmployee
+																? 'Equipos del empleado afectado'
+																: 'Mis equipos'
+														}
+													>
+														{primaryDeviceList.map(dev => (
+															<option key={dev.id} value={dev.id}>
+																{formatContextDeviceLabel(dev)}
+															</option>
+														))}
+													</optgroup>
+												)}
+
+												{locationDeviceList.length > 0 && (
+													<optgroup label="Equipos en mi ubicación">
+														{locationDeviceList.map(dev => (
+															<option key={dev.id} value={dev.id}>
+																{formatContextDeviceLabel(dev)}
+															</option>
+														))}
+													</optgroup>
+												)}
+
+												{extraSearchedDevices.length > 0 && (
+													<optgroup label="Resultados de búsqueda">
+														{extraSearchedDevices.map(dev => (
+															<option key={dev.id} value={dev.id}>
+																{formatContextDeviceLabel(dev)}
+															</option>
+														))}
+													</optgroup>
+												)}
+											</FloatingSelect>
+
+											{formErrors.deviceId && (
+												<p
+													role="alert"
+													className="text-destructive text-xs font-medium"
+												>
+													{formErrors.deviceId}
+												</p>
+											)}
+
+											{deviceSearch.trim().length > 0 &&
+												deviceSearch.trim().length < 3 && (
+													<p className="text-muted-foreground text-[11px]">
+														Escribe al menos 3 caracteres para buscar
+														por serial, activo o hostname.
+													</p>
+												)}
+										</div>
+									)}
+								</div>
 
 								<TicketDynamicFormFields
 									schema={selectedTemplate.formSchema}
@@ -821,6 +1000,19 @@ export const TicketCreateModal = memo(
 										})
 									}
 								/>
+
+								{submitError && (
+									<div
+										role="alert"
+										className="border-destructive/40 bg-destructive/10 text-destructive flex items-start gap-2.5 rounded-xl border p-3.5 text-xs font-medium"
+									>
+										<AlertTriangle
+											className="mt-0.5 h-4 w-4 shrink-0"
+											aria-hidden="true"
+										/>
+										<span>{submitError}</span>
+									</div>
+								)}
 							</form>
 						)}
 					</div>

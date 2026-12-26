@@ -50,6 +50,33 @@ describe('ticketCreateFormReducer', () => {
 		expect(multiple.locationId).toBe('loc-20')
 	})
 
+	it('normalizes string extension/phone, avoids duplicate Ext. prefix, and supports contactPhone fallback', () => {
+		expect(
+			extractEmployeeTicketDefaults({
+				extension: 'Ext. 4321',
+				phone: '0414-0001122',
+				locationId: 'loc-30'
+			})
+		).toEqual({
+			contactPhone: 'Ext. 4321 / 0414-0001122',
+			locationId: 'loc-30',
+			deviceId: ''
+		})
+
+		expect(
+			extractEmployeeTicketDefaults({
+				extension: '  ',
+				phone: [],
+				contactPhone: '  0212-9998877  ',
+				locationId: 'loc-31'
+			})
+		).toEqual({
+			contactPhone: '0212-9998877',
+			locationId: 'loc-31',
+			deviceId: ''
+		})
+	})
+
 	it('prefills defaults on template selection without overwriting dirty edits', () => {
 		let state = createInitialTicketFormState()
 		state = ticketCreateFormReducer(state, {

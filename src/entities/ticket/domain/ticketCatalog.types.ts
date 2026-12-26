@@ -49,6 +49,7 @@ export interface TicketTemplateDto {
 	approverUnidadId?: string | null
 	approverUserId?: string | null
 	allowFirstContactResolution?: boolean
+	allowSelfUnitCreation?: boolean
 	requiresDevice?: boolean
 	requiresLocation?: boolean
 	slaResponseMinutes?: number | null
@@ -71,6 +72,8 @@ export interface TicketCategoryDto {
 	name: string
 	description?: string | null
 	icon?: string | null
+	defaultUnidadId?: string | null
+	defaultUnidad?: { id: string; name: string } | null
 	isActive?: boolean
 	sortOrder?: number
 	version?: number
@@ -92,8 +95,9 @@ export interface TicketAreaDto {
 
 export interface TicketRoutingRuleDto {
 	id: string
-	templateId: string
-	areaId?: string
+	templateId?: string | null
+	areaId?: string | null
+	categoryId?: string | null
 	administrativeRegionId?: string | null
 	regionId?: string | null
 	stateId?: string | null
@@ -103,6 +107,8 @@ export interface TicketRoutingRuleDto {
 	priorityOrder?: number
 	isActive?: boolean
 	version?: number
+	area?: { id: string; name: string } | null
+	category?: { id: string; name: string } | null
 	template?: { id: string; name: string } | null
 	targetUnidad?: { id: string; name: string } | null
 	region?: { id: string; name: string } | null
@@ -154,6 +160,7 @@ export interface CreateTicketCategoryPayload {
 	name: string
 	description?: string | null
 	icon?: string | null
+	defaultUnidadId?: string | null
 	isActive?: boolean
 	sortOrder?: number
 }
@@ -178,6 +185,7 @@ export interface CreateTicketTemplatePayload {
 	approverUnidadId?: string | null
 	approverUserId?: string | null
 	allowFirstContactResolution?: boolean
+	allowSelfUnitCreation?: boolean
 	requiresDevice?: boolean
 	requiresLocation?: boolean
 	slaResponseMinutes?: number | null
@@ -195,7 +203,9 @@ export interface UpdateTicketTemplatePayload extends Partial<CreateTicketTemplat
 }
 
 export interface CreateTicketRoutingRulePayload {
-	templateId: string
+	areaId?: string | null
+	categoryId?: string | null
+	templateId?: string | null
 	administrativeRegionId?: string | null
 	regionId?: string | null
 	stateId?: string | null

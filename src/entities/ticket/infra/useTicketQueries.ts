@@ -5,6 +5,12 @@ import { queryClient } from '@/shared/lib/queryClient'
 import { ConflictError } from '@/entities/shared/domain/errors/ConflictError'
 import { ForbiddenError } from '@/entities/shared/domain/errors/ForbiddenError'
 import {
+	TicketContextDevicesLookup,
+	TicketContextEmployeesLookup,
+	TicketContextLocationsLookup,
+	TicketMyAssetsContextGetter
+} from '../application/TicketContextUseCases'
+import {
 	TicketAttachmentDownloader,
 	TicketAttachmentUploader,
 	TicketChecklistToggler,
@@ -40,6 +46,7 @@ import type {
 	CancelAndCloneTicketPayload,
 	CancelTicketPayload,
 	CreateTicketPayload,
+	LookupTicketDevicesParams,
 	PauseTicketPayload,
 	RedirectTicketPayload,
 	ReopenTicketPayload,
@@ -57,7 +64,14 @@ export const TICKET_QUERY_KEYS = {
 	all: ['tickets'] as const,
 	list: (params?: TicketQueryParams) => ['tickets', 'list', params ?? {}] as const,
 	detail: (id: string) => ['tickets', 'detail', id] as const,
-	dashboard: (params?: TicketDashboardParams) => ['tickets', 'dashboard', params ?? {}] as const
+	dashboard: (params?: TicketDashboardParams) => ['tickets', 'dashboard', params ?? {}] as const,
+	myAssets: ['tickets', 'context', 'my-assets'] as const,
+	lookupDevices: (params?: LookupTicketDevicesParams) =>
+		['tickets', 'context', 'lookup-devices', params ?? {}] as const,
+	lookupEmployees: (search?: string) =>
+		['tickets', 'context', 'lookup-employees', search ?? ''] as const,
+	lookupLocations: (search?: string) =>
+		['tickets', 'context', 'lookup-locations', search ?? ''] as const
 }
 
 function useTicketNotify() {
@@ -128,6 +142,46 @@ export function useTicketDashboard(params: TicketDashboardParams = {}, enabled =
 		queryKey: TICKET_QUERY_KEYS.dashboard(params),
 		queryFn: () => getter.execute(params),
 		enabled
+	})
+}
+
+export function useTicketMyAssetsContext(enabled = true) {
+	const getter = useMemo(() => new TicketMyAssetsContextGetter(new TicketHttpRepository()), [])
+	return useQuery({
+		queryKey: TICKET_QUERY_KEYS.myAssets,
+		queryFn: () => getter.execute(),
+		enabled,
+		staleTime: 1000 * 60 * 2
+	})
+}
+
+export function useLookupTicketDevices(params: LookupTicketDevicesParams, enabled = true) {
+	const lookup = useMemo(() => new TicketContextDevicesLookup(new TicketHttpRepository()), [])
+	return useQuery({
+		queryKey: TICKET_QUERY_KEYS.lookupDevices(params),
+		queryFn: () => lookup.execute(params),
+		enabled,
+		placeholderData: keepPreviousData
+	})
+}
+
+export function useLookupTicketEmployees(search: string, enabled = true) {
+	const lookup = useMemo(() => new TicketContextEmployeesLookup(new TicketHttpRepository()), [])
+	return useQuery({
+		queryKey: TICKET_QUERY_KEYS.lookupEmployees(search),
+		queryFn: () => lookup.execute(search),
+		enabled,
+		placeholderData: keepPreviousData
+	})
+}
+
+export function useLookupTicketLocations(search: string, enabled = true) {
+	const lookup = useMemo(() => new TicketContextLocationsLookup(new TicketHttpRepository()), [])
+	return useQuery({
+		queryKey: TICKET_QUERY_KEYS.lookupLocations(search),
+		queryFn: () => lookup.execute(search),
+		enabled,
+		placeholderData: keepPreviousData
 	})
 }
 

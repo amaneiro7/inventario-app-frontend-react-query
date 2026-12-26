@@ -166,9 +166,17 @@ export class TicketRoutingRuleManager {
 	async create(
 		payload: CreateTicketRoutingRulePayload
 	): Promise<{ message: string; data: TicketRoutingRuleDto }> {
+		const hasScope = Boolean(
+			payload.areaId?.trim() || payload.categoryId?.trim() || payload.templateId?.trim()
+		)
+		if (!hasScope) {
+			throw new Error('Debes seleccionar al menos un área, categoría o plantilla.')
+		}
 		return await this.repository.createRoutingRule({
 			...payload,
-			templateId: requireNonEmpty(payload.templateId, 'Debes seleccionar una plantilla.'),
+			areaId: payload.areaId?.trim() || null,
+			categoryId: payload.categoryId?.trim() || null,
+			templateId: payload.templateId?.trim() || null,
 			targetUnidadId: requireNonEmpty(
 				payload.targetUnidadId,
 				'Debes seleccionar una unidad destino.'
