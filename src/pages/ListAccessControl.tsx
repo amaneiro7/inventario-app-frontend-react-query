@@ -3,12 +3,9 @@ import { useSearchParams } from 'react-router-dom'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/Tabs'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
 import { TableSkeleton } from '@/widgets/tables/TableSkeleton'
+import { AccessPolicyList } from '@/entities/accessControl/accessPolicy/infra/ui/AccessPolicyList';
 
-const AccessPolicyList = lazy(() =>
-	import('@/entities/accessControl/accessPolicy/infra/ui/AccessPolicyList').then(m => ({
-		default: m.AccessPolicyList
-	}))
-)
+
 const PermissionList = lazy(() =>
 	import('@/entities/accessControl/permission/infra/ui/PermissionList').then(m => ({
 		default: m.PermissionList
@@ -33,7 +30,7 @@ export default function ListAccessControl() {
 		<>
 			<ErrorBoundary
 				fallbackMessage="Error al cargar los filtros."
-					fallbackVariant="default"
+				fallbackVariant="default"
 			>
 				<Tabs
 					value={activeTab}
@@ -49,9 +46,9 @@ export default function ListAccessControl() {
 						<ErrorBoundary
 							fallbackMessage="No se pudieron cargar las políticas de acceso."
 						>
-							<Suspense fallback={<TableSkeleton />}>
-								<AccessPolicyList />
-							</Suspense>
+
+							<AccessPolicyList />
+
 						</ErrorBoundary>
 					</TabsContent>
 					<TabsContent value="groups">

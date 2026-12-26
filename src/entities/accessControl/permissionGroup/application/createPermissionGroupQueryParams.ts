@@ -63,7 +63,7 @@ export async function createPermissionGroupParams({
 			} else {
 				query.filters.push({
 					field: key,
-					operator: key === 'name' ? Operator.CONTAINS : Operator.EQUAL,
+					operator: key === 'name' || key === 'description' ? Operator.CONTAINS : Operator.EQUAL,
 					value
 				})
 			}

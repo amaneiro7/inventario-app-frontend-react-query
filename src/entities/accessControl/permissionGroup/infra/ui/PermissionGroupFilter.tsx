@@ -20,7 +20,7 @@ export const PermissionGroupFilter = memo(
 			handleChange('name', localNameDate)
 		}, [localNameDate])
 		useEffectAfterMount(() => {
-			handleChange('priority', localDescriptionDate)
+			handleChange('description', localDescriptionDate)
 		}, [localDescriptionDate])
 
 		useEffectAfterMount(() => {
@@ -51,8 +51,7 @@ export const PermissionGroupFilter = memo(
 					value={localDescriptionDate}
 					label="Descripción"
 					name="description"
-					type="search"
-					transform
+					type="search"					
 					placeholder="Buscar por descripción"
 					onChange={e => setLocalDescriptionDate(e.target.value)}
 				/>
