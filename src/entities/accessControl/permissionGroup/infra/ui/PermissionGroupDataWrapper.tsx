@@ -57,6 +57,7 @@ export const PermissionGroupDataWrapper = memo(
 		const isStaleData = Boolean(isRefreshing && isPlaceholderData)
 		const showSkeletons = isLoading && !permissionGroups?.data
 		const groups = permissionGroups?.data ?? []
+		const total = permissionGroups?.info?.total ?? permissionGroups?.data?.length
 		const skeletonCount = Math.min(
 			query.pageSize ?? PermissionGroupGetByCriteria.defaultPageSize,
 			12
@@ -86,12 +87,12 @@ export const PermissionGroupDataWrapper = memo(
 
 		return (
 			<>
-				{permissionGroups && !isLoading && permissionGroups.info?.total > 0 && (
+				{permissionGroups && !isLoading && total !== undefined && total > 0 && (
 					<PaginationBar
 						registerOptions={PermissionGroupGetByCriteria.pageSizeOptions}
-						totalPages={permissionGroups.info.totalPage}
-						total={permissionGroups.info.total}
-						currentPage={permissionGroups.info.page}
+						totalPages={permissionGroups.info?.totalPage ?? 1}
+						total={total}
+						currentPage={permissionGroups.info?.page ?? 1}
 						pageSize={query.pageSize}
 						handlePageClick={handlePageClick}
 						handlePageSize={handlePageSize}
@@ -101,7 +102,7 @@ export const PermissionGroupDataWrapper = memo(
 				<TabsNav
 					isLoading={isLoading}
 					isFetching={isRefreshing}
-					total={permissionGroups?.info?.total}
+					total={total}
 					pageSize={query.pageSize}
 					pageNumber={query.pageNumber}
 					defaultPageSize={PermissionGroupGetByCriteria.defaultPageSize}

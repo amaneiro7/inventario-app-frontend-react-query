@@ -2,8 +2,13 @@ import { describe, expect, it, vi } from 'vitest'
 import { ConflictError } from '@/entities/shared/domain/errors/ConflictError'
 import { ForbiddenError } from '@/entities/shared/domain/errors/ForbiddenError'
 import { type PermissionGroupRepository } from '../domain/repository/PermissionGroupRepository'
+import { normalizePermissionGroupListResponse } from '../infra/service/PermissionGroupHttpRepository'
 import { PermissionGroupCreator } from './PermissionGroupCreator'
 import { PermissionGroupRemover } from './PermissionGroupRemover'
+
+vi.mock('@/shared/api/api', () => ({
+	fetching: vi.fn()
+}))
 
 const VALID_ID = '11111111-1111-4111-8111-111111111111'
 const PERMISSION_ID = '22222222-2222-4222-8222-222222222222'
@@ -57,5 +62,35 @@ describe('PermissionGroup use cases', () => {
 		await expect(forbiddenRemover.execute({ id: VALID_ID })).rejects.toBeInstanceOf(
 			ForbiddenError
 		)
+	})
+
+	it('normaliza la respuesta del listado cuando info falta o total viene como string', () => {
+		const sampleItem = {
+			id: VALID_ID,
+			name: 'Soporte Nivel 1',
+			description: 'Permisos básicos de soporte',
+			permissions: [],
+			updatedAt: '2026-12-26T00:00:00.000Z'
+		}
+
+		expect(
+			normalizePermissionGroupListResponse({
+				data: [sampleItem],
+				info: { total: 5, page: 2, totalPage: 3 }
+			})
+		).toEqual({
+			data: [sampleItem],
+			info: { total: 5, page: 2, totalPage: 3 }
+		})
+
+		expect(normalizePermissionGroupListResponse({ data: [sampleItem] })).toEqual({
+			data: [sampleItem],
+			info: { total: 1, page: 1, totalPage: 1 }
+		})
+
+		expect(normalizePermissionGroupListResponse({ data: [sampleItem], total: '12' })).toEqual({
+			data: [sampleItem],
+			info: { total: 12, page: 1, totalPage: 1 }
+		})
 	})
 })

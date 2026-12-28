@@ -11,7 +11,7 @@ import { ListTotalBadge } from '@/shared/ui/Badge/ListTotalBadge'
 import { ListHeaderActions } from '@/shared/ui/ButttonSection/ListHeaderActions'
 
 export const PermissionGroupList = () => {
-	const { cleanFilters, handlePageSize, handlePageClick, handleSort, handleChange, handleMultipleChange: _handleMultipleChange, applySavedFilters: _applySavedFilters, ...query } =
+	const { query, cleanFilters, handlePageSize, handlePageClick, handleSort, handleChange } =
 		usePermissionGroupFilter()
 	const { data: permissionGroups, isLoading: isTotalLoading } = useGetAllPermissionGroups(query)
 
@@ -26,7 +26,7 @@ export const PermissionGroupList = () => {
 						title="Grupos de permisos"
 						titleBadge={
 							<ListTotalBadge
-								total={permissionGroups?.info?.total}
+								total={permissionGroups?.info?.total ?? permissionGroups?.data?.length}
 								isLoading={isTotalLoading}
 							/>
 						}
