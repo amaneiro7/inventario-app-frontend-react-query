@@ -92,7 +92,12 @@ import {
 	Download,
 	FileSpreadsheet,
 	RotateCcw,
-	Plus
+	Plus,
+    ShieldAlert,
+    ArrowLeft,
+    TrendingUp,
+    Star,
+    Ticket
 } from 'lucide-react'
 
 const iconMap = {
@@ -188,7 +193,12 @@ const iconMap = {
 	bookOpen: BookOpen,
 	download: Download,
 	fileSpreadsheet: FileSpreadsheet,
-	rotateCcw: RotateCcw
+	rotateCcw: RotateCcw,
+	shieldAlert: ShieldAlert,
+	arrowLeft: ArrowLeft,
+	trendingUp: TrendingUp,
+	star: Star,
+	ticket: Ticket
 }
 
 export type IconName = keyof typeof iconMap
