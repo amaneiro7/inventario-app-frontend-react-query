@@ -603,77 +603,7 @@ export const navigationByCategory: Navigation[] = [
 	}
 ]
 
-/** Nueva Vista por Tipo de Acción */
-export const navigationByType: Navigation[] = [
-	{
-		label: 'Paneles y Monitoreo',
-		navs: [
-			ITEMS.DASH_COMPUTER,
-			ITEMS.DASH_HARDWARE,
-			ITEMS.DASH_SHIPMENTS,
-			ITEMS.MON_LOCATION,
-			ITEMS.MON_DEVICE,
-			ITEMS.MAP_AGENCY,
-			ITEMS.MAP_ADMIN
-		]
-	},
-	{
-		label: 'Listados e Inventario',
-		navs: [
-			ITEMS.LIST_COMPUTER,
-			ITEMS.LIST_MONITOR,
-			ITEMS.LIST_PRINTER,
-			ITEMS.LIST_FIN_PRINTER,
-			ITEMS.LIST_PARTS,
-			ITEMS.LIST_MODEL,
-			ITEMS.LIST_USERS,
-			ITEMS.ORGANIZATION_CHART,
-			ITEMS.LIST_LOCATION,
-			ITEMS.LOCATION_EXPLORER,
-			ITEMS.LIST_SHIPMENT,
-			...getTicketNavItems(),
-			ITEMS.TODOS,
-			ITEMS.KNOWLEDGE_BASE,
-			ITEMS.LIST_MIGRATION,
-			ITEMS.LIST_CATALOGS,
-			ITEMS.INVENTORY_AUDIT,
-			ITEMS.DEVICE_IMPORT,
-			ITEMS.SOFTWARE_HUB,
-			ITEMS.LIST_HISTORY,
-			ITEMS.LIST_ACCESS
-		]
-	},
-	{
-		label: 'Registros y Formularios',
-		navs: [
-			ITEMS.ADD_DEVICE,
-			ITEMS.ADD_SHIPMENT,
-			ITEMS.ADD_EMPLOYEE,
-			ITEMS.ADD_LOCATION,
-			ITEMS.ADD_MODEL,
-			ITEMS.ADD_BRAND,
-			ITEMS.ADD_PROCESSOR,
-			ITEMS.ADD_OPERATING_SYSTEM,
-			ITEMS.ADD_SOFTWARE_PROFILE,
-			ITEMS.ADD_MANUAL,
-			ITEMS.ADD_KNOWN_ERROR,
-			ITEMS.ADD_UNIT,
-			ITEMS.ADD_CARGO,
-			ITEMS.ADD_SITE,
-			ITEMS.ADD_ISP,
-			ITEMS.ADD_CITY,
-			ITEMS.ADD_MIGRATION,
-			ITEMS.FORM_REGION
-		]
-	},
-	{
-		label: 'Configuración y Seguridad',
-		navs: [ITEMS.ADD_PERMISSION, ITEMS.ADD_GROUP, ITEMS.ADD_POLICY, ITEMS.ADMIN_CACHE]
-	}
-]
-
-// Exportamos por defecto la versión original para no romper nada,
-// pero ahora tenemos ambas disponibles.
+// Exportamos por defecto la versión original para no romper nada
 export const navigation = navigationByCategory
 
 export const glpiHomeItem: Navs = {
