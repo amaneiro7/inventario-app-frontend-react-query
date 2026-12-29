@@ -49,6 +49,7 @@ export interface TicketTemplateDto {
 	approverUnidadId?: string | null
 	approverUserId?: string | null
 	allowFirstContactResolution?: boolean
+	allowSelfClaim?: boolean
 	allowSelfUnitCreation?: boolean
 	requiresDevice?: boolean
 	requiresLocation?: boolean
@@ -185,6 +186,7 @@ export interface CreateTicketTemplatePayload {
 	approverUnidadId?: string | null
 	approverUserId?: string | null
 	allowFirstContactResolution?: boolean
+	allowSelfClaim?: boolean
 	allowSelfUnitCreation?: boolean
 	requiresDevice?: boolean
 	requiresLocation?: boolean

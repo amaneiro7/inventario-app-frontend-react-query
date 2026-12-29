@@ -1,10 +1,12 @@
-import { Suspense, use, useRef, type JSX } from 'react'
+import { lazy, Suspense, use, useRef, type JSX } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { Building2, CalendarDays, FileSignature, HelpCircle, UserRound } from 'lucide-react'
 import { AuthContext } from '@/app/providers/AuthContext'
+import { usePermissionCheck } from '@/features/auth/hook/usePermissionCheck'
 import { useUserPermissions } from '@/features/auth/hook/useUserPermissions'
 import { startOnboardingTour } from '@/features/onboarding-tour/lib/startOnboardingTour'
 import { FEATURE_FLAGS } from '@/shared/config/featureFlags'
+import { PERMISSIONS } from '@/shared/config/permissions'
 import { PortalTicketsSection } from '@/features/tickets/ui/PortalTicketsSection'
 import { UserTypeEnum } from '@/entities/user/domain/value-objects/UserType'
 import { formatDateTime } from '@/shared/lib/utils/formatDate'
@@ -16,6 +18,12 @@ import { Loading } from '@/shared/ui/Loading'
 import { ConfirmationModal } from '@/shared/ui/Modal/ConfirmationModal'
 import { Dialog, type ModalRef } from '@/shared/ui/Modal/Modal'
 import { Seo } from '@/shared/ui/Seo'
+
+const TicketsConsoleWorkspace = lazy(() =>
+	import('@/features/tickets/ui/TicketsConsoleWorkspace').then(m => ({
+		default: m.TicketsConsoleWorkspace
+	}))
+)
 
 /**
  * `Portal`
@@ -29,6 +37,13 @@ const Portal = (): JSX.Element => {
 		auth: { logout, user, isLogged, userType }
 	} = use(AuthContext)
 	const { data, isLoading } = useUserPermissions()
+	const { hasPermission } = usePermissionCheck()
+	const hasTicketConsoleAccess =
+		hasPermission(PERMISSIONS.TICKETS.READ_LIST) ||
+		hasPermission(PERMISSIONS.TICKETS.CREATE_ON_BEHALF) ||
+		hasPermission(PERMISSIONS.TICKETS.REDIRECT) ||
+		hasPermission(PERMISSIONS.TICKETS.READ_DASHBOARD) ||
+		hasPermission(PERMISSIONS.TICKET_CATALOG.READ_LIST)
 
 	const handleOpen = () => dialogExitRef.current?.handleOpen()
 	const handleClose = () => dialogExitRef.current?.handleClose()
@@ -95,9 +110,14 @@ const Portal = (): JSX.Element => {
 							<button
 								type="button"
 								onClick={() =>
-									void startOnboardingTour('portal-tickets', {
-										userId: user?.id
-									})
+									void startOnboardingTour(
+										hasTicketConsoleAccess
+											? 'tickets-console'
+											: 'portal-tickets',
+										{
+											userId: user?.id
+										}
+									)
 								}
 								title="Ver guía paso a paso del portal"
 								className="border-border bg-muted/60 text-foreground hover:bg-muted inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors"
@@ -159,7 +179,13 @@ const Portal = (): JSX.Element => {
 					</div>
 
 					{FEATURE_FLAGS.ticketsModule ? (
-						<PortalTicketsSection />
+						hasTicketConsoleAccess ? (
+							<Suspense fallback={<Loading />}>
+								<TicketsConsoleWorkspace />
+							</Suspense>
+						) : (
+							<PortalTicketsSection />
+						)
 					) : (
 						<Card>
 							<CardContent className="text-muted-foreground p-6 text-center text-sm">

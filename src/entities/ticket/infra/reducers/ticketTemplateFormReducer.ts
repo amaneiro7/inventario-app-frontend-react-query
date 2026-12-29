@@ -37,6 +37,7 @@ export interface TicketTemplateFormState {
 	approverUnidadId: string
 	approverUserId: string
 	allowFcr: boolean
+	allowSelfClaim: boolean
 	allowSelfUnitCreation: boolean
 	requiresDevice: boolean
 	requiresLocation: boolean
@@ -88,6 +89,7 @@ export function createInitialTemplateFormState(
 		approverUnidadId: template?.approverUnidadId ?? '',
 		approverUserId: template?.approverUserId ?? '',
 		allowFcr: template?.allowFirstContactResolution !== false,
+		allowSelfClaim: template?.allowSelfClaim !== false,
 		allowSelfUnitCreation: Boolean(template?.allowSelfUnitCreation),
 		requiresDevice: Boolean(template?.requiresDevice),
 		requiresLocation: Boolean(template?.requiresLocation),

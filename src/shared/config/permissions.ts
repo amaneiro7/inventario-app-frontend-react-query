@@ -339,7 +339,8 @@ export const PERMISSIONS = {
 		APPROVE: 'tickets:approve',
 		COMMENT_INTERNAL: 'tickets:comment-internal',
 		MANAGE_CROSS_UNIT: 'tickets:manage-cross-unit',
-		READ_DASHBOARD: 'tickets:read-dashboard'
+		READ_DASHBOARD: 'tickets:read-dashboard',
+		RUN_JOBS: 'tickets:run-jobs'
 	}
 
 	// ... y así sucesivamente para todos los demás permisos.

@@ -1,4 +1,4 @@
-import { lazy, memo, Suspense, use, useMemo, useRef, useState } from 'react'
+import { lazy, memo, Suspense, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import {
 	BarChart3,
@@ -10,9 +10,7 @@ import {
 	RotateCcw,
 	Search
 } from 'lucide-react'
-import { AuthContext } from '@/app/providers/AuthContext'
 import { usePermissionCheck } from '@/features/auth/hook/usePermissionCheck'
-import { UserTypeEnum } from '@/entities/user/domain/value-objects/UserType'
 import {
 	TICKET_PRIORITY_BADGE_VARIANT,
 	TICKET_PRIORITY_LABELS,
@@ -68,9 +66,6 @@ const UserCombobox = lazy(() =>
 )
 
 export const TicketsConsoleWorkspace = memo(() => {
-	const {
-		auth: { userType }
-	} = use(AuthContext)
 	const { hasPermission } = usePermissionCheck()
 	const [searchParams, setSearchParams] = useSearchParams()
 	const createDialogRef = useRef<ModalRef>(null)
@@ -78,6 +73,8 @@ export const TicketsConsoleWorkspace = memo(() => {
 	const canReadList = hasPermission(PERMISSIONS.TICKETS.READ_LIST)
 	const canReadOwn = hasPermission(PERMISSIONS.TICKETS.READ_OWN)
 	const canCreate = hasPermission(PERMISSIONS.TICKETS.CREATE)
+	const canCreateOnBehalf = hasPermission(PERMISSIONS.TICKETS.CREATE_ON_BEHALF)
+	const canRedirect = hasPermission(PERMISSIONS.TICKETS.REDIRECT)
 	const canApprove = hasPermission(PERMISSIONS.TICKETS.APPROVE)
 	const canManageCrossUnit = hasPermission(PERMISSIONS.TICKETS.MANAGE_CROSS_UNIT)
 	const canReadPortalCatalog = hasPermission(PERMISSIONS.TICKET_CATALOG.READ_PORTAL)
@@ -87,8 +84,11 @@ export const TicketsConsoleWorkspace = memo(() => {
 	const canReadUsers = hasPermission(PERMISSIONS.USERS.READ_LIST)
 
 	const isPortalOnly =
-		userType === UserTypeEnum.PORTAL ||
-		(!canReadList && !canReadDashboard && !canReadFullCatalog)
+		!canReadList &&
+		!canCreateOnBehalf &&
+		!canRedirect &&
+		!canReadDashboard &&
+		!canReadFullCatalog
 
 	const requestedTab = searchParams.get('tab') as WorkspaceSection | null
 	const availableSections: Array<{
@@ -112,7 +112,8 @@ export const TicketsConsoleWorkspace = memo(() => {
 			: (availableSections[0]?.key ?? 'console')
 
 	const selectedTicketId = searchParams.get('ticket')
-	const [view, setView] = useState<TicketListView>('queue')
+	const [selectedView, setSelectedView] = useState<TicketListView | null>(null)
+	const view: TicketListView = selectedView ?? (canManageCrossUnit ? 'all' : 'queue')
 	const [status, setStatus] = useState<TicketStatusEnum | ''>('')
 	const [priority, setPriority] = useState<TicketPriorityEnum | ''>('')
 	const [slaStatus, setSlaStatus] = useState<TicketSlaStatusEnum | ''>('')
@@ -138,7 +139,7 @@ export const TicketsConsoleWorkspace = memo(() => {
 		return areas.find(a => a.id === areaId)?.categories ?? []
 	}, [areas, areaId])
 
-	const { data, isLoading, isFetching } = useTicketsList(
+	const { data, isLoading, isFetching, isError, error, refetch } = useTicketsList(
 		{
 			view,
 			status,
@@ -294,7 +295,7 @@ export const TicketsConsoleWorkspace = memo(() => {
 									type="button"
 									aria-pressed={isActive}
 									onClick={() => {
-										setView(tab.key)
+										setSelectedView(tab.key)
 										setPage(1)
 									}}
 									className={cn(
@@ -522,6 +523,26 @@ export const TicketsConsoleWorkspace = memo(() => {
 											className="text-muted-foreground px-4 py-10 text-center text-sm"
 										>
 											Cargando tickets...
+										</td>
+									</tr>
+								) : isError ? (
+									<tr>
+										<td
+											colSpan={6}
+											className="text-destructive px-4 py-10 text-center text-sm"
+										>
+											<p className="font-medium">
+												{error instanceof Error
+													? error.message
+													: 'No se pudieron cargar los tickets.'}
+											</p>
+											<button
+												type="button"
+												onClick={() => void refetch()}
+												className="border-border bg-card text-foreground hover:bg-muted mt-3 inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium"
+											>
+												Reintentar
+											</button>
 										</td>
 									</tr>
 								) : tickets.length === 0 ? (

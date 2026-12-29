@@ -168,6 +168,7 @@ const TemplateFormBody = memo(
 								? state.approverUserId || null
 								: null,
 						allowFirstContactResolution: state.allowFcr,
+						allowSelfClaim: state.allowSelfClaim,
 						allowSelfUnitCreation: state.allowSelfUnitCreation,
 						requiresDevice: state.requiresDevice,
 						requiresLocation: state.requiresLocation,
@@ -388,6 +389,18 @@ const TemplateFormBody = memo(
 							/>
 							Permitir resolución 1er contacto (FCR)
 						</label>
+						<div className="flex items-center gap-2">
+							<label className="flex cursor-pointer items-center gap-2 font-medium">
+								<input
+									type="checkbox"
+									checked={state.allowSelfClaim}
+									onChange={e => setField('allowSelfClaim', e.target.checked)}
+									className="accent-azul h-4 w-4 rounded"
+								/>
+								Permitir que los técnicos tomen el caso (autoasignación)
+							</label>
+							<HelpTooltip text="Si se desactiva, solo usuarios con permiso tickets:assign (Coordinador) o Administradores podrán tomarlo o asignarlo." />
+						</div>
 						<div className="flex items-center gap-2">
 							<label className="flex cursor-pointer items-center gap-2 font-medium">
 								<input

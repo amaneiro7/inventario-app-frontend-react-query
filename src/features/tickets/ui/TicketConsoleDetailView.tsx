@@ -82,6 +82,7 @@ export const TicketConsoleDetailView = memo(
 
 		const { data: ticket, isLoading, isError, refetch, isFetching } = useTicketDetail(ticketId)
 
+		const canReadOwn = hasPermission(PERMISSIONS.TICKETS.READ_OWN)
 		const canClaim = hasPermission(PERMISSIONS.TICKETS.CLAIM)
 		const canAssign = hasPermission(PERMISSIONS.TICKETS.ASSIGN)
 		const canUpdate = hasPermission(PERMISSIONS.TICKETS.UPDATE)
@@ -91,6 +92,8 @@ export const TicketConsoleDetailView = memo(
 		const canCancel = hasPermission(PERMISSIONS.TICKETS.CANCEL)
 		const canApprove = hasPermission(PERMISSIONS.TICKETS.APPROVE)
 		const canCommentInternal = hasPermission(PERMISSIONS.TICKETS.COMMENT_INTERNAL)
+		const isAdmin =
+			Number(user?.roleId) === 1 || hasPermission(PERMISSIONS.ADMIN.CLEAR_CACHE)
 
 		const [activeAction, setActiveAction] = useState<TicketConsoleAction | null>(null)
 		const [commentBody, setCommentBody] = useState('')
@@ -157,6 +160,13 @@ export const TicketConsoleDetailView = memo(
 		const isOpenOrInProgress =
 			ticket.status === TicketStatusEnum.OPEN ||
 			ticket.status === TicketStatusEnum.IN_PROGRESS
+		const isSelfClaimBlocked =
+			ticket.template?.allowSelfClaim === false && !canAssign && !isAdmin
+		const claimBlockedTooltip = 'Este tipo de caso debe ser asignado por un coordinador'
+		const isOwner = Boolean(user?.id && ticket.requesterUserId === user.id)
+		const canPauseOrChecklist = canResolve || canAssign
+		const canResumeOrReopen = canResolve || canAssign || (canReadOwn && isOwner)
+		const canChangePriority = canAssign || canResolve
 
 		const customEntries = Object.entries(ticket.customFields ?? {}).filter(
 			([, v]) => v !== undefined && v !== null && v !== ''
@@ -329,14 +339,21 @@ export const TicketConsoleDetailView = memo(
 								</span>
 							</div>
 
-							{canUpdate && !isTerminal && (
-								<div className="w-44">
+							{(canUpdate || canChangePriority) && !isTerminal && (
+								<div
+									className="w-44"
+									title={
+										!canChangePriority
+											? 'Solo coordinadores o resolutores pueden cambiar la prioridad'
+											: undefined
+									}
+								>
 									<FloatingSelect
 										id="console-inline-priority"
 										name="priority"
 										label="Prioridad"
 										value={ticket.priority}
-										disabled={updateMutation.isPending}
+										disabled={updateMutation.isPending || !canChangePriority}
 										onChange={event =>
 											void handlePriorityChange(
 												event.target.value as TicketPriorityEnum
@@ -382,17 +399,27 @@ export const TicketConsoleDetailView = memo(
 								!isTerminal &&
 								!isResolved &&
 								!isPendingApproval &&
-								ticket.assignedToUserId !== user?.id && (
-									<Button
-										type="button"
-										color="blue"
-										size="content"
-										buttonSize="small"
-										text={claimMutation.isPending ? 'Tomando...' : 'Tomar'}
-										disabled={claimMutation.isPending}
-										onClick={handleClaim}
-										icon={<Hand className="h-3.5 w-3.5" aria-hidden />}
-									/>
+								!ticket.assignedToUserId && (
+									<span
+										title={isSelfClaimBlocked ? claimBlockedTooltip : undefined}
+										className="inline-flex"
+									>
+										<Button
+											type="button"
+											color="blue"
+											size="content"
+											buttonSize="small"
+											text={claimMutation.isPending ? 'Tomando...' : 'Tomar caso'}
+											title={
+												isSelfClaimBlocked
+													? claimBlockedTooltip
+													: 'Tomar caso'
+											}
+											disabled={claimMutation.isPending || isSelfClaimBlocked}
+											onClick={handleClaim}
+											icon={<Hand className="h-3.5 w-3.5" aria-hidden />}
+										/>
+									</span>
 								)}
 
 							{canAssign && !isTerminal && (
@@ -430,7 +457,7 @@ export const TicketConsoleDetailView = memo(
 								</>
 							)}
 
-							{(canUpdate || canResolve) && isOpenOrInProgress && (
+							{canPauseOrChecklist && isOpenOrInProgress && (
 								<Button
 									type="button"
 									color="orange"
@@ -442,7 +469,7 @@ export const TicketConsoleDetailView = memo(
 								/>
 							)}
 
-							{(canUpdate || canResolve) && isWaitingUser && (
+							{canResumeOrReopen && isWaitingUser && (
 								<Button
 									type="button"
 									color="blue"
@@ -471,7 +498,7 @@ export const TicketConsoleDetailView = memo(
 								/>
 							)}
 
-							{(canResolve || canUpdate) && isResolved && (
+							{canResumeOrReopen && isResolved && (
 								<Button
 									type="button"
 									color="orange"
@@ -599,7 +626,7 @@ export const TicketConsoleDetailView = memo(
 														type="checkbox"
 														checked={item.isCompleted}
 														disabled={
-															(!canUpdate && !canResolve) ||
+															!canPauseOrChecklist ||
 															isTerminal ||
 															toggleChecklistMutation.isPending
 														}

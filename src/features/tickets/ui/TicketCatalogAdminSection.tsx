@@ -718,6 +718,14 @@ export const TicketCatalogAdminSection = memo(() => {
 																					Aprobación
 																				</Badge>
 																			)}
+																			{tpl.allowSelfClaim === false && (
+																				<Badge
+																					variant="warning-soft"
+																					size="sm"
+																				>
+																					Solo asignación
+																				</Badge>
+																			)}
 																			{tpl.allowSelfUnitCreation && (
 																				<Badge
 																					variant="neutral"

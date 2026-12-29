@@ -34,7 +34,7 @@ function formatResolutionMinutes(minutes: number | null): string {
 
 export const TicketDashboardSection = memo(() => {
 	const { hasPermission } = usePermissionCheck()
-	const canManageCrossUnit = hasPermission(PERMISSIONS.TICKETS.MANAGE_CROSS_UNIT)
+	const canRunJobs = hasPermission(PERMISSIONS.TICKETS.RUN_JOBS)
 	const canReadUnidades = hasPermission(PERMISSIONS.UNIDADES.READ_LIST)
 	const canReadFullCatalog = hasPermission(PERMISSIONS.TICKET_CATALOG.READ_LIST)
 	const canReadPortalCatalog = hasPermission(PERMISSIONS.TICKET_CATALOG.READ_PORTAL)
@@ -88,7 +88,7 @@ export const TicketDashboardSection = memo(() => {
 							</p>
 						</div>
 
-						{canManageCrossUnit && (
+						{canRunJobs && (
 							<Button
 								type="button"
 								color="orange"
