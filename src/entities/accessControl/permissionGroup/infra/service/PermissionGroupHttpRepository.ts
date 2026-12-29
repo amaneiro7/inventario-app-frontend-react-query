@@ -34,10 +34,25 @@ export function normalizePermissionGroupListResponse(raw: unknown): Response<Per
 	const record = (raw ?? {}) as Record<string, unknown>
 	const data = Array.isArray(record.data) ? (record.data as PermissionGroupDto[]) : []
 	const info = (record.info ?? {}) as Record<string, unknown>
-	const total = toFiniteNumber(info.total) ?? toFiniteNumber(record.total) ?? data.length
-	const page = toFiniteNumber(info.page) ?? toFiniteNumber(record.page) ?? 1
+	const meta = (record.meta ?? {}) as Record<string, unknown>
+	const total =
+		toFiniteNumber(info.total) ??
+		toFiniteNumber(meta.total) ??
+		toFiniteNumber(record.total) ??
+		data.length
+	const page =
+		toFiniteNumber(info.page) ??
+		toFiniteNumber(meta.page) ??
+		toFiniteNumber(record.page) ??
+		1
 	const totalPage =
-		toFiniteNumber(info.totalPage) ?? toFiniteNumber(record.totalPage) ?? (total > 0 ? 1 : 0)
+		toFiniteNumber(info.totalPage) ??
+		toFiniteNumber(info.totalPages) ??
+		toFiniteNumber(meta.totalPage) ??
+		toFiniteNumber(meta.totalPages) ??
+		toFiniteNumber(record.totalPage) ??
+		toFiniteNumber(record.totalPages) ??
+		(total > 0 ? 1 : 0)
 
 	return {
 		data,

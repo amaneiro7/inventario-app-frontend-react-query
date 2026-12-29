@@ -92,5 +92,15 @@ describe('PermissionGroup use cases', () => {
 			data: [sampleItem],
 			info: { total: 12, page: 1, totalPage: 1 }
 		})
+
+		expect(
+			normalizePermissionGroupListResponse({
+				data: [sampleItem],
+				meta: { total: 30, page: 2, totalPages: 3 }
+			})
+		).toEqual({
+			data: [sampleItem],
+			info: { total: 30, page: 2, totalPage: 3 }
+		})
 	})
 })

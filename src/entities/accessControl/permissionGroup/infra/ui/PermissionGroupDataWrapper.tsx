@@ -58,10 +58,13 @@ export const PermissionGroupDataWrapper = memo(
 		const showSkeletons = isLoading && !permissionGroups?.data
 		const groups = permissionGroups?.data ?? []
 		const total = permissionGroups?.info?.total ?? permissionGroups?.data?.length
-		const skeletonCount = Math.min(
-			query.pageSize ?? PermissionGroupGetByCriteria.defaultPageSize,
-			12
-		)
+		const effectivePageSize = query.pageSize ?? PermissionGroupGetByCriteria.defaultPageSize
+		const computedTotalPages =
+			total !== undefined && effectivePageSize > 0
+				? Math.max(1, Math.ceil(total / effectivePageSize))
+				: 1
+		const totalPages = Math.max(permissionGroups?.info?.totalPage ?? 0, computedTotalPages)
+		const skeletonCount = Math.min(effectivePageSize, 12)
 
 		const handleViewModeChange = (nextMode: PermissionGroupViewMode) => {
 			setViewMode(nextMode)
@@ -87,18 +90,6 @@ export const PermissionGroupDataWrapper = memo(
 
 		return (
 			<div className="space-y-4">
-				{permissionGroups && !isLoading && total !== undefined && total > 0 && (
-					<PaginationBar
-						registerOptions={PermissionGroupGetByCriteria.pageSizeOptions}
-						totalPages={permissionGroups.info?.totalPage ?? 1}
-						total={total}
-						currentPage={permissionGroups.info?.page ?? 1}
-						pageSize={query.pageSize}
-						handlePageClick={handlePageClick}
-						handlePageSize={handlePageSize}
-					/>
-				)}
-
 				<TabsNav
 					isLoading={isLoading}
 					isFetching={isRefreshing}
@@ -170,6 +161,18 @@ export const PermissionGroupDataWrapper = memo(
 						</section>
 					)}
 				</div>
+
+				{permissionGroups && !isLoading && total !== undefined && total > 0 && (
+					<PaginationBar
+						registerOptions={PermissionGroupGetByCriteria.pageSizeOptions}
+						totalPages={totalPages}
+						total={total}
+						currentPage={permissionGroups.info?.page ?? 1}
+						pageSize={effectivePageSize}
+						handlePageClick={handlePageClick}
+						handlePageSize={handlePageSize}
+					/>
+				)}
 			</div>
 		)
 	}
