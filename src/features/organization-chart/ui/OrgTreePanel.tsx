@@ -102,7 +102,10 @@ const OrgTreeBranch = memo(
 										: 'text-muted-foreground'
 								)}
 							/>
-							<span className="truncate" title={`${node.levelLabel}: ${node.name}`}>
+							<span
+								className="whitespace-nowrap"
+								title={`${node.levelLabel}: ${node.name}`}
+							>
 								{node.name}
 							</span>
 						</span>
@@ -228,7 +231,7 @@ export const OrgTreePanel = memo(
 
 				<nav
 					aria-label="Organigrama de unidades"
-					className="border-border/60 bg-background/50 max-h-[62vh] min-h-56 overflow-y-auto rounded-lg border p-1.5"
+					className="border-border/60 bg-background/50 max-h-[62vh] min-h-56 overflow-auto rounded-lg border p-1.5"
 				>
 					{isLoading ? (
 						<div className="space-y-2 p-2" aria-label="Cargando organigrama">
@@ -258,7 +261,7 @@ export const OrgTreePanel = memo(
 							No hay unidades que coincidan con el filtro aplicado.
 						</p>
 					) : (
-						<ul className="space-y-0.5">
+						<ul className="w-max min-w-full space-y-0.5">
 							{roots.map(root => (
 								<OrgTreeBranch
 									key={root.id}

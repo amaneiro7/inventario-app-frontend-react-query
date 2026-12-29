@@ -116,7 +116,7 @@ const TreeBranch = memo(
 										: 'text-muted-foreground'
 								)}
 							/>
-							<span className="truncate" title={node.label}>
+							<span className="whitespace-nowrap" title={node.label}>
 								{node.label}
 							</span>
 						</span>
@@ -232,7 +232,7 @@ export const LocationTreePanel = memo(
 
 				<nav
 					aria-label="Árbol jerárquico de ubicaciones"
-					className="border-border/60 bg-background/50 max-h-[62vh] min-h-56 overflow-y-auto rounded-lg border p-1.5"
+					className="border-border/60 bg-background/50 max-h-[62vh] min-h-56 overflow-auto rounded-lg border p-1.5"
 				>
 					{isLoading ? (
 						<div className="space-y-2 p-2" aria-label="Cargando árbol de ubicaciones">
@@ -262,7 +262,7 @@ export const LocationTreePanel = memo(
 							No hay ubicaciones que coincidan con el filtro aplicado.
 						</p>
 					) : (
-						<ul className="space-y-0.5">
+						<ul className="w-max min-w-full space-y-0.5">
 							{roots.map(root => (
 								<TreeBranch
 									key={root.key}

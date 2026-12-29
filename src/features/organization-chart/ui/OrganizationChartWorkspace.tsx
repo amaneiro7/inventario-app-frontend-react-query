@@ -8,6 +8,7 @@ import { usePermissionCheck } from '@/features/auth/hook/usePermissionCheck'
 import { PERMISSIONS } from '@/shared/config/permissions'
 import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
 import { Icon } from '@/shared/ui/icon/Icon'
+import { ResizableSplitLayout } from '@/shared/ui/Layout/ResizableSplitLayout'
 import { Dialog } from '@/shared/ui/Modal/Modal'
 import { buildOrgTree, type OrgTreeNode } from '../model/buildOrgTree'
 import {
@@ -172,103 +173,118 @@ export function OrganizationChartWorkspace() {
 	const totalPages = employeesResponse?.info?.totalPage ?? 1
 
 	return (
-		<div className="grid grid-cols-1 gap-4 lg:grid-cols-[340px_minmax(0,1fr)]">
-			<OrgTreePanel
-				roots={tree.roots}
-				totalUnits={tree.totalUnits}
-				activeUnits={tree.activeUnits}
-				selectedId={selectedUnit?.id ?? null}
-				expandedIds={effectiveExpandedIds}
-				searchTerm={searchTerm}
-				onlyActive={onlyActiveUnits}
-				isLoading={isLoadingTree}
-				isError={isErrorTree}
-				onSearchChange={setSearchTerm}
-				onOnlyActiveChange={setOnlyActiveUnits}
-				onToggleExpand={handleToggleExpand}
-				onExpandAll={handleExpandAll}
-				onCollapseAll={handleCollapseAll}
-				onSelectNode={handleSelectUnit}
-				onRetry={() => {
-					void refetchTree()
-				}}
-			/>
+		<>
+			<ResizableSplitLayout
+				storageKey="org-chart-tree-width-v1"
+				defaultLeftWidth={340}
+				minLeftWidth={260}
+				maxLeftWidth={680}
+				separatorLabel="Redimensionar panel de estructura organizacional"
+				left={
+					<OrgTreePanel
+						roots={tree.roots}
+						totalUnits={tree.totalUnits}
+						activeUnits={tree.activeUnits}
+						selectedId={selectedUnit?.id ?? null}
+						expandedIds={effectiveExpandedIds}
+						searchTerm={searchTerm}
+						onlyActive={onlyActiveUnits}
+						isLoading={isLoadingTree}
+						isError={isErrorTree}
+						onSearchChange={setSearchTerm}
+						onOnlyActiveChange={setOnlyActiveUnits}
+						onToggleExpand={handleToggleExpand}
+						onExpandAll={handleExpandAll}
+						onCollapseAll={handleCollapseAll}
+						onSelectNode={handleSelectUnit}
+						onRetry={() => {
+							void refetchTree()
+						}}
+					/>
+				}
+				right={
+					<section
+						aria-label="Detalle de unidad organizacional"
+						className="min-w-0 space-y-4"
+					>
+						{!selectedUnit ? (
+							<DetailsBoxWrapper className="min-h-64 items-center justify-center py-12 text-center">
+								<Icon
+									name="building"
+									aria-hidden="true"
+									className="text-muted-foreground h-10 w-10 opacity-60"
+								/>
+								<div className="max-w-md space-y-1">
+									<h2 className="text-foreground text-base font-semibold">
+										{isLoadingTree
+											? 'Cargando organigrama...'
+											: 'Selecciona una unidad organizacional'}
+									</h2>
+									<p className="text-muted-foreground text-xs">
+										Explora la jerarquía de unidades para visualizar sus áreas
+										dependientes, cargos asociados y personal asignado.
+									</p>
+								</div>
+							</DetailsBoxWrapper>
+						) : (
+							<>
+								<OrgUnitHeaderCard
+									selectedUnit={selectedUnit}
+									sortedUnitCargos={sortedUnitCargos}
+									activeCargoFilter={activeCargoFilter}
+									canEditUnidad={canEditUnidad}
+									canReadEmployees={canReadEmployees}
+									onSelectCargo={cargoId => {
+										setSelectedCargoId(prev =>
+											prev === cargoId ? '' : cargoId
+										)
+										setPageNumber(1)
+									}}
+									onClearCargoFilter={() => {
+										setSelectedCargoId('')
+										setPageNumber(1)
+									}}
+								/>
 
-			<section aria-label="Detalle de unidad organizacional" className="min-w-0 space-y-4">
-				{!selectedUnit ? (
-					<DetailsBoxWrapper className="min-h-64 items-center justify-center py-12 text-center">
-						<Icon
-							name="building"
-							aria-hidden="true"
-							className="text-muted-foreground h-10 w-10 opacity-60"
-						/>
-						<div className="max-w-md space-y-1">
-							<h2 className="text-foreground text-base font-semibold">
-								{isLoadingTree
-									? 'Cargando organigrama...'
-									: 'Selecciona una unidad organizacional'}
-							</h2>
-							<p className="text-muted-foreground text-xs">
-								Explora la jerarquía de unidades para visualizar sus áreas
-								dependientes, cargos asociados y personal asignado.
-							</p>
-						</div>
-					</DetailsBoxWrapper>
-				) : (
-					<>
-						<OrgUnitHeaderCard
-							selectedUnit={selectedUnit}
-							sortedUnitCargos={sortedUnitCargos}
-							activeCargoFilter={activeCargoFilter}
-							canEditUnidad={canEditUnidad}
-							canReadEmployees={canReadEmployees}
-							onSelectCargo={cargoId => {
-								setSelectedCargoId(prev => (prev === cargoId ? '' : cargoId))
-								setPageNumber(1)
-							}}
-							onClearCargoFilter={() => {
-								setSelectedCargoId('')
-								setPageNumber(1)
-							}}
-						/>
+								<OrgChildUnitsSection
+									childUnits={selectedUnit.children}
+									onSelectChildUnit={handleSelectChildUnit}
+								/>
 
-						<OrgChildUnitsSection
-							childUnits={selectedUnit.children}
-							onSelectChildUnit={handleSelectChildUnit}
-						/>
-
-						{canReadEmployees && (
-							<OrgUnitEmployeesSection
-								unitName={selectedUnit.name}
-								hasCargoFilter={Boolean(activeCargoFilter)}
-								employees={employees}
-								totalEmployees={totalEmployees}
-								totalPages={totalPages}
-								pageNumber={pageNumber}
-								pageSize={pageSize}
-								pageSizeOptions={PAGE_SIZE_OPTIONS}
-								onlyActiveEmployees={onlyActiveEmployees}
-								isLoading={isLoadingEmployees}
-								isFetching={isFetchingEmployees}
-								isError={isErrorEmployees}
-								onToggleOnlyActive={checked => {
-									setOnlyActiveEmployees(checked)
-									setPageNumber(1)
-								}}
-								onRetry={() => {
-									void refetchEmployees()
-								}}
-								onViewDetails={handleViewDetails}
-								onPageChange={setPageNumber}
-								onPageSizeChange={nextSize => {
-									setPageSize(nextSize)
-									setPageNumber(1)
-								}}
-							/>
+								{canReadEmployees && (
+									<OrgUnitEmployeesSection
+										unitName={selectedUnit.name}
+										hasCargoFilter={Boolean(activeCargoFilter)}
+										employees={employees}
+										totalEmployees={totalEmployees}
+										totalPages={totalPages}
+										pageNumber={pageNumber}
+										pageSize={pageSize}
+										pageSizeOptions={PAGE_SIZE_OPTIONS}
+										onlyActiveEmployees={onlyActiveEmployees}
+										isLoading={isLoadingEmployees}
+										isFetching={isFetchingEmployees}
+										isError={isErrorEmployees}
+										onToggleOnlyActive={checked => {
+											setOnlyActiveEmployees(checked)
+											setPageNumber(1)
+										}}
+										onRetry={() => {
+											void refetchEmployees()
+										}}
+										onViewDetails={handleViewDetails}
+										onPageChange={setPageNumber}
+										onPageSizeChange={nextSize => {
+											setPageSize(nextSize)
+											setPageNumber(1)
+										}}
+									/>
+								)}
+							</>
 						)}
-					</>
-				)}
-			</section>
+					</section>
+				}
+			/>
 
 			<Dialog ref={dialogRef}>
 				{selectedEmployee && (
@@ -280,6 +296,6 @@ export function OrganizationChartWorkspace() {
 					</Suspense>
 				)}
 			</Dialog>
-		</div>
+		</>
 	)
 }

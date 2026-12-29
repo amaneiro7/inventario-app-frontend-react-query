@@ -6,6 +6,7 @@ import { PERMISSIONS } from '@/shared/config/permissions'
 import { useDebounce } from '@/shared/lib/hooks/useDebounce'
 import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
 import { Icon } from '@/shared/ui/icon/Icon'
+import { ResizableSplitLayout } from '@/shared/ui/Layout/ResizableSplitLayout'
 import { Dialog } from '@/shared/ui/Modal/Modal'
 import { buildLocationTree, type LocationTreeNode } from '../model/buildLocationTree'
 import {
@@ -125,37 +126,45 @@ export function LocationExplorerWorkspace() {
 		useTableGenericDeviceBody<DeviceDto>()
 
 	return (
-		<div className="grid grid-cols-1 gap-4 lg:grid-cols-[330px_minmax(0,1fr)]">
-			<LocationTreePanel
-				roots={tree.roots}
-				totalLocations={tree.totalLocations}
-				selectedKey={selectedNode?.key ?? null}
-				expandedKeys={effectiveExpandedKeys}
-				searchTerm={treeSearch}
-				typeOfSiteId={typeOfSiteId}
-				isLoading={isLoadingTree}
-				isError={isErrorTree}
-				onSearchChange={value => {
-					setTreeSearch(value)
-				}}
-				onTypeOfSiteChange={value => {
-					setTypeOfSiteId(value)
-					setPageNumber(1)
-				}}
-				onToggleExpand={handleToggleExpand}
-				onExpandAll={handleExpandAll}
-				onCollapseAll={handleCollapseAll}
-				onSelectNode={handleSelectNode}
-				onRetry={() => {
-					void refetchTree()
-				}}
-			/>
-
-			<section
-				data-tour="location-devices"
-				aria-label="Equipos de la ubicación seleccionada"
-				className="min-w-0 space-y-4"
-			>
+		<>
+			<ResizableSplitLayout
+				storageKey="location-explorer-tree-width-v1"
+				defaultLeftWidth={330}
+				minLeftWidth={260}
+				maxLeftWidth={680}
+				separatorLabel="Redimensionar panel de jerarquía de ubicaciones"
+				left={
+					<LocationTreePanel
+						roots={tree.roots}
+						totalLocations={tree.totalLocations}
+						selectedKey={selectedNode?.key ?? null}
+						expandedKeys={effectiveExpandedKeys}
+						searchTerm={treeSearch}
+						typeOfSiteId={typeOfSiteId}
+						isLoading={isLoadingTree}
+						isError={isErrorTree}
+						onSearchChange={value => {
+							setTreeSearch(value)
+						}}
+						onTypeOfSiteChange={value => {
+							setTypeOfSiteId(value)
+							setPageNumber(1)
+						}}
+						onToggleExpand={handleToggleExpand}
+						onExpandAll={handleExpandAll}
+						onCollapseAll={handleCollapseAll}
+						onSelectNode={handleSelectNode}
+						onRetry={() => {
+							void refetchTree()
+						}}
+					/>
+				}
+				right={
+					<section
+						data-tour="location-devices"
+						aria-label="Equipos de la ubicación seleccionada"
+						className="min-w-0 space-y-4"
+					>
 				{!selectedNode ? (
 					<DetailsBoxWrapper className="min-h-64 items-center justify-center py-12 text-center">
 						<Icon
@@ -218,6 +227,8 @@ export function LocationExplorerWorkspace() {
 					</>
 				)}
 			</section>
+				}
+			/>
 
 			<Dialog ref={dialogRef}>
 				{selectedDevice && (
@@ -226,6 +237,6 @@ export function LocationExplorerWorkspace() {
 					</Suspense>
 				)}
 			</Dialog>
-		</div>
+		</>
 	)
 }
