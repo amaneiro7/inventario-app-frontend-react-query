@@ -86,7 +86,7 @@ export const PermissionGroupDataWrapper = memo(
 		}
 
 		return (
-			<>
+			<div className="space-y-4">
 				{permissionGroups && !isLoading && total !== undefined && total > 0 && (
 					<PaginationBar
 						registerOptions={PermissionGroupGetByCriteria.pageSizeOptions}
@@ -170,7 +170,7 @@ export const PermissionGroupDataWrapper = memo(
 						</section>
 					)}
 				</div>
-			</>
+			</div>
 		)
 	}
 )

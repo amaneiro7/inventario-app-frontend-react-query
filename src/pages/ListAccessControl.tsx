@@ -42,7 +42,7 @@ export default function ListAccessControl() {
 						<TabsTrigger value="groups">Grupo de permisos</TabsTrigger>
 						<TabsTrigger value="permissions">Permisos</TabsTrigger>
 					</TabsList>
-					<TabsContent value="policies">
+					<TabsContent value="policies" className="space-y-4">
 						<ErrorBoundary
 							fallbackMessage="No se pudieron cargar las políticas de acceso."
 						>
@@ -51,7 +51,7 @@ export default function ListAccessControl() {
 
 						</ErrorBoundary>
 					</TabsContent>
-					<TabsContent value="groups">
+					<TabsContent value="groups" className="space-y-4">
 						<ErrorBoundary
 							fallbackMessage="No se pudieron cargar los grupos de permisos."
 						>
@@ -60,7 +60,7 @@ export default function ListAccessControl() {
 							</Suspense>
 						</ErrorBoundary>
 					</TabsContent>
-					<TabsContent value="permissions">
+					<TabsContent value="permissions" className="space-y-4">
 						<ErrorBoundary
 							fallbackMessage="No se pudieron cargar los permisos."
 						>
