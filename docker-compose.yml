@@ -3,6 +3,8 @@ services:
         build:
             context: .
             dockerfile: Dockerfile
+            args:
+                BUILD_MODE: ${BUILD_MODE:-production}
         container_name: inventario-frontend # ¡Importante! Debe coincidir con lo que pusimos en nginx.conf
         restart: unless-stopped
         networks:

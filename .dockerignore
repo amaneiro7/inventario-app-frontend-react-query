@@ -28,4 +28,5 @@ eslint.config.*
 # Ignorar archivos de entorno y logs
 .env*
 !.env.production
+!.env.qa
 npm-debug.log*

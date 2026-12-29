@@ -24,13 +24,14 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
     pnpm install --frozen-lockfile --ignore-scripts --store-dir=/pnpm/store --config.minimumReleaseAge=0
 
 # Copiamos únicamente los archivos necesarios para compilar
-COPY tsconfig*.json vite.config.ts postcss.config.js index.html .env.production ./
+ARG BUILD_MODE=production
+COPY tsconfig*.json vite.config.ts postcss.config.js index.html .env.${BUILD_MODE} ./
 COPY public ./public
 COPY src ./src
 
 # Compilamos reutilizando caché incremental de TypeScript (.tsbuildinfo) y omitiendo re-verificar deps en red
 RUN --mount=type=cache,id=tsbuildinfo,target=/app/node_modules/.tmp \
-    pnpm --config.verifyDepsBeforeRun=false run build
+    pnpm --config.verifyDepsBeforeRun=false exec tsc -b && pnpm --config.verifyDepsBeforeRun=false exec vite build --mode ${BUILD_MODE}
 
 # --- Etapa 3: Runner (Imagen Final ligera) ---
 FROM nginx:alpine
