@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { PERMISSIONS } from '@/shared/config/permissions'
 import {
+	canAccessNavItem,
 	findActiveGlpiGroupId,
 	findActiveNavTitle,
 	glpiNavigationGroups,
@@ -54,5 +56,41 @@ describe('navigation helpers (GLPI)', () => {
 		expect(findActiveNavTitle('/location/789', glpiNavigationGroups)).toBe(
 			'Detalle de Ubicación'
 		)
+	})
+
+	it('oculta Formatos de Soporte, Catálogos y Formularios a usuarios básicos de portal', () => {
+		const portalPermissions = new Set<string>([
+			PERMISSIONS.TICKETS.READ_OWN,
+			PERMISSIONS.TICKETS.CREATE,
+			PERMISSIONS.TICKET_CATALOG.READ_PORTAL
+		])
+		const allNavItems = glpiNavigationGroups.flatMap(group => group.navs)
+		const findItem = (path: string) => {
+			const item = allNavItems.find(nav => nav.path === path)
+			expect(item).toBeDefined()
+			return item!
+		}
+
+		const hasPortalPerm = (perm?: string) => Boolean(perm && portalPermissions.has(perm))
+
+		expect(canAccessNavItem(findItem('/support-formats'), hasPortalPerm)).toBe(false)
+		expect(canAccessNavItem(findItem('/list/catalogs'), hasPortalPerm)).toBe(false)
+		expect(canAccessNavItem(findItem('/form'), hasPortalPerm)).toBe(false)
+
+		expect(
+			canAccessNavItem(
+				findItem('/list/catalogs'),
+				perm => perm === PERMISSIONS.BRANDS.READ_LIST
+			)
+		).toBe(true)
+		expect(
+			canAccessNavItem(findItem('/form'), perm => perm === PERMISSIONS.DEVICES.CREATE)
+		).toBe(true)
+		expect(
+			canAccessNavItem(
+				findItem('/support-formats'),
+				perm => perm === PERMISSIONS.DEVICES.READ_LIST
+			)
+		).toBe(true)
 	})
 })

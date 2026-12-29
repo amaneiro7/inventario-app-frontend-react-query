@@ -42,4 +42,13 @@ describe('commandCatalog', () => {
 		const inicioMatches = filterNavigationCommands(all, 'inicio')
 		expect(inicioMatches[0].path).toBe('/')
 	})
+
+	it('oculta comandos internos a usuarios con solo permisos básicos de tickets', () => {
+		const portalOnly = buildNavigationCommands(perm => perm === PERMISSIONS.TICKETS.READ_OWN)
+		const paths = portalOnly.map(item => item.path)
+
+		expect(paths).not.toContain('/support-formats')
+		expect(paths).not.toContain('/list/catalogs')
+		expect(paths).not.toContain('/form')
+	})
 })

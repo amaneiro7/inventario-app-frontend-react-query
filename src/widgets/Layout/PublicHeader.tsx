@@ -4,7 +4,18 @@ import { ArrowLeft } from 'lucide-react'
 import { LazyLogoImage } from '@/shared/ui/Images/LazyLogoImage'
 import Typography from '@/shared/ui/Typography'
 
-export const PublicHeader = memo(({ title, subtitle }: { title: string; subtitle: string }) => {
+export const PublicHeader = memo(
+	({
+		title,
+		subtitle,
+		backTo = '/login',
+		backLabel = 'Volver al Login'
+	}: {
+		title: string
+		subtitle: string
+		backTo?: string
+		backLabel?: string
+	}) => {
 	return (
 		<header className="border-b border-gray-200 bg-white shadow-xs">
 			<div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
@@ -26,11 +37,11 @@ export const PublicHeader = memo(({ title, subtitle }: { title: string; subtitle
 				</div>
 
 				<Link
-					to="/login"
+					to={backTo}
 					className="hover:text-azul-700 flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 shadow-xs transition-colors hover:bg-gray-50"
 				>
 					<ArrowLeft className="h-4 w-4" />
-					<span>Volver al Login</span>
+					<span>{backLabel}</span>
 				</Link>
 			</div>
 		</header>

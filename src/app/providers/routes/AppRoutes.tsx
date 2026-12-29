@@ -1,6 +1,7 @@
 import { type JSX, lazy, Suspense } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import { ProtectedByPermissionRoute } from './ProtectedByPermissionRoute'
+import { SUPPORT_FORMATS_PERMISSIONS } from './navigation'
 import { suspended } from './suspendedComponent'
 import { PERMISSIONS } from '@/shared/config/permissions'
 import { FEATURE_FLAGS } from '@/shared/config/featureFlags'
@@ -61,7 +62,15 @@ export function AppRoutes(): JSX.Element {
 				<Route path="/" element={suspended(Layout)}>
 					<Route index element={suspended(Home)} />
 					<Route path="profile" element={suspended(Profile)} />
-					<Route path="support-formats" element={suspended(SupportFormats)} />
+					<Route
+						element={
+							<ProtectedByPermissionRoute
+								anyOfPermissions={SUPPORT_FORMATS_PERMISSIONS}
+							/>
+						}
+					>
+						<Route path="support-formats" element={suspended(SupportFormats)} />
+					</Route>
 					{FEATURE_FLAGS.ticketsModule && (
 						<Route
 							element={

@@ -18,6 +18,48 @@ interface Navs {
 	exactMatch?: boolean
 }
 
+export const SUPPORT_FORMATS_PERMISSIONS = [
+	PERMISSIONS.DEVICES.READ_LIST,
+	PERMISSIONS.EMPLOYEES.READ_LIST,
+	PERMISSIONS.SHIPMENTS.READ_LIST
+] as const
+
+export const SYSTEM_CATALOGS_PERMISSIONS = [
+	PERMISSIONS.BRANDS.READ_LIST,
+	PERMISSIONS.PROCESSORS.READ_LIST,
+	PERMISSIONS.OPERATING_SYSTEM.READ_LIST,
+	PERMISSIONS.CARGOS.READ_LIST,
+	PERMISSIONS.UNIDADES.READ_LIST,
+	PERMISSIONS.CITIES.READ_LIST,
+	PERMISSIONS.SITES.READ_LIST,
+	PERMISSIONS.ISP_LINKS.READ_LIST
+] as const
+
+export const FORM_DIRECTORY_PERMISSIONS = [
+	PERMISSIONS.DEVICES.CREATE,
+	PERMISSIONS.MIGRATION_RULES.CREATE,
+	PERMISSIONS.SHIPMENTS.CREATE,
+	PERMISSIONS.MODELS.CREATE,
+	PERMISSIONS.BRANDS.CREATE,
+	PERMISSIONS.PROCESSORS.CREATE,
+	PERMISSIONS.OPERATING_SYSTEM.CREATE,
+	PERMISSIONS.SOFTWARE_PROFILES.CREATE,
+	PERMISSIONS.MANUALS.CREATE,
+	PERMISSIONS.KNOWN_ERRORS.CREATE,
+	PERMISSIONS.EMPLOYEES.CREATE,
+	PERMISSIONS.LOCATIONS.CREATE,
+	PERMISSIONS.UNIDADES.CREATE,
+	PERMISSIONS.CARGOS.CREATE,
+	PERMISSIONS.SITES.CREATE,
+	PERMISSIONS.CITIES.CREATE,
+	PERMISSIONS.ISP_LINKS.CREATE,
+	PERMISSIONS.REGIONS.READ,
+	PERMISSIONS.ACCESS_POLICIES.CREATE,
+	PERMISSIONS.PERMISSIONS.CREATE,
+	PERMISSIONS.PERMISSION_GROUPS.CREATE,
+	PERMISSIONS.ADMIN.CLEAR_CACHE
+] as const
+
 export const canAccessNavItem = (
 	item: Pick<Navs, 'permission' | 'anyOfPermissions'> & { path?: string },
 	hasPermission: (permission?: Permission) => boolean,
@@ -195,6 +237,7 @@ const ITEMS = {
 		title: 'Catálogos del Sistema',
 		path: '/list/catalogs',
 		desc: 'Listado de marcas, procesadores, cargos, unidades, ciudades, sitios e ISPs.',
+		anyOfPermissions: SYSTEM_CATALOGS_PERMISSIONS,
 		icon: 'layers' as IconName
 	},
 	INVENTORY_AUDIT: {
@@ -369,6 +412,7 @@ const ITEMS = {
 		title: 'Catálogo de Formularios',
 		path: '/form',
 		desc: 'Acceso a formularios de marcas, procesadores, cargos y catálogos.',
+		anyOfPermissions: FORM_DIRECTORY_PERMISSIONS,
 		icon: 'edit' as IconName,
 		exactMatch: true
 	},
@@ -404,6 +448,7 @@ const ITEMS = {
 		title: 'Formatos de Soporte',
 		path: '/support-formats',
 		desc: 'Impresión de actas y formatos de control.',
+		anyOfPermissions: SUPPORT_FORMATS_PERMISSIONS,
 		icon: 'scrollText' as IconName
 	},
 	TICKETS: {

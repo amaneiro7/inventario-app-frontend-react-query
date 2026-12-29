@@ -7,7 +7,10 @@ import { useSignatureEmployeeSearch } from '@/features/employee-signature-search
 import { SignatureInstructions } from '@/widgets/SignatureGenerator/components/SignatureInstructions'
 import { EmployeeSignatureErrorAlert } from '@/features/employee-signature-search/ui/EmployeeSignatureErrorAlert'
 import { AuthContext } from '@/app/providers/AuthContext'
+import { UserTypeEnum } from '@/entities/user/domain/value-objects/UserType'
+import { useUserPermissions } from '@/features/auth/hook/useUserPermissions'
 import { DynamicBreadcrumb } from '@/shared/ui/DynamicBreadcrumb'
+import { Loading } from '@/shared/ui/Loading'
 import { PageTitle } from '@/shared/ui/PageTitle'
 
 const SignatureGenerator = lazy(() =>
@@ -23,10 +26,24 @@ const PublicLayout = lazy(() =>
 
 export default function EmployeeSignature() {
 	const {
-		auth: { isLogged }
+		auth: { isLogged, userType, user }
 	} = useContext(AuthContext)
+	const { data: permissionsData, isLoading: isLoadingPermissions } = useUserPermissions()
 
-	if (isLogged) {
+	const effectiveUserType = permissionsData?.userType ?? userType ?? user?.userType ?? null
+	const isPortalUser = effectiveUserType === UserTypeEnum.PORTAL
+
+	if (isLogged && !effectiveUserType && isLoadingPermissions) {
+		return <Loading />
+	}
+
+	const shouldUsePrivateLayout = Boolean(
+		isLogged &&
+			!isPortalUser &&
+			(!permissionsData || permissionsData.permissions.length > 0)
+	)
+
+	if (shouldUsePrivateLayout) {
 		return (
 			<PrivateLayout>
 				<DynamicBreadcrumb segments={['Firma Corporativa']} />
@@ -41,6 +58,8 @@ export default function EmployeeSignature() {
 			<PublicLayout
 				title="Firma Corporativa"
 				subtitle="Plataforma de identidad visual para empleados"
+				backTo={isPortalUser ? '/portal' : '/login'}
+				backLabel={isPortalUser ? 'Volver al Portal' : 'Volver al Login'}
 			>
 				<EmployeeSignatureContent />
 			</PublicLayout>

@@ -1,4 +1,8 @@
-import { canAccessNavItem, navigationByCategory } from '@/app/providers/routes/navigation'
+import {
+	canAccessNavItem,
+	navigationByCategory,
+	SUPPORT_FORMATS_PERMISSIONS
+} from '@/app/providers/routes/navigation'
 import { PERMISSIONS, type Permission } from '@/shared/config/permissions'
 
 export interface CommandNavigationItem {
@@ -30,6 +34,7 @@ const CORE_UTILITY_COMMANDS: CommandNavigationItem[] = [
 		path: '/support-formats',
 		desc: 'Generar Control de Instalación, Traslado de Activos y Análisis de Capacidad.',
 		category: 'Soporte y Ayudas',
+		anyOfPermissions: SUPPORT_FORMATS_PERMISSIONS,
 		keywords: [
 			'formatos',
 			'instalacion',
