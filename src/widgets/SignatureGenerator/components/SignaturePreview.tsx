@@ -108,117 +108,119 @@ export const SignaturePreview = memo(({ data, placeHolder, ref }: SignaturePrevi
 									: undefined
 							}
 						>
-							<div
-								ref={ref}
-								className="inline-block w-fit rounded-xl bg-white p-2 text-slate-600"
-							>
+							<div className="inline-block overflow-hidden rounded-xl">
 								<div
-									id="signature-preview"
-									className="border-azul/15 mx-0 flex h-fit min-h-48 w-lg rounded-full border px-12 py-4 shadow"
+									ref={ref}
+									className="inline-block w-fit bg-white p-2 text-slate-600"
 								>
-									<div className="flex items-center">
-										<LazyLogoImage alt="Logo del BNC" className="h-auto w-40" />
-									</div>
-									<span
-										aria-label="rif"
-										style={{
-											fontSize: '3px',
-											writingMode: 'sideways-lr'
-										}}
-										className="text-azul border-azul ml-1 border-r-4 text-left leading-1"
+									<div
+										id="signature-preview"
+										className="border-azul/15 mx-0 flex h-fit min-h-48 w-lg rounded-full border px-12 py-4 shadow"
 									>
-										J-30984132-7
-									</span>
-									<div className="ml-2 flex h-full min-h-40 flex-col font-sans text-xs text-slate-600">
-										{/* Contenedor para toda la información que ocupará el espacio superior */}
-										<div className="flex-1 space-y-0.5">
-											<p
-												className={`text-sm uppercase ${!data?.name && !data?.lastName ? 'text-gray-400 italic' : ''}`}
-											>
-												<span className={isBold ? 'font-bold' : ''}>
-													{currentName}
-												</span>{' '}
-												<span className="font-bold">{currentLastName}</span>
-											</p>
-											<p className={!data?.cargo ? 'text-gray-400 italic' : ''}>
-												{data?.cargo || placeHolder.cargo}
-											</p>
+										<div className="flex items-center">
+											<LazyLogoImage alt="Logo del BNC" className="h-auto w-40" />
+										</div>
+										<span
+											aria-label="rif"
+											style={{
+												fontSize: '3px',
+												writingMode: 'sideways-lr'
+											}}
+											className="text-azul border-azul ml-1 border-r-4 text-left leading-1"
+										>
+											J-30984132-7
+										</span>
+										<div className="ml-2 flex h-full min-h-40 flex-col font-sans text-xs text-slate-600">
+											{/* Contenedor para toda la información que ocupará el espacio superior */}
+											<div className="flex-1 space-y-0.5">
+												<p
+													className={`text-sm uppercase ${!data?.name && !data?.lastName ? 'text-gray-400 italic' : ''}`}
+												>
+													<span className={isBold ? 'font-bold' : ''}>
+														{currentName}
+													</span>{' '}
+													<span className="font-bold">{currentLastName}</span>
+												</p>
+												<p className={!data?.cargo ? 'text-gray-400 italic' : ''}>
+													{data?.cargo || placeHolder.cargo}
+												</p>
 
-											{TypeOfSiteOptions.AGENCY === data?.typeOfSite ? (
-												<>
+												{TypeOfSiteOptions.AGENCY === data?.typeOfSite ? (
+													<>
+														<p
+															className={
+																!data?.vicepresidenciaEjecutiva
+																	? 'text-gray-400 italic'
+																	: ''
+															}
+														>
+															{data?.vicepresidenciaEjecutiva ||
+																placeHolder.vicepresidenciaEjecutiva}
+														</p>
+														<p
+															className={
+																!data?.siteName
+																	? 'text-gray-400 italic'
+																	: ''
+															}
+														>
+															{data?.siteName || placeHolder.siteName}
+														</p>
+													</>
+												) : (
+													<>
+														<p
+															className={
+																!data?.vicepresidencia
+																	? 'text-gray-400 italic'
+																	: ''
+															}
+														>
+															{data?.vicepresidencia ||
+																placeHolder.vicepresidencia}
+														</p>
+														<p
+															className={
+																!data?.vicepresidenciaEjecutiva
+																	? 'text-gray-400 italic'
+																	: ''
+															}
+														>
+															{data?.vicepresidenciaEjecutiva ||
+																placeHolder.vicepresidenciaEjecutiva}
+														</p>
+													</>
+												)}
+												{data.hasPhoneNumber && (
 													<p
 														className={
-															!data?.vicepresidenciaEjecutiva
+															!data?.numbers
 																? 'text-gray-400 italic'
 																: ''
 														}
 													>
-														{data?.vicepresidenciaEjecutiva ||
-															placeHolder.vicepresidenciaEjecutiva}
+														{data?.numbers || placeHolder.numbers}
 													</p>
+												)}
+												{data.hasEmail && (
 													<p
-														className={
-															!data?.siteName
-																? 'text-gray-400 italic'
-																: ''
-														}
+														className={`underline underline-offset-1 ${!data?.email ? 'text-gray-400 italic' : ''}`}
 													>
-														{data?.siteName || placeHolder.siteName}
+														{data?.email || placeHolder.email}
 													</p>
-												</>
-											) : (
-												<>
-													<p
-														className={
-															!data?.vicepresidencia
-																? 'text-gray-400 italic'
-																: ''
-														}
-													>
-														{data?.vicepresidencia ||
-															placeHolder.vicepresidencia}
-													</p>
-													<p
-														className={
-															!data?.vicepresidenciaEjecutiva
-																? 'text-gray-400 italic'
-																: ''
-														}
-													>
-														{data?.vicepresidenciaEjecutiva ||
-															placeHolder.vicepresidenciaEjecutiva}
-													</p>
-												</>
-											)}
-											{data.hasPhoneNumber && (
+												)}
 												<p
 													className={
-														!data?.numbers
-															? 'text-gray-400 italic'
-															: ''
+														!data?.address ? 'text-gray-400 italic' : ''
 													}
 												>
-													{data?.numbers || placeHolder.numbers}
+													{data?.address || placeHolder.address}
 												</p>
-											)}
-											{data.hasEmail && (
-												<p
-													className={`underline underline-offset-1 ${!data?.email ? 'text-gray-400 italic' : ''}`}
-												>
-													{data?.email || placeHolder.email}
-												</p>
-											)}
-											<p
-												className={
-													!data?.address ? 'text-gray-400 italic' : ''
-												}
-											>
-												{data?.address || placeHolder.address}
-											</p>
-										</div>
+											</div>
 
-										{/* El componente de redes sociales es el segundo hijo, se irá al final */}
-										<SignatureSocialMedia />
+											{/* El componente de redes sociales es el segundo hijo, se irá al final */}
+											<SignatureSocialMedia />
+										</div>
 									</div>
 								</div>
 							</div>

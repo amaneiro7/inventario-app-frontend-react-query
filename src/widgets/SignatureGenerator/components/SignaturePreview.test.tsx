@@ -37,5 +37,7 @@ describe('SignaturePreview', () => {
 		expect(screen.getByText('VP Infraestructura')).not.toHaveClass('italic')
 		expect(screen.getByText('VP Ejecutiva TI')).not.toHaveClass('italic')
 		expect(previewRef.current).not.toBeNull()
+		expect(previewRef.current).not.toHaveClass('rounded-xl')
+		expect(previewRef.current).toHaveClass('bg-white')
 	})
 })

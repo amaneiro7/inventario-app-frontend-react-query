@@ -16,6 +16,7 @@ export const downloadSignature = async ({
 		// Generar la imagen como un data URL en formato JPEG
 		const dataUrl = await toJpeg(ref.current, {
 			quality: 0.98, // Calidad alta para el JPEG
+			backgroundColor: '#ffffff',
 			// Clona el nodo con los estilos computados, lo que mejora la fidelidad
 			filter: (node: Node) => {
 				if (node.nodeType === Node.COMMENT_NODE) {
@@ -24,7 +25,8 @@ export const downloadSignature = async ({
 				return true
 			},
 			style: {
-				margin: '0'
+				margin: '0',
+				borderRadius: '0'
 			},
 			cacheBust: true
 		})
