@@ -6,6 +6,8 @@ import {
 	TODO_VISIBILITIES,
 	TODO_VISIBILITY_LABELS
 } from '@/entities/todo/domain/todo.types'
+import { type SavedFilterValue } from '@/features/saved-filters/model/savedFiltersStorage'
+import { SavedFiltersBar } from '@/features/saved-filters/ui/SavedFiltersBar'
 import { SoftwareSelectField } from '@/features/software-management/ui/SoftwareSelectField'
 import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
 import { CompactInput } from '@/shared/ui/Input/CompactField'
@@ -19,6 +21,8 @@ interface TodoFiltersBarProps {
 	onStatusChange: (value: string) => void
 	onVisibilityChange: (value: string) => void
 	onPriorityChange: (value: string) => void
+	savedFiltersQuery: Record<string, unknown>
+	onApplySavedFilters: (filters: Record<string, SavedFilterValue>) => void
 }
 
 const STATUS_OPTIONS = TODO_STATUSES.filter(s => s !== 'eliminada').map(value => ({
@@ -44,7 +48,9 @@ export function TodoFiltersBar({
 	onSearchChange,
 	onStatusChange,
 	onVisibilityChange,
-	onPriorityChange
+	onPriorityChange,
+	savedFiltersQuery,
+	onApplySavedFilters
 }: TodoFiltersBarProps) {
 	return (
 		<DetailsBoxWrapper data-tour="todo-filters" className="gap-3">
@@ -85,6 +91,12 @@ export function TodoFiltersBar({
 					onValueChange={onPriorityChange}
 				/>
 			</div>
+			<SavedFiltersBar
+				scope="todos"
+				routePath="/todos"
+				query={savedFiltersQuery}
+				onApply={onApplySavedFilters}
+			/>
 		</DetailsBoxWrapper>
 	)
 }

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { type TodoDto } from '@/entities/todo/domain/todo.types'
 import {
@@ -8,6 +8,7 @@ import {
 	useTodosList
 } from '@/entities/todo/infra/useTodoQueries'
 import { usePermissionCheck } from '@/features/auth/hook/usePermissionCheck'
+import { type SavedFilterValue } from '@/features/saved-filters/model/savedFiltersStorage'
 import { PERMISSIONS } from '@/shared/config/permissions'
 import { useDebounce } from '@/shared/lib/hooks/useDebounce'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/Alert'
@@ -15,7 +16,9 @@ import Button from '@/shared/ui/Button'
 import { Icon } from '@/shared/ui/icon/Icon'
 import { ConfirmationModal } from '@/shared/ui/Modal/ConfirmationModal'
 import { Dialog, type ModalRef } from '@/shared/ui/Modal/Modal'
+import { TableExportCsvButton } from '@/shared/ui/Table/TableExportCsvButton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/Tabs'
+import { exportTodosCsv } from '../model/exportTodosCsv'
 import { TodoBatchesPanel } from './TodoBatchesPanel'
 import { type PreselectedBulkDevice, TodoBulkModal } from './TodoBulkModal'
 import { TodoDetailModal } from './TodoDetailModal'
@@ -52,11 +55,13 @@ export function TodoWorkspace() {
 			? 'batches'
 			: 'tasks'
 
-	const [search, setSearch] = useState('')
+	const [search, setSearch] = useState(() => searchParams.get('search') ?? '')
 	const [debouncedSearch] = useDebounce(search, 300)
-	const [statusFilter, setStatusFilter] = useState('')
-	const [visibilityFilter, setVisibilityFilter] = useState('')
-	const [priorityFilter, setPriorityFilter] = useState('')
+	const [statusFilter, setStatusFilter] = useState(() => searchParams.get('status') ?? '')
+	const [visibilityFilter, setVisibilityFilter] = useState(
+		() => searchParams.get('visibility') ?? ''
+	)
+	const [priorityFilter, setPriorityFilter] = useState(() => searchParams.get('priority') ?? '')
 	const [pageNumber, setPageNumber] = useState(1)
 	const [pageSize, setPageSize] = useState(25)
 
@@ -69,6 +74,44 @@ export function TodoWorkspace() {
 	)
 	const [pendingDelete, setPendingDelete] = useState<TodoDto | null>(null)
 	const deleteDialogRef = useRef<ModalRef>(null)
+
+	const shouldOpenCreateAction = searchParams.get('action') === 'new' && canCreate
+	const effectiveIsFormOpen = isFormOpen || shouldOpenCreateAction
+	const effectiveEditingTodo = shouldOpenCreateAction && !isFormOpen ? null : editingTodo
+	const effectiveParentId = shouldOpenCreateAction && !isFormOpen ? '' : subtaskParentId
+
+	const closeFormModal = useCallback(() => {
+		setIsFormOpen(false)
+		if (searchParams.get('action') === 'new') {
+			setSearchParams(
+				prev => {
+					const next = new URLSearchParams(prev)
+					next.delete('action')
+					return next
+				},
+				{ replace: true }
+			)
+		}
+	}, [searchParams, setSearchParams])
+
+	const savedFiltersQuery = useMemo(
+		() => ({
+			search,
+			status: statusFilter,
+			visibility: visibilityFilter,
+			priority: priorityFilter
+		}),
+		[search, statusFilter, visibilityFilter, priorityFilter]
+	)
+
+	const handleApplySavedFilters = useCallback((filters: Record<string, SavedFilterValue>) => {
+		const read = (key: string) => (filters[key] !== undefined ? String(filters[key]) : '')
+		setSearch(read('search'))
+		setStatusFilter(read('status'))
+		setVisibilityFilter(read('visibility'))
+		setPriorityFilter(read('priority'))
+		setPageNumber(1)
+	}, [])
 
 	const queryParams = useMemo(
 		() => ({
@@ -174,6 +217,11 @@ export function TodoWorkspace() {
 					</TabsList>
 
 					<div data-tour="todo-actions" className="flex flex-wrap items-center gap-2">
+						<TableExportCsvButton
+							disabled={rows.length === 0 || todosQuery.isLoading}
+							onClick={() => exportTodosCsv(rows)}
+							title="Exportar tareas visibles a CSV"
+						/>
 						{canCreateBulk && (
 							<Button
 								type="button"
@@ -223,6 +271,8 @@ export function TodoWorkspace() {
 							setPriorityFilter(value)
 							setPageNumber(1)
 						}}
+						savedFiltersQuery={savedFiltersQuery}
+						onApplySavedFilters={handleApplySavedFilters}
 					/>
 
 					{todosQuery.isError && (
@@ -282,15 +332,15 @@ export function TodoWorkspace() {
 				</TabsContent>
 			</Tabs>
 
-			{isFormOpen && (
+			{effectiveIsFormOpen && (
 				<TodoFormModal
-					key={`form-${editingTodo?.id ?? (subtaskParentId || 'new')}`}
-					open={isFormOpen}
-					editingTodo={editingTodo}
-					defaultParentId={subtaskParentId}
+					key={`form-${effectiveEditingTodo?.id ?? (effectiveParentId || 'new')}`}
+					open={effectiveIsFormOpen}
+					editingTodo={effectiveEditingTodo}
+					defaultParentId={effectiveParentId}
 					canCreateTeam={canCreateTeam}
 					canAssign={canAssign}
-					onClose={() => setIsFormOpen(false)}
+					onClose={closeFormModal}
 				/>
 			)}
 
