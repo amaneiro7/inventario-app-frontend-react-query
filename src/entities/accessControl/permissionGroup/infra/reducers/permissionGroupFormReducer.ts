@@ -140,6 +140,9 @@ export const permissionGroupFormReducer = (state: State, action: Action): State 
 		}
 		case 'addPermission': {
 			const permissions = action.payload.value
+			if (state.formData.permissions.includes(permissions)) {
+				return state
+			}
 			return {
 				...state,
 				formData: {

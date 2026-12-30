@@ -2,6 +2,7 @@ import { memo, useCallback, useMemo } from 'react'
 import { useDeletePermissionGroup } from '../hooks/useDeletePermissionGroup'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/Card'
 import { ActionMenu } from '@/widgets/ActionMenu'
+import { describePermission } from '@/shared/config/permissionMetadata'
 import { Badge } from '@/shared/ui/Badge'
 import { useNavigate } from 'react-router-dom'
 import { type PermissionGroupDto } from '../../domain/dto/PermissionGroup.dto'
@@ -50,13 +51,15 @@ export const PermissionGroupCard = memo(({ permissionGroup }: PermissionGroupCar
 					</div>
 					<div className="flex flex-wrap gap-1">
 						{displayedPermissions.map(perm => {
+							const meta = describePermission(perm.name)
 							return (
 								<Badge
 									key={perm.id}
-									variant="secondary"
-									className="bg-verde border-0 text-[10px] overflow-ellipsis text-white"
+									variant={meta.badgeVariant}
+									size="sm"
+									title={`${meta.humanLabel} (${perm.name})`}
 								>
-									{perm?.name}
+									{meta.humanLabel}
 								</Badge>
 							)
 						})}

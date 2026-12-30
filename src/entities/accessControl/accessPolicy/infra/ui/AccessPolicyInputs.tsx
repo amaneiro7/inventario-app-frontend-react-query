@@ -3,6 +3,7 @@ import { Input } from '@/shared/ui/Input/Input'
 import { Checkbox } from '@/shared/ui/Checkbox'
 import Typography from '@/shared/ui/Typography'
 import { PermissionGroupTrasnferList } from '@/features/permissions-group-transfer-list/ui/PermissionGroupTransferList'
+import { AccessPolicyEffectivePreview } from './AccessPolicyEffectivePreview'
 import { CategoryTransferList } from '@/entities/category/infra/ui/CategoryTransferList'
 import { RoleCombobox } from '@/entities/role/infra/ui/RoleComboBox'
 import { CargoCombobox } from '@/entities/employee/cargo/infra/ui/CargoComboBox'
@@ -153,6 +154,11 @@ export const AccessPolicyInputs = memo(
 						</Typography>
 					)}
 				</div>
+
+				<AccessPolicyEffectivePreview
+					permissionGroupIds={formData.permissionGroupIds}
+					allowedCategoryIds={formData.allowedCategoryIds}
+				/>
 			</>
 		)
 	}
