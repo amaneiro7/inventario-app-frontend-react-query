@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { BarChart3, FolderTree, Inbox } from 'lucide-react'
 import { usePermissionCheck } from '@/features/auth/hook/usePermissionCheck'
+import { type SavedFilterValue } from '@/features/saved-filters/model/savedFiltersStorage'
 import {
 	TicketPriorityEnum,
 	TicketSlaStatusEnum,
@@ -76,16 +77,41 @@ export const useTicketsConsoleWorkspace = () => {
 			: (availableSections[0]?.key ?? 'console')
 
 	const selectedTicketId = searchParams.get('ticket')
-	const [selectedView, setSelectedView] = useState<TicketListView | null>(null)
+	const shouldOpenCreateModal =
+		searchParams.get('action') === 'new' && canCreate && canReadPortalCatalog
+	const consumeCreateAction = useCallback(() => {
+		setSearchParams(
+			prev => {
+				const next = new URLSearchParams(prev)
+				next.delete('action')
+				return next
+			},
+			{ replace: true }
+		)
+	}, [setSearchParams])
+
+	const [selectedView, setSelectedView] = useState<TicketListView | null>(
+		() => (searchParams.get('view') as TicketListView | null) ?? null
+	)
 	const view: TicketListView = selectedView ?? (canManageCrossUnit ? 'all' : 'queue')
-	const [status, setStatus] = useState<TicketStatusEnum | ''>('')
-	const [priority, setPriority] = useState<TicketPriorityEnum | ''>('')
-	const [slaStatus, setSlaStatus] = useState<TicketSlaStatusEnum | ''>('')
-	const [areaId, setAreaId] = useState('')
-	const [categoryId, setCategoryId] = useState('')
-	const [assignedUnidadId, setAssignedUnidadId] = useState('')
-	const [assignedToUserId, setAssignedToUserId] = useState('')
-	const [searchInput, setSearchInput] = useState('')
+	const [status, setStatus] = useState<TicketStatusEnum | ''>(
+		() => (searchParams.get('status') as TicketStatusEnum | null) ?? ''
+	)
+	const [priority, setPriority] = useState<TicketPriorityEnum | ''>(
+		() => (searchParams.get('priority') as TicketPriorityEnum | null) ?? ''
+	)
+	const [slaStatus, setSlaStatus] = useState<TicketSlaStatusEnum | ''>(
+		() => (searchParams.get('slaStatus') as TicketSlaStatusEnum | null) ?? ''
+	)
+	const [areaId, setAreaId] = useState(() => searchParams.get('areaId') ?? '')
+	const [categoryId, setCategoryId] = useState(() => searchParams.get('categoryId') ?? '')
+	const [assignedUnidadId, setAssignedUnidadId] = useState(
+		() => searchParams.get('assignedUnidadId') ?? ''
+	)
+	const [assignedToUserId, setAssignedToUserId] = useState(
+		() => searchParams.get('assignedToUserId') ?? ''
+	)
+	const [searchInput, setSearchInput] = useState(() => searchParams.get('search') ?? '')
 	const [debouncedSearch] = useDebounce(searchInput, 250)
 	const [page, setPage] = useState(1)
 
@@ -173,6 +199,46 @@ export const useTicketsConsoleWorkspace = () => {
 		setPage(1)
 	}
 
+	const savedFiltersQuery = useMemo(
+		() => ({
+			view: selectedView ?? '',
+			status,
+			priority,
+			slaStatus,
+			areaId,
+			categoryId,
+			assignedUnidadId,
+			assignedToUserId,
+			search: searchInput
+		}),
+		[
+			selectedView,
+			status,
+			priority,
+			slaStatus,
+			areaId,
+			categoryId,
+			assignedUnidadId,
+			assignedToUserId,
+			searchInput
+		]
+	)
+
+	const applySavedFilters = useCallback((filters: Record<string, SavedFilterValue>) => {
+		const read = (key: string) => (filters[key] !== undefined ? String(filters[key]) : '')
+		const nextView = read('view') as TicketListView | ''
+		setSelectedView(nextView || null)
+		setStatus(read('status') as TicketStatusEnum | '')
+		setPriority(read('priority') as TicketPriorityEnum | '')
+		setSlaStatus(read('slaStatus') as TicketSlaStatusEnum | '')
+		setAreaId(read('areaId'))
+		setCategoryId(read('categoryId'))
+		setAssignedUnidadId(read('assignedUnidadId'))
+		setAssignedToUserId(read('assignedToUserId'))
+		setSearchInput(read('search'))
+		setPage(1)
+	}, [])
+
 	return {
 		isPortalOnly,
 		canCreate,
@@ -182,6 +248,8 @@ export const useTicketsConsoleWorkspace = () => {
 		availableSections,
 		activeSection,
 		selectedTicketId,
+		shouldOpenCreateModal,
+		consumeCreateAction,
 		view,
 		setSelectedView,
 		viewTabs,
@@ -214,6 +282,8 @@ export const useTicketsConsoleWorkspace = () => {
 		refetch,
 		hasActiveFilters,
 		clearFilters,
+		savedFiltersQuery,
+		applySavedFilters,
 		setSectionTab,
 		openTicket,
 		closeTicket

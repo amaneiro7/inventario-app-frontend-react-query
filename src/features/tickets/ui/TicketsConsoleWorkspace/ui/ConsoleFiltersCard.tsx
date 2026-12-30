@@ -12,9 +12,12 @@ import type {
 	TicketAreaDto,
 	TicketCategoryDto
 } from '@/entities/ticket/domain/ticketCatalog.types'
+import { type SavedFilterValue } from '@/features/saved-filters/model/savedFiltersStorage'
+import { SavedFiltersBar } from '@/features/saved-filters/ui/SavedFiltersBar'
 import { FloatingSelect } from '@/shared/ui/Input/FloatingSelect'
 import { Input } from '@/shared/ui/Input/Input'
 import { InputFallback } from '@/shared/ui/Loading/InputFallback'
+import { TableExportCsvButton } from '@/shared/ui/Table/TableExportCsvButton'
 
 const UnidadCombobox = lazy(() =>
 	import('@/entities/employee/unidad/infra/ui/UnidadComboBox').then(m => ({
@@ -53,6 +56,10 @@ interface ConsoleFiltersCardProps {
 	isLoading: boolean
 	hasActiveFilters: boolean
 	onClearFilters: () => void
+	savedFiltersQuery: Record<string, unknown>
+	onApplySavedFilters: (filters: Record<string, SavedFilterValue>) => void
+	canExportCsv: boolean
+	onExportCsv: () => void
 }
 
 /**
@@ -83,7 +90,11 @@ export const ConsoleFiltersCard = ({
 	isFetching,
 	isLoading,
 	hasActiveFilters,
-	onClearFilters
+	onClearFilters,
+	savedFiltersQuery,
+	onApplySavedFilters,
+	canExportCsv,
+	onExportCsv
 }: ConsoleFiltersCardProps) => {
 	return (
 		<>
@@ -211,21 +222,35 @@ export const ConsoleFiltersCard = ({
 				)}
 			</div>
 
+			<SavedFiltersBar
+				scope="tickets-console"
+				routePath="/tickets"
+				query={savedFiltersQuery}
+				onApply={onApplySavedFilters}
+			/>
+
 			<div className="flex flex-wrap items-center justify-between gap-2 text-xs">
 				<span className="text-muted-foreground">
 					<strong className="text-foreground">{total}</strong> ticket(s) encontrado(s)
 					{isFetching && !isLoading ? ' · Actualizando...' : ''}
 				</span>
-				{hasActiveFilters && (
-					<button
-						type="button"
-						onClick={onClearFilters}
-						className="text-azul dark:text-azul-300 inline-flex items-center gap-1 font-medium hover:underline"
-					>
-						<RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-						Limpiar filtros
-					</button>
-				)}
+				<div className="flex flex-wrap items-center gap-2">
+					<TableExportCsvButton
+						disabled={!canExportCsv}
+						onClick={onExportCsv}
+						title="Exportar tickets visibles a CSV"
+					/>
+					{hasActiveFilters && (
+						<button
+							type="button"
+							onClick={onClearFilters}
+							className="text-azul dark:text-azul-300 inline-flex items-center gap-1 font-medium hover:underline"
+						>
+							<RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+							Limpiar filtros
+						</button>
+					)}
+				</div>
 			</div>
 		</>
 	)

@@ -4,6 +4,7 @@ import { useTicketDashboardSection } from './model/useTicketDashboardSection'
 import { DashboardBreakdownsGrid } from './ui/DashboardBreakdownsGrid'
 import { DashboardFiltersCard } from './ui/DashboardFiltersCard'
 import { DashboardKpiGrid } from './ui/DashboardKpiGrid'
+import { exportTicketDashboardCsv } from './utils/exportTicketDashboardCsv'
 
 export const TicketDashboardSection = memo(() => {
 	const {
@@ -48,6 +49,10 @@ export const TicketDashboardSection = memo(() => {
 				areas={areas}
 				hasFilters={hasFilters}
 				onClearFilters={clearFilters}
+				canExportCsv={Boolean(data) && !isLoading}
+				onExportCsv={() => {
+					if (data) exportTicketDashboardCsv(data)
+				}}
 				lastJobResult={lastJobResult}
 			/>
 

@@ -6,6 +6,7 @@ import Button from '@/shared/ui/Button'
 import { Card, CardContent } from '@/shared/ui/Card'
 import { CircleSpinningIcon } from '@/shared/ui/icon/CircleSpinning'
 import { InputFallback } from '@/shared/ui/Loading/InputFallback'
+import { TableExportCsvButton } from '@/shared/ui/Table/TableExportCsvButton'
 
 const UnidadCombobox = lazy(() =>
 	import('@/entities/employee/unidad/infra/ui/UnidadComboBox').then(m => ({
@@ -31,6 +32,8 @@ interface DashboardFiltersCardProps {
 	areas: TicketAreaDto[]
 	hasFilters: boolean
 	onClearFilters: () => void
+	canExportCsv: boolean
+	onExportCsv: () => void
 	lastJobResult: SlaJobRunResultDto | null
 }
 
@@ -56,6 +59,8 @@ export const DashboardFiltersCard = ({
 	areas,
 	hasFilters,
 	onClearFilters,
+	canExportCsv,
+	onExportCsv,
 	lastJobResult
 }: DashboardFiltersCardProps) => {
 	return (
@@ -72,28 +77,35 @@ export const DashboardFiltersCard = ({
 						</p>
 					</div>
 
-					{canRunJobs && (
-						<Button
-							type="button"
-							color="orange"
-							size="content"
-							buttonSize="small"
-							text={
-								isRunningSlaJob
-									? 'Evaluando SLA...'
-									: 'Ejecutar evaluador SLA y autocierre'
-							}
-							disabled={isRunningSlaJob}
-							onClick={onRunSlaJob}
-							icon={
-								isRunningSlaJob ? (
-									<CircleSpinningIcon width={14} />
-								) : (
-									<Play className="h-3.5 w-3.5" aria-hidden />
-								)
-							}
+					<div className="flex flex-wrap items-center gap-2">
+						<TableExportCsvButton
+							disabled={!canExportCsv}
+							onClick={onExportCsv}
+							title="Exportar resumen SLA a CSV"
 						/>
-					)}
+						{canRunJobs && (
+							<Button
+								type="button"
+								color="orange"
+								size="content"
+								buttonSize="small"
+								text={
+									isRunningSlaJob
+										? 'Evaluando SLA...'
+										: 'Ejecutar evaluador SLA y autocierre'
+								}
+								disabled={isRunningSlaJob}
+								onClick={onRunSlaJob}
+								icon={
+									isRunningSlaJob ? (
+										<CircleSpinningIcon width={14} />
+									) : (
+										<Play className="h-3.5 w-3.5" aria-hidden />
+									)
+								}
+							/>
+						)}
+					</div>
 				</div>
 
 				<div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">

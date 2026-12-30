@@ -1,4 +1,4 @@
-import { lazy, memo, Suspense, useRef } from 'react'
+import { lazy, memo, Suspense, useEffect, useRef } from 'react'
 import { Plus } from 'lucide-react'
 import { cn } from '@/shared/lib/utils'
 import Button from '@/shared/ui/Button'
@@ -11,6 +11,7 @@ import { TicketCreateModal } from '../TicketCreateModal/index'
 import { useTicketsConsoleWorkspace } from './model/useTicketsConsoleWorkspace'
 import { ConsoleFiltersCard } from './ui/ConsoleFiltersCard'
 import { ConsoleTicketsTable } from './ui/ConsoleTicketsTable'
+import { exportTicketsCsv } from './utils/exportTicketsCsv'
 
 const TicketDashboardSection = lazy(() =>
 	import('../TicketDashboardSection').then(m => ({ default: m.TicketDashboardSection }))
@@ -30,6 +31,8 @@ export const TicketsConsoleWorkspace = memo(() => {
 		availableSections,
 		activeSection,
 		selectedTicketId,
+		shouldOpenCreateModal,
+		consumeCreateAction,
 		view,
 		setSelectedView,
 		viewTabs,
@@ -62,10 +65,18 @@ export const TicketsConsoleWorkspace = memo(() => {
 		refetch,
 		hasActiveFilters,
 		clearFilters,
+		savedFiltersQuery,
+		applySavedFilters,
 		setSectionTab,
 		openTicket,
 		closeTicket
 	} = useTicketsConsoleWorkspace()
+
+	useEffect(() => {
+		if (!shouldOpenCreateModal || activeSection !== 'console' || selectedTicketId) return
+		createDialogRef.current?.handleOpen()
+		consumeCreateAction()
+	}, [shouldOpenCreateModal, activeSection, selectedTicketId, consumeCreateAction])
 
 	if (isPortalOnly) {
 		return <PortalTicketsSection showHeading={false} />
@@ -237,6 +248,10 @@ export const TicketsConsoleWorkspace = memo(() => {
 						isLoading={isLoading}
 						hasActiveFilters={hasActiveFilters}
 						onClearFilters={clearFilters}
+						savedFiltersQuery={savedFiltersQuery}
+						onApplySavedFilters={applySavedFilters}
+						canExportCsv={tickets.length > 0 && !isLoading}
+						onExportCsv={() => exportTicketsCsv(tickets)}
 					/>
 
 					<ConsoleTicketsTable
