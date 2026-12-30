@@ -1,3 +1,4 @@
+import { Info } from 'lucide-react'
 import { type DeviceDto } from '@/entities/devices/devices/domain/dto/Device.dto'
 import {
 	BULK_TEMPLATE_PLACEHOLDERS,
@@ -7,6 +8,23 @@ import {
 import { Badge } from '@/shared/ui/Badge'
 import Button from '@/shared/ui/Button'
 import { CompactInput, CompactTextarea } from '@/shared/ui/Input/CompactField'
+
+type BulkTemplatePlaceholder = (typeof BULK_TEMPLATE_PLACEHOLDERS)[number]
+
+const PLACEHOLDER_META: Record<BulkTemplatePlaceholder, { label: string; sample: string }> = {
+	'{{serial}}': { label: 'Serial', sample: 'SN12345' },
+	'{{activo}}': { label: 'Activo', sample: 'ACT-001' },
+	'{{computerName}}': { label: 'Hostname', sample: 'PC-TORRE-01' },
+	'{{locationName}}': { label: 'Ubicación', sample: 'Torre BNC' }
+}
+
+function renderTemplatePreview(template: string): string {
+	let result = template.trim()
+	for (const token of BULK_TEMPLATE_PLACEHOLDERS) {
+		result = result.replaceAll(token, PLACEHOLDER_META[token].sample)
+	}
+	return result
+}
 
 interface TodoBulkJsonSectionProps {
 	formValues: BulkTodoFormValues
@@ -39,9 +57,24 @@ export function TodoBulkJsonSection({
 	onToggleDevice,
 	onDeviceSearchChange
 }: TodoBulkJsonSectionProps) {
+	const titlePreview = renderTemplatePreview(formValues.titleTemplate)
+	const descriptionPreview = renderTemplatePreview(formValues.descriptionTemplate)
+
 	return (
 		<div className="space-y-3">
-			<div className="border-border/70 space-y-2 rounded-xl border p-3">
+			<div className="border-border/70 space-y-2.5 rounded-xl border p-3">
+				<p className="text-muted-foreground bg-muted/40 flex items-start gap-2 rounded-lg px-2.5 py-2 text-[11px] leading-relaxed">
+					<Info
+						className="text-azul dark:text-azul-300 mt-0.5 h-3.5 w-3.5 shrink-0"
+						aria-hidden="true"
+					/>
+					<span>
+						Las etiquetas entre{' '}
+						<code className="font-mono font-semibold">{'{{ }}'}</code> son variables
+						dinámicas: al crear el lote se reemplazan automáticamente por los datos
+						reales de cada equipo (puedes usarlas en el título y la descripción).
+					</span>
+				</p>
 				<CompactInput
 					id="todo-bulk-title-template"
 					label="Plantilla de título"
@@ -51,17 +84,22 @@ export function TodoBulkJsonSection({
 					onChange={onTitleTemplateChange}
 				/>
 				<div className="flex flex-wrap items-center gap-1.5">
-					<span className="text-muted-foreground text-[11px]">Insertar placeholder:</span>
-					{BULK_TEMPLATE_PLACEHOLDERS.map(token => (
-						<button
-							key={token}
-							type="button"
-							onClick={() => onAppendPlaceholder(token)}
-							className="border-border bg-muted/40 hover:bg-muted rounded border px-1.5 py-0.5 font-mono text-[11px]"
-						>
-							{token}
-						</button>
-					))}
+					<span className="text-muted-foreground text-[11px]">Insertar en título:</span>
+					{BULK_TEMPLATE_PLACEHOLDERS.map(token => {
+						const meta = PLACEHOLDER_META[token]
+						return (
+							<button
+								key={token}
+								type="button"
+								title={`Insertar ${meta.label.toLowerCase()} (${token}) en el título`}
+								onClick={() => onAppendPlaceholder(token)}
+								className="border-border bg-muted/40 hover:bg-muted inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[11px]"
+							>
+								<span className="font-medium">{meta.label}</span>
+								<span className="font-mono opacity-80">{token}</span>
+							</button>
+						)
+					})}
 				</div>
 				<CompactTextarea
 					id="todo-bulk-desc-template"
@@ -71,6 +109,19 @@ export function TodoBulkJsonSection({
 					value={formValues.descriptionTemplate}
 					onChange={onDescriptionTemplateChange}
 				/>
+				{(titlePreview || descriptionPreview) && (
+					<div className="border-border/60 bg-muted/25 space-y-0.5 rounded-lg border border-dashed px-2.5 py-2 text-[11px]">
+						<p className="text-muted-foreground font-semibold">
+							Ejemplo de tarea generada:
+						</p>
+						{titlePreview && (
+							<p className="text-foreground font-medium">{titlePreview}</p>
+						)}
+						{descriptionPreview && (
+							<p className="text-muted-foreground">{descriptionPreview}</p>
+						)}
+					</div>
+				)}
 			</div>
 
 			<div className="border-border/70 space-y-2 rounded-xl border p-3">
