@@ -4,6 +4,7 @@ import { ChevronDown, LogOut, Menu, PanelLeft, Settings, User, Users } from 'luc
 import { AuthContext } from '@/app/providers/AuthContext'
 import { findActiveNavTitle, glpiNavigationGroups } from '@/app/providers/routes/navigation'
 import { CommandPaletteTrigger } from '@/features/command-palette/ui/CommandPaletteTrigger'
+import { NotificationCenter } from '@/features/notifications/ui/NotificationCenter'
 import { usePermissionCheck } from '@/features/auth/hook/usePermissionCheck'
 import { OnboardingHelpMenu } from '@/features/onboarding-tour/ui/OnboardingHelpMenu'
 import { ThemeToggleButton } from '@/features/theme-toggle/ui/ThemeToggleButton'
@@ -110,6 +111,7 @@ export const Header = memo(
 						className="flex shrink-0 items-center gap-2 sm:gap-3"
 					>
 						<CommandPaletteTrigger />
+						<NotificationCenter />
 						<OnboardingHelpMenu />
 						<ThemeToggleButton variant="header" />
 

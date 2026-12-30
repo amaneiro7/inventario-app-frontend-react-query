@@ -17,6 +17,10 @@ vi.mock('@/features/auth/hook/usePermissionCheck', () => ({
 	})
 }))
 
+vi.mock('@/features/notifications/ui/NotificationCenter', () => ({
+	NotificationCenter: () => null
+}))
+
 describe('Header (Topbar estilo GLPI)', () => {
 	beforeEach(() => {
 		mockHasPermission.mockReset()
