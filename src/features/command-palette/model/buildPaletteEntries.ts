@@ -1,5 +1,7 @@
 import { type DeviceDto } from '@/entities/devices/devices/domain/dto/Device.dto'
 import { type EmployeeDto } from '@/entities/employee/employee/domain/dto/Employee.dto'
+import { TICKET_STATUS_LABELS } from '@/entities/ticket/domain/ticket.enums'
+import { type TicketDto } from '@/entities/ticket/domain/ticket.types'
 import {
 	buildSavedViewUrl,
 	type SavedFilterView
@@ -50,6 +52,24 @@ export type PaletteEntry =
 	  }
 	| {
 			key: string
+			group: 'quickAction'
+			title: string
+			subtitle: string
+			badge: string
+			path: string
+			trackRecent: false
+	  }
+	| {
+			key: string
+			group: 'ticket'
+			title: string
+			subtitle: string
+			badge: string
+			path: string
+			trackRecent: false
+	  }
+	| {
+			key: string
 			group: 'theme'
 			title: string
 			subtitle: string
@@ -60,11 +80,36 @@ export type PaletteEntry =
 export const SECTION_LABELS: Record<PaletteEntry['group'], string> = {
 	recent: 'Recientes',
 	savedView: 'Vistas Guardadas',
+	quickAction: 'Acciones Rápidas',
 	route: 'Rutas y Módulos',
+	ticket: 'Tickets (Mesa de Ayuda)',
 	device: 'Dispositivos (por serial)',
 	employee: 'Empleados y Usuarios',
 	theme: 'Apariencia y Tema'
 }
+
+export const QUICK_ACTION_DEFINITIONS: ReadonlyArray<{
+	id: 'new-ticket' | 'new-todo'
+	title: string
+	subtitle: string
+	path: string
+	keywords: string
+}> = [
+	{
+		id: 'new-ticket',
+		title: 'Nuevo Ticket de Soporte',
+		subtitle: 'Crear una nueva solicitud o incidente',
+		path: '/tickets?action=new',
+		keywords: 'nuevo nueva crear ticket solicitud incidente mesa ayuda'
+	},
+	{
+		id: 'new-todo',
+		title: 'Nueva Tarea (To-Do)',
+		subtitle: 'Registrar una nueva tarea pendiente',
+		path: '/todos?action=new',
+		keywords: 'nuevo nueva crear tarea todo pendiente'
+	}
+]
 
 export const THEME_COMMAND_DEFINITIONS: ReadonlyArray<{
 	preference: ThemePreference
@@ -100,8 +145,12 @@ export interface BuildPaletteEntriesInput {
 	isLiveSearchReady: boolean
 	canSearchDevices: boolean
 	canSearchEmployees: boolean
+	canSearchTickets?: boolean
+	canCreateTicket?: boolean
+	canCreateTodo?: boolean
 	devices?: DeviceDto[]
 	employees?: EmployeeDto[]
+	tickets?: TicketDto[]
 	theme: ThemePreference
 }
 
@@ -118,8 +167,12 @@ export function buildPaletteEntries({
 	isLiveSearchReady,
 	canSearchDevices,
 	canSearchEmployees,
+	canSearchTickets = false,
+	canCreateTicket = false,
+	canCreateTodo = false,
 	devices,
 	employees,
+	tickets,
 	theme
 }: BuildPaletteEntriesInput): PaletteEntry[] {
 	const result: PaletteEntry[] = []
@@ -186,6 +239,25 @@ export function buildPaletteEntries({
 		}
 	}
 
+	for (const action of QUICK_ACTION_DEFINITIONS) {
+		if (action.id === 'new-ticket' && !canCreateTicket) continue
+		if (action.id === 'new-todo' && !canCreateTodo) continue
+		const actionText = normalizeSearchText(
+			`${action.title} ${action.subtitle} ${action.keywords}`
+		)
+		if (actionText.includes(normalizedSearch)) {
+			result.push({
+				key: `quick-action-${action.id}`,
+				group: 'quickAction',
+				title: action.title,
+				subtitle: action.subtitle,
+				badge: 'Acción',
+				path: action.path,
+				trackRecent: false
+			})
+		}
+	}
+
 	const matchedRoutes = filterNavigationCommands(allCommands, trimmedQuery).slice(0, 8)
 	for (const cmd of matchedRoutes) {
 		result.push({
@@ -197,6 +269,26 @@ export function buildPaletteEntries({
 			path: cmd.path,
 			trackRecent: true
 		})
+	}
+
+	if (isLiveSearchReady && canSearchTickets) {
+		for (const ticket of tickets ?? []) {
+			const subtitleParts = [
+				ticket.area?.name,
+				ticket.category?.name,
+				ticket.requester?.userName
+			].filter(Boolean)
+
+			result.push({
+				key: `ticket-${ticket.id}`,
+				group: 'ticket',
+				title: `${ticket.code} · ${ticket.title}`,
+				subtitle: subtitleParts.join(' · ') || 'Abrir ticket',
+				badge: TICKET_STATUS_LABELS[ticket.status] ?? ticket.status,
+				path: `/tickets?ticket=${ticket.id}`,
+				trackRecent: false
+			})
+		}
 	}
 
 	if (isLiveSearchReady && canSearchDevices) {

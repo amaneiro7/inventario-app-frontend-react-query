@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { type DeviceDto } from '@/entities/devices/devices/domain/dto/Device.dto'
 import { type EmployeeDto } from '@/entities/employee/employee/domain/dto/Employee.dto'
+import { TicketStatusEnum } from '@/entities/ticket/domain/ticket.enums'
+import { type TicketDto } from '@/entities/ticket/domain/ticket.types'
 import { type SavedFilterView } from '@/features/saved-filters/model/savedFiltersStorage'
 import { type CommandNavigationItem } from './commandCatalog'
 import { buildPaletteEntries, groupPaletteEntries } from './buildPaletteEntries'
@@ -138,6 +140,46 @@ describe('buildPaletteEntries', () => {
 			subtitle: '@jperez · Analista · Sede Principal',
 			badge: 'TI',
 			path: '/form/employee/edit/emp-1'
+		})
+	})
+
+	it('incluye acciones rápidas y resultados de tickets cuando están habilitados', () => {
+		const tickets = [
+			{
+				id: 'tk-42',
+				code: 'TK-042',
+				title: 'Sin acceso a VPN',
+				status: TicketStatusEnum.OPEN,
+				area: { id: 'a1', name: 'Infraestructura' },
+				category: { id: 'c1', name: 'Redes' },
+				requester: { id: 'u1', userName: 'mgarcia' }
+			}
+		] as unknown as TicketDto[]
+
+		const entries = buildPaletteEntries({
+			trimmedQuery: 'nuevo',
+			allCommands: SAMPLE_COMMANDS,
+			recentPaths: [],
+			savedViews: [],
+			isLiveSearchReady: true,
+			canSearchDevices: false,
+			canSearchEmployees: false,
+			canSearchTickets: true,
+			canCreateTicket: true,
+			canCreateTodo: true,
+			tickets,
+			theme: 'light'
+		})
+
+		expect(entries.filter(item => item.group === 'quickAction').map(item => item.path)).toEqual([
+			'/tickets?action=new',
+			'/todos?action=new'
+		])
+		expect(entries.find(item => item.group === 'ticket')).toMatchObject({
+			key: 'ticket-tk-42',
+			title: 'TK-042 · Sin acceso a VPN',
+			subtitle: 'Infraestructura · Redes · mgarcia',
+			path: '/tickets?ticket=tk-42'
 		})
 	})
 })

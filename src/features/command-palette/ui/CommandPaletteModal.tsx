@@ -3,12 +3,14 @@ import { createPortal } from 'react-dom'
 import { CornerDownLeft, Loader2, Search, X } from 'lucide-react'
 import { prefetchRoute } from '@/app/providers/routes/routePrefetch'
 import { useTheme } from '@/app/providers/ThemeContext'
+import { FEATURE_FLAGS } from '@/shared/config/featureFlags'
 import { PERMISSIONS } from '@/shared/config/permissions'
 import { useDebounce } from '@/shared/lib/hooks/useDebounce'
 import { useTransitionNavigate } from '@/shared/lib/navigation/useTransitionNavigate'
 import { usePermissionCheck } from '@/features/auth/hook/usePermissionCheck'
 import { useGetAllDevicesInputSearch } from '@/entities/devices/devices/infra/hook/useGetAllDevicesInputSearch'
 import { useGetAllEmployees } from '@/entities/employee/employee/infra/hook/useGetAllEmployee'
+import { useTicketsList } from '@/entities/ticket/infra/useTicketQueries'
 import { readAllSavedFilterViews } from '@/features/saved-filters/model/savedFiltersStorage'
 import {
 	buildPaletteEntries,
@@ -67,6 +69,15 @@ export function CommandPaletteModal({ onClose }: CommandPaletteModalProps) {
 		hasPermission(PERMISSIONS.DEVICES.READ_LIST) && hasPermission(PERMISSIONS.DEVICES.READ)
 	const canSearchEmployees =
 		hasPermission(PERMISSIONS.EMPLOYEES.READ_LIST) && hasPermission(PERMISSIONS.EMPLOYEES.READ)
+	const canSearchTickets =
+		FEATURE_FLAGS.ticketsModule &&
+		(hasPermission(PERMISSIONS.TICKETS.READ_LIST) ||
+			hasPermission(PERMISSIONS.TICKETS.READ_OWN))
+	const canCreateTicket =
+		FEATURE_FLAGS.ticketsModule &&
+		hasPermission(PERMISSIONS.TICKETS.CREATE) &&
+		hasPermission(PERMISSIONS.TICKET_CATALOG.READ_PORTAL)
+	const canCreateTodo = hasPermission(PERMISSIONS.TODOS.CREATE)
 
 	const deviceQuery = useMemo(
 		() => ({
@@ -93,6 +104,19 @@ export function CommandPaletteModal({ onClose }: CommandPaletteModalProps) {
 		employeeQuery,
 		{ enabled: isLiveSearchReady && canSearchEmployees }
 	)
+	const ticketQuery = useMemo(
+		() => ({
+			view: hasPermission(PERMISSIONS.TICKETS.READ_LIST) ? ('all' as const) : ('my' as const),
+			search: trimmedDebounced,
+			page: 1,
+			pageSize: 5
+		}),
+		[hasPermission, trimmedDebounced]
+	)
+	const { data: ticketsResponse, isLoading: isFetchingTickets } = useTicketsList(
+		ticketQuery,
+		isLiveSearchReady && canSearchTickets
+	)
 
 	const entries = useMemo(
 		() =>
@@ -104,20 +128,28 @@ export function CommandPaletteModal({ onClose }: CommandPaletteModalProps) {
 				isLiveSearchReady,
 				canSearchDevices,
 				canSearchEmployees,
+				canSearchTickets,
+				canCreateTicket,
+				canCreateTodo,
 				devices: devicesResponse?.data,
 				employees: employeesResponse?.data,
+				tickets: ticketsResponse?.data,
 				theme
 			}),
 		[
 			allCommands,
+			canCreateTicket,
+			canCreateTodo,
 			canSearchDevices,
 			canSearchEmployees,
+			canSearchTickets,
 			devicesResponse?.data,
 			employeesResponse?.data,
 			isLiveSearchReady,
 			recentPaths,
 			savedViews,
 			theme,
+			ticketsResponse?.data,
 			trimmedQuery
 		]
 	)
@@ -177,7 +209,8 @@ export function CommandPaletteModal({ onClose }: CommandPaletteModalProps) {
 		}
 	}
 
-	const isSearchingLive = isLiveSearchReady && (isFetchingDevices || isFetchingEmployees)
+	const isSearchingLive =
+		isLiveSearchReady && (isFetchingDevices || isFetchingEmployees || isFetchingTickets)
 
 	return createPortal(
 		<div className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-[12vh]">
@@ -212,7 +245,7 @@ export function CommandPaletteModal({ onClose }: CommandPaletteModalProps) {
 							setActiveIndex(0)
 						}}
 						onKeyDown={handleInputKeyDown}
-						placeholder="Ir a módulo, tema o buscar por serial / usuario..."
+						placeholder="Ir a módulo, acción, tema o buscar serial / usuario / ticket..."
 						aria-label="Buscar módulo, serial de dispositivo, tema o usuario"
 						className="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden dark:text-slate-100 dark:placeholder:text-slate-500"
 					/>

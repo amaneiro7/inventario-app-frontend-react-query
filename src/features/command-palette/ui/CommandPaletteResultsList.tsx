@@ -7,7 +7,9 @@ import {
 	Laptop,
 	Monitor,
 	Moon,
+	PlusCircle,
 	Sun,
+	Ticket,
 	User
 } from 'lucide-react'
 import { cn } from '@/shared/lib/utils'
@@ -39,6 +41,15 @@ function renderEntryIcon(entry: PaletteEntry) {
 			)
 		case 'savedView':
 			return <Bookmark className="text-naranja h-4 w-4 shrink-0" aria-hidden="true" />
+		case 'quickAction':
+			return <PlusCircle className="text-naranja h-4 w-4 shrink-0" aria-hidden="true" />
+		case 'ticket':
+			return (
+				<Ticket
+					className="text-azul dark:text-azul-300 h-4 w-4 shrink-0"
+					aria-hidden="true"
+				/>
+			)
 		case 'device':
 			return (
 				<Laptop
