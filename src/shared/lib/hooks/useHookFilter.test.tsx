@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, renderHook } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useSearchParams } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import { useGenericFilter } from './useHookFilter'
 
@@ -98,5 +98,50 @@ describe('useGenericFilter', () => {
 			pageNumber: 2
 		})
 		expect(Object.values(result.current.query).some(v => typeof v === 'function')).toBe(false)
+	})
+
+	it('preserva ?tab= al ejecutar cleanFilters', () => {
+		const { result } = renderHook(
+			() => {
+				const filter = useGenericFilter<TestFilters>({
+					defaultPageSize: 25,
+					filterKeys: ['serial', 'categoryId']
+				})
+				const [searchParams] = useSearchParams()
+				return { filter, searchParams }
+			},
+			{ wrapper: createWrapper('/list/access-control?tab=groups&serial=ABC&pageNumber=3') }
+		)
+
+		act(() => {
+			result.current.filter.cleanFilters()
+		})
+
+		expect(result.current.searchParams.get('tab')).toBe('groups')
+		expect(result.current.searchParams.get('serial')).toBeNull()
+		expect(result.current.searchParams.get('pageNumber')).toBeNull()
+	})
+
+	it('preserva ?tab= y pageSize al aplicar filtros guardados', () => {
+		const { result } = renderHook(
+			() => {
+				const filter = useGenericFilter<TestFilters>({
+					defaultPageSize: 25,
+					filterKeys: ['serial', 'categoryId']
+				})
+				const [searchParams] = useSearchParams()
+				return { filter, searchParams }
+			},
+			{ wrapper: createWrapper('/list/catalogs?tab=brand&pageSize=50&serial=OLD') }
+		)
+
+		act(() => {
+			result.current.filter.applySavedFilters({ categoryId: '2' })
+		})
+
+		expect(result.current.searchParams.get('tab')).toBe('brand')
+		expect(result.current.searchParams.get('pageSize')).toBe('50')
+		expect(result.current.searchParams.get('categoryId')).toBe('2')
+		expect(result.current.searchParams.get('serial')).toBeNull()
 	})
 })

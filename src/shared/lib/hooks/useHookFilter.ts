@@ -9,9 +9,12 @@ import { OrderTypes } from '@/entities/shared/domain/criteria/OrderType'
  * @property {number} defaultPageSize - The default number of items per page.
  * @property {(keyof T)[]} filterKeys - An array of keys from the generic type `T` that represent filterable fields.
  */
+const DEFAULT_PRESERVE_KEYS = ['tab'] as const
+
 interface UseFilterConfig<T> {
 	defaultPageSize?: number
 	filterKeys: (keyof T)[]
+	preserveKeys?: readonly string[]
 }
 
 interface UseGenericFilterOutput<T> {
@@ -41,6 +44,7 @@ interface UseGenericFilterOutput<T> {
  */
 export function useGenericFilter<T>(config: UseFilterConfig<T>): T & UseGenericFilterOutput<T> {
 	const [searchParams, setSearchParams] = useSearchParams()
+	const preserveKeys = config.preserveKeys ?? DEFAULT_PRESERVE_KEYS
 	/**
 	 * @function getFilterValue
 	 * @template K
@@ -76,8 +80,17 @@ export function useGenericFilter<T>(config: UseFilterConfig<T>): T & UseGenericF
 	 * @description Removes all filter-related parameters from the URL query.
 	 */
 	const cleanFilters = useCallback(() => {
-		setSearchParams(new URLSearchParams())
-	}, [setSearchParams])
+		setSearchParams(params => {
+			const next = new URLSearchParams()
+			preserveKeys.forEach(key => {
+				const value = params.get(key)
+				if (value !== null) {
+					next.set(key, value)
+				}
+			})
+			return next
+		})
+	}, [setSearchParams, preserveKeys])
 
 	/**
 	 * @async
@@ -152,6 +165,12 @@ export function useGenericFilter<T>(config: UseFilterConfig<T>): T & UseGenericF
 		(filters: Record<string, string | number | boolean>) => {
 			setSearchParams(params => {
 				const next = new URLSearchParams()
+				preserveKeys.forEach(key => {
+					const value = params.get(key)
+					if (value !== null) {
+						next.set(key, value)
+					}
+				})
 				const currentPageSize = params.get('pageSize')
 				if (currentPageSize) {
 					next.set('pageSize', currentPageSize)
@@ -164,7 +183,7 @@ export function useGenericFilter<T>(config: UseFilterConfig<T>): T & UseGenericF
 				return next
 			})
 		},
-		[setSearchParams]
+		[setSearchParams, preserveKeys]
 	)
 
 	/**
