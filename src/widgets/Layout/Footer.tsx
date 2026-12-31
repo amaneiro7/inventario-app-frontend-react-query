@@ -1,18 +1,36 @@
 import { memo } from 'react'
-import Typography from '../../shared/ui/Typography'
+import { version } from '../../../package.json'
 
 const CURRENT_YEAR = new Date().getFullYear()
 
 export const Footer = memo(() => {
 	return (
-		<footer className="flex h-auto min-h-8 w-full items-center justify-center bg-slate-700 p-2 text-center dark:border-t dark:border-slate-800 dark:bg-slate-950">
-			<Typography color="white" variant="p" option="small" align="center">
-				Hecho por Andres Maneiro, amaneiro7@gmail.com
-				<br className="sm:hidden" />
-				{` - Copyright © InventarioAPP 2024-${CURRENT_YEAR}.`}
-			</Typography>
-			<span aria-hidden className="bg-gris h-0 w-0 rounded-full" />
-			<span aria-hidden className="bg-amarillo h-0 w-0 rounded-full" />
+		<footer className="border-border bg-card text-muted-foreground w-full border-t px-4 py-2.5 text-xs">
+			<div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-1 text-center sm:flex-row sm:text-left">
+				<p>
+					Hecho por <span className="text-foreground font-medium">Andres Maneiro</span>
+					<span className="mx-1.5" aria-hidden="true">
+						·
+					</span>
+					<a
+						href="mailto:amaneiro7@gmail.com"
+						className="text-azul dark:text-azul-300 hover:underline"
+					>
+						amaneiro7@gmail.com
+					</a>
+				</p>
+				<p className="flex items-center gap-2">
+					<span>Copyright © InventarioAPP 2024–{CURRENT_YEAR}</span>
+					<span
+						className="border-border bg-muted text-muted-foreground rounded border px-1.5 py-0.5 font-mono text-[10px]"
+						aria-label={`Versión ${version}`}
+					>
+						v{version}
+					</span>
+				</p>
+			</div>
 		</footer>
 	)
 })
+
+Footer.displayName = 'Footer'
