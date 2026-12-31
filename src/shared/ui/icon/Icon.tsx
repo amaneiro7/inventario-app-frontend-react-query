@@ -97,7 +97,8 @@ import {
     ArrowLeft,
     TrendingUp,
     Star,
-    Ticket
+    Ticket,
+    Play
 } from 'lucide-react'
 
 const iconMap = {
@@ -198,7 +199,8 @@ const iconMap = {
 	arrowLeft: ArrowLeft,
 	trendingUp: TrendingUp,
 	star: Star,
-	ticket: Ticket
+	ticket: Ticket,
+	play: Play
 }
 
 export type IconName = keyof typeof iconMap

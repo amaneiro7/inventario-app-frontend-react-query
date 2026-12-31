@@ -1,22 +1,29 @@
-import { memo, useMemo, useRef, useState } from 'react'
-import { Plus, Search, Trash2 } from 'lucide-react'
+import { memo } from 'react'
+import { Plus, Trash2 } from 'lucide-react'
 import {
 	IMPORT_ALIAS_ENTITY_LABELS,
 	IMPORT_ALIAS_ENTITY_TYPES,
-	type ImportAliasDto,
 	type ImportAliasEntityType
 } from '@/entities/deviceImport/domain/deviceImport.types'
-import {
-	useDeleteImportAlias,
-	useImportAliases,
-	useSaveImportAliases
-} from '@/entities/deviceImport/infra/useDeviceImportQueries'
 import { Badge } from '@/shared/ui/Badge'
 import Button from '@/shared/ui/Button'
 import { Card, CardContent } from '@/shared/ui/Card'
 import { CircleSpinningIcon } from '@/shared/ui/icon/CircleSpinning'
+import { Icon } from '@/shared/ui/icon/Icon'
+import { FloatingSelect } from '@/shared/ui/Input/FloatingSelect'
+import { Input } from '@/shared/ui/Input/Input'
 import { ConfirmationModal } from '@/shared/ui/Modal/ConfirmationModal'
-import { Dialog, type ModalRef } from '@/shared/ui/Modal/Modal'
+import { Dialog } from '@/shared/ui/Modal/Modal'
+import { Table } from '@/shared/ui/Table/Table'
+import { TableBody } from '@/shared/ui/Table/TableBody'
+import { TableCell } from '@/shared/ui/Table/TableCell'
+import { TableCellEmpty } from '@/shared/ui/Table/TableCellEmpty'
+import { TableHead } from '@/shared/ui/Table/TableHead'
+import { TableHeader } from '@/shared/ui/Table/TableHeader'
+import { TableRow } from '@/shared/ui/Table/TableRow'
+import { TableScrollContainer } from '@/shared/ui/Table/TableScrollContainer'
+import Typography from '@/shared/ui/Typography'
+import { useImportAliasesTab } from '../model/useImportAliasesTab'
 import { CatalogTargetSelector } from './CatalogTargetSelector'
 
 interface ImportAliasesTabProps {
@@ -24,61 +31,29 @@ interface ImportAliasesTabProps {
 }
 
 export const ImportAliasesTab = memo(({ canManageAliases }: ImportAliasesTabProps) => {
-	const deleteDialogRef = useRef<ModalRef>(null)
-
-	const [entityFilter, setEntityFilter] = useState<ImportAliasEntityType | ''>('')
-	const [searchTerm, setSearchTerm] = useState('')
-	const [aliasToDelete, setAliasToDelete] = useState<ImportAliasDto | null>(null)
-
-	const [newEntityType, setNewEntityType] = useState<ImportAliasEntityType>('LOCATION')
-	const [newSourceValue, setNewSourceValue] = useState('')
-	const [newTargetId, setNewTargetId] = useState('')
-
-	const { data: aliases = [], isLoading, isFetching } = useImportAliases(
-		entityFilter || undefined
-	)
-	const saveMutation = useSaveImportAliases()
-	const deleteMutation = useDeleteImportAlias()
-
-	const filteredAliases = useMemo(() => {
-		const query = searchTerm.trim().toLowerCase()
-		if (!query) return aliases
-		return aliases.filter(alias =>
-			[alias.sourceValue, alias.targetLabel, alias.targetId, alias.entityType]
-				.filter(Boolean)
-				.some(val => String(val).toLowerCase().includes(query))
-		)
-	}, [aliases, searchTerm])
-
-	const handleSaveNew = async (event: React.FormEvent) => {
-		event.preventDefault()
-		if (!newSourceValue.trim() || !newTargetId.trim()) return
-		try {
-			await saveMutation.mutateAsync([
-				{
-					entityType: newEntityType,
-					sourceValue: newSourceValue.trim(),
-					targetId: newTargetId.trim()
-				}
-			])
-			setNewSourceValue('')
-			setNewTargetId('')
-		} catch {
-			// Notificado por el hook
-		}
-	}
-
-	const handleConfirmDelete = async () => {
-		if (!aliasToDelete) return
-		const id = aliasToDelete.id
-		deleteDialogRef.current?.handleClose()
-		setAliasToDelete(null)
-		try {
-			await deleteMutation.mutateAsync(id)
-		} catch {
-			// Notificado por el hook
-		}
-	}
+	const {
+		deleteDialogRef,
+		entityFilter,
+		setEntityFilter,
+		searchTerm,
+		setSearchTerm,
+		aliasToDelete,
+		newEntityType,
+		newSourceValue,
+		setNewSourceValue,
+		newTargetId,
+		setNewTargetId,
+		filteredAliases,
+		isLoading,
+		isFetching,
+		isSaving,
+		isDeleting,
+		handleNewEntityTypeChange,
+		handleSaveNew,
+		openDeleteDialog,
+		closeDeleteDialog,
+		handleConfirmDelete
+	} = useImportAliasesTab()
 
 	return (
 		<div className="space-y-6">
@@ -87,89 +62,78 @@ export const ImportAliasesTab = memo(({ canManageAliases }: ImportAliasesTabProp
 					<CardContent className="p-6">
 						<form onSubmit={handleSaveNew} className="space-y-4">
 							<div className="space-y-1">
-								<h2 className="text-base font-semibold">Agregar nuevo alias</h2>
-								<p className="text-muted-foreground text-xs">
+								<Typography variant="h4" weight="semibold" color="foreground">
+									Agregar nuevo alias
+								</Typography>
+								<Typography
+									variant="p"
+									option="tiny"
+									color="gray-600"
+									className="dark:text-slate-400"
+								>
 									Vincula un texto frecuente de tus hojas Excel con un registro
 									real del catálogo para automatizar futuras importaciones.
-								</p>
+								</Typography>
 							</div>
 
-							<div className="grid grid-cols-1 items-end gap-4 md:grid-cols-[200px_1fr_1fr_auto]">
-								<div className="space-y-1">
-									<label
-										htmlFor="alias-entity-type"
-										className="text-muted-foreground block text-xs font-medium"
-									>
-										Tipo de entidad
-									</label>
-									<select
-										id="alias-entity-type"
-										value={newEntityType}
-										onChange={event => {
-											setNewEntityType(
-												event.target.value as ImportAliasEntityType
-											)
-											setNewTargetId('')
-										}}
-										className="border-border bg-background text-foreground focus-visible:ring-azul h-10 w-full rounded-lg border px-3 text-sm focus-visible:ring-2 focus-visible:outline-none"
-									>
-										{IMPORT_ALIAS_ENTITY_TYPES.map(type => (
-											<option key={type} value={type}>
-												{IMPORT_ALIAS_ENTITY_LABELS[type]}
-											</option>
-										))}
-									</select>
-								</div>
-
-								<div className="space-y-1">
-									<label
-										htmlFor="alias-source-value"
-										className="text-muted-foreground block text-xs font-medium"
-									>
-										Valor en Excel
-									</label>
-									<input
-										id="alias-source-value"
-										type="text"
-										value={newSourceValue}
-										onChange={event => setNewSourceValue(event.target.value)}
-										placeholder="Ej. Torre BNC Gerencia Finanzas"
-										required
-										className="border-border bg-background text-foreground placeholder:text-muted-foreground focus-visible:ring-azul h-10 w-full rounded-lg border px-3 text-sm focus-visible:ring-2 focus-visible:outline-none"
-									/>
-								</div>
-
-								<div className="space-y-1">
-									<span className="text-muted-foreground block text-xs font-medium">
-										Registro destino
-									</span>
-									<CatalogTargetSelector
-										entityType={newEntityType}
-										value={newTargetId}
-										name="newAliasTargetId"
-										onChange={setNewTargetId}
-									/>
-								</div>
-
-								<Button
-									type="submit"
-									color="blue"
-									size="content"
-									buttonSize="medium"
-									text={saveMutation.isPending ? 'Guardando...' : 'Guardar alias'}
-									disabled={
-										!newSourceValue.trim() ||
-										!newTargetId.trim() ||
-										saveMutation.isPending
-									}
-									icon={
-										saveMutation.isPending ? (
-											<CircleSpinningIcon width={16} />
-										) : (
-											<Plus className="h-4 w-4" aria-hidden />
+							<div className="grid grid-cols-1 items-start gap-4 md:grid-cols-[220px_1fr_1fr_auto]">
+								<FloatingSelect
+									id="alias-entity-type"
+									name="entityType"
+									label="Tipo de entidad"
+									value={newEntityType}
+									onChange={event =>
+										handleNewEntityTypeChange(
+											event.target.value as ImportAliasEntityType
 										)
 									}
+								>
+									{IMPORT_ALIAS_ENTITY_TYPES.map(type => (
+										<option key={type} value={type}>
+											{IMPORT_ALIAS_ENTITY_LABELS[type]}
+										</option>
+									))}
+								</FloatingSelect>
+
+								<Input
+									id="alias-source-value"
+									name="sourceValue"
+									type="text"
+									label="Valor en Excel"
+									value={newSourceValue}
+									placeholder="Ej. Torre BNC Gerencia Finanzas"
+									required
+									onChange={event => setNewSourceValue(event.target.value)}
 								/>
+
+								<CatalogTargetSelector
+									entityType={newEntityType}
+									value={newTargetId}
+									name="newAliasTargetId"
+									onChange={setNewTargetId}
+								/>
+
+								<div className="pt-0.5">
+									<Button
+										type="submit"
+										color="blue"
+										size="content"
+										buttonSize="medium"
+										text={isSaving ? 'Guardando...' : 'Guardar alias'}
+										disabled={
+											!newSourceValue.trim() ||
+											!newTargetId.trim() ||
+											isSaving
+										}
+										icon={
+											isSaving ? (
+												<CircleSpinningIcon width={16} />
+											) : (
+												<Plus className="h-4 w-4" aria-hidden />
+											)
+										}
+									/>
+								</div>
 							</div>
 						</form>
 					</CardContent>
@@ -180,117 +144,160 @@ export const ImportAliasesTab = memo(({ canManageAliases }: ImportAliasesTabProp
 				<CardContent className="space-y-4 p-6">
 					<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 						<div className="flex flex-wrap items-center gap-2.5">
-							<h2 className="text-base font-semibold">Alias guardados</h2>
+							<Typography variant="h4" weight="semibold" color="foreground">
+								Alias guardados
+							</Typography>
 							<Badge variant="neutral" size="sm">
 								{filteredAliases.length}
 							</Badge>
 							{isFetching && !isLoading && (
-								<span className="text-muted-foreground text-xs">
+								<Typography
+									variant="span"
+									option="tiny"
+									color="gray-600"
+									className="dark:text-slate-400"
+								>
 									Actualizando...
-								</span>
+								</Typography>
 							)}
 						</div>
 
-						<div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-							<select
-								aria-label="Filtrar alias por tipo de entidad"
-								value={entityFilter}
-								onChange={event =>
-									setEntityFilter(
-										event.target.value as ImportAliasEntityType | ''
-									)
-								}
-								className="border-border bg-background text-foreground focus-visible:ring-azul h-9 rounded-lg border px-2.5 text-xs font-medium focus-visible:ring-2 focus-visible:outline-none"
-							>
-								<option value="">Todas las entidades</option>
-								{IMPORT_ALIAS_ENTITY_TYPES.map(type => (
-									<option key={type} value={type}>
-										{IMPORT_ALIAS_ENTITY_LABELS[type]}
-									</option>
-								))}
-							</select>
+						<div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+							<div className="w-full sm:w-52">
+								<FloatingSelect
+									id="alias-filter-entity-type"
+									name="entityFilter"
+									label="Tipo de entidad"
+									value={entityFilter}
+									onChange={event =>
+										setEntityFilter(
+											event.target.value as ImportAliasEntityType | ''
+										)
+									}
+								>
+									<option value="">Todas las entidades</option>
+									{IMPORT_ALIAS_ENTITY_TYPES.map(type => (
+										<option key={type} value={type}>
+											{IMPORT_ALIAS_ENTITY_LABELS[type]}
+										</option>
+									))}
+								</FloatingSelect>
+							</div>
 
-							<div className="relative w-full sm:w-64">
-								<Search
-									className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2"
-									aria-hidden="true"
-								/>
-								<input
+							<div className="w-full sm:w-64">
+								<Input
+									id="alias-search-term"
+									name="searchTerm"
 									type="search"
+									label="Buscar alias o destino"
 									value={searchTerm}
-									onChange={event => setSearchTerm(event.target.value)}
 									placeholder="Buscar alias o destino..."
-									className="border-border bg-background text-foreground placeholder:text-muted-foreground focus-visible:ring-azul h-9 w-full rounded-lg border pr-3 pl-8 text-xs focus-visible:ring-2 focus-visible:outline-none"
+									leftIcon={
+										<Icon
+											name="search"
+											className="text-muted-foreground h-4 w-4"
+											aria-hidden="true"
+										/>
+									}
+									onChange={event => setSearchTerm(event.target.value)}
 								/>
 							</div>
 						</div>
 					</div>
 
-					<div className="border-border overflow-x-auto rounded-lg border">
-						<table className="w-full min-w-[640px] text-left text-sm">
-							<thead className="bg-muted/60 text-muted-foreground text-xs uppercase">
-								<tr>
-									<th className="w-44 px-4 py-3 font-semibold">Tipo</th>
-									<th className="px-4 py-3 font-semibold">Valor de origen</th>
-									<th className="px-4 py-3 font-semibold">Destino en catálogo</th>
+					<TableScrollContainer
+						isFetching={isFetching && !isLoading}
+						className="border-border/70 bg-card rounded-xl border shadow-xs"
+					>
+						<Table
+							className="w-full min-w-[640px]"
+							isFetching={isFetching && !isLoading}
+						>
+							<TableHeader>
+								<TableRow>
+									<TableHead size="medium">Tipo</TableHead>
+									<TableHead size="xLarge">Valor de origen</TableHead>
+									<TableHead size="auto">Destino en catálogo</TableHead>
 									{canManageAliases && (
-										<th className="w-24 px-4 py-3 text-right font-semibold">
+										<TableHead size="xSmall" stickyRight className="text-right">
 											Acción
-										</th>
+										</TableHead>
 									)}
-								</tr>
-							</thead>
-							<tbody className="divide-border divide-y">
+								</TableRow>
+							</TableHeader>
+							<TableBody>
 								{isLoading ? (
-									<tr>
-										<td
+									<TableRow>
+										<TableCell
+											size="auto"
 											colSpan={canManageAliases ? 4 : 3}
-											className="text-muted-foreground px-4 py-8 text-center text-sm"
+											className="h-auto py-8 text-center whitespace-normal"
 										>
-											Cargando diccionario de alias...
-										</td>
-									</tr>
+											<Typography
+												variant="span"
+												option="small"
+												color="gray-600"
+												className="dark:text-slate-400"
+											>
+												Cargando diccionario de alias...
+											</Typography>
+										</TableCell>
+									</TableRow>
 								) : filteredAliases.length === 0 ? (
-									<tr>
-										<td
-											colSpan={canManageAliases ? 4 : 3}
-											className="text-muted-foreground px-4 py-8 text-center text-sm"
-										>
-											No se encontraron alias registrados para este filtro.
-										</td>
-									</tr>
+									<TableCellEmpty />
 								) : (
 									filteredAliases.map(alias => (
-										<tr key={alias.id} className="hover:bg-muted/30">
-											<td className="px-4 py-3">
+										<TableRow key={alias.id}>
+											<TableCell
+												size="medium"
+												className="h-auto py-3 align-top whitespace-normal"
+											>
 												<Badge variant="info-soft" size="sm">
 													{IMPORT_ALIAS_ENTITY_LABELS[alias.entityType] ??
 														alias.entityType}
 												</Badge>
-											</td>
-											<td className="px-4 py-3 font-medium break-words">
+											</TableCell>
+											<TableCell
+												size="xLarge"
+												className="h-auto py-3 align-top font-medium break-words whitespace-normal"
+											>
 												{alias.sourceValue}
-											</td>
-											<td className="px-4 py-3 text-xs">
-												<p className="text-foreground font-semibold">
+											</TableCell>
+											<TableCell
+												size="auto"
+												className="h-auto py-3 align-top whitespace-normal"
+											>
+												<Typography
+													variant="p"
+													option="tiny"
+													weight="semibold"
+													color="foreground"
+												>
 													{alias.targetLabel ?? alias.targetId}
-												</p>
+												</Typography>
 												{alias.targetLabel && (
-													<p className="text-muted-foreground font-mono text-[11px]">
+													<Typography
+														variant="p"
+														option="tiny"
+														color="gray-600"
+														className="font-mono text-[11px] dark:text-slate-400"
+													>
 														{alias.targetId}
-													</p>
+													</Typography>
 												)}
-											</td>
+											</TableCell>
 											{canManageAliases && (
-												<td className="px-4 py-3 text-right">
+												<TableCell
+													size="xSmall"
+													align="right"
+													stickyRight
+													className="pe-2"
+												>
 													<button
 														type="button"
 														aria-label={`Eliminar alias ${alias.sourceValue}`}
-														disabled={deleteMutation.isPending}
-														onClick={() => {
-															setAliasToDelete(alias)
-															deleteDialogRef.current?.handleOpen()
-														}}
+														disabled={isDeleting}
+														onClick={() => openDeleteDialog(alias)}
 														className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors disabled:opacity-50"
 													>
 														<Trash2
@@ -298,24 +305,21 @@ export const ImportAliasesTab = memo(({ canManageAliases }: ImportAliasesTabProp
 															aria-hidden="true"
 														/>
 													</button>
-												</td>
+												</TableCell>
 											)}
-										</tr>
+										</TableRow>
 									))
 								)}
-							</tbody>
-						</table>
-					</div>
+							</TableBody>
+						</Table>
+					</TableScrollContainer>
 				</CardContent>
 			</Card>
 
 			<Dialog ref={deleteDialogRef} ariaLabel="Confirmar eliminación de alias" size="sm">
 				<ConfirmationModal
 					title="Eliminar alias"
-					onCancel={() => {
-						deleteDialogRef.current?.handleClose()
-						setAliasToDelete(null)
-					}}
+					onCancel={closeDeleteDialog}
 					onConfirm={handleConfirmDelete}
 					description={
 						<>
