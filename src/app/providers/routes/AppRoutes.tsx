@@ -1,7 +1,7 @@
 import { type JSX, lazy, Suspense } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import { ProtectedByPermissionRoute } from './ProtectedByPermissionRoute'
-import { SUPPORT_FORMATS_PERMISSIONS } from './navigation'
+import { SUPPORT_FORMATS_PERMISSIONS } from './routePermissions'
 import { suspended } from './suspendedComponent'
 import { PERMISSIONS } from '@/shared/config/permissions'
 import { FEATURE_FLAGS } from '@/shared/config/featureFlags'

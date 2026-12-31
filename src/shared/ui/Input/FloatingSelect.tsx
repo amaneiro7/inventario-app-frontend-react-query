@@ -1,6 +1,6 @@
 import { useId } from 'react'
+import { ChevronDown } from 'lucide-react'
 import { cn } from '@/shared/lib/utils'
-import { Icon } from '@/shared/ui/icon/Icon'
 import { InputBase } from './InputBase'
 
 interface FloatingSelectProps
@@ -50,8 +50,7 @@ export function FloatingSelect({
 			>
 				{children}
 			</select>
-			<Icon
-				name="chevronDown"
+			<ChevronDown
 				aria-hidden="true"
 				className="text-muted-foreground pointer-events-none absolute top-1/2 right-2.5 h-4 w-4 -translate-y-1/2"
 			/>

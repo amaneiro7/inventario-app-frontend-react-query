@@ -2,7 +2,7 @@ import { memo } from 'react'
 import { useExpiredPasswordChange } from '../model/useExpiredPasswordChange'
 import { Input } from '@/shared/ui/Input/Input'
 import Button from '@/shared/ui/Button'
-import { Icon } from '@/shared/ui/icon/Icon'
+import { KeyRound } from 'lucide-react'
 import Typography from '@/shared/ui/Typography'
 import { PasswordPolicyWidget } from '@/widgets/PasswordPolicyWidget'
 
@@ -67,7 +67,7 @@ export const ExpiredPasswordForm = memo(({ deleteTempToken }: { deleteTempToken:
 						disabled={isSubmitting}
 						text={isSubmitting ? 'Actualizando...' : 'Actualizar Contraseña'}
 						type="submit"
-						icon={<Icon name="keyRound" className="h-5 w-5" />}
+						icon={<KeyRound className="h-5 w-5" aria-hidden="true" />}
 					/>
 					<div className="text-center">
 						<Button

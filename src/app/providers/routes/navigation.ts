@@ -2,6 +2,9 @@ import { PERMISSIONS, type Permission } from '@/shared/config/permissions'
 import { FEATURE_FLAGS } from '@/shared/config/featureFlags'
 import { isDeviceListRouteAllowed } from '@/features/auth/lib/allowedCategories'
 import { type IconName } from '@/shared/ui/icon/Icon'
+import { SUPPORT_FORMATS_PERMISSIONS } from './routePermissions'
+
+export { SUPPORT_FORMATS_PERMISSIONS }
 
 interface Navigation {
 	label: string
@@ -17,12 +20,6 @@ interface Navs {
 	icon?: IconName
 	exactMatch?: boolean
 }
-
-export const SUPPORT_FORMATS_PERMISSIONS = [
-	PERMISSIONS.DEVICES.READ_LIST,
-	PERMISSIONS.EMPLOYEES.READ_LIST,
-	PERMISSIONS.SHIPMENTS.READ_LIST
-] as const
 
 export const SYSTEM_CATALOGS_PERMISSIONS = [
 	PERMISSIONS.BRANDS.READ_LIST,
