@@ -1,4 +1,4 @@
-import { memo, useMemo } from 'react'
+import { memo } from 'react'
 import { Download, FileImage } from 'lucide-react'
 import { useDownloadSignature } from '../model/useDownloadSignature'
 import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
@@ -16,24 +16,10 @@ export const DownloadButtonUI = memo(
 		isFormValid: boolean
 		ref: React.RefObject<HTMLDivElement | null>
 	}) => {
-		const { handleDownload, isGenerating } = useDownloadSignature()
+		const { handleDownload, isGenerating, generatingFormat } = useDownloadSignature()
 
-		const buttonPros: {
-			text: string
-			Icon: React.ReactElement
-		} = useMemo(
-			() =>
-				isGenerating
-					? {
-							text: 'Generando imagen...',
-							Icon: <CircleSpinningIcon aria-hidden="true" width={20} />
-						}
-					: {
-							text: 'Descargar como JPG',
-							Icon: <Download aria-hidden="true" className="mr-2 h-5 w-5" />
-						},
-			[isGenerating]
-		)
+		const isGeneratingJpg = generatingFormat === 'jpg'
+		const isGeneratingPng = generatingFormat === 'png'
 
 		return (
 			<DetailsBoxWrapper>
@@ -41,15 +27,43 @@ export const DownloadButtonUI = memo(
 					Descargar Firma
 				</Typography>
 
-				<Button
-					buttonSize="large"
-					color="blue"
-					size="full"
-					disabled={!isFormValid || isGenerating}
-					text={buttonPros.text}
-					icon={buttonPros.Icon}
-					onClick={() => handleDownload({ ref, userName })}
-				/>
+				<div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+					<Button
+						buttonSize="large"
+						color="blue"
+						size="full"
+						disabled={!isFormValid || isGenerating}
+						text={isGeneratingJpg ? 'Generando JPG...' : 'Descargar como JPG'}
+						icon={
+							isGeneratingJpg ? (
+								<CircleSpinningIcon aria-hidden="true" width={20} />
+							) : (
+								<Download aria-hidden="true" className="mr-2 h-5 w-5" />
+							)
+						}
+						onClick={() => handleDownload({ ref, userName, format: 'jpg' })}
+					/>
+
+					<Button
+						buttonSize="large"
+						color="outline"
+						size="full"
+						disabled={!isFormValid || isGenerating}
+						text={
+							isGeneratingPng
+								? 'Generando PNG...'
+								: 'PNG transparente'
+						}
+						icon={
+							isGeneratingPng ? (
+								<CircleSpinningIcon aria-hidden="true" width={20} />
+							) : (
+								<Download aria-hidden="true" className="mr-2 h-5 w-5" />
+							)
+						}
+						onClick={() => handleDownload({ ref, userName, format: 'png' })}
+					/>
+				</div>
 
 				<div className="mt-4 rounded-lg border border-blue-200/70 bg-blue-50 p-3 dark:border-blue-900/60 dark:bg-blue-950/40">
 					<div className="flex items-start">
@@ -67,10 +81,15 @@ export const DownloadButtonUI = memo(
 								Características de la descarga:
 							</Typography>
 							<ul className="space-y-1 text-xs text-blue-800 dark:text-blue-200">
-								<li>• Formato: JPG de alta calidad</li>
+								<li>
+									• <strong>JPG:</strong> Fondo blanco sólido de alta calidad
+								</li>
+								<li>
+									• <strong>PNG transparente:</strong> Sin fondo blanco, ideal
+									para clientes de correo en modo oscuro
+								</li>
 								<li>• Resolución: 3x para impresión</li>
 								<li>• Tamaño: 600x280 píxeles (optimizado para email)</li>
-								<li>• Fondo: Blanco sólido</li>
 							</ul>
 						</div>
 					</div>

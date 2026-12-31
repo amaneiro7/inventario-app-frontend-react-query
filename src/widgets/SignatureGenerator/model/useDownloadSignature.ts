@@ -1,29 +1,33 @@
 import { useState } from 'react'
-import { downloadSignature } from './downloadSignature'
+import { downloadSignature, type SignatureExportFormat } from './downloadSignature'
 
 export const useDownloadSignature = () => {
-	const [isGenerating, setIsGenerating] = useState<boolean>(false)
+	const [generatingFormat, setGeneratingFormat] = useState<SignatureExportFormat | null>(null)
 
 	const handleDownload = async ({
 		ref,
-		userName
+		userName,
+		format = 'jpg'
 	}: {
 		userName: string
 		ref: React.RefObject<HTMLDivElement | null>
+		format?: SignatureExportFormat
 	}) => {
-		setIsGenerating(true)
+		setGeneratingFormat(format)
 		try {
 			await downloadSignature({
 				ref,
-				fileName: `firma-${userName.toLocaleLowerCase()}`
+				fileName: `firma-${userName.toLocaleLowerCase()}`,
+				format
 			})
 		} finally {
-			setIsGenerating(false)
+			setGeneratingFormat(null)
 		}
 	}
 
 	return {
-		isGenerating,
+		isGenerating: generatingFormat !== null,
+		generatingFormat,
 		handleDownload
 	}
 }
