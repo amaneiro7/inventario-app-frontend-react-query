@@ -45,7 +45,10 @@ export default function ManagementProfile() {
 		isActionLoading, // se encarga de los estado de carga de la accion
 		handleCloseAction, // Se encarga de cerrar el dialog
 		modalContent, //
-		actionDialogRef // Se encarga de referencia el dialog
+		actionDialogRef, // Se encarga de referencia el dialog
+		actionToConfirm,
+		resetPasswordOnReactivate,
+		setResetPasswordOnReactivate
 	} = useUserActions({
 		userId: formData?.id,
 		onSuccess: resetState
@@ -99,7 +102,28 @@ export default function ManagementProfile() {
 					<Dialog ref={actionDialogRef}>
 						<ConfirmationModal
 							title={modalContent.title}
-							description={modalContent.description}
+							description={
+								<div className="space-y-3">
+									<div>{modalContent.description}</div>
+									{actionToConfirm === 'reactivate' && (
+										<label className="border-border bg-muted/40 flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2.5 text-xs font-medium">
+											<input
+												type="checkbox"
+												checked={resetPasswordOnReactivate}
+												onChange={event =>
+													setResetPasswordOnReactivate(
+														event.target.checked
+													)
+												}
+												className="accent-azul h-4 w-4 rounded"
+											/>
+											<span>
+												Restablecer contraseña a la clave por defecto
+											</span>
+										</label>
+									)}
+								</div>
+							}
 							onCancel={handleCloseAction}
 							onConfirm={handleConfirmAction}
 						/>

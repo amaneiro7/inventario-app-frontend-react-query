@@ -11,5 +11,11 @@ export abstract class ReactivateAccountRepository {
 	 * @param params.id - The primitive value of the UserId.
 	 * @returns A Promise that resolves when the password reset is complete.
 	 */
-	abstract run({ id }: { id: Primitives<UserId> }): Promise<{ message: string }>
+	abstract run({
+		id,
+		resetPassword
+	}: {
+		id: Primitives<UserId>
+		resetPassword?: boolean
+	}): Promise<{ message: string }>
 }

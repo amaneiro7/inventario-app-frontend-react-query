@@ -5,11 +5,17 @@ import { type UserId } from '../../domain/value-objects/UserId'
 import { type ReactivateAccountRepository } from '../../domain/repository/ReactivateAccountRepository'
 
 export class ReactivateAccountService implements ReactivateAccountRepository {
-	async run({ id }: { id: Primitives<UserId> }): Promise<{ message: string }> {
+	async run({
+		id,
+		resetPassword
+	}: {
+		id: Primitives<UserId>
+		resetPassword?: boolean
+	}): Promise<{ message: string }> {
 		return await fetching({
 			method: 'PATCH',
 			url: `${userURL}/reactivate`,
-			data: { id }
+			data: resetPassword === undefined ? { id } : { id, resetPassword }
 		})
 	}
 }

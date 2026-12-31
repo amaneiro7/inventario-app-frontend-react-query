@@ -26,11 +26,19 @@ export class ReactivateAccount {
 	 * @returns A Promise that resolves to the result of the password reset operation, or undefined if an error occurs.
 	 * @throws Error if the repository operation encounters an issue.
 	 */
-	async execute({ id }: { id: Primitives<UserId> }) {
+	async execute({
+		id,
+		resetPassword
+	}: {
+		id: Primitives<UserId>
+		resetPassword?: boolean
+	}) {
 		try {
 			this.events.notify({ type: 'loading', message: 'Procesando...' })
 
-			return await this.reactivateAccountRepository.run({ id }).then(res => {
+			return await this.reactivateAccountRepository
+				.run({ id, resetPassword })
+				.then(res => {
 				this.events.notify({
 					type: 'success',
 					message: res.message ?? 'Operación realizada con éxito'

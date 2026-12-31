@@ -29,6 +29,7 @@ export function useUserActions({ userId, onSuccess }: UseUserActionsProps) {
 
 	const actionDialogRef = useRef<ModalRef>(null)
 	const [actionToConfirm, setActionToConfirm] = useState<ActionType | null>(null)
+	const [resetPasswordOnReactivate, setResetPasswordOnReactivate] = useState(true)
 
 	const [actionStatus, setActionStatus] = useState<ActionStatus>({
 		isLoading: false,
@@ -48,6 +49,9 @@ export function useUserActions({ userId, onSuccess }: UseUserActionsProps) {
 
 	const confirmAndExecuteAction = useCallback(
 		(action: ActionType) => {
+			if (action === 'reactivate') {
+				setResetPasswordOnReactivate(true)
+			}
 			setActionToConfirm(action)
 			actionDialogRef.current?.handleOpen()
 		},
@@ -56,14 +60,22 @@ export function useUserActions({ userId, onSuccess }: UseUserActionsProps) {
 	const handleCloseAction = useCallback(() => {
 		actionDialogRef.current?.handleClose()
 		setActionToConfirm(null)
+		setResetPasswordOnReactivate(true)
 	}, [])
 
 	const handleConfirmAction = useCallback(async () => {
 		if (!actionToConfirm || !userId) return
 		try {
 			setActionStatus({ isLoading: true, error: null, action: actionToConfirm })
-			const service = services[actionToConfirm]
-			await service.execute({ id: userId })
+			if (actionToConfirm === 'reactivate') {
+				await services.reactivate.execute({
+					id: userId,
+					resetPassword: resetPasswordOnReactivate
+				})
+			} else {
+				const service = services[actionToConfirm]
+				await service.execute({ id: userId })
+			}
 
 			queryClient.invalidateQueries({ queryKey: ['users', userId] })
 			queryClient.invalidateQueries({ queryKey: ['users'] })
@@ -76,7 +88,14 @@ export function useUserActions({ userId, onSuccess }: UseUserActionsProps) {
 			setActionStatus({ isLoading: false, error: null, action: null })
 			handleCloseAction()
 		}
-	}, [actionToConfirm, userId, services, onSuccess, handleCloseAction])
+	}, [
+		actionToConfirm,
+		userId,
+		services,
+		resetPasswordOnReactivate,
+		onSuccess,
+		handleCloseAction
+	])
 
 	const isActionLoading = (action: ActionType) =>
 		actionStatus.isLoading && actionStatus.action === action
@@ -98,6 +117,8 @@ export function useUserActions({ userId, onSuccess }: UseUserActionsProps) {
 		actionStatus,
 		actionDialogRef,
 		actionToConfirm,
+		resetPasswordOnReactivate,
+		setResetPasswordOnReactivate,
 		confirmAndExecuteAction,
 		handleConfirmAction,
 		isActionLoading,
