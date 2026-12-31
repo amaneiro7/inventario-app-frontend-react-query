@@ -48,15 +48,14 @@
   - **Prioridad 2 (`src/features/todo-management/`):** extracción de `useTodoFormModal`, `useTodoDetailModal`, `useTodoBulkModal`, `useTodoWorkspace`, helpers y suite de pruebas (`todoHelpers.test.ts`).
   - **Prioridad 3:** modularización de `TicketCreateFormStep`, `Sidebar`, `CatalogTabPanels`, `InventoryAuditDashboard`, `SoftwareAssignmentsPanel` y `ComputerTable`.
 
+- **Fase 8 — Pulido UX, Rendimiento y Cobertura E2E (completada):**
+  - **Scrollbars y Sidebar:** estilizado fino de scrollbars globales/sidebar y conservación de la variante azul institucional en `Sidebar` (descartada variante clara).
+  - **Auditoría de bundles (`vite build`):** `file-saver` cargado dinámicamente (`import('file-saver')`), removido `FileSaver.min` de los preloads iniciales y chunks pesados (`vendor-charts`, `SignatureGenerator`, `DeviceImport`, `Tickets`, `vendor-maps`, `driver.js`) en lazy loading.
+  - **Cobertura E2E con Playwright:** añadidos [tickets-portal-and-console.spec.ts](e2e/tickets-portal-and-console.spec.ts) (Portal, Helpdesk N1, Técnico Resolutor, Coordinador/Aprobador y conflicto 409) y [device-import.spec.ts](e2e/device-import.spec.ts) (Wizard 3 pasos, Hoja Errores, alias, bloqueo `NEEDS_REVIEW` y control por permisos), sumados a `todos-and-scope.spec.ts` y los specs base.
+
 ---
 
 ## Próximas Fases
-
-### Fase 8 — Pulido UX, Rendimiento y Cobertura E2E
-
-- **Auditoría de bundles (`vite build`):** revisar el peso de chunks iniciales para `/login` y `/portal` (mantener lazy loading óptimo y sin arrastre innecesario de librerías de gráficos/mapas).
-- **Ampliar E2E con Playwright:** cubrir flujos críticos de extremo a extremo (Portal → Crear ticket, Consola → Asignar/Resolver, Tareas masivas, Importación masiva).
-- **Variante clara opcional para `Sidebar`:** evaluar si se desea acompañar al `Header` ya adaptado a modo claro.
 
 ---
 
