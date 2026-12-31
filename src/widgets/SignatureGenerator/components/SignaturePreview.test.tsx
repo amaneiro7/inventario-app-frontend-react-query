@@ -39,5 +39,7 @@ describe('SignaturePreview', () => {
 		expect(previewRef.current).not.toBeNull()
 		expect(previewRef.current).not.toHaveClass('rounded-xl')
 		expect(previewRef.current).toHaveClass('bg-white')
+		const pill = previewRef.current?.querySelector('#signature-preview')
+		expect(pill).toHaveClass('bg-white', 'ring-4', 'ring-white')
 	})
 })

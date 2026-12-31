@@ -85,8 +85,9 @@ export const DownloadButtonUI = memo(
 									• <strong>JPG:</strong> Fondo blanco sólido de alta calidad
 								</li>
 								<li>
-									• <strong>PNG transparente:</strong> Sin fondo blanco, ideal
-									para clientes de correo en modo oscuro
+									• <strong>PNG transparente:</strong> Esquinas exteriores
+									transparentes con píldora y borde blanco (ideal para modo
+									oscuro)
 								</li>
 								<li>• Resolución: 3x para impresión</li>
 								<li>• Tamaño: 600x280 píxeles (optimizado para email)</li>

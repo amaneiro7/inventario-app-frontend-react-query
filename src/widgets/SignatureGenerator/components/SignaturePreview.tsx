@@ -115,7 +115,7 @@ export const SignaturePreview = memo(({ data, placeHolder, ref }: SignaturePrevi
 								>
 									<div
 										id="signature-preview"
-										className="border-azul/15 mx-0 flex h-fit min-h-48 w-lg rounded-full border px-12 py-4 shadow"
+										className="border-azul/15 mx-0 flex h-fit min-h-48 w-lg rounded-full border bg-white px-12 py-4 shadow ring-4 ring-white"
 									>
 										<div className="flex items-center">
 											<LazyLogoImage alt="Logo del BNC" className="h-auto w-40" />
