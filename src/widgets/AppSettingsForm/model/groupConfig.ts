@@ -9,6 +9,11 @@ export const groupConfigs: Record<
 		description: 'Configuraciones de seguridad y autenticación',
 		iconName: 'shield'
 	},
+	security_compliance: {
+		title: 'Cumplimiento y Antivirus',
+		description: 'Reglas de control de antivirus y tareas automáticas de seguridad',
+		iconName: 'shieldAlert'
+	},
 	location_monitoring: {
 		title: 'Monitoreo de Ubicación',
 		description: 'Configuraciones para el seguimiento de ubicación',

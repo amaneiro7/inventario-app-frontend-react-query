@@ -426,3 +426,53 @@ export interface SoftwareDashboardDto {
 		activeAssignments: number
 	}>
 }
+
+export interface PendingDeviceSoftwareTargetDto {
+	id: string
+	name: string
+	publisher: string
+	softwareType: SoftwareType
+	approvalStatus: SoftwareApprovalStatus
+}
+
+export interface PendingSoftwareDeviceDto {
+	id: string
+	serial: string
+	activo: string | null
+	statusId: string
+	statusName: string
+	categoryId: string
+	categoryName: string
+	brandName: string
+	modelName: string
+	computerName: string | null
+	ipAddress: string | null
+	locationId: string | null
+	locationName: string | null
+	siteName: string | null
+	employeeId: string | null
+	employeeName: string | null
+	employeeUserName: string | null
+	createdAt: string
+	updatedAt: string
+}
+
+export interface PendingSoftwareDevicesQueryParams {
+	softwareType?: SoftwareType
+	softwareId?: string
+	categoryIds?: string
+	statusIds?: string
+	locationId?: string
+	search?: string
+	page?: number
+	pageSize?: number
+}
+
+export interface PendingSoftwareDevicesResponse {
+	data: PendingSoftwareDeviceDto[]
+	total: number
+	page: number
+	pageSize: number
+	totalPages: number
+	availableTargetSoftware: PendingDeviceSoftwareTargetDto[]
+}

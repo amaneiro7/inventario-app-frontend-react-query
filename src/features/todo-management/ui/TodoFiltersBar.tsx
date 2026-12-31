@@ -1,3 +1,4 @@
+import { ShieldAlert } from 'lucide-react'
 import {
 	TODO_PRIORITIES,
 	TODO_PRIORITY_LABELS,
@@ -90,6 +91,23 @@ export function TodoFiltersBar({
 					options={PRIORITY_OPTIONS}
 					onValueChange={onPriorityChange}
 				/>
+			</div>
+			<div className="flex flex-wrap items-center justify-between gap-2">
+				<button
+					type="button"
+					aria-pressed={search.trim() === '[Antivirus]'}
+					onClick={() =>
+						onSearchChange(search.trim() === '[Antivirus]' ? '' : '[Antivirus]')
+					}
+					className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+						search.trim() === '[Antivirus]'
+							? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-200'
+							: 'border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground'
+					}`}
+				>
+					<ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
+					Solo alertas [Antivirus]
+				</button>
 			</div>
 			<SavedFiltersBar
 				scope="todos"

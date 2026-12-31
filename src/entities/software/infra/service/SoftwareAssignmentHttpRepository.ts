@@ -4,6 +4,8 @@ import { SOFTWARE_ASSIGNMENTS_URL } from '../../domain/entity/baseUrl'
 import { type SoftwareAssignmentRepository } from '../../domain/repository/SoftwareAssignmentRepository'
 import {
 	normalizeListResponse,
+	type PendingSoftwareDevicesQueryParams,
+	type PendingSoftwareDevicesResponse,
 	type SoftwareAssignmentAssignPayload,
 	type SoftwareAssignmentDto,
 	type SoftwareAssignmentUnassignPayload,
@@ -24,6 +26,22 @@ export class SoftwareAssignmentHttpRepository implements SoftwareAssignmentRepos
 		return await fetching<SoftwareAssignmentDto>({
 			method: 'GET',
 			url: `${SOFTWARE_ASSIGNMENTS_URL}/${encodeURIComponent(id)}`
+		})
+	}
+
+	async getPendingDevices(
+		params: PendingSoftwareDevicesQueryParams = {}
+	): Promise<PendingSoftwareDevicesResponse> {
+		const search = new URLSearchParams()
+		for (const [key, value] of Object.entries(params)) {
+			if (value !== undefined && value !== '') {
+				search.set(key, String(value))
+			}
+		}
+		const qs = search.toString()
+		return await fetching<PendingSoftwareDevicesResponse>({
+			method: 'GET',
+			url: `${SOFTWARE_ASSIGNMENTS_URL}/pending-devices${qs ? `?${qs}` : ''}`
 		})
 	}
 

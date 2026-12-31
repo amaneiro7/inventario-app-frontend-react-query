@@ -3,6 +3,7 @@ import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
 import { useAuthStore } from '@/features/auth/model/useAuthStore'
 import { queryClient } from '@/shared/lib/queryClient'
 import {
+	PendingSoftwareDevicesGetter,
 	SoftwareAssigner,
 	SoftwareAssignmentGetByCriteria,
 	SoftwareUnassigner
@@ -27,6 +28,7 @@ import {
 	SoftwareGetByCriteria
 } from '../application/SoftwareUseCases'
 import {
+	type PendingSoftwareDevicesQueryParams,
 	type SoftwareAssignmentAssignPayload,
 	type SoftwareAssignmentUnassignPayload,
 	type SoftwareLicensePayload,
@@ -47,6 +49,7 @@ export const SOFTWARE_QUERY_KEYS = {
 	all: ['software'] as const,
 	licenses: ['software-licenses'] as const,
 	assignments: ['software-assignments'] as const,
+	pendingDevices: ['software-assignments', 'pending-devices'] as const,
 	profiles: ['software-profiles'] as const,
 	compliance: ['software-profiles', 'compliance'] as const,
 	dashboard: ['software-dashboard'] as const
@@ -110,6 +113,22 @@ export function useSoftwareAssignmentsList(params: SoftwareQueryParams, enabled 
 	return useQuery({
 		queryKey: [...SOFTWARE_QUERY_KEYS.assignments, params],
 		queryFn: () => searchUseCase.search(params),
+		enabled,
+		placeholderData: keepPreviousData
+	})
+}
+
+export function usePendingSoftwareDevices(
+	params: PendingSoftwareDevicesQueryParams,
+	enabled = true
+) {
+	const getter = useMemo(
+		() => new PendingSoftwareDevicesGetter(new SoftwareAssignmentHttpRepository()),
+		[]
+	)
+	return useQuery({
+		queryKey: [...SOFTWARE_QUERY_KEYS.pendingDevices, params],
+		queryFn: () => getter.execute(params),
 		enabled,
 		placeholderData: keepPreviousData
 	})
@@ -185,8 +204,10 @@ export function useAssignSoftwareMutation() {
 		mutationFn: (payload: SoftwareAssignmentAssignPayload) => assigner.assign(payload),
 		onSuccess: res => {
 			void queryClient.invalidateQueries({ queryKey: SOFTWARE_QUERY_KEYS.assignments })
+			void queryClient.invalidateQueries({ queryKey: SOFTWARE_QUERY_KEYS.pendingDevices })
 			void queryClient.invalidateQueries({ queryKey: SOFTWARE_QUERY_KEYS.licenses })
 			void queryClient.invalidateQueries({ queryKey: SOFTWARE_QUERY_KEYS.compliance })
+			void queryClient.invalidateQueries({ queryKey: ['todos'] })
 			notify.success(res?.message || 'Software asignado correctamente.')
 		},
 		onError: notify.error

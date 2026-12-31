@@ -13,13 +13,20 @@ import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
 import { WidgetErrorFallback } from '@/shared/ui/ErrorBoundary/WidgetErrorFallback'
 import { Icon, type IconName } from '@/shared/ui/icon/Icon'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/Tabs'
+import { PendingAntivirusPanel } from './PendingAntivirusPanel'
 import { SoftwareAssignmentsPanel } from './SoftwareAssignmentsPanel'
 import { SoftwareCatalogPanel } from './SoftwareCatalogPanel'
 import { SoftwareDashboardPanel } from './SoftwareDashboardPanel'
 import { SoftwareLicensesPanel } from './SoftwareLicensesPanel'
 import { SoftwareProfilesPanel } from './SoftwareProfilesPanel'
 
-export type SoftwareTabId = 'catalog' | 'licenses' | 'assignments' | 'profiles' | 'dashboard'
+export type SoftwareTabId =
+	| 'catalog'
+	| 'licenses'
+	| 'assignments'
+	| 'pending-antivirus'
+	| 'profiles'
+	| 'dashboard'
 
 interface SoftwareTabMeta {
 	id: SoftwareTabId
@@ -45,6 +52,12 @@ const SOFTWARE_TABS: SoftwareTabMeta[] = [
 		id: 'assignments',
 		label: 'Asignaciones',
 		icon: 'laptopMinimalCheck',
+		permission: PERMISSIONS.SOFTWARE_ASSIGNMENTS.READ_LIST
+	},
+	{
+		id: 'pending-antivirus',
+		label: 'Pendientes de Antivirus',
+		icon: 'shieldAlert',
 		permission: PERMISSIONS.SOFTWARE_ASSIGNMENTS.READ_LIST
 	},
 	{
@@ -224,6 +237,18 @@ export function SoftwareWorkspace() {
 									)}
 									canUnassign={hasPermission(
 										PERMISSIONS.SOFTWARE_ASSIGNMENTS.UNASSIGN
+									)}
+								/>
+							)}
+						</TabsContent>
+					)}
+
+					{canReadAssignments && (
+						<TabsContent value="pending-antivirus" className="mt-0">
+							{activeTab.id === 'pending-antivirus' && (
+								<PendingAntivirusPanel
+									canAssign={hasPermission(
+										PERMISSIONS.SOFTWARE_ASSIGNMENTS.ASSIGN
 									)}
 								/>
 							)}

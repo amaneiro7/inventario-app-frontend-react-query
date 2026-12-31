@@ -2,7 +2,8 @@ import { lazy, memo, Suspense } from 'react'
 import { useUpdateAppSettings } from '@/entities/appSettings/infra/hook/useUpdateAppSettings'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/Tabs'
 import Button from '@/shared/ui/Button'
-import { Icon, type IconName } from '@/shared/ui/icon/Icon'
+import { Icon } from '@/shared/ui/icon/Icon'
+import { groupConfigs } from '../model/groupConfig'
 import { SettingsGroupCard } from './SettingsGroupCard'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
 const Dialog = lazy(() =>
@@ -15,24 +16,6 @@ const ConfirmationModal = lazy(() =>
 		default: m.ConfirmationModal
 	}))
 )
-
-const groupConfigs: Record<string, { title: string; description: string; iconName: IconName }> = {
-	security: {
-		title: 'Seguridad',
-		description: 'Configuraciones de seguridad y autenticación',
-		iconName: 'shield'
-	},
-	location_monitoring: {
-		title: 'Monitoreo de Ubicación',
-		description: 'Configuraciones para el seguimiento de ubicación',
-		iconName: 'mapPin'
-	},
-	device_monitoring: {
-		title: 'Monitoreo de Dispositivos',
-		description: 'Configuraciones para el seguimiento de dispositivos',
-		iconName: 'smartphone'
-	}
-}
 
 export const AppSettingsForm = memo(() => {
 	const {
@@ -53,10 +36,14 @@ export const AppSettingsForm = memo(() => {
 		<div className="bg-background min-h-screen">
 			<div className="container mx-auto px-4 py-8">
 				<Tabs defaultValue="security" className="space-y-6">
-					<TabsList className="grid w-full grid-cols-3">
+					<TabsList className="grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-4">
 						<TabsTrigger value="security" className="gap-2">
 							<Icon name="shield" className="h-4 w-4" />
 							Seguridad
+						</TabsTrigger>
+						<TabsTrigger value="security_compliance" className="gap-2">
+							<Icon name="shieldAlert" className="h-4 w-4" />
+							Cumplimiento
 						</TabsTrigger>
 						<TabsTrigger value="location_monitoring" className="gap-2">
 							<Icon name="mapPin" className="h-4 w-4" />

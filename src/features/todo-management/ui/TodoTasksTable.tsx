@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { formatIsoDate } from '@/entities/software/domain/software.types'
 import {
 	resolveTodoUserLabel,
@@ -108,8 +109,17 @@ export function TodoTasksTable({
 								rows.map(todo => {
 									const isClaimable =
 										todo.visibility === 'equipo' && !todo.assignedTo && canClaim
+									const isAntivirusAlert = todo.title.startsWith('[Antivirus]')
+									const linkedDeviceId = todo.device?.id ?? todo.deviceId
 									return (
-										<TableRow key={todo.id}>
+										<TableRow
+											key={todo.id}
+											className={
+												isAntivirusAlert
+													? 'bg-amber-500/5 hover:bg-amber-500/10'
+													: undefined
+											}
+										>
 											<TableCell
 												size="xLarge"
 												className="py-1.5 whitespace-normal"
@@ -122,22 +132,51 @@ export function TodoTasksTable({
 															className="text-muted-foreground h-3.5 w-3.5 shrink-0"
 														/>
 													)}
+													{isAntivirusAlert && (
+														<Badge variant="warning-soft" size="sm">
+															Antivirus
+														</Badge>
+													)}
 													<span className="font-semibold">
 														{todo.title}
 													</span>
 												</div>
-												{(todo.device || todo.location || todo.batch) && (
-													<div className="text-muted-foreground text-[11px]">
-														{[
-															todo.device?.computer?.computerName ||
-																todo.device?.serial,
-															todo.location?.name,
-															todo.batch
-																? `Lote: ${todo.batch.name}`
-																: undefined
-														]
-															.filter(Boolean)
-															.join(' · ')}
+												{(todo.device ||
+													linkedDeviceId ||
+													todo.location ||
+													todo.batch ||
+													isAntivirusAlert) && (
+													<div className="text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px]">
+														{(todo.device?.computer?.computerName ||
+															todo.device?.serial) && (
+															<span>
+																{todo.device?.computer
+																	?.computerName ||
+																	todo.device?.serial}
+															</span>
+														)}
+														{todo.location?.name && (
+															<span>· {todo.location.name}</span>
+														)}
+														{todo.batch && (
+															<span>· Lote: {todo.batch.name}</span>
+														)}
+														{linkedDeviceId && (
+															<Link
+																to={`/device/${linkedDeviceId}`}
+																className="text-azul dark:text-azul-300 font-medium hover:underline"
+															>
+																Ver equipo
+															</Link>
+														)}
+														{isAntivirusAlert && (
+															<Link
+																to="/software?tab=pending-antivirus"
+																className="font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+															>
+																Registrar antivirus
+															</Link>
+														)}
 													</div>
 												)}
 											</TableCell>

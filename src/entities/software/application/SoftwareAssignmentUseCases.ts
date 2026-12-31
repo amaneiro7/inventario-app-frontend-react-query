@@ -2,6 +2,8 @@ import { type Response } from '@/entities/shared/domain/methods/Response'
 import { SoftwareAssignment } from '../domain/entity/SoftwareAssignment'
 import { type SoftwareAssignmentRepository } from '../domain/repository/SoftwareAssignmentRepository'
 import {
+	type PendingSoftwareDevicesQueryParams,
+	type PendingSoftwareDevicesResponse,
 	type SoftwareAssignmentAssignPayload,
 	type SoftwareAssignmentDto,
 	type SoftwareAssignmentUnassignPayload,
@@ -21,6 +23,16 @@ export class SoftwareAssignmentGetter {
 
 	async execute(id: string): Promise<SoftwareAssignmentDto> {
 		return await this.repository.getById(id)
+	}
+}
+
+export class PendingSoftwareDevicesGetter {
+	constructor(private readonly repository: SoftwareAssignmentRepository) {}
+
+	async execute(
+		params: PendingSoftwareDevicesQueryParams = {}
+	): Promise<PendingSoftwareDevicesResponse> {
+		return await this.repository.getPendingDevices(params)
 	}
 }
 
