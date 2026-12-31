@@ -29,6 +29,7 @@ export const ALL_E2E_PERMISSIONS: string[] = [
 
 export interface MockSessionOptions {
 	roleId?: string
+	userType?: 'STAFF' | 'PORTAL' | 'SYSTEM'
 	unidadId?: string | null
 	permissions?: string[]
 	allowedCategoryIds?: string[] | null
@@ -86,6 +87,7 @@ function createMockJwt(): string {
 
 export async function bootstrapMockSession(page: Page, options: MockSessionOptions = {}) {
 	const roleId = options.roleId ?? '1'
+	const userType = options.userType ?? 'STAFF'
 	const unidadId = options.unidadId === undefined ? 'uni-1' : options.unidadId
 	const permissions = options.permissions ?? ALL_E2E_PERMISSIONS
 	const allowedCategoryIds = options.allowedCategoryIds ?? null
@@ -96,8 +98,9 @@ export async function bootstrapMockSession(page: Page, options: MockSessionOptio
 		userName: 'usuario.e2e',
 		employeeId: 'emp-e2e-1',
 		roleId,
+		userType,
 		status: 'ACTIVE',
-		role: { id: roleId, name: roleId === '1' ? 'Admin' : 'Coordinador' },
+		role: { id: roleId, name: roleId === '1' ? 'Admin' : userType === 'PORTAL' ? 'Portal' : 'Coordinador' },
 		employee: {
 			id: 'emp-e2e-1',
 			userName: 'usuario.e2e',
@@ -144,7 +147,7 @@ export async function bootstrapMockSession(page: Page, options: MockSessionOptio
 
 		if (url.includes('/auth/me/permissions')) {
 			return route.fulfill({
-				json: { permissions, allowedCategoryIds }
+				json: { permissions, allowedCategoryIds, userType }
 			})
 		}
 
