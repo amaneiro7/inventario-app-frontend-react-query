@@ -5,6 +5,7 @@ import CollapsableBoxWrapper from '@/shared/ui/DetailsWrapper/CollapsableBoxWrap
 import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
 import { FilterSection } from '@/shared/ui/FilterSection'
 import { PrimaryFilterSkeleton } from '@/widgets/tables/PrimaryFilterSkeleton'
+import { MonitoringDisabledBanner } from '@/widgets/monitoring/Shared/ui/MonitoringDisabledBanner'
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
 
 const LocationMonitoringSummary = lazy(() =>
@@ -34,6 +35,7 @@ export default function MonitoringLocation() {
 		useLocationMonitoringFilter()
 	return (
 		<>
+			<MonitoringDisabledBanner scope="location" />
 			<ErrorBoundary
 				fallbackMessage="Los datos totales no están disponibles."
 					fallbackVariant="compact"

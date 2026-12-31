@@ -5,6 +5,7 @@ import { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary'
 import CollapsableBoxWrapper from '@/shared/ui/DetailsWrapper/CollapsableBoxWrapper'
 import { DetailsBoxWrapper } from '@/shared/ui/DetailsWrapper/DetailsBoxWrapper'
 import { FilterSection } from '@/shared/ui/FilterSection'
+import { MonitoringDisabledBanner } from '@/widgets/monitoring/Shared/ui/MonitoringDisabledBanner'
 import { PrimaryFilterSkeleton } from '@/widgets/tables/PrimaryFilterSkeleton'
 
 const MainDeviceMonitoringFilter = lazy(() =>
@@ -33,6 +34,7 @@ export default function MonitoringDevice() {
 		useDeviceMonitoringFilter()
 	return (
 		<>
+			<MonitoringDisabledBanner scope="device" />
 			<ErrorBoundary
 				fallbackMessage="Los datos Totales no estan disponibles."
 					fallbackVariant="compact"

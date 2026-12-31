@@ -12,11 +12,12 @@ const getAll = new AppSettingsGetAll(repository)
  * @param query - An object containing filter criteria and pagination options for fetching directivas.
  * @returns An object containing the loading state, refetch function, error state, and the fetched data.
  */
-export const useGetAllAppSettings = () => {
+export const useGetAllAppSettings = (enabled = true) => {
 	const { isLoading, refetch, isError, data } = useQuery({
 		queryKey: ['appSettings'],
 		queryFn: () => getAll.execute(),
-		staleTime: Infinity
+		staleTime: Infinity,
+		enabled
 	})
 
 	return {

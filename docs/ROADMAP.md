@@ -60,8 +60,14 @@
 ---
 
 - **Fase 9 — Nuevas Funcionalidades (completada):**
-  - **Descarga PNG transparente en Generador de Firmas:** soporte opcional de formato `png` con fondo transparente en `SignatureGenerator` (ideal para clientes de correo en modo oscuro).
+  - **Descarga PNG transparente en Generador de Firmas:** soporte opcional de formato `png` con fondo transparente (esquinas exteriores transparentes con píldora y borde blanco) en `SignatureGenerator`.
   - **Exportación e Impresión/PDF en Auditoría de Inventario, Consola de Tickets y Dashboard SLA:** unificación de `auditRules.ts` sobre `exportToCsv.ts` y nueva utilidad compartida `printTableReport` + `TablePrintReportButton` para imprimir o guardar como PDF sin dependencias externas de bundle.
+- **Fase 10 — Cumplimiento Antivirus, Seguridad, A11y y Design System (completada / pendiente integración menor):**
+  - **Cumplimiento Antivirus (Opción C):** nueva pestaña **Pendientes de Antivirus** (`PendingAntivirusPanel`) con asignación en 1 clic, filtro y alertas `[Antivirus]` en `/todos`, sección `security_compliance` en `/settings` con selectores de Unidad y Software, y cobertura de pruebas DOM/a11y.
+  - **Seguridad, Accesibilidad y Lighthouse:** cabeceras HTTP de seguridad y `gzip` de `woff2` en `nginx/nginx.conf`, `rel="noopener noreferrer"` en enlaces externos, `:focus-visible`, `prefers-reduced-motion`, skip-links `#main-content` en `PublicLayout` / `Portal`, y meta `theme-color` en `index.html`.
+  - **Design System Showcase (`/design-system`):** ruta lazy accesible en `DEV` o para Admin (`PERMISSIONS.ADMIN.CLEAR_CACHE`).
+  - **Usuarios (`reactivate`):** soporte de `resetPassword?: boolean` en `PATCH /users/reactivate` con checkbox en el modal de confirmación.
+  - **Monitoreo Pausado (`MonitoringDisabledBanner`):** aviso preparado en `MonitoringDevice` y `MonitoringLocation` (usando `settings` si tiene `settings:read-list`; pendiente conectar `isEnabledOverride` al endpoint de estado de monitoreo del backend).
 
 ---
 
