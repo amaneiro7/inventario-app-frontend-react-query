@@ -3,6 +3,81 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 
 
+## [2.6.0](https://github.com/amaneiro7/inventario-app-frontend-react-query/compare/v2.5.0...v2.6.0) (2026-12-31)
+
+### Nuevas funcionalidades
+
+* **access-control:** hacer más intuitivos los permisos con catálogo semántico, selector por módulos y vista previa de acceso ([ea9d499](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/ea9d49966e18508c0f728d070becdc3458cea07b))
+* **admin:** agregar limpieza selectiva de caché por catálogo y acción global en FormClearCache ([e3ee3e0](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/e3ee3e0eff8021325304f29f584978e6549e43ae))
+* **command-palette:** agregar búsqueda de tickets en vivo y acciones rápidas ([467609e](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/467609e2e991907230a599ad5d60d139efbdf984))
+* **export:** agregar impresion PDF y unificar CSV en auditoria y tickets ([130cc20](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/130cc205b8da02f90f36c0acc3d59fe9cf48b462))
+* **locations:** ampliar ordenamiento por ciudad, estado y regiones ([d191a8f](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/d191a8f23bb137fd021bfda2eca5173a5e677bec))
+* **monitoring:** conectar endpoint GET /settings/monitoring-status ([622da13](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/622da136a079151632023da260c0f0f153d51ada))
+* **monitoring:** preparar aviso de monitoreo pausado y actualizar roadmap ([b0ccd4b](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/b0ccd4b8f7e4a6ee86fd526e135bd679296ff176))
+* **notifications:** agregar centro de notificaciones in-app en Header ([19a5f4d](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/19a5f4d52407b35724b0ac339cb6f510a688017a))
+* **permission-groups:** unificar tarjetas, agregar orden y vista tabla ([b7c3b1c](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/b7c3b1c4f41cf1d4b3da3bd91f8e72f1f6a38c20))
+* **signature:** agregar descarga opcional en PNG transparente ([dea4433](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/dea44337da2d7b45a4ef9d979724b40ad7f6d62d))
+* **software:** agregar pendientes de antivirus, alertas en to-do y settings ([ee2c18a](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/ee2c18a72871aafccfcba6738ff24e1b37239d30))
+* **tickets:** agregar vistas guardadas, deep-link de creación y exportación CSV en consola y dashboard SLA ([370bfe1](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/370bfe13345e7f98701728d91841f3275ec23258))
+* **tickets:** implementar modulo de tickets, portal autoservicio, consola TI y catalogo ([1cc6410](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/1cc641028662b31377a83c6910731c9f0594e666))
+* **tickets:** integrar allowSelfClaim, permisos Helpdesk N1 y consola en Portal ([719f947](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/719f9475717880614b0ca78c3785e5f56c81b8fa))
+* **tickets:** integrar endpoints de contexto, enrutamiento por categoria y precarga de contacto ([4e17120](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/4e17120908b2e130bcd3d467e241767ab6ebc2fd))
+* **tickets:** proteger modulo de tickets y portal con feature flag ([28eb642](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/28eb642526df4aef63cc2de1712b8be975bffd52))
+* **todos:** agregar ayuda contextual y vista previa de placeholders en carga masiva ([d245a64](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/d245a646282ceb352abdfc86f4dc15ee009f49ce))
+* **todos:** agregar vistas guardadas, deep-link de creación y exportación CSV ([d9d9259](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/d9d92596c18d141f997a72507441bca549589719))
+* **ui:** agregar divisor redimensionable en organigrama y explorador de ubicaciones ([0787d7c](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/0787d7c6cd220ee808d8a17cfa2994e869cc1adf))
+* **ui:** agregar ruta /design-system para dev y admin ([6730c26](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/6730c26bde7c5fe168cd8d03f4baed16169cb9ed))
+* **users:** soportar resetPassword opcional al reactivar cuenta ([f9ea627](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/f9ea6274f6e21ac2d5c4510cfeeaa4b31eb16be9))
+
+### Correcciones
+
+* **access-control:** corregir filtro de descripcion en grupos de permisos y carga de politicas ([64b42a0](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/64b42a0b91eaface8e76a54c61298f5c87b8844c))
+* **access-control:** mejorar espaciado en pestañas y barra de paginación de grupos de permisos ([f15e533](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/f15e533ecbfad72a42c60fa7ab207618e369192e))
+* **auth:** mantener usuarios Portal en PublicLayout y proteger rutas de navegación ([5b1c495](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/5b1c4951f79b43ae63743eebff3822a85ad0ae1f))
+* **filters:** preservar parámetro tab al limpiar o aplicar filtros guardados ([308655d](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/308655db5357be964ade0aac084d72b92e737827))
+* **permission-groups:** mover paginación al pie y reforzar cálculo de páginas ([ebde24e](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/ebde24e091fcac655221f6d9f1ce6d90e6cd667a))
+* **permission-groups:** normalizar total de registros para badge y paginacion ([5a85c43](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/5a85c4378f87e1d7f9e22d5a09a91685696bc3b9))
+* **signature:** evitar esquinas negras al exportar firma como JPG ([b96da13](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/b96da1359a3791fb3b304f27fdfd6d72de9e4833))
+* **signature:** mantener fondo y borde blanco interno en PNG transparente ([1f94622](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/1f94622e275eddc233543a4386d5e26d686d9c1c))
+* **ui:** corregir marco de Textarea y capa superior de driver.js en modales ([8d2ae61](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/8d2ae612e80427cd6234980cd28ef5454f7e450f))
+
+### Rendimiento
+
+* **bundle:** cargar file-saver dinamicamente en descargas ([103b64d](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/103b64d27566e6ec3360d508d8603f610dbe2a35))
+* **bundle:** desacoplar routePermissions y evitar arrastre de Icon en entrada ([ce94291](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/ce942914fdacbc1e61eb370dded86a5ec1eb1461))
+* **ui:** agregar App Shell inicial en index.html para FCP rapido ([ad4cbf4](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/ad4cbf41697db9b1e1cd158e43d6d5b5594562bd))
+
+### Refactorización
+
+* **device-import:** completar modularizacion y migracion a Design System ([943d4c4](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/943d4c4db7fe49841993ed1f3713be3c6e5e3e9c))
+* **device-import:** modularizar wizard, confirmacion, reporte y alias con Design System ([6390869](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/63908694323510d4739eaeceb0d51ad710a77fe3))
+* **layout:** eliminar barra de navegación legacy y feature flag VITE_NAV_LAYOUT ([9f79800](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/9f798005040a237c68751bcbd367fb5af91bb260))
+* **tickets:** modularizar componentes UI de tickets en estructura FSD ([30c428f](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/30c428f7bbbf07e7d61c95a21e775c956a7ca289))
+* **todo-management:** extraer hooks, helpers y pruebas unitarias en modales y workspace ([056bd39](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/056bd390d92d23204abcfa5b06503031570aec53))
+* **ui:** modularizar CatalogTabPanels, InventoryAuditDashboard, SoftwareAssignmentsPanel y ComputerTable ([991d183](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/991d1830346d5f918b896f4a40178a0be4122e76))
+* **ui:** modularizar TicketCreateFormStep y Sidebar ([bd0ffb0](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/bd0ffb03a449466cba32c19a2ffe671dfc34d5b1))
+
+### Mantenimiento
+
+* **config:** agregar .env.example y soporte de compilación para QA ([1dba2ff](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/1dba2ffb808c20edfd5af2c7128c52ba3ee10a63))
+* **deps:** actualizar dependencias en package.json ([3fe8ff2](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/3fe8ff2c5a890a5a9c8aa87de173b8d8e253a5b3))
+* **deps:** actualizar versiones de herramientas en package.json ([c8a53f8](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/c8a53f831d32c96913a2da5e20a969928e805d79))
+* **deps:** update frontend dependencies ([d4d7f3c](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/d4d7f3c3f6cb87c1b26e22f4253cbb541b7cdeff))
+* **docs:** eliminar documentos PDF obsoletos de docs ([dfb8390](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/dfb8390ecf2d7cd128e52717b593cb6c63585aef))
+* **security:** endurecer headers nginx, accesibilidad focus-visible y meta lighthouse ([36fd968](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/36fd968a3e69de47385330582cac2d8537118b60))
+
+### Documentación
+
+* **context:** agregar ROADMAP y reglas de contexto del proyecto para sincronizar entre equipos ([d554be9](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/d554be98cfa7470e5d54445015e0fece4186bf6a))
+* **roadmap:** marcar Fase 7 de modularizacion FSD como completada ([e3f9507](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/e3f95078514c7372d6d41ea01722b2d838e92f71))
+
+### Pruebas
+
+* **antivirus:** cubrir pendientes de antivirus, alertas en to-do y settings ([cfdd06c](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/cfdd06cfecc4dcdcef7290b1fd6cef7404a78113))
+* **e2e:** cubrir flujos de tickets en portal y consola por permisos ([d181457](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/d1814579f4562c734b0918705cf6a7da3fd8f061))
+* **e2e:** cubrir importacion masiva de equipos y actualizar roadmap ([e547649](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/e5476493a1716003df40bb0c099795599fb8914f))
+* **tickets:** separar pruebas de consola y legacy y cerrar validacion integral ([ef39a4f](https://github.com/amaneiro7/inventario-app-frontend-react-query/commit/ef39a4fa9c82c9ecaee9a8712bac7eba4c722594))
+
 ## [2.5.0](https://github.com/amaneiro7/inventario-app-frontend-react-query/compare/v2.4.0...v2.5.0) (2026-12-26)
 
 ### Nuevas funcionalidades
