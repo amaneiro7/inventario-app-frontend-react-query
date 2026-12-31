@@ -32,7 +32,7 @@ export async function fetching<T>(config: ApiConfig, source?: Source): Promise<T
 		if (!response.data) {
 			throw new Error('Ha ocurrido un error inesperado')
 		}
-		return source ? fileSaver(response.data, source) : (response.data as T)
+		return source ? await fileSaver(response.data, source) : (response.data as T)
 	} catch (error) {
 		const axiosError = axios.isAxiosError(error)
 
