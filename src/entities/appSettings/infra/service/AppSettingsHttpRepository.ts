@@ -1,6 +1,10 @@
 import { type Primitives } from '@/entities/shared/domain/value-objects/Primitives'
 import { fetching } from '@/shared/api/api'
-import { type AppSettingsDto, type AppSettingsPrimitives } from '../../domain/dto/AppSettings.dto'
+import {
+	type AppSettingsDto,
+	type AppSettingsPrimitives,
+	type MonitoringStatusResponseDto
+} from '../../domain/dto/AppSettings.dto'
 import { appSettingsUrl } from '../../domain/entity/baseUrl'
 import { AppSettingsRepository } from '../../domain/repository/AppSettingsRepository'
 import { type AppSettingsKey } from '../../domain/value-object/AppSettingsKey'
@@ -23,6 +27,13 @@ export class AppSettingsHttpRepository extends AppSettingsRepository {
 	async getAllowedDomains(): Promise<AppSettingsDto> {
 		return await fetching<AppSettingsDto>({
 			url: `${appSettingsUrl}/allowed-domains`,
+			method: 'GET'
+		})
+	}
+
+	async getMonitoringStatus(): Promise<MonitoringStatusResponseDto> {
+		return await fetching<MonitoringStatusResponseDto>({
+			url: `${appSettingsUrl}/monitoring-status`,
 			method: 'GET'
 		})
 	}

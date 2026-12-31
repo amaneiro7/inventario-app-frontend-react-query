@@ -1,7 +1,7 @@
-import { memo, useMemo } from 'react'
+import { memo } from 'react'
 import { Link } from 'react-router-dom'
 import { PauseCircle } from 'lucide-react'
-import { useGetAllAppSettings } from '@/entities/appSettings/infra/hook/useGetAllAppSettings'
+import { useMonitoringStatus } from '@/entities/appSettings/infra/hook/useMonitoringStatus'
 import { usePermissionCheck } from '@/features/auth/hook/usePermissionCheck'
 import { PERMISSIONS } from '@/shared/config/permissions'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/Alert'
@@ -11,17 +11,15 @@ export type MonitoringScope = 'device' | 'location'
 
 interface MonitoringDisabledBannerProps {
 	scope: MonitoringScope
-	/** Permite pasar el estado directamente desde el endpoint de monitoreo cuando esté disponible. */
+	/** Permite pasar el estado directamente desde el endpoint de monitoreo si ya viene incluido. */
 	isEnabledOverride?: boolean
 }
 
-const SCOPE_COPY: Record<MonitoringScope, { group: string; title: string }> = {
+const SCOPE_COPY: Record<MonitoringScope, { title: string }> = {
 	device: {
-		group: 'device_monitoring',
 		title: 'Monitoreo automático de dispositivos desactivado'
 	},
 	location: {
-		group: 'location_monitoring',
 		title: 'Monitoreo automático de ubicaciones desactivado'
 	}
 }
@@ -30,26 +28,15 @@ export const MonitoringDisabledBanner = memo(
 	({ scope, isEnabledOverride }: MonitoringDisabledBannerProps) => {
 		const { hasPermission } = usePermissionCheck()
 		const canReadSettings = hasPermission(PERMISSIONS.SETTINGS.READ_LIST)
-		const { data: settings } = useGetAllAppSettings(
-			isEnabledOverride === undefined && canReadSettings
-		)
+		const { data: monitoringStatus } = useMonitoringStatus(isEnabledOverride === undefined)
 
-		const isDisabled = useMemo(() => {
-			if (isEnabledOverride !== undefined) {
-				return !isEnabledOverride
-			}
-			if (!settings) return false
+		const scopeConfig =
+			scope === 'device'
+				? monitoringStatus?.deviceMonitoring
+				: monitoringStatus?.locationMonitoring
 
-			const { group } = SCOPE_COPY[scope]
-			const toggleSetting = settings.find(
-				item =>
-					item.group === group &&
-					item.type === 'boolean' &&
-					/(ENABLE|ACTIVE)/i.test(item.key)
-			)
-
-			return toggleSetting ? toggleSetting.value === 'false' : false
-		}, [isEnabledOverride, settings, scope])
+		const isDisabled =
+			isEnabledOverride !== undefined ? !isEnabledOverride : scopeConfig?.enabled === false
 
 		if (!isDisabled) return null
 

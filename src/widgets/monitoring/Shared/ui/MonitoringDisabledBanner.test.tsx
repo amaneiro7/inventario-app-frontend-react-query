@@ -4,12 +4,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { MonitoringDisabledBanner } from './MonitoringDisabledBanner'
 
 let mockCanReadSettings = true
-let mockSettings: Array<{
-	key: string
-	value: string
-	group: string
-	type: string
-}> = []
+let mockMonitoringStatus:
+	| {
+			deviceMonitoring: { enabled: boolean }
+			locationMonitoring: { enabled: boolean }
+	  }
+	| undefined
 
 vi.mock('@/features/auth/hook/usePermissionCheck', () => ({
 	usePermissionCheck: () => ({
@@ -17,27 +17,24 @@ vi.mock('@/features/auth/hook/usePermissionCheck', () => ({
 	})
 }))
 
-vi.mock('@/entities/appSettings/infra/hook/useGetAllAppSettings', () => ({
-	useGetAllAppSettings: (enabled = true) => ({
-		data: enabled ? mockSettings : undefined
+vi.mock('@/entities/appSettings/infra/hook/useMonitoringStatus', () => ({
+	useMonitoringStatus: (enabled = true) => ({
+		data: enabled ? mockMonitoringStatus : undefined
 	})
 }))
 
 describe('MonitoringDisabledBanner', () => {
 	beforeEach(() => {
 		mockCanReadSettings = true
-		mockSettings = []
+		mockMonitoringStatus = undefined
 	})
 
-	it('muestra aviso Pausado y enlace a Configuración cuando el monitoreo está apagado en settings', () => {
-		mockSettings = [
-			{
-				key: 'DEVICE_MONITORING_ENABLED',
-				value: 'false',
-				group: 'device_monitoring',
-				type: 'boolean'
-			}
-		]
+	it('muestra aviso Pausado para usuarios de monitoreo sin settings:read-list cuando enabled es false', () => {
+		mockCanReadSettings = false
+		mockMonitoringStatus = {
+			deviceMonitoring: { enabled: false },
+			locationMonitoring: { enabled: true }
+		}
 
 		render(
 			<MemoryRouter>
@@ -49,6 +46,25 @@ describe('MonitoringDisabledBanner', () => {
 			screen.getByText('Monitoreo automático de dispositivos desactivado')
 		).toBeInTheDocument()
 		expect(screen.getByText('Pausado')).toBeInTheDocument()
+		expect(screen.queryByRole('link', { name: 'Ir a Configuración' })).not.toBeInTheDocument()
+	})
+
+	it('muestra enlace a Configuración cuando tiene settings:read-list y ubicación está apagada', () => {
+		mockCanReadSettings = true
+		mockMonitoringStatus = {
+			deviceMonitoring: { enabled: true },
+			locationMonitoring: { enabled: false }
+		}
+
+		render(
+			<MemoryRouter>
+				<MonitoringDisabledBanner scope="location" />
+			</MemoryRouter>
+		)
+
+		expect(
+			screen.getByText('Monitoreo automático de ubicaciones desactivado')
+		).toBeInTheDocument()
 		expect(screen.getByRole('link', { name: 'Ir a Configuración' })).toHaveAttribute(
 			'href',
 			'/settings'
@@ -56,14 +72,10 @@ describe('MonitoringDisabledBanner', () => {
 	})
 
 	it('no muestra el aviso cuando el monitoreo está activo', () => {
-		mockSettings = [
-			{
-				key: 'LOCATION_MONITORING_ENABLED',
-				value: 'true',
-				group: 'location_monitoring',
-				type: 'boolean'
-			}
-		]
+		mockMonitoringStatus = {
+			deviceMonitoring: { enabled: true },
+			locationMonitoring: { enabled: true }
+		}
 
 		const { container } = render(
 			<MemoryRouter>
@@ -72,20 +84,5 @@ describe('MonitoringDisabledBanner', () => {
 		)
 
 		expect(container).toBeEmptyDOMElement()
-	})
-
-	it('soporta isEnabledOverride=false para usuarios sin settings:read-list', () => {
-		mockCanReadSettings = false
-
-		render(
-			<MemoryRouter>
-				<MonitoringDisabledBanner scope="location" isEnabledOverride={false} />
-			</MemoryRouter>
-		)
-
-		expect(
-			screen.getByText('Monitoreo automático de ubicaciones desactivado')
-		).toBeInTheDocument()
-		expect(screen.queryByRole('link', { name: 'Ir a Configuración' })).not.toBeInTheDocument()
 	})
 })

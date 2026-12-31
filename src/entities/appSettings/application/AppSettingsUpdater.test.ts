@@ -12,6 +12,7 @@ function createMockRepository(
 		getByKey: vi.fn(),
 		getAll: vi.fn(),
 		getAllowedDomains: vi.fn(),
+		getMonitoringStatus: vi.fn(),
 		update: vi.fn().mockResolvedValue({ message: 'Actualizado' }),
 		updateMultiple: vi.fn().mockResolvedValue({ message: 'Actualizados' }),
 		...overrides

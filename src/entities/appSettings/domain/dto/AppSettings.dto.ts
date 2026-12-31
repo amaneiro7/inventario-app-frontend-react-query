@@ -40,3 +40,17 @@ export type AppSettingsParams = Omit<
  * Represents the Data Transfer Object (DTO) for a AppSettings entity, including full Cargo details and update timestamp.
  */
 export type AppSettingsDto = AppSettings
+
+export interface MonitoringStatusConfigDto {
+	enabled: boolean
+	startHour: number
+	endHour: number
+	startDayOfWeek: number
+	endDayOfWeek: number
+	disableTimeChecks: boolean
+}
+
+export interface MonitoringStatusResponseDto {
+	deviceMonitoring: MonitoringStatusConfigDto
+	locationMonitoring: MonitoringStatusConfigDto
+}
