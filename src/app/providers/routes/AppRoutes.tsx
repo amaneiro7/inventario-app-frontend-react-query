@@ -39,6 +39,7 @@ const Tickets = lazy(() => import('@/pages/Tickets'))
 const LegacyTickets = lazy(() => import('@/pages/LegacyTickets'))
 const SoftwareManagement = lazy(() => import('@/pages/SoftwareManagement'))
 const KnowledgeBase = lazy(() => import('@/pages/KnowledgeBase'))
+const DesignSystem = lazy(() => import('@/pages/DesignSystem'))
 /**
  * `AppRoutes`
  * @component
@@ -199,6 +200,19 @@ export function AppRoutes(): JSX.Element {
 					<Route path="monitoring/*" element={<MonitoringRoutes />} />
 					<Route path="dashboard/*" element={<DashboardRoutes />} />
 					<Route path="user-management/*" element={<UserManagementRoutes />} />
+					{import.meta.env.DEV ? (
+						<Route path="design-system" element={suspended(DesignSystem)} />
+					) : (
+						<Route
+							element={
+								<ProtectedByPermissionRoute
+									permission={PERMISSIONS.ADMIN.CLEAR_CACHE}
+								/>
+							}
+						>
+							<Route path="design-system" element={suspended(DesignSystem)} />
+						</Route>
+					)}
 				</Route>
 				<Route path="*" element={<NotFound />} />
 			</Routes>
