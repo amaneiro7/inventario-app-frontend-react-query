@@ -210,7 +210,7 @@ export const ImportAliasesTab = memo(({ canManageAliases }: ImportAliasesTabProp
 						className="border-border/70 bg-card rounded-xl border shadow-xs"
 					>
 						<Table
-							className="w-full min-w-[640px]"
+							className="w-full min-w-160"
 							isFetching={isFetching && !isLoading}
 						>
 							<TableHeader>
@@ -259,7 +259,7 @@ export const ImportAliasesTab = memo(({ canManageAliases }: ImportAliasesTabProp
 											</TableCell>
 											<TableCell
 												size="xLarge"
-												className="h-auto py-3 align-top font-medium break-words whitespace-normal"
+												className="h-auto py-3 align-top font-medium wrap-break-words whitespace-normal"
 											>
 												{alias.sourceValue}
 											</TableCell>
