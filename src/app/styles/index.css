@@ -267,6 +267,46 @@ body[data-scroll-locked] {
 		scrollbar-gutter: stable;
 	}
 
+	* {
+		scrollbar-width: thin;
+		scrollbar-color: hsl(var(--muted-foreground) / 0.35) transparent;
+	}
+
+	*::-webkit-scrollbar {
+		width: 7px;
+		height: 7px;
+	}
+
+	*::-webkit-scrollbar-track {
+		background: transparent;
+	}
+
+	*::-webkit-scrollbar-thumb {
+		background-color: hsl(var(--muted-foreground) / 0.32);
+		border-radius: 9999px;
+		border: 1.5px solid transparent;
+		background-clip: content-box;
+	}
+
+	*::-webkit-scrollbar-thumb:hover {
+		background-color: hsl(var(--muted-foreground) / 0.55);
+	}
+
+	[data-tour='sidebar'] nav,
+	#mobile-sidebar nav {
+		scrollbar-color: rgba(255, 255, 255, 0.26) transparent;
+	}
+
+	[data-tour='sidebar'] nav::-webkit-scrollbar-thumb,
+	#mobile-sidebar nav::-webkit-scrollbar-thumb {
+		background-color: rgba(255, 255, 255, 0.26);
+	}
+
+	[data-tour='sidebar'] nav::-webkit-scrollbar-thumb:hover,
+	#mobile-sidebar nav::-webkit-scrollbar-thumb:hover {
+		background-color: rgba(255, 255, 255, 0.45);
+	}
+
 	:root {
 		color-scheme: light;
 		--background: 210 25% 97%;
