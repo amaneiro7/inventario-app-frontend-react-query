@@ -82,6 +82,12 @@ const Portal = (): JSX.Element => {
 				description="Portal corporativo de autoservicio para solicitudes de soporte."
 			/>
 			<div className="bg-background text-foreground flex min-h-dvh flex-col">
+				<a
+					href="#main-content"
+					className="bg-azul focus:ring-ring sr-only fixed top-3 left-3 z-50 rounded-md px-3 py-2 text-xs font-semibold text-white shadow-md focus:not-sr-only focus:ring-2 focus:outline-none"
+				>
+					Saltar al contenido principal
+				</a>
 				<header className="border-border bg-card border-b">
 					<div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
 						<div className="flex min-w-0 items-center gap-3">
@@ -142,7 +148,10 @@ const Portal = (): JSX.Element => {
 					</div>
 				</header>
 
-				<main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+				<main
+					id="main-content"
+					className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-6 sm:px-6 sm:py-8"
+				>
 					<div className="flex flex-wrap items-end justify-between gap-4">
 						<div className="space-y-1">
 							<h1 className="text-foreground text-2xl font-bold tracking-tight sm:text-3xl">

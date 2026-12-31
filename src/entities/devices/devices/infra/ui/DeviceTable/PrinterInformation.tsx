@@ -13,12 +13,12 @@ export const PrinterInformation = ({ device }: { device: DeviceDto }) => {
 			headerAction={
 				printer?.ipAddress && (
 					<a
-						className="flex items-center gap-2 rounded-lg bg-blue-100 px-3 py-1 text-xs font-medium text-blue-800 transition-colors hover:bg-blue-200"
-						href={`http://${printer?.ipAddress}`}
-						rel="noreferrer"
+						className="flex items-center gap-2 rounded-lg bg-blue-100 px-3 py-1 text-xs font-medium text-blue-800 transition-colors hover:bg-blue-200 dark:bg-blue-950/60 dark:text-blue-200 dark:hover:bg-blue-900/70"
+						href={`http://${encodeURIComponent(printer.ipAddress)}`}
+						rel="noopener noreferrer"
 						target="_blank"
 					>
-						<ExternalLink className="h-3 w-3" />
+						<ExternalLink className="h-3 w-3" aria-hidden="true" />
 						Abrir Panel
 					</a>
 				)
