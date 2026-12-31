@@ -1,7 +1,7 @@
 # Roadmap — Portal `srvsoporte`
 
 > [!NOTE]
-> Actualizado al **30 de diciembre de 2026** con el estado real del repositorio, métricas de calidad y próximas oportunidades de mejora.
+> Actualizado al **31 de diciembre de 2026** con el estado real del repositorio, métricas de calidad y próximas oportunidades de mejora.
 
 ---
 
@@ -43,29 +43,14 @@
   - Vitest configurado con `pool: 'vmThreads'` para `jsdom`.
   - Pruebas unitarias/DOM con Vitest (incluyendo `permissionMetadata.test.ts` y `cacheCatalog.test.ts`) y **5** specs E2E en Playwright.
   - Paginación y espaciado mejorados en `access-control` → *Grupos de permisos* (con soporte de `meta.*` y `totalPages`).
+- **Fase 7 — Modularización FSD completada:**
+  - **Prioridad 1 (`src/features/device-import/`):** modularización completa de `ImportApplyReport`, `ConfirmApplyStep`, `ResolveDependenciesStep`, `UploadPreviewStep`, `ImportAliasesTab`, `ErrorsSheetModal`, `DeviceImportWizard` y `DeviceImportWorkspace` con hooks/helpers dedicados, Design System (`Table*`, `Tabs`, `BasicStatCard`, `IconButton`, `Typography`, `FloatingSelect`, `Input`) y pruebas unitarias (`importReportHelpers.test.ts`, `confirmApplyHelpers.test.ts`, `importAliasesHelpers.test.ts`).
+  - **Prioridad 2 (`src/features/todo-management/`):** extracción de `useTodoFormModal`, `useTodoDetailModal`, `useTodoBulkModal`, `useTodoWorkspace`, helpers y suite de pruebas (`todoHelpers.test.ts`).
+  - **Prioridad 3:** modularización de `TicketCreateFormStep`, `Sidebar`, `CatalogTabPanels`, `InventoryAuditDashboard`, `SoftwareAssignmentsPanel` y `ComputerTable`.
 
 ---
 
 ## Próximas Fases
-
-### Fase 7 — Modularización FSD de componentes grandes restantes
-
-Ordenado por tamaño real actual en `src/`:
-
-- **Prioridad 1 — `src/features/device-import/ui/`:**
-  - `ImportApplyReport.tsx` (**879 líneas**) — el archivo `.tsx` más grande del proyecto.
-  - `ConfirmApplyStep.tsx` (**594 líneas**).
-  - `ResolveDependenciesStep.tsx` (**387 líneas**).
-  - `UploadPreviewStep.tsx` (**340 líneas**).
-  - `ImportAliasesTab.tsx` (**332 líneas**).
-  - `DeviceImportWizard.tsx` (**330 líneas**).
-- **Prioridad 2 — `src/features/todo-management/ui/` (+ tests):**
-  - `TodoFormModal.tsx` (360), `TodoDetailModal.tsx` (356), `TodoWorkspace.tsx` (342), `TodoBulkModal.tsx` (316).
-  - Actualmente `src/features/todo-management/` no tiene archivos de test propios.
-- **Prioridad 3 — Componentes ~370–430 líneas:**
-  - `TicketCreateFormStep.tsx` (432), `Sidebar.tsx` (399), `CatalogTabPanels.tsx` (397), `InventoryAuditDashboard.tsx` (391), `SoftwareAssignmentsPanel.tsx` (378), `ComputerTable.tsx` (376).
-
----
 
 ### Fase 8 — Pulido UX, Rendimiento y Cobertura E2E
 
