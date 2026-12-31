@@ -1,36 +1,18 @@
-import { useMemo, useRef, useState } from 'react'
 import { DeviceCombobox } from '@/entities/devices/devices/infra/ui/DeviceComboBox'
-import { BadRequestError } from '@/entities/shared/domain/errors/BadRequestError'
-import { ConflictError } from '@/entities/shared/domain/errors/ConflictError'
-import { ForbiddenError } from '@/entities/shared/domain/errors/ForbiddenError'
-import { TodoGetter } from '@/entities/todo/application/TodoUseCases'
-import {
-	buildCreateTodoPayload,
-	buildUpdateTodoPayload,
-	mapTodoDtoToForm,
-	TODO_STATUS_LABELS,
-	TODO_STATUSES,
-	TODO_VISIBILITY_LABELS,
-	type TodoDto,
-	type TodoFormValues,
-	type TodoPriority,
-	type TodoStatus,
-	type TodoVisibility,
-	validateTodoForm
+import type {
+	TodoDto,
+	TodoPriority,
+	TodoStatus
 } from '@/entities/todo/domain/todo.types'
-import { TodoHttpRepository } from '@/entities/todo/infra/service/TodoHttpRepository'
-import { useSaveTodoMutation } from '@/entities/todo/infra/useTodoQueries'
 import { SoftwareModalFrame } from '@/features/software-management/ui/SoftwareModalFrame'
-import {
-	SoftwareSelectField,
-	type SoftwareSelectOption
-} from '@/features/software-management/ui/SoftwareSelectField'
+import { SoftwareSelectField } from '@/features/software-management/ui/SoftwareSelectField'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/Alert'
 import Button from '@/shared/ui/Button'
 import { Icon } from '@/shared/ui/icon/Icon'
 import { CompactInput, CompactTextarea } from '@/shared/ui/Input/CompactField'
-import { type ModalRef } from '@/shared/ui/Modal/Modal'
-import { useTodoScopeOptions } from '../model/useTodoScopeOptions'
+import Typography from '@/shared/ui/Typography'
+import { TODO_FORM_STATUS_OPTIONS } from '../model/todoFormHelpers'
+import { useTodoFormModal } from '../model/useTodoFormModal'
 import { TodoAssignmentFields } from './TodoAssignmentFields'
 
 interface TodoFormModalProps {
@@ -45,23 +27,6 @@ interface TodoFormModalProps {
 	onClose: () => void
 }
 
-const INITIAL_TODO_FORM: TodoFormValues = {
-	title: '',
-	description: '',
-	parentId: '',
-	status: 'pendiente',
-	visibility: 'privada',
-	priority: 'MEDIUM',
-	dueDate: '',
-	unidadId: '',
-	assignedTo: '',
-	deviceId: '',
-	locationId: '',
-	employeeId: '',
-	checklistItemsText: '',
-	version: 0
-}
-
 export function TodoFormModal({
 	open,
 	editingTodo,
@@ -73,124 +38,36 @@ export function TodoFormModal({
 	canAssign,
 	onClose
 }: TodoFormModalProps) {
-	const dialogRef = useRef<ModalRef>(null)
 	const {
+		dialogRef,
 		allowedCategoryIds,
 		isAdmin,
 		userUnidadId,
 		isResolvingUserUnidad,
-		canUseTeamVisibility,
 		priorityOptions,
 		unidadOptions,
-		userOptions
-	} = useTodoScopeOptions()
-
-	const [formValues, setFormValues] = useState<TodoFormValues>(() =>
-		editingTodo
-			? mapTodoDtoToForm(editingTodo)
-			: {
-					...INITIAL_TODO_FORM,
-					parentId: defaultParentId,
-					deviceId: defaultDeviceId,
-					locationId: defaultLocationId,
-					employeeId: defaultEmployeeId
-				}
-	)
-	const [formError, setFormError] = useState<string | null>(null)
-	const [formErrorTitle, setFormErrorTitle] = useState<string>('Revisa los datos')
-	const [hasConflict, setHasConflict] = useState(false)
-	const [isReloadingConflict, setIsReloadingConflict] = useState(false)
-
-	const saveMutation = useSaveTodoMutation()
-
-	const visibilityOptions = useMemo(() => {
-		const opts: SoftwareSelectOption[] = [
-			{ value: 'privada', label: TODO_VISIBILITY_LABELS.privada }
-		]
-		if (canCreateTeam || editingTodo?.visibility === 'equipo') {
-			opts.push({
-				value: 'equipo',
-				label: TODO_VISIBILITY_LABELS.equipo,
-				disabled: !canUseTeamVisibility
-			})
-		}
-		if (canAssign || editingTodo?.visibility === 'asignada') {
-			opts.push({ value: 'asignada', label: TODO_VISIBILITY_LABELS.asignada })
-		}
-		return opts
-	}, [canCreateTeam, canAssign, editingTodo?.visibility, canUseTeamVisibility])
-
-	const statusOptions = useMemo(
-		() =>
-			TODO_STATUSES.filter(s => s !== 'eliminada').map(value => ({
-				value,
-				label: TODO_STATUS_LABELS[value]
-			})),
-		[]
-	)
-
-	const handleReloadAfterConflict = async () => {
-		if (!formValues.id) return
-		setIsReloadingConflict(true)
-		try {
-			const getter = new TodoGetter(new TodoHttpRepository())
-			const fresh = await getter.execute(formValues.id)
-			setFormValues(mapTodoDtoToForm(fresh))
-			setFormError(null)
-			setHasConflict(false)
-		} catch (err) {
-			setFormError(
-				err instanceof Error ? err.message : 'No se pudo recargar la tarea actual.'
-			)
-		} finally {
-			setIsReloadingConflict(false)
-		}
-	}
-
-	const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-		event.preventDefault()
-		if (!canUseTeamVisibility && formValues.visibility === 'equipo') {
-			setFormErrorTitle('Acceso denegado por jerarquía de unidad')
-			setFormError(
-				'No tienes una unidad asignada. Solo usuarios con unidad o administradores pueden gestionar tareas de equipo.'
-			)
-			return
-		}
-		const validationError = validateTodoForm(formValues)
-		if (validationError) {
-			setFormErrorTitle('Revisa los datos')
-			setFormError(validationError)
-			return
-		}
-		setFormError(null)
-		setFormErrorTitle('Revisa los datos')
-		setHasConflict(false)
-
-		try {
-			if (formValues.id) {
-				await saveMutation.mutateAsync({
-					id: formValues.id,
-					payload: buildUpdateTodoPayload(formValues)
-				})
-			} else {
-				await saveMutation.mutateAsync({
-					payload: buildCreateTodoPayload(formValues)
-				})
-			}
-			onClose()
-		} catch (err) {
-			if (err instanceof ConflictError) {
-				setHasConflict(true)
-			} else if (err instanceof ForbiddenError) {
-				setFormErrorTitle('Acceso denegado o fuera de alcance (403)')
-			} else if (err instanceof BadRequestError) {
-				setFormErrorTitle('Validación rechazada por el servidor (400)')
-			} else {
-				setFormErrorTitle('No se pudo guardar la tarea')
-			}
-			setFormError(err instanceof Error ? err.message : 'No se pudo guardar la tarea.')
-		}
-	}
+		userOptions,
+		visibilityOptions,
+		formValues,
+		setFormValues,
+		formError,
+		formErrorTitle,
+		hasConflict,
+		isReloadingConflict,
+		isSubmitting,
+		handleVisibilityChange,
+		handleReloadAfterConflict,
+		handleSubmit
+	} = useTodoFormModal({
+		editingTodo,
+		defaultParentId,
+		defaultDeviceId,
+		defaultLocationId,
+		defaultEmployeeId,
+		canCreateTeam,
+		canAssign,
+		onClose
+	})
 
 	return (
 		<SoftwareModalFrame
@@ -207,7 +84,7 @@ export function TodoFormModal({
 			}
 			formError={hasConflict ? null : formError}
 			formErrorTitle={formErrorTitle}
-			isSubmitting={saveMutation.isPending}
+			isSubmitting={isSubmitting}
 			submitText={formValues.id ? 'Guardar cambios' : 'Crear tarea'}
 			onSubmit={handleSubmit}
 			onClose={onClose}
@@ -262,20 +139,7 @@ export function TodoFormModal({
 					label="Visibilidad"
 					value={formValues.visibility}
 					options={visibilityOptions}
-					onValueChange={value => {
-						const nextVisibility = value as TodoVisibility
-						setFormValues(prev => ({
-							...prev,
-							visibility: nextVisibility,
-							...(nextVisibility === 'privada'
-								? { unidadId: '', assignedTo: '' }
-								: {
-										unidadId:
-											prev.unidadId ||
-											(!isAdmin && userUnidadId ? userUnidadId : '')
-									})
-						}))
-					}}
+					onValueChange={handleVisibilityChange}
 				/>
 
 				<SoftwareSelectField
@@ -294,7 +158,7 @@ export function TodoFormModal({
 					id="todo-form-status"
 					label="Estado"
 					value={formValues.status}
-					options={statusOptions}
+					options={TODO_FORM_STATUS_OPTIONS}
 					onValueChange={value =>
 						setFormValues(prev => ({ ...prev, status: value as TodoStatus }))
 					}
@@ -334,10 +198,15 @@ export function TodoFormModal({
 					}
 				/>
 				{allowedCategoryIds !== null && (
-					<p className="text-muted-foreground text-[11px]">
+					<Typography
+						variant="p"
+						option="tiny"
+						color="gray-600"
+						className="text-[11px] dark:text-slate-400"
+					>
 						Lista de equipos filtrada automáticamente según tus categorías permitidas
 						(política ABAC).
-					</p>
+					</Typography>
 				)}
 			</div>
 

@@ -1,6 +1,4 @@
-import { useId, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ConflictError } from '@/entities/shared/domain/errors/ConflictError'
 import { formatIsoDate } from '@/entities/software/domain/software.types'
 import {
 	resolveTodoUserLabel,
@@ -8,17 +6,11 @@ import {
 	TODO_PRIORITY_LABELS,
 	TODO_STATUS_BADGE_VARIANT,
 	TODO_STATUS_LABELS,
-	TODO_STATUSES,
 	TODO_VISIBILITY_BADGE_VARIANT,
 	TODO_VISIBILITY_LABELS,
 	type TodoDto,
 	type TodoStatus
 } from '@/entities/todo/domain/todo.types'
-import {
-	useClaimTodoMutation,
-	useSaveTodoMutation,
-	useTodoDetail
-} from '@/entities/todo/infra/useTodoQueries'
 import { buildDetailPath } from '@/features/entity-detail/model/detailFormatters'
 import { SoftwareSelectField } from '@/features/software-management/ui/SoftwareSelectField'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/Alert'
@@ -26,8 +18,10 @@ import { Badge } from '@/shared/ui/Badge'
 import Button, { IconButton } from '@/shared/ui/Button'
 import { Checkbox } from '@/shared/ui/Checkbox'
 import { Icon } from '@/shared/ui/icon/Icon'
-import { Dialog, type ModalRef } from '@/shared/ui/Modal/Modal'
+import { Dialog } from '@/shared/ui/Modal/Modal'
 import Typography from '@/shared/ui/Typography'
+import { TODO_FORM_STATUS_OPTIONS } from '../model/todoFormHelpers'
+import { useTodoDetailModal } from '../model/useTodoDetailModal'
 import { TodoDetailChecklist } from './TodoDetailChecklist'
 import { TodoDetailComments } from './TodoDetailComments'
 import { TodoDetailSubtasks } from './TodoDetailSubtasks'
@@ -43,11 +37,6 @@ interface TodoDetailModalProps {
 	onCreateSubtask: (parentTodo: TodoDto) => void
 }
 
-const STATUS_OPTIONS = TODO_STATUSES.filter(s => s !== 'eliminada').map(value => ({
-	value,
-	label: TODO_STATUS_LABELS[value]
-}))
-
 export function TodoDetailModal({
 	todoId,
 	open,
@@ -58,40 +47,21 @@ export function TodoDetailModal({
 	onEdit,
 	onCreateSubtask
 }: TodoDetailModalProps) {
-	const dialogRef = useRef<ModalRef>(null)
-	const titleId = useId()
-	const [startImmediately, setStartImmediately] = useState(true)
-	const [conflictError, setConflictError] = useState<string | null>(null)
-
-	const detailQuery = useTodoDetail(todoId ?? undefined, open)
-	const saveMutation = useSaveTodoMutation()
-	const claimMutation = useClaimTodoMutation()
-
-	const todo = detailQuery.data
-
-	const handleStatusChange = async (nextStatus: TodoStatus) => {
-		if (!todo || nextStatus === todo.status) return
-		setConflictError(null)
-		try {
-			await saveMutation.mutateAsync({
-				id: todo.id,
-				payload: { status: nextStatus, version: todo.version }
-			})
-		} catch (err) {
-			if (err instanceof ConflictError) {
-				setConflictError(err.message)
-			}
-		}
-	}
-
-	const handleClaim = async () => {
-		if (!todo) return
-		setConflictError(null)
-		await claimMutation.mutateAsync({ id: todo.id, startImmediately })
-	}
-
-	const canShowClaim =
-		Boolean(todo) && todo?.visibility === 'equipo' && !todo.assignedTo && canClaim
+	const {
+		dialogRef,
+		titleId,
+		todo,
+		detailQuery,
+		startImmediately,
+		setStartImmediately,
+		conflictError,
+		canShowClaim,
+		isUpdatingStatus,
+		isClaiming,
+		handleStatusChange,
+		handleClaim,
+		reloadAfterConflict
+	} = useTodoDetailModal({ todoId, open, canClaim })
 
 	return (
 		<Dialog
@@ -199,10 +169,7 @@ export function TodoDetailModal({
 										size="content"
 										buttonSize="small"
 										text="Recargar tarea"
-										onClick={() => {
-											setConflictError(null)
-											void detailQuery.refetch()
-										}}
+										onClick={reloadAfterConflict}
 									/>
 								</AlertDescription>
 							</Alert>
@@ -211,12 +178,17 @@ export function TodoDetailModal({
 						{canShowClaim && (
 							<div className="border-azul/30 bg-azul/5 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3">
 								<div>
-									<p className="text-foreground text-xs font-semibold">
+									<Typography variant="p" option="tiny" weight="semibold">
 										Tarea en cola de equipo sin responsable
-									</p>
-									<p className="text-muted-foreground text-[11px]">
+									</Typography>
+									<Typography
+										variant="p"
+										option="tiny"
+										color="gray-600"
+										className="text-[11px] dark:text-slate-400"
+									>
 										Tómala para asignártela y comenzar a gestionarla.
-									</p>
+									</Typography>
 								</div>
 								<div className="flex flex-wrap items-center gap-3">
 									<Checkbox
@@ -232,10 +204,8 @@ export function TodoDetailModal({
 										color="primary"
 										size="content"
 										buttonSize="small"
-										disabled={claimMutation.isPending}
-										text={
-											claimMutation.isPending ? 'Tomando...' : 'Tomar tarea'
-										}
+										disabled={isClaiming}
+										text={isClaiming ? 'Tomando...' : 'Tomar tarea'}
 										onClick={() => {
 											void handleClaim()
 										}}
@@ -246,12 +216,23 @@ export function TodoDetailModal({
 
 						<div className="grid grid-cols-1 gap-3 md:grid-cols-3">
 							<div className="border-border/70 bg-muted/20 space-y-2 rounded-xl border p-3 md:col-span-2">
-								<p className="text-muted-foreground text-xs font-semibold">
+								<Typography
+									variant="p"
+									option="tiny"
+									weight="semibold"
+									color="gray-600"
+									className="dark:text-slate-400"
+								>
 									Descripción
-								</p>
-								<p className="text-foreground text-sm whitespace-pre-wrap">
+								</Typography>
+								<Typography
+									variant="p"
+									option="small"
+									color="foreground"
+									className="whitespace-pre-wrap"
+								>
 									{todo.description || 'Sin descripción registrada.'}
-								</p>
+								</Typography>
 
 								<div className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 border-t pt-2 text-xs">
 									<span>
@@ -320,15 +301,20 @@ export function TodoDetailModal({
 									id="todo-detail-quick-status"
 									label="Cambiar estado"
 									value={todo.status}
-									disabled={!canUpdate || saveMutation.isPending}
-									options={STATUS_OPTIONS}
+									disabled={!canUpdate || isUpdatingStatus}
+									options={TODO_FORM_STATUS_OPTIONS}
 									onValueChange={next => {
 										void handleStatusChange(next as TodoStatus)
 									}}
 								/>
-								<p className="text-muted-foreground font-mono text-[11px]">
+								<Typography
+									variant="p"
+									option="tiny"
+									color="gray-600"
+									className="font-mono text-[11px] dark:text-slate-400"
+								>
 									Versión actual: v{todo.version}
-								</p>
+								</Typography>
 							</div>
 						</div>
 
