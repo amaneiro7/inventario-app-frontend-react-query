@@ -67,7 +67,8 @@
   - **Seguridad, Accesibilidad y Lighthouse:** cabeceras HTTP de seguridad y `gzip` de `woff2` en `nginx/nginx.conf`, `rel="noopener noreferrer"` en enlaces externos, `:focus-visible`, `prefers-reduced-motion`, skip-links `#main-content` en `PublicLayout` / `Portal`, y meta `theme-color` en `index.html`.
   - **Design System Showcase (`/design-system`):** ruta lazy accesible en `DEV` o para Admin (`PERMISSIONS.ADMIN.CLEAR_CACHE`).
   - **Usuarios (`reactivate`):** soporte de `resetPassword?: boolean` en `PATCH /users/reactivate` con checkbox en el modal de confirmación.
-  - **Monitoreo Pausado (`MonitoringDisabledBanner`):** aviso preparado en `MonitoringDevice` y `MonitoringLocation` (usando `settings` si tiene `settings:read-list`; pendiente conectar `isEnabledOverride` al endpoint de estado de monitoreo del backend).
+  - **Monitoreo Pausado (`MonitoringDisabledBanner`):** aviso conectado a `GET /api/v1/settings/monitoring-status` en `MonitoringDevice` y `MonitoringLocation` (accesible con permisos de monitoreo, sin requerir `settings:read-list`, y enlace a `/settings` para Admin).
+  - **Validación integral:** `pnpm lint` (0 warnings/errors), `pnpm test` (suite completa), `pnpm build` y `pnpm test:e2e` (16/16 specs Playwright) aprobados.
 
 ---
 
