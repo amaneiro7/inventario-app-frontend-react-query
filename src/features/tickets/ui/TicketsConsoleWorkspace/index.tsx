@@ -11,7 +11,7 @@ import { TicketCreateModal } from '../TicketCreateModal/index'
 import { useTicketsConsoleWorkspace } from './model/useTicketsConsoleWorkspace'
 import { ConsoleFiltersCard } from './ui/ConsoleFiltersCard'
 import { ConsoleTicketsTable } from './ui/ConsoleTicketsTable'
-import { exportTicketsCsv } from './utils/exportTicketsCsv'
+import { exportTicketsCsv, printTicketsReport } from './utils/exportTicketsCsv'
 
 const TicketDashboardSection = lazy(() =>
 	import('../TicketDashboardSection').then(m => ({ default: m.TicketDashboardSection }))
@@ -252,6 +252,7 @@ export const TicketsConsoleWorkspace = memo(() => {
 						onApplySavedFilters={applySavedFilters}
 						canExportCsv={tickets.length > 0 && !isLoading}
 						onExportCsv={() => exportTicketsCsv(tickets)}
+						onPrintReport={() => printTicketsReport(tickets)}
 					/>
 
 					<ConsoleTicketsTable

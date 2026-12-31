@@ -59,12 +59,13 @@
 
 ---
 
-### Fase 9 — Nuevas Funcionalidades (Backlog de Valor)
-
-- **Exportación en Auditoría de Inventario** (y evaluar soporte adicional Excel/PDF además de CSV en Consola de Tickets y Dashboard SLA).
-- **Descarga PNG transparente opcional en Generador de Firmas:** como alternativa al JPG actual para clientes de correo en modo oscuro.
+- **Fase 9 — Nuevas Funcionalidades (completada):**
+  - **Descarga PNG transparente en Generador de Firmas:** soporte opcional de formato `png` con fondo transparente en `SignatureGenerator` (ideal para clientes de correo en modo oscuro).
+  - **Exportación e Impresión/PDF en Auditoría de Inventario, Consola de Tickets y Dashboard SLA:** unificación de `auditRules.ts` sobre `exportToCsv.ts` y nueva utilidad compartida `printTableReport` + `TablePrintReportButton` para imprimir o guardar como PDF sin dependencias externas de bundle.
 
 ---
+
+## Fases Opcionales
 
 ### Fase Opcional / Legacy — SharePoint On-Premise BFF
 

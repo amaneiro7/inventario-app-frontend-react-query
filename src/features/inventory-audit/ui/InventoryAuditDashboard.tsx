@@ -9,6 +9,7 @@ import { FloatingSelect } from '@/shared/ui/Input/FloatingSelect'
 import {
 	AUDIT_RULES,
 	downloadAuditCsv,
+	printAuditReport,
 	type AuditRuleId,
 	type AuditSeverity
 } from '../model/auditRules'
@@ -104,6 +105,16 @@ export function InventoryAuditDashboard() {
 							disabled={filteredFindings.length === 0}
 							onClick={() => downloadAuditCsv(filteredFindings)}
 							icon={<Icon name="scrollText" aria-hidden="true" className="h-4 w-4" />}
+						/>
+						<Button
+							type="button"
+							color="outline"
+							size="content"
+							buttonSize="medium"
+							text="Imprimir / PDF"
+							disabled={filteredFindings.length === 0}
+							onClick={() => printAuditReport(filteredFindings, summary)}
+							icon={<Icon name="printer" aria-hidden="true" className="h-4 w-4" />}
 						/>
 					</div>
 				</div>

@@ -18,6 +18,7 @@ import { FloatingSelect } from '@/shared/ui/Input/FloatingSelect'
 import { Input } from '@/shared/ui/Input/Input'
 import { InputFallback } from '@/shared/ui/Loading/InputFallback'
 import { TableExportCsvButton } from '@/shared/ui/Table/TableExportCsvButton'
+import { TablePrintReportButton } from '@/shared/ui/Table/TablePrintReportButton'
 
 const UnidadCombobox = lazy(() =>
 	import('@/entities/employee/unidad/infra/ui/UnidadComboBox').then(m => ({
@@ -60,6 +61,7 @@ interface ConsoleFiltersCardProps {
 	onApplySavedFilters: (filters: Record<string, SavedFilterValue>) => void
 	canExportCsv: boolean
 	onExportCsv: () => void
+	onPrintReport: () => void
 }
 
 /**
@@ -94,7 +96,8 @@ export const ConsoleFiltersCard = ({
 	savedFiltersQuery,
 	onApplySavedFilters,
 	canExportCsv,
-	onExportCsv
+	onExportCsv,
+	onPrintReport
 }: ConsoleFiltersCardProps) => {
 	return (
 		<>
@@ -239,6 +242,11 @@ export const ConsoleFiltersCard = ({
 						disabled={!canExportCsv}
 						onClick={onExportCsv}
 						title="Exportar tickets visibles a CSV"
+					/>
+					<TablePrintReportButton
+						disabled={!canExportCsv}
+						onClick={onPrintReport}
+						title="Imprimir o guardar tickets visibles en PDF"
 					/>
 					{hasActiveFilters && (
 						<button

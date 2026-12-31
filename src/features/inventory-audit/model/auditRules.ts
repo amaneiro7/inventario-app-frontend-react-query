@@ -2,7 +2,12 @@ import { CategoryOptions } from '@/entities/category/domain/entity/CategoryOptio
 import { type DeviceDto } from '@/entities/devices/devices/domain/dto/Device.dto'
 import { type EmployeeDto } from '@/entities/employee/employee/domain/dto/Employee.dto'
 import { StatusOptions } from '@/entities/status/status/domain/entity/StatusOptions'
-import { escapeCsvCell } from '@/features/device-bulk-actions/model/exportSelectedDevicesCsv'
+import {
+	buildCsvFromRows,
+	type CsvColumn,
+	downloadRowsAsCsv
+} from '@/shared/lib/utils/exportToCsv'
+import { printTableReport } from '@/shared/lib/utils/printReport'
 import {
 	buildDetailPath,
 	resolveDeviceDisplayTitle,
@@ -326,59 +331,60 @@ export function filterAuditFindings(
 	})
 }
 
-const AUDIT_CSV_HEADERS = [
-	'Severidad',
-	'Regla',
-	'Dispositivo',
-	'Serial',
-	'Estatus',
-	'Empleado',
-	'Ubicación',
-	'Detalle'
-] as const
-
 const SEVERITY_LABEL: Record<AuditSeverity, string> = {
 	high: 'Alta',
 	medium: 'Media',
 	low: 'Baja'
 }
 
+export const AUDIT_REPORT_COLUMNS: CsvColumn<AuditFinding>[] = [
+	{ header: 'Severidad', getValue: f => SEVERITY_LABEL[f.severity] },
+	{ header: 'Regla', getValue: f => f.ruleLabel },
+	{ header: 'Dispositivo', getValue: f => f.deviceLabel },
+	{ header: 'Serial', getValue: f => f.serial },
+	{ header: 'Estatus', getValue: f => f.statusName },
+	{ header: 'Empleado', getValue: f => f.employeeName ?? '' },
+	{ header: 'Ubicación', getValue: f => f.locationName ?? '' },
+	{ header: 'Detalle', getValue: f => f.description }
+]
+
 /**
  * Construye contenido CSV seguro con BOM UTF-8 para exportar los hallazgos de auditoría.
  */
 export function buildAuditCsv(findings: readonly AuditFinding[]): string {
-	const headerLine = AUDIT_CSV_HEADERS.map(escapeCsvCell).join(',')
-	const rows = findings.map(finding =>
-		[
-			SEVERITY_LABEL[finding.severity],
-			finding.ruleLabel,
-			finding.deviceLabel,
-			finding.serial,
-			finding.statusName,
-			finding.employeeName ?? '',
-			finding.locationName ?? '',
-			finding.description
-		]
-			.map(escapeCsvCell)
-			.join(',')
-	)
-	return `\uFEFF${[headerLine, ...rows].join('\r\n')}`
+	return buildCsvFromRows(findings, AUDIT_REPORT_COLUMNS)
 }
 
 /**
  * Dispara la descarga en el navegador de los hallazgos filtrados en CSV.
  */
 export function downloadAuditCsv(findings: readonly AuditFinding[]): void {
-	if (findings.length === 0) return
-	const csvContent = buildAuditCsv(findings)
-	const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
-	const url = URL.createObjectURL(blob)
-	const dateStamp = new Date().toISOString().slice(0, 10)
-	const link = document.createElement('a')
-	link.href = url
-	link.setAttribute('download', `auditoria-inventario-${dateStamp}.csv`)
-	document.body.appendChild(link)
-	link.click()
-	document.body.removeChild(link)
-	URL.revokeObjectURL(url)
+	downloadRowsAsCsv({
+		rows: findings,
+		columns: AUDIT_REPORT_COLUMNS,
+		filenamePrefix: 'auditoria-inventario'
+	})
+}
+
+/**
+ * Abre una vista limpia de impresión / guardado en PDF con los hallazgos visibles.
+ */
+export function printAuditReport(
+	findings: readonly AuditFinding[],
+	summary?: { total: number; high: number; medium: number; low: number }
+): void {
+	printTableReport({
+		title: 'Auditoría de Consistencia de Inventario',
+		subtitle: 'Hallazgos visibles según filtros activos',
+		summaryCards: summary
+			? [
+					{ label: 'Total hallazgos', value: summary.total },
+					{ label: 'Severidad alta', value: summary.high },
+					{ label: 'Severidad media', value: summary.medium },
+					{ label: 'Severidad baja', value: summary.low }
+				]
+			: undefined,
+		rows: findings,
+		columns: AUDIT_REPORT_COLUMNS
+	})
 }

@@ -4,7 +4,10 @@ import { useTicketDashboardSection } from './model/useTicketDashboardSection'
 import { DashboardBreakdownsGrid } from './ui/DashboardBreakdownsGrid'
 import { DashboardFiltersCard } from './ui/DashboardFiltersCard'
 import { DashboardKpiGrid } from './ui/DashboardKpiGrid'
-import { exportTicketDashboardCsv } from './utils/exportTicketDashboardCsv'
+import {
+	exportTicketDashboardCsv,
+	printTicketDashboardReport
+} from './utils/exportTicketDashboardCsv'
 
 export const TicketDashboardSection = memo(() => {
 	const {
@@ -52,6 +55,9 @@ export const TicketDashboardSection = memo(() => {
 				canExportCsv={Boolean(data) && !isLoading}
 				onExportCsv={() => {
 					if (data) exportTicketDashboardCsv(data)
+				}}
+				onPrintReport={() => {
+					if (data) printTicketDashboardReport(data)
 				}}
 				lastJobResult={lastJobResult}
 			/>

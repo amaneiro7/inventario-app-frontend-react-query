@@ -6,6 +6,7 @@ import {
 } from '@/entities/ticket/domain/ticket.enums'
 import type { TicketDto } from '@/entities/ticket/domain/ticket.types'
 import { type CsvColumn, downloadRowsAsCsv } from '@/shared/lib/utils/exportToCsv'
+import { printTableReport } from '@/shared/lib/utils/printReport'
 import { formatDateTime } from '@/shared/lib/utils/formatDate'
 
 export const TICKET_CSV_COLUMNS: CsvColumn<TicketDto>[] = [
@@ -31,5 +32,17 @@ export function exportTicketsCsv(tickets: readonly TicketDto[]): void {
 		rows: tickets,
 		columns: TICKET_CSV_COLUMNS,
 		filenamePrefix: 'tickets'
+	})
+}
+
+/**
+ * Abre una vista imprimible / PDF con los tickets visibles en la consola.
+ */
+export function printTicketsReport(tickets: readonly TicketDto[]): void {
+	printTableReport({
+		title: 'Listado de Tickets — Mesa de Ayuda',
+		subtitle: 'Registros visibles en la vista actual de consola',
+		rows: tickets,
+		columns: TICKET_CSV_COLUMNS
 	})
 }

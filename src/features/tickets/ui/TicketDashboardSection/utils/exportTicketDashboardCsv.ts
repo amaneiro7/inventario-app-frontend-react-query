@@ -4,6 +4,7 @@ import {
 } from '@/entities/ticket/domain/ticket.enums'
 import type { TicketDashboardDto } from '@/entities/ticket/domain/ticket.types'
 import { type CsvColumn, downloadRowsAsCsv } from '@/shared/lib/utils/exportToCsv'
+import { printTableReport } from '@/shared/lib/utils/printReport'
 import { formatResolutionMinutes } from './formatResolutionMinutes'
 
 export interface TicketDashboardCsvRow {
@@ -109,5 +110,26 @@ export function exportTicketDashboardCsv(data: TicketDashboardDto): void {
 		rows: buildTicketDashboardCsvRows(data),
 		columns: TICKET_DASHBOARD_CSV_COLUMNS,
 		filenamePrefix: 'dashboard-sla-tickets'
+	})
+}
+
+/**
+ * Abre una vista imprimible / PDF con el resumen SLA/CSAT/FCR del dashboard.
+ */
+export function printTicketDashboardReport(data: TicketDashboardDto): void {
+	printTableReport({
+		title: 'Dashboard SLA, CSAT y FCR — Tickets',
+		subtitle: 'Resumen de métricas operativas por período, área y unidad',
+		summaryCards: [
+			{ label: 'Total Tickets', value: data.totals.total },
+			{ label: 'Cumplimiento SLA', value: `${data.sla.complianceRatePercent}%` },
+			{
+				label: 'CSAT Promedio',
+				value: data.csat.averageRating !== null ? data.csat.averageRating.toFixed(2) : '—'
+			},
+			{ label: '1er Contacto FCR', value: `${data.fcr.fcrRatePercent}%` }
+		],
+		rows: buildTicketDashboardCsvRows(data),
+		columns: TICKET_DASHBOARD_CSV_COLUMNS
 	})
 }

@@ -7,6 +7,7 @@ import { Card, CardContent } from '@/shared/ui/Card'
 import { CircleSpinningIcon } from '@/shared/ui/icon/CircleSpinning'
 import { InputFallback } from '@/shared/ui/Loading/InputFallback'
 import { TableExportCsvButton } from '@/shared/ui/Table/TableExportCsvButton'
+import { TablePrintReportButton } from '@/shared/ui/Table/TablePrintReportButton'
 
 const UnidadCombobox = lazy(() =>
 	import('@/entities/employee/unidad/infra/ui/UnidadComboBox').then(m => ({
@@ -34,6 +35,7 @@ interface DashboardFiltersCardProps {
 	onClearFilters: () => void
 	canExportCsv: boolean
 	onExportCsv: () => void
+	onPrintReport: () => void
 	lastJobResult: SlaJobRunResultDto | null
 }
 
@@ -61,6 +63,7 @@ export const DashboardFiltersCard = ({
 	onClearFilters,
 	canExportCsv,
 	onExportCsv,
+	onPrintReport,
 	lastJobResult
 }: DashboardFiltersCardProps) => {
 	return (
@@ -82,6 +85,11 @@ export const DashboardFiltersCard = ({
 							disabled={!canExportCsv}
 							onClick={onExportCsv}
 							title="Exportar resumen SLA a CSV"
+						/>
+						<TablePrintReportButton
+							disabled={!canExportCsv}
+							onClick={onPrintReport}
+							title="Imprimir o guardar resumen SLA en PDF"
 						/>
 						{canRunJobs && (
 							<Button
