@@ -68,6 +68,7 @@
   - **Design System Showcase (`/design-system`):** ruta lazy accesible en `DEV` o para Admin (`PERMISSIONS.ADMIN.CLEAR_CACHE`).
   - **Usuarios (`reactivate`):** soporte de `resetPassword?: boolean` en `PATCH /users/reactivate` con checkbox en el modal de confirmación.
   - **Monitoreo Pausado (`MonitoringDisabledBanner`):** aviso conectado a `GET /api/v1/settings/monitoring-status` en `MonitoringDevice` y `MonitoringLocation` (accesible con permisos de monitoreo, sin requerir `settings:read-list`, y enlace a `/settings` para Admin).
+  - **Ubicaciones (`LocationTable`):** ordenamiento ampliado por `cityId`, `stateId`, `regionId` y `administrativeRegionId` en selector y cabecera de tabla.
   - **Validación integral:** `pnpm lint` (0 warnings/errors), `pnpm test` (suite completa), `pnpm build` y `pnpm test:e2e` (16/16 specs Playwright) aprobados.
 
 ---

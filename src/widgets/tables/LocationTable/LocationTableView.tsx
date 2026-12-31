@@ -76,7 +76,15 @@ export function LocationTableView({
 							>
 								Estatus
 							</TableHead>
-							<TableHead size="large">Ubicación</TableHead>
+							<TableHead
+								orderByField="regionId"
+								orderBy={orderBy}
+								orderType={orderType}
+								handleSort={handleSort}
+								size="large"
+							>
+								Ubicación
+							</TableHead>
 							<TableHead size="xLarge">Dirección</TableHead>
 							<TableHead
 								size="medium"

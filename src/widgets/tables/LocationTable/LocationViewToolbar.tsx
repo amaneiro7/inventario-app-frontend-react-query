@@ -17,6 +17,10 @@ const SORT_OPTIONS: ReadonlyArray<{ value: string; label: string }> = [
 	{ value: 'name', label: 'Nombre' },
 	{ value: 'typeOfSiteId', label: 'Tipo de sitio' },
 	{ value: 'locationStatusId', label: 'Estatus' },
+	{ value: 'cityId', label: 'Ciudad' },
+	{ value: 'stateId', label: 'Estado' },
+	{ value: 'regionId', label: 'Región' },
+	{ value: 'administrativeRegionId', label: 'Región administrativa' },
 	{ value: 'subnet', label: 'Subnet' },
 	{ value: 'updatedAt', label: 'Última actualización' }
 ]

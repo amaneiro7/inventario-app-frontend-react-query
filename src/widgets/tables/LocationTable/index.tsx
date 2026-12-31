@@ -97,7 +97,7 @@ export const LocationDataWrapper = memo(
 					{isRefreshing && viewMode === 'cards' && (
 						<output
 							aria-live="polite"
-							className="bg-azul/15 dark:bg-azul-400/20 pointer-events-none absolute inset-x-0 top-0 z-30 block h-[3px] overflow-hidden rounded-t"
+							className="bg-azul/15 dark:bg-azul-400/20 pointer-events-none absolute inset-x-0 top-0 z-30 block h-0.75 overflow-hidden rounded-t"
 						>
 							<div className="table-progress-bar bg-azul dark:bg-azul-400 h-full w-1/3 rounded-full" />
 							<span className="sr-only">Buscando resultados...</span>
