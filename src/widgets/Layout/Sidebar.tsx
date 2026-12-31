@@ -1,38 +1,21 @@
-import { type MouseEvent, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { ChevronDown, Loader2, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
-import {
-	canAccessNavItem,
-	findActiveGlpiGroupId,
-	glpiHomeItem,
-	glpiNavigationGroups,
-	isNavPathActive
-} from '@/app/providers/routes/navigation'
+import { Loader2, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
+import { glpiHomeItem, isNavPathActive } from '@/app/providers/routes/navigation'
 import { prefetchRoute } from '@/app/providers/routes/routePrefetch'
-import { usePermissionCheck } from '@/features/auth/hook/usePermissionCheck'
 import { titleLogo } from '@/shared/config'
-import { useNavigationProgressStore } from '@/shared/lib/navigation/useNavigationProgressStore'
-import { useTransitionNavigate } from '@/shared/lib/navigation/useTransitionNavigate'
 import { cn } from '@/shared/lib/utils'
 import { Icon } from '@/shared/ui/icon/Icon'
 import { LazyWhiteLogoImage } from '@/shared/ui/Images/LazyWhiteLogoImage'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/Tooltip'
+import { useSidebarNavigation } from './model/useSidebarNavigation'
+import { SidebarGroupList } from './ui/SidebarGroupList'
 
 interface SidebarProps {
 	collapsed: boolean
 	mobileOpen: boolean
 	onToggleCollapse: () => void
 	onCloseMobile: () => void
-}
-
-function isModifiedClick(event: MouseEvent<HTMLAnchorElement>): boolean {
-	return (
-		event.metaKey ||
-		event.ctrlKey ||
-		event.shiftKey ||
-		event.altKey ||
-		event.button !== 0
-	)
 }
 
 function SidebarContent({
@@ -46,60 +29,22 @@ function SidebarContent({
 	onToggleCollapse: () => void
 	onCloseMobile: () => void
 }) {
-	const location = useLocation()
-	const { navigateWithFeedback } = useTransitionNavigate()
-	const pendingPath = useNavigationProgressStore(state => state.pendingPath)
-	const { hasPermission, allowedCategoryIds } = usePermissionCheck()
+	const {
+		pathname,
+		pendingPath,
+		visibleGroups,
+		activeGroupId,
+		isGroupExpanded,
+		toggleGroup,
+		handleLinkClick
+	} = useSidebarNavigation({
+		collapsed,
+		isMobile,
+		onToggleCollapse,
+		onCloseMobile
+	})
 
-	const visibleGroups = useMemo(() => {
-		return glpiNavigationGroups
-			.map(group => ({
-				...group,
-				navs: group.navs.filter(item =>
-					canAccessNavItem(item, hasPermission, allowedCategoryIds)
-				)
-			}))
-			.filter(group => group.navs.length > 0)
-	}, [hasPermission, allowedCategoryIds])
-
-	const activeGroupId = useMemo(
-		() => findActiveGlpiGroupId(location.pathname, visibleGroups),
-		[location.pathname, visibleGroups]
-	)
-
-	const [toggledGroups, setToggledGroups] = useState<Record<string, boolean>>({})
-
-	const isGroupExpanded = (groupId: string): boolean => {
-		if (groupId in toggledGroups) {
-			return toggledGroups[groupId]
-		}
-		if (activeGroupId) {
-			return activeGroupId === groupId
-		}
-		return groupId === (visibleGroups[0]?.id ?? 'assets')
-	}
-
-	const toggleGroup = (groupId: string) => {
-		const currentlyExpanded = isGroupExpanded(groupId)
-		if (collapsed && !isMobile) {
-			onToggleCollapse()
-			setToggledGroups(prev => ({ ...prev, [groupId]: true }))
-			return
-		}
-		setToggledGroups(prev => ({ ...prev, [groupId]: !currentlyExpanded }))
-	}
-
-	const handleLinkClick = useCallback(
-		(event: MouseEvent<HTMLAnchorElement>, path: string) => {
-			if (isModifiedClick(event)) return
-			event.preventDefault()
-			if (isMobile) onCloseMobile()
-			navigateWithFeedback(path)
-		},
-		[isMobile, onCloseMobile, navigateWithFeedback]
-	)
-
-	const isHomeActive = isNavPathActive(location.pathname, glpiHomeItem.path)
+	const isHomeActive = isNavPathActive(pathname, glpiHomeItem.path)
 	const isHomePending = pendingPath === glpiHomeItem.path && !isHomeActive
 
 	const homeLink = (
@@ -204,124 +149,17 @@ function SidebarContent({
 					)}
 				</div>
 
-				<ul className="space-y-1.5">
-					{visibleGroups.map(group => {
-						const isGroupOpen = isGroupExpanded(group.id)
-						const isGroupActive = activeGroupId === group.id
-						const groupPanelId = `${isMobile ? 'mobile' : 'desktop'}-sidebar-group-${group.id}`
-
-						const groupTrigger = (
-							<button
-								type="button"
-								onClick={() => toggleGroup(group.id)}
-								aria-expanded={collapsed && !isMobile ? false : isGroupOpen}
-								aria-controls={groupPanelId}
-								className={cn(
-									'flex w-full cursor-pointer items-center rounded-lg px-3 py-2 text-left text-xs font-semibold tracking-wider uppercase transition-colors',
-									collapsed && !isMobile
-										? 'justify-center px-2'
-										: 'justify-between gap-2',
-									isGroupActive
-										? 'bg-sidebar-accent/80 text-white'
-										: 'text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-white'
-								)}
-							>
-								<span className="flex min-w-0 items-center gap-2.5">
-									<Icon
-										name={group.icon}
-										className="h-4 w-4 shrink-0"
-										aria-hidden="true"
-									/>
-									{(!collapsed || isMobile) && (
-										<span className="truncate">{group.label}</span>
-									)}
-								</span>
-								{(!collapsed || isMobile) && (
-									<ChevronDown
-										aria-hidden="true"
-										className={cn(
-											'h-3.5 w-3.5 shrink-0 transition-transform duration-200',
-											isGroupOpen && 'rotate-180'
-										)}
-									/>
-								)}
-							</button>
-						)
-
-						return (
-							<li key={group.id}>
-								{collapsed && !isMobile ? (
-									<Tooltip>
-										<TooltipTrigger asChild>{groupTrigger}</TooltipTrigger>
-										<TooltipContent side="right">{group.label}</TooltipContent>
-									</Tooltip>
-								) : (
-									groupTrigger
-								)}
-
-								{(!collapsed || isMobile) && isGroupOpen && (
-									<ul
-										id={groupPanelId}
-										className="border-sidebar-border mt-1 ml-3.5 space-y-0.5 border-l pl-2.5"
-									>
-										{group.navs.map(item => {
-											const active = isNavPathActive(
-												location.pathname,
-												item.path,
-												item.exactMatch
-											)
-											const isItemPending = pendingPath === item.path && !active
-											return (
-												<li key={item.path}>
-													<Link
-														to={item.path}
-														title={item.desc}
-														aria-current={active ? 'page' : undefined}
-														onClick={event =>
-															handleLinkClick(event, item.path)
-														}
-														onMouseEnter={() =>
-															prefetchRoute(item.path)
-														}
-														onFocus={() => prefetchRoute(item.path)}
-														onPointerDown={() =>
-															prefetchRoute(item.path)
-														}
-														className={cn(
-															'flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm transition-colors',
-															active
-																? 'bg-naranja font-medium text-white shadow-xs'
-																: isItemPending
-																	? 'bg-sidebar-accent/80 text-white'
-																	: 'text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-white'
-														)}
-													>
-														{item.icon && (
-															<Icon
-																name={item.icon}
-																className="h-3.5 w-3.5 shrink-0"
-																aria-hidden="true"
-															/>
-														)}
-														<span className="truncate">
-															{item.title}
-														</span>
-														{isItemPending && (
-															<Loader2
-																className="ml-auto h-3.5 w-3.5 shrink-0 animate-spin"
-																aria-hidden="true"
-															/>
-														)}
-													</Link>
-												</li>
-											)
-										})}
-									</ul>
-								)}
-							</li>
-						)
-					})}
-				</ul>
+				<SidebarGroupList
+					groups={visibleGroups}
+					pathname={pathname}
+					pendingPath={pendingPath}
+					activeGroupId={activeGroupId}
+					collapsed={collapsed}
+					isMobile={isMobile}
+					isGroupExpanded={isGroupExpanded}
+					onToggleGroup={toggleGroup}
+					onLinkClick={handleLinkClick}
+				/>
 			</nav>
 		</div>
 	)
