@@ -35,10 +35,13 @@ export class ModelMonitor extends Model {
 				'No pertenece a esta categoria, solo se permiten Pantallas'
 			)
 		}
-		const allowedCategoryOptions = [CategoryOptions.MONITOR]
+		const allowedCategoryOptions = [
+			CategoryOptions.MONITOR,
+			CategoryOptions.TELEVISORES
+		]
 		if (!allowedCategoryOptions.includes(params.categoryId)) {
 			throw new InvalidArgumentError(
-				'No Pertenece a esta categoria, solo se permite Monitores'
+				'No Pertenece a esta categoria, solo se permite Monitores o Televisores'
 			)
 		}
 		return new ModelMonitor(

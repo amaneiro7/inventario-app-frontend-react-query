@@ -161,5 +161,18 @@ describe('DeviceParentDevice', () => {
 				})
 			).toBe(true)
 		})
+
+		it('permite vincular Televisores (26) como periférico y bloquea UPS (27)', () => {
+			expect(DeviceParentDevice.isPeripheralCategory(CategoryOptions.TELEVISORES)).toBe(true)
+			expect(DeviceParentDevice.isPeripheralCategory(CategoryOptions.UPS)).toBe(false)
+			expect(
+				DeviceParentDevice.isValid({
+					value: VALID_UUID_2,
+					deviceId: VALID_UUID_1,
+					categoryId: CategoryOptions.UPS,
+					statusId: StatusOptions.INUSE
+				})
+			).toBe(false)
+		})
 	})
 })

@@ -131,5 +131,15 @@ export const categoryIconMap: {
 		id: CategoryOptions.MIC.toLowerCase(),
 		name: CategoryOptionsName.MIC.toLowerCase(),
 		iconName: 'mic'
+	},
+	{
+		id: CategoryOptions.TELEVISORES.toLowerCase(),
+		name: CategoryOptionsName.TELEVISORES.toLowerCase(),
+		iconName: 'tv'
+	},
+	{
+		id: CategoryOptions.UPS.toLowerCase(),
+		name: CategoryOptionsName.UPS.toLowerCase(),
+		iconName: 'zap'
 	}
 ]

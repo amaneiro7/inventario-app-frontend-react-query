@@ -88,4 +88,23 @@ describe('ModelCreator', () => {
 		)
 		await expect(forbiddenCreator.create(genericParams)).rejects.toBeInstanceOf(ForbiddenError)
 	})
+
+	it('permite crear modelos de Televisores (26) con tamaño de hasta 120 pulgadas', async () => {
+		const repository = createMockRepository()
+		const creator = new ModelCreator(repository)
+
+		await creator.create({
+			...monitorParams,
+			name: 'Samsung QLED 85',
+			categoryId: CategoryOptions.TELEVISORES,
+			screenSize: 85
+		} as Params)
+
+		expect(repository.save).toHaveBeenCalledWith({
+			payload: expect.objectContaining({
+				categoryId: CategoryOptions.TELEVISORES,
+				screenSize: 85
+			})
+		})
+	})
 })

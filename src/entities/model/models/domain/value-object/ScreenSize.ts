@@ -3,7 +3,7 @@ import { type Primitives } from '@/entities/shared/domain/value-objects/Primitiv
 
 export class ScreenSize extends NumberValueObject {
 	static readonly MIN = 11
-	static readonly MAX = 75
+	static readonly MAX = 120
 
 	constructor(readonly value: number) {
 		super(value)

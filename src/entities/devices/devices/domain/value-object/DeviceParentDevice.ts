@@ -35,6 +35,7 @@ const COMPUTER_CATEGORIES: readonly string[] = [
 const PERIPHERAL_CATEGORIES: readonly string[] = [	
 	// Pantallas
 	CategoryOptions.MONITOR,
+	CategoryOptions.TELEVISORES,
 	// Impresora Financiera
 	CategoryOptions.FINANTIALPRINTER,
 	// Impresoras

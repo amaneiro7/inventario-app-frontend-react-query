@@ -28,5 +28,7 @@ export enum CategoryOptionsName {
 	DOCKING = 'Docking',
 	LAPIZOPTICO = 'Lapiz Optico',
 	CONVERTIDORVGAHDMI = 'Convertidor de VGA - HDMI',
-	MIC = 'Micrófono'
+	MIC = 'Micrófono',
+	TELEVISORES = 'Televisores',
+	UPS = 'UPS'
 }

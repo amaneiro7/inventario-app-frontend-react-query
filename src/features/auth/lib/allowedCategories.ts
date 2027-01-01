@@ -9,8 +9,9 @@ const MAIN_CATEGORY_TO_CATEGORY_IDS: Record<string, readonly string[]> = {
 		CategoryOptions.ALLINONE,
 		CategoryOptions.IPAD
 	],
-	[MainCategoryOptions.SCREENS]: [CategoryOptions.MONITOR],
+	[MainCategoryOptions.SCREENS]: [CategoryOptions.MONITOR, CategoryOptions.TELEVISORES],
 	[MainCategoryOptions.FINANTIALPRINTER]: [CategoryOptions.FINANTIALPRINTER],
+	[MainCategoryOptions.POWER]: [CategoryOptions.UPS],
 	[MainCategoryOptions.PRINTERS]: [
 		CategoryOptions.LASERPRINTER,
 		CategoryOptions.INKPRINTER,

@@ -16,7 +16,7 @@ export type ModelMonitorPrimitives = ModelPrimitives & {
 
 export type ModelMonitorParams = ModelParams & {
 	mainCategoryId: MainCategoryOptions.SCREENS
-	categoryId: CategoryOptions.MONITOR
+	categoryId: CategoryOptions.MONITOR | CategoryOptions.TELEVISORES
 	screenSize: Primitives<ScreenSize>
 	hasDVI: Primitives<HasDVI>
 	hasHDMI: Primitives<HasHDMI>

@@ -41,6 +41,7 @@ export class ModelCreator {
 				model = ModelLaptop.create(params)
 				break
 			case CategoryOptions.MONITOR:
+			case CategoryOptions.TELEVISORES:
 				model = ModelMonitor.create(params)
 				break
 			case CategoryOptions.INKPRINTER:

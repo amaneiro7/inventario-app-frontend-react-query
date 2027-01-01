@@ -23,7 +23,7 @@ export const InventorySummary = memo(() => {
 				description="Total de computadoras en inventario"
 			/>
 			<StatCard
-				title="Monitores"
+				title="Pantallas"
 				value={
 					<CountUpComponent
 						end={generalDashboard?.totalScreens ?? 0}
@@ -33,7 +33,7 @@ export const InventorySummary = memo(() => {
 				}
 				iconName="monitor"
 				color="blue"
-				description="Total de pantallas registradas"
+				description="Total de monitores y televisores"
 			/>
 			<StatCard
 				title="Usuarios"

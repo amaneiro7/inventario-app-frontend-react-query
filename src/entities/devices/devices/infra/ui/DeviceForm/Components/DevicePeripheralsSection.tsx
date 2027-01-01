@@ -32,7 +32,7 @@ type CachedPeripheral = DeviceRelationSummary & {
 
 const PERIPHERAL_FILTER_OPTIONS: { value: PeripheralFilterType; label: string }[] = [
 	{ value: 'all', label: 'Todos' },
-	{ value: 'monitor', label: 'Monitores' },
+	{ value: 'monitor', label: 'Monitores y Televisores' },
 	{ value: 'printer', label: 'Impresoras' },
 	{ value: 'finantialPrinter', label: 'Impresoras Financieras' },
 	{ value: 'parts', label: 'Accesorios' }
