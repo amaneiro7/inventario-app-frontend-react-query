@@ -5,8 +5,9 @@ import { type RefreshTokenRepository } from '../../domain/repository/refreshToke
 export class RefreshTokenService implements RefreshTokenRepository {
 	async run() {
 		return await fetching<UserAuthDTO>({
-			method: 'GET',
-			url: 'auth/refresh-token'
+			method: 'POST',
+			url: 'auth/refresh-token',
+			withCredentials: true
 		})
 	}
 }
