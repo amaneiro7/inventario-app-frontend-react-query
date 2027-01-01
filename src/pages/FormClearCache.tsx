@@ -87,12 +87,12 @@ export default function FormClearCache() {
 				</Alert>
 			)}
 
-			<DetailsBoxWrapper className="border-destructive/30 bg-destructive/5 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-				<div className="flex items-start gap-3">
+			<DetailsBoxWrapper className="border-destructive/30 bg-destructive/5 flex-col gap-3 md:flex-row md:items-center md:justify-between">
+				<div className="flex min-w-0 items-start gap-3">
 					<div className="bg-destructive/15 text-destructive flex h-10 w-10 shrink-0 items-center justify-center rounded-lg">
 						<Database className="h-5 w-5" aria-hidden="true" />
 					</div>
-					<div>
+					<div className="min-w-0">
 						<h2 className="text-foreground text-sm font-semibold">
 							Limpieza global de caché
 						</h2>
@@ -108,6 +108,7 @@ export default function FormClearCache() {
 					color="red"
 					size="content"
 					buttonSize="medium"
+					className="shrink-0 self-start whitespace-nowrap md:self-auto"
 					text={isSubmitting ? 'Limpiando...' : 'Limpiar toda la caché'}
 					disabled={isSubmitting}
 					onClick={() => confirmAllDialogRef.current?.handleOpen()}
@@ -115,7 +116,7 @@ export default function FormClearCache() {
 						isSubmitting ? (
 							<CircleSpinningIcon width={16} />
 						) : (
-							<Trash2 className="h-4 w-4" aria-hidden />
+							<Trash2 className="h-4 w-4 shrink-0" aria-hidden />
 						)
 					}
 				/>
@@ -149,6 +150,7 @@ export default function FormClearCache() {
 							color="blue"
 							size="content"
 							buttonSize="medium"
+							className="shrink-0 whitespace-nowrap"
 							text={
 								selectedPatterns.length > 0
 									? `Limpiar seleccionados (${selectedPatterns.length})`
