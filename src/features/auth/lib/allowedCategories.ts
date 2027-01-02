@@ -12,6 +12,12 @@ const MAIN_CATEGORY_TO_CATEGORY_IDS: Record<string, readonly string[]> = {
 	[MainCategoryOptions.SCREENS]: [CategoryOptions.MONITOR, CategoryOptions.TELEVISORES],
 	[MainCategoryOptions.FINANTIALPRINTER]: [CategoryOptions.FINANTIALPRINTER],
 	[MainCategoryOptions.POWER]: [CategoryOptions.UPS],
+	[MainCategoryOptions.NETWORK]: [
+		CategoryOptions.SWITCHES,
+		CategoryOptions.ROUTERS,
+		CategoryOptions.ACCESSPOINTS,
+		CategoryOptions.TELEFONOSVOIP
+	],
 	[MainCategoryOptions.PRINTERS]: [
 		CategoryOptions.LASERPRINTER,
 		CategoryOptions.INKPRINTER,
@@ -41,7 +47,9 @@ const DEVICE_LIST_PATH_TO_MAIN_CATEGORY: Record<string, MainCategoryOptions> = {
 	'/list/monitor': MainCategoryOptions.SCREENS,
 	'/list/printer': MainCategoryOptions.PRINTERS,
 	'/list/finantialprinter': MainCategoryOptions.FINANTIALPRINTER,
-	'/list/parts': MainCategoryOptions.PARTS
+	'/list/parts': MainCategoryOptions.PARTS,
+	'/list/power': MainCategoryOptions.POWER,
+	'/list/network': MainCategoryOptions.NETWORK
 }
 
 /**

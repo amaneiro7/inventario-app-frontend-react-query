@@ -141,5 +141,25 @@ export const categoryIconMap: {
 		id: CategoryOptions.UPS.toLowerCase(),
 		name: CategoryOptionsName.UPS.toLowerCase(),
 		iconName: 'zap'
+	},
+	{
+		id: CategoryOptions.SWITCHES.toLowerCase(),
+		name: CategoryOptionsName.SWITCHES.toLowerCase(),
+		iconName: 'network'
+	},
+	{
+		id: CategoryOptions.ROUTERS.toLowerCase(),
+		name: CategoryOptionsName.ROUTERS.toLowerCase(),
+		iconName: 'router'
+	},
+	{
+		id: CategoryOptions.ACCESSPOINTS.toLowerCase(),
+		name: CategoryOptionsName.ACCESSPOINTS.toLowerCase(),
+		iconName: 'wifi'
+	},
+	{
+		id: CategoryOptions.TELEFONOSVOIP.toLowerCase(),
+		name: CategoryOptionsName.TELEFONOSVOIP.toLowerCase(),
+		iconName: 'phone'
 	}
 ]

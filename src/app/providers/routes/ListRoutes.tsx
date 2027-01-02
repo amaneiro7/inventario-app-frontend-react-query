@@ -9,6 +9,8 @@ const ListComputer = lazy(() => import('@/pages/ListComputer'))
 const ListMonitor = lazy(() => import('@/pages/ListMonitor'))
 const ListPrinter = lazy(() => import('@/pages/ListPrinter'))
 const ListParts = lazy(() => import('@/pages/ListParts'))
+const ListPower = lazy(() => import('@/pages/ListPower'))
+const ListNetwork = lazy(() => import('@/pages/ListNetwork'))
 const ListFinantialPrinter = lazy(() => import('@/pages/ListFinantialPrinter'))
 const ListModels = lazy(() => import('@/pages/ListModel'))
 const ListEmployee = lazy(() => import('@/pages/ListEmployee'))
@@ -41,6 +43,8 @@ export default function ListRoutes() {
 					<Route path="printer" element={<ListPrinter />} />
 					<Route path="finantialprinter" element={<ListFinantialPrinter />} />
 					<Route path="parts" element={<ListParts />} />
+					<Route path="power" element={<ListPower />} />
+					<Route path="network" element={<ListNetwork />} />
 				</Route>
 				<Route
 					element={

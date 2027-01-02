@@ -42,6 +42,18 @@ const DEVICE_CATEGORY_TABS: readonly DeviceCategoryTabItem[] = [
 		label: 'Partes y Piezas',
 		to: '/list/parts',
 		icon: 'hardDrive'
+	},
+	{
+		id: 'power',
+		label: 'Energía y Respaldo',
+		to: '/list/power',
+		icon: 'zap'
+	},
+	{
+		id: 'network',
+		label: 'Redes y Telecomunicaciones',
+		to: '/list/network',
+		icon: 'network'
 	}
 ] as const
 

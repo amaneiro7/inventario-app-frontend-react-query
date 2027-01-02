@@ -5,5 +5,7 @@ export type Source =
 	| 'printer'
 	| 'finantialPrinter'
 	| 'parts'
+	| 'power'
+	| 'network'
 	| 'employee'
 	| 'evaluationHardware'

@@ -60,5 +60,25 @@ export const defaultQueries: Record<string, SearchByCriteriaQuery['filters']> = 
 			operator: Operator.EQUAL,
 			value: MainCategoryOptions.PARTS
 		}
+	],
+	/**
+	 * Filtros por defecto para dispositivos de energía y respaldo (UPS).
+	 */
+	power: [
+		{
+			field: DEFAULT_FIELD,
+			operator: Operator.EQUAL,
+			value: MainCategoryOptions.POWER
+		}
+	],
+	/**
+	 * Filtros por defecto para dispositivos de redes y telecomunicaciones.
+	 */
+	network: [
+		{
+			field: DEFAULT_FIELD,
+			operator: Operator.EQUAL,
+			value: MainCategoryOptions.NETWORK
+		}
 	]
 } as const

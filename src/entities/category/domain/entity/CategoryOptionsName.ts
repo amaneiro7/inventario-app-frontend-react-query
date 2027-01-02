@@ -30,5 +30,9 @@ export enum CategoryOptionsName {
 	CONVERTIDORVGAHDMI = 'Convertidor de VGA - HDMI',
 	MIC = 'Micrófono',
 	TELEVISORES = 'Televisores',
-	UPS = 'UPS'
+	UPS = 'UPS',
+	SWITCHES = 'Switches',
+	ROUTERS = 'Routers',
+	ACCESSPOINTS = 'Access Points',
+	TELEFONOSVOIP = 'Teléfonos VoIP'
 }

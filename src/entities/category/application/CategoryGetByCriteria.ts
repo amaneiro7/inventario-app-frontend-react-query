@@ -20,7 +20,7 @@ export class CategoryGetByCriteria {
 	 * @static
 	 * @type {number}
 	 */
-	static readonly defaultPageSize = 25
+	static readonly defaultPageSize = 50
 	/**
 	 * Campo de ordenación por defecto.
 	 * @static

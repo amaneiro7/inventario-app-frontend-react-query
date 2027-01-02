@@ -30,5 +30,9 @@ export enum CategoryOptions {
 	CONVERTIDORVGAHDMI = '24',
 	MIC = '25',
 	TELEVISORES = '26',
-	UPS = '27'
+	UPS = '27',
+	SWITCHES = '28',
+	ROUTERS = '29',
+	ACCESSPOINTS = '30',
+	TELEFONOSVOIP = '31'
 }

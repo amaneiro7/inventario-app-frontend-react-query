@@ -167,6 +167,20 @@ const ITEMS = {
 		permission: PERMISSIONS.DEVICES.READ_LIST,
 		icon: 'hardDrive' as IconName
 	},
+	LIST_POWER: {
+		title: 'Energía y Respaldo',
+		path: '/list/power',
+		desc: 'Equipos UPS y respaldo eléctrico.',
+		permission: PERMISSIONS.DEVICES.READ_LIST,
+		icon: 'zap' as IconName
+	},
+	LIST_NETWORK: {
+		title: 'Redes y Telecomunicaciones',
+		path: '/list/network',
+		desc: 'Switches, routers, access points y telefonía VoIP.',
+		permission: PERMISSIONS.DEVICES.READ_LIST,
+		icon: 'network' as IconName
+	},
 	LIST_MIGRATION: {
 		title: 'Reglas de Migración',
 		path: '/list/migration-rules',
@@ -538,6 +552,8 @@ export const navigationByCategory: Navigation[] = [
 			ITEMS.LIST_PRINTER,
 			ITEMS.LIST_FIN_PRINTER,
 			ITEMS.LIST_PARTS,
+			ITEMS.LIST_POWER,
+			ITEMS.LIST_NETWORK,
 			ITEMS.LIST_MIGRATION,
 			ITEMS.LOCATION_EXPLORER,
 			ITEMS.INVENTORY_AUDIT,
@@ -636,6 +652,8 @@ export const glpiNavigationGroups: GlpiNavigationGroup[] = [
 			ITEMS.LIST_PRINTER,
 			ITEMS.LIST_FIN_PRINTER,
 			ITEMS.LIST_PARTS,
+			ITEMS.LIST_POWER,
+			ITEMS.LIST_NETWORK,
 			ITEMS.LIST_MODEL,
 			ITEMS.LIST_MIGRATION,
 			ITEMS.LOCATION_EXPLORER,

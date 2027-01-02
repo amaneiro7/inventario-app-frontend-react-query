@@ -8,5 +8,6 @@ export enum MainCategoryOptions {
 	PRINTERS = '3',
 	PARTS = '4',
 	FINANTIALPRINTER = '5',
-	POWER = '6'
+	POWER = '6',
+	NETWORK = '7'
 }

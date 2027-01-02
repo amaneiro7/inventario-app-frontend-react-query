@@ -52,6 +52,20 @@ export const LIST_ROUTES_METADATA: Record<string, RouterMetadata> = {
 		permission: PERMISSIONS.DEVICES.READ_LIST,
 		pathSegment: 'parts'
 	},
+	[`${listIndexPath}/power`]: {
+		title: 'Energía y Respaldo (UPS) | Listado',
+		description:
+			'Consulta el listado de equipos de energía y respaldo (UPS) registrados en inventario.',
+		permission: PERMISSIONS.DEVICES.READ_LIST,
+		pathSegment: 'power'
+	},
+	[`${listIndexPath}/network`]: {
+		title: 'Redes y Telecomunicaciones | Listado',
+		description:
+			'Consulta el listado de switches, routers, access points y teléfonos VoIP registrados en inventario.',
+		permission: PERMISSIONS.DEVICES.READ_LIST,
+		pathSegment: 'network'
+	},
 	[`${listIndexPath}/migration-rules`]: {
 		title: 'Reglas de Migración | Listado',
 		description:
