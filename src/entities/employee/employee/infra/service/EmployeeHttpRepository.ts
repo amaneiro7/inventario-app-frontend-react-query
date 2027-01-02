@@ -1,12 +1,13 @@
-import { type Response } from '@/entities/shared/domain/methods/Response'
-import { type Primitives } from '@/entities/shared/domain/value-objects/Primitives'
 import { fetching } from '@/shared/api/api'
-import { type Source } from '@/types/type'
-import { type EmployeeDto, type EmployeeParams } from '../../domain/dto/Employee.dto'
-import { type EmployeeSignatureDto } from '../../domain/dto/EmployeeSignature.dto'
+import { signatureClientId } from '@/shared/config'
 import { employeeUrl } from '../../domain/entity/baseUrl'
-import { type EmployeeRepository } from '../../domain/repository/EmployeeRepository'
-import { type EmployeeId } from '../../domain/value-object/EmployeeId'
+import type { Response } from '@/entities/shared/domain/methods/Response'
+import type { Primitives } from '@/entities/shared/domain/value-objects/Primitives'
+import type { Source } from '@/types/type'
+import type { EmployeeDto, EmployeeParams } from '../../domain/dto/Employee.dto'
+import type { EmployeeSignatureDto } from '../../domain/dto/EmployeeSignature.dto'
+import type { EmployeeRepository } from '../../domain/repository/EmployeeRepository'
+import type { EmployeeId } from '../../domain/value-object/EmployeeId'
 
 export class EmployeeHttpRepository implements EmployeeRepository {
 	async getById({ id }: { id: Primitives<EmployeeId> }): Promise<EmployeeDto> {
@@ -64,7 +65,7 @@ export class EmployeeHttpRepository implements EmployeeRepository {
 			url: `public/employees/signature/${encodeURIComponent(identifier)}`,
 			method: 'GET',
 			headers: {
-				'x-client-id': 'corporate-signature-widget'
+				'x-client-id': signatureClientId
 			}
 		})
 	}

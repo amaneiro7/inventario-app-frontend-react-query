@@ -1,6 +1,10 @@
 import './trusted-policy.ts'
 
-const { VITE_URL_API: baseURL, VITE_TITLE_LOGO: titleLogo } = import.meta.env
+const {
+	VITE_URL_API: baseURL,
+	VITE_TITLE_LOGO: titleLogo,
+	VITE_SIGNATURE_CLIENT_ID: rawSignatureClientId
+} = import.meta.env
 
 // Validación manual simple
 if (!baseURL || !titleLogo) {
@@ -13,4 +17,9 @@ if (typeof baseURL !== 'string' || typeof titleLogo !== 'string') {
 	)
 }
 
-export { baseURL, titleLogo }
+const signatureClientId =
+	typeof rawSignatureClientId === 'string' && rawSignatureClientId.trim()
+		? rawSignatureClientId.trim()
+		: 'corporate-signature-widget'
+
+export { baseURL, titleLogo, signatureClientId }
